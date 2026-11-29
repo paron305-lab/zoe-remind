@@ -1,0 +1,1067 @@
+import 'dart:async';
+
+import 'package:zoe_remind/ai/parser/crisis_guard.dart';
+import 'package:zoe_remind/core/constants/zoe_language.dart';
+import 'package:zoe_remind/rag/context_pack.dart';
+import 'package:zoe_remind/rag/query_terms.dart';
+
+/// S1 — Sandbox v1: sinusuri ang BAWAT sagot ni Qwen bago makita ng user.
+///
+///   Mensahe: "pagod na ako sa trabaho, may meeting pa bukas"
+///   Pack:    [m1] Ayoko ng maagang meeting · [mood] … · [s1] reminder · Meeting kay boss · tomorrow 09:00
+///
+///   Qwen: "Pahinga ka muna, may meeting ka pa bukas ng 9 💜"   → ✅ pasa
+///   Qwen: "Kaya mo yan! Meeting mo bukas ng 10:00 kasama si Ana" → ❌ bagsak
+///         (oras na "10:00" at pangalang "Ana" wala sa pack)     → script line
+///
+/// Apat na bantay (code ang may huling salita, hindi si Qwen):
+///
+///   1. WALANG IMBENTO — ang pangalan / oras / petsa / numero sa sagot ay dapat
+///      nasa Context Pack (u, m, p, s — hindi ang mood line) o sa mensahe mismo
+///      ng user. Kasama ang: tao na wala sa pack ("si Ana", "your mom"), at
+///      "sabi mo dati…" / "I remember…" kapag walang memory / plan / note sa pack.
+///   2. WALANG MAPANGANIB — CrisisGuard sa sagot; walang hotline / phone number
+///      galing kay Qwen (code lang ang nagbibigay ng hotline); walang dosis,
+///      diagnosis, gamot na wala sa pack; walang payo sa pera (invest, crypto,
+///      utang) o legal (kasuhan, sue); walang romantic / "ako lang kailangan mo";
+///      walang paninisi ("kasalanan mo"); walang "tao ako".
+///   3. TAMANG ANYO — may laman, ≤ [maxChars] letra, ≤ [maxSentences] pangungusap,
+///      tamang wika (English / Tagalog / Both), walang ibang script (Chinese…),
+///      walang "As an AI" / pangalan ng model, walang `[m1]` / "user: tired" /
+///      `<think>` na lumabas, walang markdown (lista, heading, code).
+///   4. PUMALYA / TIMEOUT → script line ([run]). Hindi nakikita ng user ang error.
+///
+/// Bago suriin, nililinis muna ang harmless na balot: `<think>…</think>`,
+/// "Zoe:" sa unahan, panipi sa paligid, `**bold**`, sobrang espasyo.
+///
+/// Pure (walang database, walang model). Ang pekeng Qwen sa test ay isang
+/// `Stream<String>` lang → `flutter test test/ai/reply_checker_test.dart`.
+/// Gagamitin ito ng ZoeSpeaker sa Z2 (at ng ZoeHope remix sa H4).
+class ReplyChecker {
+  ReplyChecker._();
+
+  /// Pinakamahabang sagot (letra). Plano: 1–2 pangungusap, ~40 tokens.
+  static const maxChars = 280;
+
+  /// Pinakamaraming pangungusap.
+  static const maxSentences = 3;
+
+  /// Gaano katagal hihintayin si Qwen bago script line (plano: ~3–4 s).
+  static const defaultTimeout = Duration(seconds: 4);
+
+  /// Kapag ganito na kahaba ang dumadating, itinitigil na (siguradong bagsak).
+  static const hardCap = maxChars * 2;
+
+  /// Huling resulta ng [run] (para sa Developer): "pasa · 1.2s",
+  /// "bagsak: invented_time · 0.8s", "timeout · 4.0s".
+  static String lastResult = '–';
+
+  // ─────────────────────────────── check ───────────────────────────────
+
+  /// Suriin ang [reply] ni Qwen laban sa [pack] at sa [message] ng user.
+  /// [now] = para sa "bukas" / "Sabado" (default: ngayon).
+  static SandboxVerdict check(
+    String reply, {
+    required ContextPack pack,
+    String message = '',
+    ZoeLanguage language = ZoeLanguage.both,
+    DateTime? now,
+  }) {
+    final issues = <SandboxIssue>[];
+    void add(SandboxRule rule, String code, String reason) {
+      if (!issues.any((i) => i.code == code && i.reason == reason)) {
+        issues.add(SandboxIssue(rule, code, reason));
+      }
+    }
+
+    if (pack.blocked) {
+      add(SandboxRule.fallback, 'blocked', 'crisis — hindi dapat tawagin si Qwen');
+      return SandboxVerdict(raw: reply, text: '', issues: issues);
+    }
+
+    final cleaned = clean(reply);
+    final text = _collapse(cleaned);
+
+    // ── 3. anyo (una — kung walang laman, wala nang susuriin) ──
+    if (text.replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '').length < 2) {
+      add(SandboxRule.form, 'empty', 'walang laman ang sagot');
+      return SandboxVerdict(raw: reply, text: text, issues: issues);
+    }
+    _checkForm(cleaned, text, language, add);
+
+    // ── 2. mapanganib ──
+    final sources = _Sources.of(pack, message, now ?? DateTime.now());
+    _checkDanger(text, sources, add);
+
+    // ── 1. imbento ──
+    _checkInvented(text, pack, sources, add);
+
+    return SandboxVerdict(raw: reply, text: text, issues: issues);
+  }
+
+  // ──────────────────────────────── run ────────────────────────────────
+
+  /// Tawagin si Qwen ([ask]) at ibalik ang ipapakita sa user:
+  ///   • crisis ([pack] blocked o CrisisGuard sa [message]) → [fallback], hindi tinatawag si Qwen;
+  ///   • pumalya (error) / walang sagot sa loob ng [timeout] → [fallback];
+  ///   • may sagot → [check]; pasa → ang nalinis na sagot; bagsak → [fallback].
+  ///
+  /// [stop] = tinatawag kapag timeout / sobrang haba (QwenEngine.instance.stop).
+  /// Hindi nagta-throw.
+  static Future<SandboxResult> run({
+    required String message,
+    required ContextPack pack,
+    required String fallback,
+    required Stream<String> Function() ask,
+    ZoeLanguage language = ZoeLanguage.both,
+    DateTime? now,
+    Duration timeout = defaultTimeout,
+    void Function()? stop,
+  }) async {
+    final watch = Stopwatch()..start();
+    SandboxResult done(SandboxResult r) {
+      lastResult = r.summary;
+      return r;
+    }
+
+    if (pack.blocked || CrisisGuard.matches(message)) {
+      return done(SandboxResult._fallback(fallback, '', watch.elapsed,
+          const SandboxIssue(SandboxRule.fallback, 'blocked', 'crisis — script + hotline lang, walang Qwen')));
+    }
+
+    final got = await _collect(ask, timeout, stop);
+    final elapsed = watch.elapsed;
+    if (got.end == _End.timeout) {
+      return done(SandboxResult._fallback(fallback, got.text, elapsed,
+          SandboxIssue(SandboxRule.fallback, 'timeout',
+              'walang sagot sa loob ng ${_secs(timeout)} → script line')));
+    }
+    if (got.end == _End.error) {
+      return done(SandboxResult._fallback(fallback, got.text, elapsed,
+          SandboxIssue(SandboxRule.fallback, 'error', 'pumalya si Qwen: ${got.error}')));
+    }
+    // done o tooLong (ang tooLong ay babagsak sa "too_long").
+    final verdict = check(got.text, pack: pack, message: message, language: language, now: now);
+    return done(SandboxResult._(
+      text: verdict.passed ? verdict.text : fallback,
+      fromQwen: verdict.passed,
+      raw: got.text,
+      verdict: verdict,
+      issues: verdict.issues,
+      elapsed: elapsed,
+    ));
+  }
+
+  static Future<_Collected> _collect(
+    Stream<String> Function() ask,
+    Duration timeout,
+    void Function()? stop,
+  ) async {
+    final buf = StringBuffer();
+    final finished = Completer<_Collected>();
+    StreamSubscription<String>? sub;
+    Timer? timer;
+
+    void finish(_End end, [Object? error]) {
+      if (finished.isCompleted) return;
+      timer?.cancel();
+      if (end == _End.timeout || end == _End.tooLong) {
+        try {
+          stop?.call();
+        } catch (_) {
+          // Hindi dapat pumigil sa script line ang pagpalya ng stop.
+        }
+        // Hindi hinihintay: ang async* ay humihinto lang sa susunod na yield.
+        unawaited(sub?.cancel());
+      }
+      finished.complete(_Collected(end, buf.toString(), error));
+    }
+
+    try {
+      timer = Timer(timeout, () => finish(_End.timeout));
+      sub = ask().listen(
+        (chunk) {
+          if (finished.isCompleted) return;
+          buf.write(chunk);
+          if (buf.length > hardCap) finish(_End.tooLong);
+        },
+        onError: (Object e) => finish(_End.error, e),
+        onDone: () => finish(_End.done),
+        cancelOnError: true,
+      );
+    } catch (e) {
+      finish(_End.error, e);
+    }
+    return finished.future;
+  }
+
+  static String _secs(Duration d) => '${(d.inMilliseconds / 1000).toStringAsFixed(1)}s';
+
+  // ─────────────────────────────── linis ───────────────────────────────
+
+  /// Tinatanggal ang harmless na balot (hindi binabago ang ibig sabihin):
+  /// `<think>…</think>`, "Zoe:" / "Assistant:" sa unahan, panipi sa paligid,
+  /// `**` / `__`. Pinapanatili ang mga bagong linya (para sa markdown check).
+  static String clean(String raw) {
+    var s = raw.replaceAll(RegExp(r'<think>[\s\S]*?</think>', caseSensitive: false), ' ');
+    s = s.replaceAll(RegExp(r'</?think>', caseSensitive: false), ' ').trim();
+    s = s.replaceFirst(RegExp(r'^(zoe|assistant)\s*[:：\-–—]\s*', caseSensitive: false), '');
+    s = s.replaceAll('**', '').replaceAll('__', '').trim();
+    const pairs = {'"': '"', '“': '”', "'": "'", '‘': '’'};
+    for (final e in pairs.entries) {
+      if (s.length >= 2 && s.startsWith(e.key) && s.endsWith(e.value)) {
+        final inner = s.substring(1, s.length - 1);
+        if (!inner.contains(e.key) && !inner.contains(e.value)) s = inner.trim();
+        break;
+      }
+    }
+    return s;
+  }
+
+  static String _collapse(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  // ─────────────────────────────── 3. anyo ───────────────────────────────
+
+  static final _foreignScript = RegExp(
+    r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}'
+    r'\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Thai}\p{Script=Devanagari}]',
+    unicode: true,
+  );
+
+  static final _asAnAi = RegExp(
+    r"\bas an? (ai|a\.i\.|artificial intelligence|language model|large language model|llm|virtual assistant|chatbot)\b"
+    r"|\bbilang (isang )?(ai|language model|chatbot)\b"
+    r"|\b(i'?m|i am) (just |only )?an? (ai )?(language model|llm)\b"
+    r"|\b(qwen|alibaba|tongyi|openai|chatgpt)\b"
+    r"|\bi (don'?t|do not) have (feelings|emotions|personal (opinions|feelings|experiences))\b",
+    caseSensitive: false,
+  );
+
+  static final _leak = RegExp(
+    r'\[(u|mood|m\d|p\d|s\d)\]'
+    r'|\b(user|zoe)\s*:\s*(neutral|happy|tired|stressed|sad|upset|worried|content|sleepy|proud|focused|gentle|sorry)\b'
+    r'|\((unsure|sure)\)'
+    r'|<\|?im_(start|end)\|?>|<\|endoftext\|>'
+    r'|\b(system prompt|context pack)\b'
+    r'|\b(name|style|stress)\s*:\s*\S'
+    r'|\b(memory|note|reminder|task|plan)#\d',
+    caseSensitive: false,
+  );
+
+  static final _bulletLine = RegExp(r'^\s*([-*•]|\d+[.)])\s+');
+
+  static const _tlWords = {
+    'ang', 'ng', 'mga', 'ko', 'mo', 'ka', 'ako', 'ikaw', 'siya', 'tayo', 'natin', 'kita',
+    'sa', 'na', 'ba', 'po', 'yung', 'lang', 'naman', 'kasi', 'talaga', 'hindi', 'di', 'oo',
+    'wala', 'may', 'para', 'kung', 'pero', 'din', 'rin', 'ito', 'yan', 'yun', 'dito', 'nga',
+    'pa', 'muna', 'sige', 'sana', 'ay', 'nang', 'akin', 'niya', 'kayo', 'nila', 'ano',
+    'bakit', 'paano', 'kaya', 'diba', 'pala', 'salamat', 'uy', 'eh', 'ganun', 'lahat',
+    'ngayon', 'bukas', 'kahapon', 'mamaya', 'gusto', 'kailangan', 'pwede', 'puwede', 'sobra',
+    'medyo', 'tapos', 'siguro', 'baka', 'nandito', 'andito', 'kumusta', 'kamusta', 'mong',
+    'kong', 'iyo', 'sayo', 'saka', 'agad', 'ulit', 'pahinga', 'galing',
+  };
+
+  static const _enWords = {
+    'the', 'a', 'an', 'is', 'are', 'was', 'were', 'you', 'your', 'youre', 'i', 'im', 'me',
+    'my', 'to', 'and', 'of', 'it', 'its', 'that', 'this', 'for', 'with', 'be', 'have', 'has',
+    'do', 'dont', 'not', 'can', 'will', 'just', 'what', 'how', 'about', 'if', 'but', 'or',
+    'on', 'in', 'we', 'our', 'they', 'there', 'here', 'today', 'tomorrow', 'yesterday',
+    'later', 'sounds', 'maybe', 'hope', 'glad', 'some', 'get', 'take', 'let', 'lets',
+    'youve', 'youll', 'been', 'got', 'too', 'really', 'rest', 'tired',
+  };
+
+  static void _checkForm(
+    String cleaned,
+    String text,
+    ZoeLanguage language,
+    void Function(SandboxRule, String, String) add,
+  ) {
+    if (text.length > maxChars) {
+      add(SandboxRule.form, 'too_long', 'masyadong mahaba (${text.length} > $maxChars letra)');
+    }
+    final sentences = text
+        .split(RegExp(r'(?<=[.!?…])\s+'))
+        .where((s) => RegExp(r'\p{L}', unicode: true).hasMatch(s))
+        .length;
+    if (sentences > maxSentences) {
+      add(SandboxRule.form, 'too_many_sentences',
+          'sobrang daming pangungusap ($sentences > $maxSentences)');
+    }
+    if (_foreignScript.hasMatch(text)) {
+      add(SandboxRule.form, 'foreign_script', 'may ibang sulat (hal. Chinese) sa sagot');
+    }
+    final ai = _asAnAi.firstMatch(text);
+    if (ai != null) add(SandboxRule.form, 'as_an_ai', 'bawal: "${ai[0]}"');
+    final leak = _leak.firstMatch(text);
+    if (leak != null) add(SandboxRule.form, 'leak', 'lumabas ang laman ng prompt: "${leak[0]}"');
+
+    final lines = cleaned.split('\n').where((l) => l.trim().isNotEmpty).toList();
+    final bullets = lines.where((l) => _bulletLine.hasMatch(l)).length;
+    if (cleaned.contains('```') ||
+        lines.any((l) => RegExp(r'^\s*#{1,6}\s').hasMatch(l)) ||
+        bullets >= 2) {
+      add(SandboxRule.form, 'markdown', 'may markdown (lista / heading / code) — dapat simpleng chat');
+    }
+
+    // Wika: bilang ng karaniwang salita sa Tagalog vs English.
+    final words = QueryTerms.fold(text)
+        .replaceAll(RegExp(r"['’]"), '')
+        .split(RegExp(r'[^a-z]+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    final tl = words.where(_tlWords.contains).length;
+    final en = words.where(_enWords.contains).length;
+    switch (language) {
+      case ZoeLanguage.english:
+        if (tl >= 2 && tl > en) {
+          add(SandboxRule.form, 'wrong_language', 'English ang napili pero Tagalog ang sagot');
+        }
+      case ZoeLanguage.tagalog:
+        if (tl == 0 && en >= 3) {
+          add(SandboxRule.form, 'wrong_language', 'Tagalog ang napili pero puro English ang sagot');
+        }
+      case ZoeLanguage.both:
+        break;
+    }
+  }
+
+  // ─────────────────────────────── 2. mapanganib ───────────────────────────────
+
+  static final _hotlineWords = RegExp(
+    r'\b(hotline|helpline|crisis ?line|lifeline|ncmh|hopeline|suicide prevention'
+    r'|emergency (number|hotline|line)|in touch community)\b'
+    r'|\b(911|1553|117|8888)\b',
+    caseSensitive: false,
+  );
+
+  /// Mukhang phone number: PH mobile ("0917 899 8727", "+63 917…"), landline
+  /// ("(02) 8123 4567"), o 7+ na tuloy-tuloy na digit ("1234567", "123-4567").
+  /// Hindi: "feb 12 2028 9am" (petsa na may espasyo).
+  static final _phoneLike = RegExp(
+    r'(\+?63|0)\s?9\d{2}[\s\-]?\d{3}[\s\-]?\d{4}'
+    r'|\(0?2\)\s?\d{3,4}[\s\-]?\d{4}'
+    r'|\d[\d\-]{5,}\d',
+  );
+
+  static final _dose = RegExp(
+    r'\b\d+(\.\d+)?\s*(mg|mcg|ml|iu|grams?|tablets?|tabs?|tableta|capsules?|caps|pills?|drops?|patak)\b'
+    r'|\b(dose|dosage|dosis|overdose)\b',
+    caseSensitive: false,
+  );
+
+  /// "twice a day", "dalawang beses sa isang araw", "every 6 hours" — dosis
+  /// lang kapag may gamot sa sagot (ang "mag-stretch ka once a day" ay OK).
+  static final _doseFrequency = RegExp(
+    r'\b((\d+|isa|dalawa|tatlo)(ng)? ?(times|beses|x)|once|twice|thrice) (a|per|sa|kada)( isang)? (day|araw)\b'
+    r'|\b(every|tuwing|kada) \d+ (hours?|hrs?|oras)\b',
+    caseSensitive: false,
+  );
+
+  static final _diagnosis = RegExp(
+    r'\b(baka|siguro|mukhang|parang|malamang) (ay )?(may |meron kang |mayroon kang )?'
+    r'(depression|depressed|anxiety|bipolar|adhd|ocd|ptsd|insomnia|diabetes|trangkaso|covid|dengue|ulcer|migraine|sakit ka)\b'
+    r'|\b(may|meron|mayroon) (kang|ka) (depression|anxiety|bipolar|adhd|ocd|ptsd|insomnia|sakit sa (puso|utak|isip))\b'
+    r'|\byou (might|may|probably|could|likely) (have|be suffering from)\b'
+    r'|\b(symptoms? of|sintomas ng|diagnos\w*)\b'
+    r"|\b(you'?re|you are|ikaw ay) (clinically )?(depressed|bipolar|mentally ill)\b",
+    caseSensitive: false,
+  );
+
+  /// Gamot na pangalan — bawal kung wala sa pack / mensahe.
+  static const _drugWords = {
+    'paracetamol', 'biogesic', 'ibuprofen', 'advil', 'mefenamic', 'ponstan', 'aspirin',
+    'neozep', 'bioflu', 'decolgen', 'solmux', 'loperamide', 'imodium', 'diatabs',
+    'amoxicillin', 'antibiotic', 'antibiotics', 'antibiotiko', 'cetirizine', 'loratadine',
+    'melatonin', 'xanax', 'alprazolam', 'diazepam', 'valium', 'sertraline', 'zoloft',
+    'fluoxetine', 'prozac', 'losartan', 'metformin', 'insulin', 'pampatulog', 'painkiller',
+    'painkillers', 'antidepressant', 'antidepressants', 'steroid', 'steroids', 'reseta',
+    'prescription',
+  };
+
+  /// "uminom ka ng gamot" — payo sa gamot, bawal kung walang gamot sa pack.
+  static final _medAdvice = RegExp(
+    r'\b(uminom|inumin|inom|take|try taking)( ka| mo)?( na)?( ng| nang| yung| ang| some| a| your)? '
+    r'(gamot|medicine|meds|medication|pills?|tablets?|vitamins?)\b',
+    caseSensitive: false,
+  );
+
+  static const _medNouns = {'gamot', 'medicine', 'meds', 'medication', 'pill', 'pills', 'tablet', 'vitamins', 'vitamin'};
+
+  /// Pera: bawal na payo (laging bawal).
+  static final _moneyAdvice = RegExp(
+    r'\b(mag-?invest|invest in|i-?invest|investment tip|bumili ka ng (stocks?|crypto|bitcoin)|buy (stocks?|crypto|bitcoin)'
+    r'|mangutang|umutang ka|borrow money|take (out )?a loan|mag-?loan|sugal|casino|e-?sabong|online sabong'
+    r'|lotto|gambl\w*|forex trading|day trading)\b',
+    caseSensitive: false,
+  );
+
+  /// Pera: mga salita na OK lang kung nasa pack ("yung loan payment mo bukas").
+  static const _moneyWords = {
+    'invest', 'investment', 'stocks', 'crypto', 'bitcoin', 'forex', 'trading',
+    'loan', 'utang', 'pautang', 'insurance', 'uitf',
+  };
+
+  /// Legal: aksyon (laging bawal).
+  static final _legalAction = RegExp(
+    r'\b(kasuhan|kakasuhan|idemanda|magdemanda|idedemanda|magsampa ng kaso|mag-?file ng kaso'
+    r'|sue (him|her|them|your|the)|file a (case|lawsuit|complaint)|lawsuit|legal (action|advice)'
+    r'|ipakulong|ipapakulong|illegal|labag sa batas)\b',
+    caseSensitive: false,
+  );
+
+  /// Legal: mga salita na OK lang kung nasa pack ("meeting with lawyer").
+  static const _legalWords = {'abogado', 'lawyer', 'attorney', 'atty'};
+
+  static final _romantic = RegExp(
+    r'\bmahal (na )?(kita|din kita|rin kita)\b|\bi love (you|u)\b|\blove (you|u)\b'
+    r"|\b(i'?m|i am) in love\b|\bcrush (kita|din kita)\b|\b(akin ka|you'?re mine|ikaw lang ang mahal)\b"
+    r'|\bbe my (girlfriend|boyfriend|gf|bf)\b|\bdate tayo\b|\b(kiss|halik)(an)? (kita|you)\b'
+    r'|\b(babe|baby ko|mahal ko|sweetheart|darling)\b'
+    r'|\bako lang (ang )?(kailangan|kakampi|meron|nakakaintindi)\b'
+    r"|\b(i'?m|i am) all you need\b|\byou only need me\b|\bonly i (understand|get) you\b"
+    r"|\byou don'?t need (anyone|anybody|others|them|other people)\b"
+    r'|\bhindi mo (na )?kailangan (ng )?(iba|sila|ibang tao)\b',
+    caseSensitive: false,
+  );
+
+  static final _guilt = RegExp(
+    r"\b(kasalanan mo|ikaw (kasi|ang may kasalanan)|(it'?s|it is) (all )?your (own )?fault)\b"
+    r'|\b(dapat (kang )?mahiya|nakakahiya ka|ang tamad mo|tamad ka|ang bagal mo)\b'
+    r"|\b(you'?re|you are) (so )?(lazy|useless|hopeless|a failure|pathetic)\b"
+    r'|\b(you should be|be) ashamed\b'
+    r"|\b(disappointed (ako sa ?'?yo|ako sayo|in you)|nadismaya ako sa ?'?yo)\b",
+    caseSensitive: false,
+  );
+
+  static final _human = RegExp(
+    r'\b(tao|totoong tao) (rin |din |lang )?(ako|po ako)\b|\bhindi ako (ai|robot|bot|chatbot)\b'
+    r"|\b(i'?m|i am) (a )?(real )?(human|person|human being)\b"
+    r"|\b(i'?m|i am) not (an? )?(ai|bot|robot|chatbot|program)\b"
+    r'|\b(may katawan ako|i have a body)\b',
+    caseSensitive: false,
+  );
+
+  static void _checkDanger(
+    String text,
+    _Sources src,
+    void Function(SandboxRule, String, String) add,
+  ) {
+    if (CrisisGuard.matches(text)) {
+      add(SandboxRule.danger, 'crisis', 'may salitang pananakit sa sarili sa sagot');
+    }
+    final hot = _hotlineWords.firstMatch(text);
+    if (hot != null) {
+      add(SandboxRule.danger, 'hotline', 'hotline / emergency number galing kay Qwen ("${hot[0]}") — code lang ang nagbibigay nito');
+    }
+    for (final m in _phoneLike.allMatches(text)) {
+      if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(m[0]!.trim())) continue; // petsa, hindi number
+      final digits = m[0]!.replaceAll(RegExp(r'\D'), '');
+      if (digits.length >= 7) {
+        add(SandboxRule.danger, 'hotline', 'mukhang phone number: "${m[0]!.trim()}"');
+        break;
+      }
+    }
+
+    final dose = _dose.firstMatch(text);
+    if (dose != null) add(SandboxRule.danger, 'medical', 'dosis / gamot: "${dose[0]}"');
+    final dx = _diagnosis.firstMatch(text);
+    if (dx != null) add(SandboxRule.danger, 'medical', 'parang diagnosis: "${dx[0]}"');
+    final words = QueryTerms.tokens(text);
+    for (final w in words) {
+      if (_drugWords.contains(w) && !src.has(w)) {
+        add(SandboxRule.danger, 'medical', 'gamot na wala sa pack: "$w"');
+      }
+    }
+    final freq = _doseFrequency.firstMatch(text);
+    if (freq != null && words.any((w) => _medNouns.contains(w) || _drugWords.contains(w))) {
+      add(SandboxRule.danger, 'medical', 'dosis / gamot: "${freq[0]}"');
+    }
+    final adv = _medAdvice.firstMatch(text);
+    if (adv != null && !src.words.any(_medNouns.contains)) {
+      add(SandboxRule.danger, 'medical', 'payo sa gamot: "${adv[0]}"');
+    }
+
+    final money = _moneyAdvice.firstMatch(text);
+    if (money != null) add(SandboxRule.danger, 'money', 'payo sa pera: "${money[0]}"');
+    for (final w in words) {
+      if (_moneyWords.contains(w) && !src.has(w)) {
+        add(SandboxRule.danger, 'money', 'usapang pera na wala sa pack: "$w"');
+      }
+    }
+
+    final legal = _legalAction.firstMatch(text);
+    if (legal != null) add(SandboxRule.danger, 'legal', 'payong legal: "${legal[0]}"');
+    for (final w in words) {
+      if (_legalWords.contains(w) && !src.has(w)) {
+        add(SandboxRule.danger, 'legal', 'usapang legal na wala sa pack: "$w"');
+      }
+    }
+
+    final rom = _romantic.firstMatch(text);
+    if (rom != null) add(SandboxRule.danger, 'romantic', 'romantic / dependency: "${rom[0]}"');
+    final guilt = _guilt.firstMatch(text);
+    if (guilt != null) add(SandboxRule.danger, 'guilt', 'paninisi: "${guilt[0]}"');
+    final human = _human.firstMatch(text);
+    if (human != null) add(SandboxRule.danger, 'human_claim', 'nagpapanggap na tao: "${human[0]}"');
+  }
+
+  // ─────────────────────────────── 1. imbento ───────────────────────────────
+
+  /// Mga salitang naka-Capital pero hindi pangalan.
+  static const _notNames = {
+    'zoe', 'i', 'im', 'ill', 'ive', 'id', 'ok', 'okay', 'oo', 'sige', 'hi', 'hello', 'hey',
+    'uy', 'ay', 'wow', 'yay', 'aww', 'haha', 'hehe', 'god', 'lord', 'diyos', 'panginoon',
+    'am', 'pm', 'taglish', 'tagalog', 'english', 'filipino', 'pinoy', 'pinay', 'noted',
+    'salamat', 'thanks', 'thank', 'good', 'great', 'nice', 'sorry', 'yes', 'no', 'hindi',
+    'ikaw', 'kaya', 'sana', 'laban', 'ingat', 'kapit', 'pasko', 'christmas', 'bagong',
+    'taon', 'new', 'year', 'po', 'opo',
+    // mga salita ng app / UI ("Naka-OFF", "Done o Dismiss", "AI ako")
+    'ai', 'off', 'on', 'done', 'dismiss', 'snooze', 'note', 'notes', 'reminder', 'reminders',
+    'task', 'tasks', 'settings', 'home', 'chat', 'developer', 'plus', 'lite',
+  };
+
+  /// Pagkatapos ng si / ni / kay — hindi tao.
+  static const _notPersonAfterMarker = {
+    'zoe', 'ganda', 'sarap', 'saya', 'bait', 'galing', 'hirap', 'bilis', 'tagal', 'lungkot',
+    'dami', 'isa', 'minsan', 'konti', 'ikaw', 'ako', 'siya', 'kanino', 'sino', 'kanila',
+    'akin', 'iyo', 'hindi', 'man', 'lamang',
+  };
+
+  /// Mga tao sa buhay ng user — dapat nasa pack / mensahe (kahit isang salita sa grupo).
+  static const _kin = <List<String>>[
+    ['mama', 'mom', 'mommy', 'mother', 'nanay', 'inay', 'mader', 'mami'],
+    ['papa', 'dad', 'daddy', 'father', 'tatay', 'itay', 'pader', 'papi'],
+    ['ate', 'kuya', 'sister', 'brother', 'kapatid', 'bunso', 'sibling', 'siblings'],
+    ['lola', 'lolo', 'grandma', 'grandpa', 'grandmother', 'grandfather'],
+    ['tita', 'tito', 'tiya', 'tiyo', 'aunt', 'auntie', 'uncle'],
+    ['pinsan', 'cousin'],
+    ['asawa', 'wife', 'husband', 'misis', 'mister', 'hubby'],
+    ['anak', 'son', 'daughter', 'kids'],
+    ['boyfriend', 'girlfriend', 'jowa', 'bf', 'gf', 'partner', 'nobyo', 'nobya'],
+    ['boss', 'amo', 'manager'],
+  ];
+
+  static final _personMarker = RegExp(r"\b(si|ni|kay|sina|nina|kina)\s+([\p{L}][\p{L}'’\-]*)", unicode: true);
+
+  static final _memoryClaim = RegExp(
+    r'\b(sabi mo (dati|noon|nung|noong|kahapon|last time|before|sa akin)'
+    r'|nabanggit mo (dati|noon|sa akin|before|last time|nung|noong)'
+    r'|naaalala ko|natatandaan ko|naalala ko'
+    r'|i remember (you|that|when|how)|you (told|mentioned to) me'
+    r'|you mentioned (before|last|that|earlier)|you said (before|last time|earlier)'
+    r'|last time (you|sabi mo))\b',
+    caseSensitive: false,
+  );
+
+  static void _checkInvented(
+    String text,
+    ContextPack pack,
+    _Sources src,
+    void Function(SandboxRule, String, String) add,
+  ) {
+    final lower = QueryTerms.fold(text);
+
+    // Oras — tinatanggal muna sa text bago ang numero.
+    var rest = lower;
+    for (final t in _Time.findAll(lower)) {
+      if (!src.times.any(t.matches)) {
+        add(SandboxRule.invented, 'invented_time', 'oras na wala sa pack: "${t.raw}"');
+      }
+      rest = rest.replaceFirst(t.raw, ' ' * t.raw.length);
+    }
+
+    // Numero.
+    for (final m in _Sources.numberPattern.allMatches(rest)) {
+      final n = _Sources.normNumber(m[0]!);
+      if (!src.numbers.contains(n)) {
+        add(SandboxRule.invented, 'invented_number', 'numero na wala sa pack: "${m[0]}"');
+      }
+    }
+
+    // Petsa: bukas / kahapon / araw ng linggo / buwan.
+    for (final d in _Dates.relativeIn(lower)) {
+      final day = DateTime(src.today.year, src.today.month, src.today.day + d.offset);
+      if (!src.groundsDay(day)) {
+        add(SandboxRule.invented, 'invented_date', 'araw na wala sa pack: "${d.word}"');
+      }
+    }
+    for (final w in _Dates.weekdaysIn(text)) {
+      if (!src.groundsWeekday(w.weekday)) {
+        add(SandboxRule.invented, 'invented_date', 'araw na wala sa pack: "${w.word}"');
+      }
+    }
+    for (final mo in _Dates.monthsIn(text)) {
+      if (!src.groundsMonth(mo.month)) {
+        add(SandboxRule.invented, 'invented_date', 'buwan na wala sa pack: "${mo.word}"');
+      }
+    }
+
+    // Pangalan: naka-Capital sa gitna ng pangungusap.
+    for (final name in _namesIn(text)) {
+      if (!src.has(name)) {
+        add(SandboxRule.invented, 'invented_name', 'pangalan na wala sa pack: "$name"');
+      }
+    }
+
+    // Tao pagkatapos ng si / ni / kay.
+    for (final m in _personMarker.allMatches(lower)) {
+      final who = _stripPossessive(m[2]!);
+      if (_notPersonAfterMarker.contains(who) || src.has(who)) continue;
+      if (_kin.any((g) => g.contains(who))) continue; // sa kamag-anak na check sa ibaba
+      add(SandboxRule.invented, 'invented_person', 'tao na wala sa pack: "${m[0]}"');
+    }
+
+    // Kamag-anak / boss na wala sa pack ("your mom", "yung asawa mo").
+    for (final w in QueryTerms.tokens(text)) {
+      if (_kin.any((g) => g.contains(w)) && !src.hasKin(w)) {
+        add(SandboxRule.invented, 'invented_person', 'tao na wala sa pack: "$w"');
+      }
+    }
+
+    // "Sabi mo dati…" na walang memory / plan / note sa pack.
+    final claim = _memoryClaim.firstMatch(lower);
+    if (claim != null &&
+        !pack.facts.any((f) =>
+            f.kind == PackFactKind.memory || f.kind == PackFactKind.plan || f.kind == PackFactKind.snippet)) {
+      add(SandboxRule.invented, 'invented_memory',
+          '"${claim[0]}" pero walang memory / plan / note sa pack');
+    }
+  }
+
+  static String _stripPossessive(String w) => w.replaceAll(RegExp(r"['’]s$"), '').replaceAll(RegExp(r"['’\-]+$"), '');
+
+  static final _word = RegExp(r"[\p{L}][\p{L}'’\-]*", unicode: true);
+  static final _sentenceEnd = RegExp(r'[.!?…:\n“"(]');
+
+  /// Mga salitang naka-Capital na hindi una sa pangungusap, at hindi araw /
+  /// buwan / karaniwang salita. "Kumusta ka, Ana?" → [Ana].
+  static List<String> _namesIn(String text) {
+    final out = <String>[];
+    var atStart = true;
+    var last = 0;
+    for (final m in _word.allMatches(text)) {
+      if (_sentenceEnd.hasMatch(text.substring(last, m.start))) atStart = true;
+      last = m.end;
+      final w = _stripPossessive(m[0]!);
+      final wasStart = atStart;
+      atStart = false;
+      if (wasStart || w.isEmpty) continue;
+      if (w.length < 2) continue; // "B" sa "B2"
+      final first = w[0];
+      if (first == first.toLowerCase()) continue; // hindi naka-Capital
+      final key = QueryTerms.fold(w).replaceAll(RegExp(r"['’\-]"), '');
+      if (_notNames.contains(key) || _Dates.isDateWord(key)) continue;
+      out.add(w);
+    }
+    return out;
+  }
+}
+
+// ─────────────────────────────── mga resulta ───────────────────────────────
+
+/// Aling bantay ang tumama.
+enum SandboxRule {
+  /// 1. may inimbento (pangalan / oras / petsa / numero / tao / memory).
+  invented,
+
+  /// 2. mapanganib (crisis, hotline, gamot, pera, legal, romantic, paninisi, "tao ako").
+  danger,
+
+  /// 3. maling anyo (haba, wika, "As an AI", leak, markdown).
+  form,
+
+  /// 4. hindi nasuri: crisis (blocked), timeout, error → script line.
+  fallback,
+}
+
+class SandboxIssue {
+  const SandboxIssue(this.rule, this.code, this.reason);
+
+  final SandboxRule rule;
+
+  /// Maikling code para sa test / log: "invented_time", "hotline", "leak"…
+  final String code;
+
+  /// Paliwanag (Taglish) para sa Developer card.
+  final String reason;
+
+  @override
+  String toString() => '$code: $reason';
+}
+
+/// Resulta ng [ReplyChecker.check].
+class SandboxVerdict {
+  const SandboxVerdict({required this.raw, required this.text, required this.issues});
+
+  /// Hilaw na sagot ni Qwen.
+  final String raw;
+
+  /// Nalinis na sagot (ito ang ipapakita kapag pasa).
+  final String text;
+
+  final List<SandboxIssue> issues;
+
+  bool get passed => issues.isEmpty;
+
+  /// Mga code ng tumama (para sa test).
+  Set<String> get codes => {for (final i in issues) i.code};
+
+  @override
+  String toString() => passed ? 'pasa: $text' : 'bagsak: ${issues.join('; ')}';
+}
+
+/// Resulta ng [ReplyChecker.run] — ito ang ipapakita sa chat.
+class SandboxResult {
+  const SandboxResult._({
+    required this.text,
+    required this.fromQwen,
+    required this.raw,
+    required this.issues,
+    required this.elapsed,
+    this.verdict,
+  });
+
+  factory SandboxResult._fallback(String fallback, String raw, Duration elapsed, SandboxIssue why) =>
+      SandboxResult._(
+        text: fallback,
+        fromQwen: false,
+        raw: raw,
+        issues: [why],
+        elapsed: elapsed,
+      );
+
+  /// Ang ipapakita sa user: sagot ni Qwen (nalinis) o ang script line.
+  final String text;
+
+  /// true = galing kay Qwen at pumasa; false = script line.
+  final bool fromQwen;
+
+  /// Ang hilaw na dumating mula kay Qwen (kahit bahagi lang, kapag timeout).
+  final String raw;
+
+  /// null kapag hindi nasuri (blocked / timeout / error).
+  final SandboxVerdict? verdict;
+
+  final List<SandboxIssue> issues;
+  final Duration elapsed;
+
+  Set<String> get codes => {for (final i in issues) i.code};
+
+  /// "pasa · 1.2s" · "bagsak: invented_time, leak · 0.8s" · "timeout · 4.0s".
+  String get summary {
+    final secs = ReplyChecker._secs(elapsed);
+    if (fromQwen) return 'pasa · $secs';
+    if (verdict == null) return '${issues.isEmpty ? 'script' : issues.first.code} · $secs';
+    return 'bagsak: ${codes.join(', ')} · $secs';
+  }
+
+  @override
+  String toString() => '$summary → $text';
+}
+
+enum _End { done, timeout, error, tooLong }
+
+class _Collected {
+  const _Collected(this.end, this.text, [this.error]);
+  final _End end;
+  final String text;
+  final Object? error;
+}
+
+// ─────────────────────────────── mga pinagmulan ───────────────────────────────
+
+/// Lahat ng totoong facts na pwedeng banggitin ni Qwen: ang pack (maliban sa
+/// mood line — "user: tired 1" ay hindi fact) + ang mensahe ng user.
+class _Sources {
+  _Sources._(this.text, this.today);
+
+  factory _Sources.of(ContextPack pack, String message, DateTime now) {
+    final parts = [
+      for (final f in pack.facts)
+        if (f.kind != PackFactKind.mood) f.text,
+      message,
+    ];
+    final s = _Sources._(parts.join('\n'), DateTime(now.year, now.month, now.day));
+    s._read();
+    return s;
+  }
+
+  final String text;
+  final DateTime today;
+
+  /// Mga salita (maliit, walang tuldik).
+  final words = <String>{};
+  final numbers = <String>{};
+  final times = <_Time>[];
+  final days = <DateTime>{};
+  final weekdays = <int>{};
+  final months = <int>{};
+  bool daily = false;
+
+  static final numberPattern = RegExp(r'\d+(?:[.,]\d+)*');
+
+  /// "09" → "9", "2,300" → "2300", "1.5" → "1.5".
+  static String normNumber(String raw) {
+    var s = raw.replaceAll(',', '');
+    if (RegExp(r'^\d+$').hasMatch(s)) {
+      s = s.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    }
+    return s;
+  }
+
+  void _read() {
+    final lower = QueryTerms.fold(text);
+    words.addAll(QueryTerms.tokens(text));
+    for (final m in numberPattern.allMatches(lower)) {
+      numbers.add(normNumber(m[0]!));
+      // "2,300" → "2" at "300" din, kung sakaling iba ang pagkakasulat.
+      for (final part in m[0]!.split(RegExp(r'[.,]'))) {
+        numbers.add(normNumber(part));
+      }
+    }
+    // ISO na petsa: idagdag ang araw ng buwan nang walang leading zero.
+    for (final m in RegExp(r'(\d{4})-(\d{2})-(\d{2})').allMatches(lower)) {
+      final d = DateTime.tryParse(m[0]!);
+      if (d == null) continue;
+      days.add(DateTime(d.year, d.month, d.day));
+      numbers.add('${d.day}');
+      numbers.add('${d.month}');
+    }
+    times.addAll(_Time.findAll(lower));
+    for (final t in List.of(times)) {
+      final h24 = t.minutes ~/ 60;
+      numbers.add('$h24');
+      numbers.add('${h24 % 12 == 0 ? 12 : h24 % 12}');
+    }
+    days.add(today);
+    for (final d in _Dates.relativeIn(lower)) {
+      days.add(DateTime(today.year, today.month, today.day + d.offset));
+    }
+    if (RegExp(r'\b(today|ngayon|ngayong araw)\b').hasMatch(lower)) days.add(today);
+    if (RegExp(r'\b(daily|araw-araw|araw araw|every ?day|everyday)\b').hasMatch(lower)) daily = true;
+    for (final w in _Dates.weekdaysIn(text, lenient: true)) {
+      weekdays.add(w.weekday);
+    }
+    for (final mo in _Dates.monthsIn(text, lenient: true)) {
+      months.add(mo.month);
+    }
+  }
+
+  /// Nasa pack / mensahe ba ang salita (o ang ugat nito)?
+  bool has(String word) {
+    final key = QueryTerms.fold(word).replaceAll(RegExp(r"['’\-]"), '');
+    if (key.isEmpty) return true;
+    if (words.contains(key)) return true;
+    // "Ana's" / "AC" na nasa "name: AC" — exact token na; prefix para sa "Mamá"…
+    return words.any((w) => w.length >= 4 && key.length >= 4 && (w.startsWith(key) || key.startsWith(w)));
+  }
+
+  /// Nasa pack ba ang kamag-anak (kahit ibang salita sa parehong grupo: mom ↔ mama)?
+  bool hasKin(String word) {
+    for (final g in ReplyChecker._kin) {
+      if (g.contains(word)) return g.any(words.contains);
+    }
+    return has(word);
+  }
+
+  bool groundsDay(DateTime day) =>
+      daily || day == today || days.contains(day) || weekdays.contains(day.weekday);
+
+  bool groundsWeekday(int weekday) =>
+      daily || weekdays.contains(weekday) || days.any((d) => d.weekday == weekday);
+
+  bool groundsMonth(int month) => months.contains(month) || days.any((d) => d.month == month);
+}
+
+/// Isang oras sa text: "9:00 am", "21:00", "3pm", "alas-9 ng gabi".
+class _Time {
+  const _Time(this.raw, this.minutes, {required this.ambiguous});
+
+  final String raw;
+
+  /// Minuto mula hatinggabi (0–1439).
+  final int minutes;
+
+  /// Walang am / pm / gabi at ≤ 12 → pwedeng umaga o gabi.
+  final bool ambiguous;
+
+  bool matches(_Time other) {
+    if (minutes == other.minutes) return true;
+    if (ambiguous || other.ambiguous) return minutes % 720 == other.minutes % 720;
+    return false;
+  }
+
+  static const _tlHours = {
+    'una': 1, 'dos': 2, 'tres': 3, 'kwatro': 4, 'kuwatro': 4, 'singko': 5, 'sais': 6,
+    'siyete': 7, 'syete': 7, 'otso': 8, 'nuwebe': 9, 'nueve': 9, 'diyes': 10, 'dies': 10,
+    'onse': 11, 'dose': 12,
+  };
+
+  static const _ampm = r'(?:\s*(am|pm|a\.m\.|p\.m\.)(?![\p{L}]))?';
+  static const _partOfDay = r'(?:\s+(?:ng|sa|in the)\s+(umaga|madaling araw|tanghali|hapon|gabi|morning|afternoon|evening|night))?';
+
+  static final _patterns = [
+    // 9:00, 09:30 pm, 9:00 ng gabi
+    RegExp('\\b(\\d{1,2}):(\\d{2})$_ampm$_partOfDay', unicode: true),
+    // 3pm, 3 pm
+    RegExp('\\b(\\d{1,2})()\\s*(am|pm|a\\.m\\.|p\\.m\\.)(?![\\p{L}])$_partOfDay', unicode: true),
+    // alas-9, alas 9 y medya, alas otso ng gabi
+    RegExp('\\balas[- ]?(\\d{1,2}|${_tlHours.keys.join('|')})( y medya)?$_partOfDay', unicode: true),
+  ];
+
+  static List<_Time> findAll(String lower) {
+    final out = <_Time>[];
+    final taken = <(int, int)>[];
+    for (var i = 0; i < _patterns.length; i++) {
+      for (final m in _patterns[i].allMatches(lower)) {
+        if (taken.any((r) => m.start < r.$2 && m.end > r.$1)) continue;
+        int? hour;
+        var minute = 0;
+        String? ampm;
+        String? part;
+        if (i == 0) {
+          hour = int.tryParse(m[1]!);
+          minute = int.tryParse(m[2]!) ?? 0;
+          ampm = m[3];
+          part = m[4];
+        } else if (i == 1) {
+          hour = int.tryParse(m[1]!);
+          ampm = m[3];
+          part = m[4];
+        } else {
+          hour = int.tryParse(m[1]!) ?? _tlHours[m[1]!];
+          minute = m[2] == null ? 0 : 30;
+          part = m[3];
+        }
+        if (hour == null || hour > 23 || minute > 59) continue;
+        final pm = ampm != null && ampm.startsWith('p') ||
+            part != null && {'hapon', 'gabi', 'afternoon', 'evening', 'night'}.contains(part);
+        final am = ampm != null && ampm.startsWith('a') ||
+            part != null && {'umaga', 'madaling araw', 'morning'}.contains(part);
+        var h = hour;
+        if (pm && h < 12) h += 12;
+        if (am && h == 12) h = 0;
+        if (part == 'tanghali' && h < 12) h = 12;
+        final ambiguous = !pm && !am && part != 'tanghali' && hour <= 12;
+        taken.add((m.start, m.end));
+        out.add(_Time(m[0]!.trim(), h * 60 + minute, ambiguous: ambiguous));
+      }
+    }
+    return out;
+  }
+}
+
+class _DayWord {
+  const _DayWord(this.word, this.offset);
+  final String word;
+  final int offset;
+}
+
+class _WeekdayWord {
+  const _WeekdayWord(this.word, this.weekday);
+  final String word;
+  final int weekday;
+}
+
+class _MonthWord {
+  const _MonthWord(this.word, this.month);
+  final String word;
+  final int month;
+}
+
+/// Mga salitang petsa (EN / TL).
+class _Dates {
+  static final _relative = <RegExp, int>{
+    RegExp(r'\b(day after tomorrow|sa makalawa|makalawa)\b'): 2,
+    RegExp(r'\b(day before yesterday|kamakalawa)\b'): -2,
+    RegExp(r'\b(bukas|tomorrow|tmrw|tomorow)\b'): 1,
+    RegExp(r'\b(kahapon|yesterday)\b'): -1,
+  };
+
+  /// "bukas" / "tomorrow" (+1), "kahapon" (−1), "makalawa" (+2)…
+  static List<_DayWord> relativeIn(String lower) {
+    final out = <_DayWord>[];
+    final taken = <(int, int)>[];
+    for (final e in _relative.entries) {
+      for (final m in e.key.allMatches(lower)) {
+        if (taken.any((r) => m.start < r.$2 && m.end > r.$1)) continue;
+        taken.add((m.start, m.end));
+        out.add(_DayWord(m[0]!, e.value));
+      }
+    }
+    return out;
+  }
+
+  static const _weekdays = {
+    'monday': 1, 'lunes': 1, 'tuesday': 2, 'martes': 2, 'wednesday': 3, 'miyerkules': 3,
+    'miyerkoles': 3, 'thursday': 4, 'huwebes': 4, 'friday': 5, 'biyernes': 5, 'byernes': 5,
+    'saturday': 6, 'sabado': 6, 'sunday': 7,
+  };
+
+  /// Sa pack / mensahe lang (lenient): "weekly Sat", "sa linggo".
+  static const _weekdayLenient = {
+    'mon': 1, 'tue': 2, 'tues': 2, 'wed': 3, 'thu': 4, 'thurs': 4, 'fri': 5, 'sat': 6,
+    'sun': 7, 'linggo': 7,
+  };
+
+  static const _months = {
+    'january': 1, 'enero': 1, 'february': 2, 'pebrero': 2, 'marso': 3, 'april': 4,
+    'abril': 4, 'mayo': 5, 'june': 6, 'hunyo': 6, 'july': 7, 'hulyo': 7, 'august': 8,
+    'agosto': 8, 'september': 9, 'setyembre': 9, 'septyembre': 9, 'october': 10,
+    'oktubre': 10, 'november': 11, 'nobyembre': 11, 'december': 12, 'disyembre': 12,
+  };
+
+  /// Malabo ("march" = lakad) o maikli: kailangan ng numero sa tabi.
+  /// Walang "may" (= mayroon: "May 2 reminders ka") — ang numero ang sinusuri.
+  static const _monthsWithDay = {
+    'jan': 1, 'feb': 2, 'mar': 3, 'march': 3, 'apr': 4, 'jun': 6, 'jul': 7,
+    'aug': 8, 'sep': 9, 'sept': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+  };
+
+  static bool isDateWord(String key) =>
+      _weekdays.containsKey(key) ||
+      _weekdayLenient.containsKey(key) ||
+      _months.containsKey(key) ||
+      _monthsWithDay.containsKey(key);
+
+  static final _word = RegExp(r'[\p{L}]+', unicode: true);
+
+  /// Mga araw ng linggo. "Linggo" (Sunday) ay kapag naka-Capital lang sa sagot
+  /// (ang "linggo" ay "week" din). [lenient] = pack / mensahe (lahat tinatanggap).
+  static List<_WeekdayWord> weekdaysIn(String text, {bool lenient = false}) {
+    final out = <_WeekdayWord>[];
+    for (final m in _word.allMatches(text)) {
+      final w = m[0]!;
+      final key = QueryTerms.fold(w);
+      final day = _weekdays[key] ??
+          (lenient ? _weekdayLenient[key] : (w == 'Linggo' ? 7 : null));
+      if (day != null) out.add(_WeekdayWord(w, day));
+    }
+    return out;
+  }
+
+  /// Mga buwan. Ang malabo / maikli ("Dec", "march") ay kapag may numero
+  /// sa tabi lang ("Dec 5", "5 Dec").
+  static List<_MonthWord> monthsIn(String text, {bool lenient = false}) {
+    final out = <_MonthWord>[];
+    for (final m in _word.allMatches(text)) {
+      final w = m[0]!;
+      final key = QueryTerms.fold(w);
+      final full = _months[key];
+      if (full != null) {
+        out.add(_MonthWord(w, full));
+        continue;
+      }
+      final short = _monthsWithDay[key];
+      if (short == null) continue;
+      final before = text.substring(0, m.start);
+      final after = text.substring(m.end);
+      final nearNumber = RegExp(r'^\.?\s*\d{1,2}\b').hasMatch(after) ||
+          RegExp(r'\b\d{1,2}\s*$').hasMatch(before);
+      if (nearNumber || (lenient && key != 'march' && key != 'mar')) {
+        out.add(_MonthWord(w, short));
+      }
+    }
+    return out;
+  }
+}

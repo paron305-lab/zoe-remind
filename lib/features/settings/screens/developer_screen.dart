@@ -13,6 +13,7 @@ import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart
 import 'package:zoe_remind/features/settings/screens/brain_test_screen.dart';
 import 'package:zoe_remind/features/settings/widgets/context_pack_card.dart';
 import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
+import 'package:zoe_remind/features/settings/widgets/sandbox_card.dart';
 import 'package:zoe_remind/features/settings/widgets/search_check_card.dart';
 import 'package:zoe_remind/features/settings/widgets/storage_check_card.dart';
 
@@ -253,6 +254,17 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               ),
               const SizedBox(height: 8),
               const PlansCard(),
+              const SizedBox(height: 24),
+
+              _section('12. Sandbox v1 (S1)'),
+              Text(
+                'Sinusuri ang bawat sagot ni Qwen: walang imbento (pangalan / oras / petsa / '
+                'numero na wala sa pack), walang mapanganib (hotline, gamot, pera, legal), '
+                'tamang anyo. Bagsak o timeout → script line.',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const SandboxCard(),
             ],
           ),
         ),
