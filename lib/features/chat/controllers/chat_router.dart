@@ -7,6 +7,7 @@ import 'package:zoe_remind/features/companion/controllers/zoe_lines.dart';
 import 'package:zoe_remind/features/companion/models/user_tone.dart';
 import 'package:zoe_remind/memory/companion_facts.dart';
 import 'package:zoe_remind/memory/memory_rules.dart';
+import 'package:zoe_remind/memory/plan_rules.dart';
 import 'package:zoe_remind/rag/search_scope.dart';
 
 /// Saan pupunta ang mensahe (pagkatapos ng CrisisGuard at math).
@@ -25,6 +26,10 @@ enum ZoeRoute {
 
   /// "pagod na ako", "yay natapos ko!" → script para sa nararamdaman.
   feeling,
+
+  /// P2: balak na may kailan, nakakalat sa kuwento ("gusto ko puntahan yun
+  /// bukas", "I need to do groceries tomorrow") → kusang natatandaan.
+  plan,
 
   /// Malinaw na utos → card (o tanong ng oras / title).
   reminder,
@@ -53,7 +58,15 @@ enum ZoeRoute {
 
 /// Desisyon ng router para sa isang mensahe.
 class ChatRoute {
-  const ChatRoute(this.route, this.intent, this.tone, {this.memoryChip = false, this.talk});
+  const ChatRoute(
+    this.route,
+    this.intent,
+    this.tone, {
+    this.memoryChip = false,
+    this.talk,
+    this.learned = false,
+    this.sure = true,
+  });
 
   final ZoeRoute route;
 
@@ -70,8 +83,18 @@ class ChatRoute {
   /// null = karaniwang bati galing sa IntentRules.
   final SmallTalk? talk;
 
+  /// P1: [ZoeRoute.memory] na natutunan nang kusa ("ayoko ng maagang meeting",
+  /// walang "tandaan mo") → maikling "Noted 💜". OFF ang memory → gaya ng dati.
+  final bool learned;
+
+  /// Sigurado ba ang IntentRules ([IntentMatch.sure])? Para sa P1 / P2: kapag
+  /// hindi pala gusto / balak (o OFF ang memory), babalik sa dating daan
+  /// (hindi sigurado na reminder / task → "Reminder ba 'to, task, o note?").
+  final bool sure;
+
   @override
-  String toString() => 'ChatRoute($route, $intent, $tone, memoryChip: $memoryChip, talk: $talk)';
+  String toString() => 'ChatRoute($route, $intent, $tone, memoryChip: $memoryChip, talk: $talk'
+      '${learned ? ', learned' : ''}${sure ? '' : ', unsure'})';
 }
 
 /// Ang pagkakasunod ng desisyon ng Zoe Chat — PURE (walang database, walang model).
@@ -83,6 +106,12 @@ class ChatRoute {
 ///                  "sino ka?", "good night", "bye") — may iba pa → tuloy sa baba
 ///   3. memory      "tandaan mo / remember / call me…" + tungkol sa iyo, walang oras
 ///                  (may "remind" din → askKind na may 💜 Tandaan)
+///   3b. memory     P1: gusto / ayaw nang walang "tandaan mo" ("ayoko ng maagang
+///                  meeting", "I hate long meetings") — hindi kapag pagod / malungkot,
+///                  tanong, o malinaw na utos ([ChatRoute.learned])
+///   3c. plan       P2: balak + kailan sa usapan ("gusto ko puntahan yun bukas",
+///                  "kailangan kong magbayad ng kuryente sa Sabado") — hindi kapag
+///                  pagod / malungkot o malinaw na utos ("remind me…" → reminder)
 ///   4. feeling     nararamdaman + walang utos (o bati lang, o pahayag na
 ///                  "natapos ko lahat!" / "ang saya ko today" — hindi tanong)
 ///   5. askKind     hindi sigurado ang reminder / task ("meeting 3pm bukas")
@@ -152,6 +181,31 @@ class ChatRouter {
         return ChatRoute(ZoeRoute.askKind, intent, tone, memoryChip: true);
       }
       return ChatRoute(ZoeRoute.memory, intent, tone);
+    }
+
+    // P1 / P2: usapan lang (hindi malinaw na utos / tanong tungkol sa listahan).
+    final question = IntentRules.isQuestion(lower);
+    final loose = intent == ZoeIntent.unknown ||
+        intent == ZoeIntent.greeting ||
+        (!match.sure && _isCreate(intent)) ||
+        (!question &&
+            (intent == ZoeIntent.getToday ||
+                intent == ZoeIntent.getDone ||
+                intent == ZoeIntent.getMissed));
+
+    // P1: "ayoko ng maagang meeting", "gusto ko ng kape sa umaga" → kusang
+    // natatandaan. Pagod / malungkot ("I hate Mondays, pagod na ako") → hindi.
+    if (loose && !tone.isDown && MemoryRules.isPreference(lower)) {
+      return ChatRoute(ZoeRoute.memory, intent, tone,
+          learned: true, sure: match.sure, memoryChip: MemoryRules.hasTrigger(lower));
+    }
+
+    // P2: "gusto ko puntahan yun bukas", "I need to do groceries tomorrow" →
+    // kusang natatandaan (PlanRules: balak ng user + kailan, hindi tanong /
+    // kung / nakaraan / tungkol sa iba). Pagod / malungkot → feeling muna.
+    if (loose && !tone.isDown && PlanRules.matches(lower)) {
+      return ChatRoute(ZoeRoute.plan, intent, tone,
+          sure: match.sure, memoryChip: MemoryRules.hasTrigger(lower));
     }
 
     final feeling = ZoeLines.situationForTone(tone) != null;

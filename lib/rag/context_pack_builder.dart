@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/database/models/memory_item.dart';
+import 'package:zoe_remind/database/models/plan.dart';
 import 'package:zoe_remind/database/repositories/memory_repository.dart';
+import 'package:zoe_remind/database/repositories/plan_repository.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
 import 'package:zoe_remind/features/companion/controllers/mood_now.dart';
 import 'package:zoe_remind/features/companion/controllers/tone_detector.dart';
@@ -17,6 +19,7 @@ import 'package:zoe_remind/rag/retriever.dart';
 ///   memories (+ profile)  → MemoryRepository.getAll (kapag ON lang)
 ///   natutunang salita     → RagLearning snapshot (R6)
 ///   s1                    → Retriever.search(ContextPack.searchQuery, walang memories)
+///   p1 (P4)               → PlanRepository.active (kapag ON lang)
 ///   mood ni Zoe           → MoodNow.current
 ///
 /// Read-only: walang sine-save (walang search_log, walang use_count) — ang
@@ -26,18 +29,20 @@ import 'package:zoe_remind/rag/retriever.dart';
 /// crash. Pumalya ang pagbasa ng memory setting → itinuturing na OFF (ligtas).
 /// Crisis na mensahe → [ContextPack.crisis] agad, walang binabasa sa DB.
 ///
-/// Sa test: ipasa ang mga fake ([memoryOn], [memories], [learned], [search],
+/// Sa test: ipasa ang mga fake ([memoryOn], [memories], [plans], [learned], [search],
 /// [zoeMood], [clock]) — walang database.
 class ContextPackBuilder {
   ContextPackBuilder({
     Future<bool> Function()? memoryOn,
     Future<List<MemoryItem>> Function()? memories,
+    Future<List<Plan>> Function()? plans,
     Future<Map<String, List<String>>> Function()? learned,
     Future<List<RetrievalHit>> Function(String query)? search,
     MoodState Function()? zoeMood,
     DateTime Function()? clock,
   })  : _memoryOn = memoryOn ?? (() => SettingsRepository().isLongTermMemoryOn()),
         _memories = memories ?? (() => MemoryRepository().getAll()),
+        _plans = plans ?? (() => PlanRepository().active()),
         _learned = learned ?? (() async => (await RagLearning.instance.snapshot()).synonyms),
         _search = search ??
             ((q) => Retriever().search(q, includeMemories: false, limit: 3)),
@@ -46,6 +51,7 @@ class ContextPackBuilder {
 
   final Future<bool> Function() _memoryOn;
   final Future<List<MemoryItem>> Function() _memories;
+  final Future<List<Plan>> Function() _plans;
   final Future<Map<String, List<String>>> Function() _learned;
   final Future<List<RetrievalHit>> Function(String query) _search;
   final MoodState Function() _zoeMood;
@@ -56,6 +62,7 @@ class ContextPackBuilder {
 
     final on = await _safe(_memoryOn, false, 'memoryOn');
     final mems = on ? await _safe(_memories, const <MemoryItem>[], 'memories') : const <MemoryItem>[];
+    final plans = on ? await _safe(_plans, const <Plan>[], 'plans') : const <Plan>[];
     final learned = await _safe(_learned, const <String, List<String>>{}, 'learned');
     final tone = ToneDetector.detect(message);
     final query = ContextPack.searchQuery(message, tone: tone);
@@ -74,6 +81,7 @@ class ContextPackBuilder {
       message,
       now: _clock(),
       memories: mems,
+      plans: plans,
       memoryOn: on,
       tone: tone,
       zoeMood: mood,

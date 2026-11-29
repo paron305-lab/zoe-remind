@@ -174,6 +174,39 @@ enum ZoeSituation {
 
   /// Ilang araw nang masaya.
   weekGood,
+
+  // ── Kusang natatandaan (P1) ──────────────────────────────────────
+  /// "ayoko ng maagang meeting" (walang "tandaan mo") → maikling "Noted 💜".
+  prefNoted,
+
+  // ── Plans (P2 / P3) ──────────────────────────────────────────────
+  /// Natandaan ang balak. {when} = "bukas" / "mamaya" / "sa Sabado, 7:00 PM".
+  planSaved,
+
+  /// "✖ Huwag na" pagka-save → binura.
+  planUndo,
+
+  /// P3 paalala sa araw mismo. {ago} = "kahapon" / "kanina" / "noong Lunes",
+  /// {plan} = ang sinabi ng user.
+  planNudgeToday,
+
+  /// P3: lumipas ang araw na walang chat → isang beses: "Kahapon sana…". {plan}.
+  planNudgeLate,
+
+  /// P3: "Mamaya" kanina → isang beses pa (pagkatapos ng 3 oras). {plan}.
+  planNudgeAgain,
+
+  /// P3: may {count} pang balak ngayong araw (hanggang 2 lang ang ipinapakita).
+  planMore,
+
+  /// "👍 Oo, tuloy" / "natuloy".
+  planYes,
+
+  /// "⏳ Mamaya".
+  planLater,
+
+  /// "✖ Hindi na".
+  planNo,
 }
 
 /// Zoe Lines — ang boses ni Zoe (Personality plan, P1 Voice).
@@ -903,6 +936,80 @@ class ZoeLines {
         'Ang dami mong good days this week — love to see it!',
         'Ilang araw ka nang happy this week. Keep it going!',
       ],
+    },
+    ZoeSituation.prefNoted: {
+      ZoeLanguage.english: ['Noted 💜', 'Got it, noted 💜'],
+      ZoeLanguage.tagalog: ['Noted 💜', 'Sige, tanda ko na 💜'],
+      ZoeLanguage.both: ['Noted 💜', 'Got it, tanda ko na 💜'],
+    },
+    ZoeSituation.planSaved: {
+      ZoeLanguage.english: [
+        "Got it — I'll bring it up {when} when you open the chat. 😊",
+        "Noted! I'll mention it again {when} when we chat. 😊",
+      ],
+      ZoeLanguage.tagalog: [
+        'Sige, tatandaan ko — ipapaalala ko {when} pagbukas mo ng chat. 😊',
+        'Noted! Babanggitin ko ulit {when} kapag nag-chat ka. 😊',
+      ],
+      ZoeLanguage.both: [
+        'Got it — ipapaalala ko {when} pagbukas mo ng chat. 😊',
+        'Noted! Babanggitin ko ulit {when} pag nag-chat tayo. 😊',
+      ],
+    },
+    ZoeSituation.planUndo: {
+      ZoeLanguage.english: ["Okay, I'll forget that one. 👍"],
+      ZoeLanguage.tagalog: ["Sige, kakalimutan ko na 'yan. 👍"],
+      ZoeLanguage.both: ["Okay, kakalimutan ko na 'yan. 👍"],
+    },
+    ZoeSituation.planNudgeToday: {
+      ZoeLanguage.english: [
+        'Hey, {ago} you said: “{plan}”. Still on for today? 😊',
+        'Quick one — {ago} you mentioned: “{plan}”. Is it happening today? 😊',
+      ],
+      ZoeLanguage.tagalog: [
+        'Uy, {ago} sabi mo: “{plan}”. Tuloy ba ngayong araw? 😊',
+        'Paalala lang — {ago} nabanggit mo: “{plan}”. Tuloy ba? 😊',
+      ],
+      ZoeLanguage.both: [
+        'Uy, {ago} sabi mo: “{plan}”. Tuloy ba today? 😊',
+        'Quick reminder — {ago} nabanggit mo: “{plan}”. Tuloy ba? 😊',
+      ],
+    },
+    ZoeSituation.planNudgeLate: {
+      ZoeLanguage.english: ['Yesterday you planned: “{plan}”. Did it happen? 😊'],
+      ZoeLanguage.tagalog: ['Kahapon sana: “{plan}”. Natuloy ba? 😊'],
+      ZoeLanguage.both: ['Kahapon sana: “{plan}”. Natuloy ba? 😊'],
+    },
+    ZoeSituation.planNudgeAgain: {
+      ZoeLanguage.english: ['Just checking back: “{plan}” — still on? 😊'],
+      ZoeLanguage.tagalog: ['Balik lang ako: “{plan}” — tuloy pa ba? 😊'],
+      ZoeLanguage.both: ['Balik lang ako: “{plan}” — tuloy pa ba? 😊'],
+    },
+    ZoeSituation.planMore: {
+      ZoeLanguage.english: [
+        'You have {count} more plans today — just ask “what are my plans today?”',
+      ],
+      ZoeLanguage.tagalog: [
+        'May {count} pang balak ka ngayong araw — itanong mo lang: “ano plano ko ngayon?”',
+      ],
+      ZoeLanguage.both: [
+        'May {count} pang plans ka today — itanong mo lang: “ano plano ko today?”',
+      ],
+    },
+    ZoeSituation.planYes: {
+      ZoeLanguage.english: ['Nice! 🙌', 'Love that — you got this! 💪'],
+      ZoeLanguage.tagalog: ['Ayos! 🙌', 'Galing! Kaya mo yan 💪'],
+      ZoeLanguage.both: ['Nice! 🙌', 'Galing! You got this 💪'],
+    },
+    ZoeSituation.planLater: {
+      ZoeLanguage.english: ["Okay, I'll check back later. 👍"],
+      ZoeLanguage.tagalog: ['Sige, babalikan kita mamaya. 👍'],
+      ZoeLanguage.both: ['Okay, babalikan kita mamaya. 👍'],
+    },
+    ZoeSituation.planNo: {
+      ZoeLanguage.english: ["No worries, I'll drop it. 👍"],
+      ZoeLanguage.tagalog: ["Okay lang, tatanggalin ko na 'yan. 👍"],
+      ZoeLanguage.both: ["No worries, tatanggalin ko na 'yan. 👍"],
     },
   };
 

@@ -11,7 +11,7 @@ import 'package:zoe_remind/database/repositories/wipe_repository.dart';
 /// hindi ginagalaw ang database sa phone.
 /// Sinisigurado na "Burahin lahat" = wala nang natirang data ng user,
 /// pero nandiyan pa ang pangalan, settings ng app at ang model.
-/// R6: kasama ang search_log, learned_terms at search_feedback.
+/// R6: kasama ang search_log, learned_terms at search_feedback. P2: plans.
 void main() {
   const now = '2026-11-23T10:00:00.000';
 
@@ -147,6 +147,14 @@ void main() {
       'doc_key': 'note#1',
       'good': 1,
       'bad': 0,
+      'updated_at': now,
+    });
+    // P2: balak na natandaan sa usapan.
+    await db.insert(StorageConstants.plansTable, {
+      'text': 'Gusto ko puntahan yung bagong store',
+      'due_date': '2026-11-24',
+      'status': 'pending',
+      'created_at': now,
       'updated_at': now,
     });
   }

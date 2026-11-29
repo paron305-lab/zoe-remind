@@ -157,6 +157,8 @@ class QueryTerms {
     ['email', 'e mail', 'gmail'],
     ['size', 'sukat'],
     ['recipe', 'resipe'],
+    // F1: "kwarto" / "kuwarto" (parehong baybay)
+    ['kwarto', 'kuwarto', 'room', 'bedroom', 'silid'],
     // Tao
     ['=mama', 'nanay', 'inay', 'mommy', 'mom', '=nay'],
     ['=papa', 'tatay', 'itay', 'daddy', 'dad', '=tay'],

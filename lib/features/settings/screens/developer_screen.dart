@@ -12,6 +12,7 @@ import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.da
 import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart';
 import 'package:zoe_remind/features/settings/screens/brain_test_screen.dart';
 import 'package:zoe_remind/features/settings/widgets/context_pack_card.dart';
+import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
 import 'package:zoe_remind/features/settings/widgets/search_check_card.dart';
 import 'package:zoe_remind/features/settings/widgets/storage_check_card.dart';
 
@@ -237,11 +238,21 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               _section('10. Context Pack (R7)'),
               Text(
                 'Ang kodigo na iaabot kay Qwen sa Z2: u (ikaw), m1/m2 (memory na may '
-                'kinalaman), mood, s1 (note / reminder / task). Dapat ✅ ≤ 120 tokens.',
+                'kinalaman), p1 (balak), mood, s1 (note / reminder / task). Dapat ✅ ≤ 120 tokens.',
                 style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
               ),
               const SizedBox(height: 8),
               const ContextPackCard(),
+              const SizedBox(height: 24),
+
+              _section('11. Plans (P2–P4)'),
+              Text(
+                'Mga balak na kusang natandaan ni Zoe sa usapan. Ang buhay pa ay '
+                'ipinapaalala sa chat (P3) at kasama sa Context Pack bilang p1 (P4).',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const PlansCard(),
             ],
           ),
         ),

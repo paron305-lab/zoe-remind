@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/database/models/memory_item.dart';
+import 'package:zoe_remind/database/models/plan.dart';
 import 'package:zoe_remind/features/companion/controllers/tone_detector.dart';
 import 'package:zoe_remind/features/companion/models/mood_state.dart';
 import 'package:zoe_remind/features/companion/models/user_tone.dart';
@@ -24,6 +25,8 @@ import 'package:zoe_remind/rag/stemmer.dart';
 ///   [mood] user: tired 1 · zoe: gentle
 ///   [s1] reminder · Meeting kay boss · tomorrow 09:00 (unsure)
 ///
+///   P4: may balak na natandaan sa usapan → [p1] plan · Puntahan yung bagong store · tomorrow
+///
 /// Laman lang ang TOTOONG facts mula sa phone, at bawat isa ay may id
 /// (u, m1, m2, mood, s1) para masuri ng Sandbox sa Z2 kung may inimbento si
 /// Qwen. English ang labels (mas naiintindihan ni Qwen); ang laman ay kung
@@ -42,34 +45,38 @@ import 'package:zoe_remind/rag/stemmer.dart';
 ///   • mood — tono ng user (ToneDetector) + mood ni Zoe (MoodNow). Laging kasama.
 ///   • s1   — unang note / reminder / task na nahanap ng Retriever (hindi
 ///            memory), snippet lang. "Baka ito?" → may "(unsure)".
+///   • p1   — P4: isang balak (plans, buhay pa, ngayon pataas): ang may
+///            kinalaman sa mensahe muna; kung wala, ang para ngayong araw o
+///            bukas (pinakamalapit). Kasama ang kailan ("today", "tomorrow 19:00").
 ///
 /// Budget: ≤ [maxTokens] (tantiya: letra ÷ 3). Kapag sobra, sa ganitong order:
-/// paikliin ang s1 → alisin ang m2 → alisin ang stress → paikliin ang m1 →
-/// (huling hakbang, halos hindi mangyari) alisin ang s1 → alisin ang m1.
+/// paikliin ang s1 → alisin ang m2 → alisin ang stress → alisin ang p1 →
+/// paikliin ang m1 → (huling hakbang, halos hindi mangyari) alisin ang s1 →
+/// alisin ang m1.
 /// Ang mood ay hindi kailanman inaalis.
 ///
 /// Mga bantay:
 ///   • CrisisGuard tumama → [ContextPack.crisis] (blocked: walang pack, walang Qwen).
-///   • OFF ang long-term memory → walang u at m.
+///   • OFF ang long-term memory → walang u, m at p.
 ///   • Hindi nagdadagdag ng use_count ang pack. Sa Z2 lang, kapag talagang
 ///     binanggit ni Zoe ang memory ([PackFact.ref] ang gagamitin).
 ///
 /// Pure (walang database) → `flutter test test/rag/context_pack_test.dart`.
 /// Ang [ContextPackBuilder] (context_pack_builder.dart) ang kumukuha sa phone.
-enum PackFactKind { user, memory, mood, snippet }
+enum PackFactKind { user, memory, plan, mood, snippet }
 
 /// Isang linya ng pack.
 class PackFact {
   const PackFact(this.id, this.kind, this.text, {this.ref, this.sure = true});
 
-  /// "u", "m1", "m2", "mood", "s1".
+  /// "u", "m1", "m2", "p1", "mood", "s1".
   final String id;
   final PackFactKind kind;
 
   /// Ang laman, walang "[id]".
   final String text;
 
-  /// Saan galing: 'memory#5', 'note#3', 'reminder#2', 'task#7' (gaya ng
+  /// Saan galing: 'memory#5', 'note#3', 'reminder#2', 'task#7', 'plan#4' (gaya ng
   /// RagLearning.keyOf). null sa u / mood. Para sa Z2: use_count kapag
   /// binanggit, at link pabalik sa item.
   final String? ref;
@@ -109,7 +116,7 @@ class ContextPack {
   /// Crisis na mensahe — walang pack. Script + hotline lang (CrisisGuard).
   static const crisis = ContextPack._([], blocked: true);
 
-  /// Mga linya, ganitong order: u, m1, m2, mood, s1.
+  /// Mga linya, ganitong order: u, m1, m2, p1, mood, s1.
   final List<PackFact> facts;
 
   /// true = crisis; hindi dapat tawagin si Qwen.
@@ -161,10 +168,12 @@ class ContextPack {
   /// [hits] = galing sa Retriever (gamit ang [searchQuery]); ang unang hindi
   /// memory ang magiging s1.
   /// [learned] = natutunang salita (RagLearning snapshot.synonyms).
+  /// [plans] (P4) = mga balak (PlanRepository.active); OFF → hindi ginagamit.
   static ContextPack build(
     String message, {
     required DateTime now,
     List<MemoryItem> memories = const [],
+    List<Plan> plans = const [],
     bool memoryOn = true,
     ToneResult? tone,
     MoodState zoeMood = MoodState.content,
@@ -180,6 +189,7 @@ class ContextPack {
     final picked = pickMemories(message, mems, now: now, tone: t, learned: learned);
     final memTerms = termsOf(contentWords(message), learned);
     final searchTerms = termsOf(contentWords(message, drop: toneWords(t)), learned);
+    final plan = memoryOn ? pickPlan(message, plans, now: now, learned: learned) : null;
 
     RetrievalHit? top;
     for (final h in hits) {
@@ -193,6 +203,7 @@ class ContextPack {
     var memoryMax = memoryChars;
     var keepM2 = true;
     var keepStress = true;
+    var keepP1 = true;
     var keepS1 = true;
     var keepM1 = true;
 
@@ -211,6 +222,15 @@ class ContextPack {
           PackFactKind.memory,
           _flat(Snippet.build(m.content, memTerms, max: memoryMax).text),
           ref: m.id == null ? null : 'memory#${m.id}',
+        ));
+      }
+      final p = plan;
+      if (keepP1 && p != null) {
+        facts.add(PackFact(
+          'p1',
+          PackFactKind.plan,
+          planText(p, now, max: memoryMax),
+          ref: p.id == null ? null : p.ref,
         ));
       }
       facts.add(PackFact('mood', PackFactKind.mood, _moodText(t, zoeMood)));
@@ -235,6 +255,7 @@ class ContextPack {
       () => snippetMax = shortChars,
       () => keepM2 = false,
       () => keepStress = false,
+      () => keepP1 = false,
       () => memoryMax = shortChars,
       () => keepS1 = false,
       () => keepM1 = false,
@@ -311,6 +332,80 @@ class ContextPack {
       if (wins.isNotEmpty) picked.add(wins.first.item);
     }
     return picked;
+  }
+
+  // ─────────────────────────── plans (P4) ───────────────────────────
+
+  /// Ang isang balak na isasama (o null):
+  ///   1. buhay pa (pending / snoozed / nudged) at ngayon pataas;
+  ///   2. may kinalaman sa mensahe (salita / ugat / synonym) — pinakamaraming tumama;
+  ///   3. kung wala: ang para ngayong araw o bukas (pinakamalapit, may oras muna).
+  static Plan? pickPlan(
+    String message,
+    List<Plan> plans, {
+    required DateTime now,
+    Map<String, List<String>> learned = const {},
+  }) {
+    final today = DateTime(now.year, now.month, now.day);
+    final live = <(Plan, DateTime)>[];
+    for (final p in plans) {
+      if (!p.status.isActive || p.text.trim().isEmpty) continue;
+      DateTime day;
+      try {
+        day = p.day;
+      } catch (_) {
+        continue;
+      }
+      if (day.isBefore(today)) continue;
+      live.add((p, day));
+    }
+    if (live.isEmpty) return null;
+    int minutes(Plan p) {
+      final t = p.time;
+      return t == null ? 24 * 60 : t.hour * 60 + t.minute;
+    }
+
+    live.sort((a, b) {
+      final d = a.$2.compareTo(b.$2);
+      if (d != 0) return d;
+      return minutes(a.$1).compareTo(minutes(b.$1));
+    });
+
+    final terms = termsOf(contentWords(message), learned);
+    Plan? best;
+    var bestHits = 0;
+    for (final (p, _) in live) {
+      final tokens = QueryTerms.searchTokens(p.text);
+      var hits = 0;
+      for (final t in terms) {
+        if (QueryTerms.groupIn(t, tokens)) hits++;
+      }
+      if (hits > bestHits) {
+        best = p;
+        bestHits = hits;
+      }
+    }
+    if (best != null) return best;
+
+    final tomorrow = DateTime(today.year, today.month, today.day + 1);
+    final (first, day) = live.first;
+    return day.isAfter(tomorrow) ? null : first;
+  }
+
+  /// "plan · Puntahan yung bagong store · tomorrow 19:00" (cut sa [max] letra).
+  static String planText(Plan p, DateTime now, {int max = memoryChars}) {
+    final text = _cut(_flat(p.text), max);
+    final doc = RetrievalDoc(
+      source: RetrievalSource.task,
+      id: p.id ?? 0,
+      title: text,
+      text: '',
+      date: p.dueDate,
+      time: p.dueTime,
+      updatedAt: p.createdAt,
+    );
+    final when = whenOf(doc, now);
+    return ['plan · $text', if (when.isNotEmpty) when].join(' · ');
   }
 
   // ─────────────────────────── salita ───────────────────────────

@@ -6,11 +6,13 @@ import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
 import 'package:zoe_remind/database/models/model_info.dart';
 import 'package:zoe_remind/database/models/note.dart';
+import 'package:zoe_remind/database/models/plan.dart';
 import 'package:zoe_remind/database/models/reminder.dart';
 import 'package:zoe_remind/database/models/task.dart';
 import 'package:zoe_remind/database/repositories/chat_history_repository.dart';
 import 'package:zoe_remind/database/repositories/memory_repository.dart';
 import 'package:zoe_remind/database/repositories/note_repository.dart';
+import 'package:zoe_remind/database/repositories/plan_repository.dart';
 import 'package:zoe_remind/database/repositories/reminder_repository.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
 import 'package:zoe_remind/database/repositories/task_repository.dart';
@@ -19,12 +21,14 @@ import 'package:zoe_remind/features/chat/controllers/context_replies.dart';
 import 'package:zoe_remind/features/chat/models/chat_drafts.dart';
 import 'package:zoe_remind/features/chat/models/chat_entry.dart';
 import 'package:zoe_remind/features/companion/controllers/mood_controller.dart';
+import 'package:zoe_remind/features/companion/controllers/mood_now.dart';
 import 'package:zoe_remind/features/companion/models/mood_state.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.dart';
 import 'package:zoe_remind/memory/companion_facts.dart';
 import 'package:zoe_remind/memory/habit_rules.dart';
 import 'package:zoe_remind/memory/habit_watcher.dart';
 import 'package:zoe_remind/memory/memory_recall.dart';
+import 'package:zoe_remind/memory/plan_nudger.dart';
 
 /// Estado ng header: Ready / Thinking… / No brain yet / Downloading.
 enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
@@ -35,6 +39,10 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// nagva-validate at nagse-save — reminder / task / note: pagkatapos ng Accept.
 /// Memory (tungkol sa user): auto-save, walang card ([_autoRemember]) —
 /// kontrolado ng Long-term memory ON/OFF sa Settings.
+/// P1: gusto / ayaw na kusang natutunan → "Noted 💜" lang.
+/// P2: balak na may kailan → auto-save rin ([_autoPlans]), may "✖ Huwag na"
+/// at "⏰ Gawing reminder" / "✅ Gawing task".
+/// P3: paalala ng balak pagbukas ng chat / pagkatapos ng sagot ([_nudgePlans]).
 class ZoeChatController extends ChangeNotifier {
   ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits})
       : _brain = brain ?? ChatPreviewBrain(),
@@ -52,6 +60,7 @@ class ZoeChatController extends ChangeNotifier {
   final _tasks = TaskRepository();
   final _notes = NoteRepository();
   final _memories = MemoryRepository();
+  final _plans = PlanRepository();
 
   final List<ChatEntry> entries = [];
   ModelInfo model = ModelInfo.none;
@@ -70,6 +79,9 @@ class ZoeChatController extends ChangeNotifier {
   /// R5: "buksan mo" → route na bubuksan ng screen pagkatapos ng sagot.
   String? _openRoute;
 
+  /// P3: may tumatakbong pagtingin ng paalala (para hindi dumoble).
+  bool _nudging = false;
+
   // ───────────────────────── Lifecycle ─────────────────────────
 
   Future<void> init() async {
@@ -78,6 +90,8 @@ class ZoeChatController extends ChangeNotifier {
     await _loadSettings();
     loading = false;
     _notify();
+    // P3: "Uy, kahapon sabi mo…" pagbukas ng chat.
+    unawaited(_nudgePlans());
   }
 
   @override
@@ -284,11 +298,47 @@ class ZoeChatController extends ChangeNotifier {
     entries.remove(typing);
     thinking = false;
     await _zoeSays(reply);
+
+    // P3: may balak bang ipapaalala ngayon (bagong araw habang bukas ang chat,
+    // o "Mamaya" na lumipas na ang 3 oras)? Hindi kapag may tanong / card pa si
+    // Zoe, o pagod / malungkot / crisis ang mensahe.
+    if (!CrisisGuard.matches(text) &&
+        !ChatPreviewBrain.toneOf(text).isDown &&
+        _pendingCardOnTop() == null &&
+        _openClarify() == null) {
+      unawaited(_nudgePlans());
+    }
+  }
+
+  // ───────────────────────── Paalala ng balak (P3) ─────────────────────────
+
+  /// Ang mga balak na dapat ipaalala ngayon (PlanNudger) → linya ni Zoe +
+  /// chips, at minamarkahang naipaalala na (isang beses lang bawat plan).
+  /// Sa chat lang — walang notification. Hindi kapag OFF ang long-term
+  /// memory o malungkot / pagod ang mood ni Zoe (gentle).
+  Future<void> _nudgePlans() async {
+    if (_nudging || _disposed || thinking) return;
+    _nudging = true;
+    try {
+      if (!await _settings.isLongTermMemoryOn()) return;
+      if (MoodNow.current == MoodState.gentle) return;
+      final batch = PlanNudger.pick(await _plans.active(), DateTime.now());
+      if (batch.isEmpty || _disposed) return;
+      for (final n in batch.nudges) {
+        await _plans.setStatus(n.plan.id!, PlanStatus.nudged);
+      }
+      await _zoeSays(_brain.nudgeEntries(batch, language));
+    } catch (err) {
+      debugPrint('Zoe chat: plan nudge failed: $err');
+    } finally {
+      _nudging = false;
+    }
   }
 
   Future<void> _zoeSays(List<ChatEntry> input) async {
     // Memory: wala nang "Tandaan ko ba?" card — si Zoe na mismo ang nagse-save.
-    final reply = await _autoRemember(input);
+    // P2: pati ang mga balak ("gusto ko puntahan yun bukas").
+    final reply = await _autoPlans(await _autoRemember(input));
     entries.addAll(reply);
     _notify();
     for (final r in reply) {
@@ -348,6 +398,8 @@ class ZoeChatController extends ChangeNotifier {
       );
       if (id == null) {
         // OFF ang long-term memory (napatay habang nag-uusap).
+        // P1 (kusang natutunan): hindi humingi ang user → walang paliwanag.
+        if (d.quiet) return [TextEntry(fromZoe: true, text: t('Okay! 👍', 'Sige! 👍'))];
         return d.isSuggestion
             ? const <ChatEntry>[]
             : [
@@ -359,6 +411,8 @@ class ZoeChatController extends ChangeNotifier {
               ];
       }
       if (d.isSuggestion) return const <ChatEntry>[];
+      // P1: "ayoko ng maagang meeting" (walang "tandaan mo") → "Noted 💜" lang.
+      if (d.quiet) return [TextEntry(fromZoe: true, text: _brain.notedLine(language))];
       return [TextEntry(fromZoe: true, text: await _brain.savedLine(fact, language))];
     } catch (err) {
       debugPrint('Zoe chat: auto memory failed: $err');
@@ -371,6 +425,102 @@ class ZoeChatController extends ChangeNotifier {
         ),
       ];
     }
+  }
+
+  // ───────────────────────── Plans (P2) ─────────────────────────
+
+  /// Bawat bagong plan sa sagot → i-save AGAD (walang card). Ang id ay para
+  /// sa chips ("✖ Huwag na", "⏰ Gawing reminder"). OFF ang long-term memory
+  /// o pumalya → maikling "Sige! 👍" lang (walang chips, walang pangako).
+  Future<List<ChatEntry>> _autoPlans(List<ChatEntry> reply) async {
+    if (!reply.any(_isNewPlan)) return reply;
+    final out = <ChatEntry>[];
+    for (final r in reply) {
+      if (r is ClarifyEntry && _isNewPlan(r)) {
+        final p = r.plan!;
+        int? id;
+        try {
+          id = await _plans.add(p.text, day: p.day, time: p.time);
+        } catch (err) {
+          debugPrint('Zoe chat: saving plan failed: $err');
+        }
+        if (id == null) {
+          out.add(TextEntry(fromZoe: true, text: t('Okay! 👍', 'Sige! 👍')));
+          continue;
+        }
+        r.planId = id;
+      }
+      out.add(r);
+    }
+    return out;
+  }
+
+  static bool _isNewPlan(ChatEntry e) =>
+      e is ClarifyEntry && e.asksPlan && !e.planNudge && e.planId == null;
+
+  /// Pinindot ang chip ng plan: [⏰ Gawing reminder] [✅ Gawing task]
+  /// [✖ Huwag na] · (P3) [👍 Oo] [⏳ Mamaya] [✖ Hindi na].
+  Future<void> pickPlan(ClarifyEntry c, ClarifyChip chip) async {
+    final action = chip.plan;
+    if (c.answered || !c.asksPlan || action == null) return;
+    c.answered = true;
+    _brain.resetSession();
+    entries.add(TextEntry(fromZoe: false, text: chip.label));
+    _notify();
+    unawaited(_save('user', chip.label));
+    await _zoeSays(await _doPlan(c, action));
+  }
+
+  /// Palitan ang estado ng plan + ang sagot ni Zoe.
+  ///   reminder / task → converted (+ card) · undo → binubura
+  ///   yes → done · later → snoozed · no → dismissed
+  Future<List<ChatEntry>> _doPlan(ClarifyEntry c, PlanAction action) async {
+    final id = c.planId;
+    if (id != null) {
+      try {
+        switch (action) {
+          case PlanAction.undo:
+            await _plans.delete(id);
+          case PlanAction.reminder:
+          case PlanAction.task:
+            await _plans.setStatus(id, PlanStatus.converted);
+          case PlanAction.yes:
+            await _plans.setStatus(id, PlanStatus.done);
+          case PlanAction.later:
+            await _plans.setStatus(id, PlanStatus.snoozed);
+          case PlanAction.no:
+            await _plans.setStatus(id, PlanStatus.dismissed);
+        }
+      } catch (err) {
+        debugPrint('Zoe chat: updating plan failed: $err');
+      }
+    }
+    return _brain.afterPlan(action, c.plan!, language);
+  }
+
+  /// "mamaya na", "later" → Mamaya (P3).
+  static final _laterReply = RegExp(
+    r'^(?:(?:sige|ok|okay|oo|yes)\s+)?(?:mamaya|mamayang\s+\w+|maya|later|later\s+na|maybe\s+later)'
+    r'(?:\s+(?:na|lang|nalang|po|nga|pa|na\s+lang))*$',
+  );
+
+  /// Type ng user sa plan. null = hindi sagot (normal na reply).
+  ///   pagka-save: "wag na" → undo · "gawin mong reminder" / "task" → card
+  ///   paalala:    "oo" → yes · "mamaya na" → later · "hindi na" / "wag na" → no
+  PlanAction? _planReply(ClarifyEntry c, String text) {
+    final lower = ContextReplies.clean(text);
+    if (c.planNudge) {
+      if (_laterReply.hasMatch(lower)) return PlanAction.later;
+      if (ContextReplies.isCancel(text)) return PlanAction.no;
+      if (ContextReplies.isYes(text)) return PlanAction.yes;
+      return null;
+    }
+    if (ContextReplies.isCancel(text)) return PlanAction.undo;
+    return switch (ContextReplies.kindFromText(text)) {
+      DraftKind.reminder => PlanAction.reminder,
+      DraftKind.task => PlanAction.task,
+      _ => null,
+    };
   }
 
   // ───────────────────────── Clarification ─────────────────────────
@@ -414,6 +564,13 @@ class ZoeChatController extends ChangeNotifier {
       return null; // ibang mensahe → normal na reply
     }
 
+    // P2 / P3: plan — "wag na", "gawin mong reminder", "oo", "mamaya na".
+    if (c.asksPlan) {
+      final action = _planReply(c, text);
+      if (action == null) return null; // ibang mensahe → normal na reply
+      return await _doPlan(c, action);
+    }
+
     // "Reminder ba 'to, task, o note?" → "task" / "reminder na lang" / "wag na".
     if (c.asksKind) {
       final kind = ContextReplies.kindFromText(text);
@@ -446,6 +603,7 @@ class ZoeChatController extends ChangeNotifier {
   /// Pinindot ang chip ng uri ([⏰ Reminder] [✅ Task] [📝 Note] [💜 Tandaan] [✖ Wala]).
   Future<void> pickKind(ClarifyEntry c, ClarifyChip chip) async {
     if (c.asksHelp) return pickHelp(c, chip);
+    if (c.asksPlan) return pickPlan(c, chip);
     if (c.answered || !c.asksKind || chip.isTime) return;
     c.answered = true;
     _brain.resetSession();

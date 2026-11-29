@@ -45,6 +45,7 @@ class IntentMatch {
 ///   3. "Tandaan mo…"                          → note
 ///   4. Pahayag na may kailangan gawin / oras  → task / reminder (HINDI sigurado)
 ///   5. Tanong tungkol sa sariling data        na-miss, tapos, schedule
+///      F1: tungkol sa ibang tao rin            "ano gamot ni mama?" (walang "ko")
 ///   6. Bati
 /// Walang tumama → [ZoeIntent.unknown] → si Qwen ang tatanungin.
 ///
@@ -160,6 +161,11 @@ class IntentRules {
     // 4) "Tandaan mo…" at mga kahawig → note.
     _Rule(ZoeIntent.createNote, r'\b(paki[ -]?)?tandaan mo\b|\bisulat mo\b|\bi-?lista mo\b'),
     _Rule(ZoeIntent.createNote, r'\bremember (that|this)\b|\b(write|jot) (this|it|that) down\b'),
+    // F1: "… remember it", "remember mo", "pakitandaan", "tandaan yan" (kahit nasa dulo).
+    // Hindi: "I can't remember it", "di ko na remember yun".
+    _Rule(ZoeIntent.createNote,
+        r"(?<!(can'?t|cannot|don'?t|didn'?t|not|never|di|hindi|ko|na) )\bremember (it|mo|yan|yun)\b"
+        r'|\bpakitandaan\b|\btandaan (yan|yun|iyan|iyon|ito|to)\b'),
     _Rule(ZoeIntent.createNote, r'\bkeep this\b|\bsave (this|it)\b|\btake note\b'),
 
     // 5) Mga dating keyword (hula lang → tanong muna).
@@ -231,6 +237,14 @@ class IntentRules {
         ZoeIntent.searchNotes,
         '$_lead' r"(ano|anong|ano'ng|what|what's|whats|saan|san|nasaan|where|kailan|when"
         r'|sino|who|magkano|ilan|alin|which)\b(?=.*\b(ko|my|akin|ako)\b|.*\b(did|have|had) i\b)'),
+    // F1: "ano gamot ni mama?", "saan susi ni papa?", "kailan bday ni Niño?",
+    // "ano sabi kay boss?", "what's mom's medicine?" — tungkol sa ibang tao, walang "ko".
+    _Rule(
+        ZoeIntent.searchNotes,
+        '$_lead' r"(ano|anong|ano'ng|what|what's|whats|saan|san|nasaan|where|kailan|when"
+        r'|sino|who|magkano|ilan|alin|which)\b'
+        r"(?=.*\b(ni|kay|nina|kina) [a-z]|.*\b(mom|mommy|mama|dad|daddy|papa|lola|lolo|kuya|ate"
+        r"|wife|husband|son|daughter|sister|brother|boss|friend|baby|grandma|grandpa)'s\b)"),
     // "did i pay meralco?", "have i paid the rent?" — tanong tungkol sa nagawa / na-save.
     // (Ang "did i forget / finish…" ay nasa 8 at 9 na.)
     _Rule(ZoeIntent.searchNotes, '$_lead(did|have|had) i\\b', questionOnly: true),

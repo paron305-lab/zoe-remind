@@ -96,8 +96,9 @@ void main() {
 
   test('"kailangan kong…", "I need to…", "task", "alarm bukas" → tanong muna', () async {
     for (final t in [
-      'kailangan kong magbayad ng kuryente sa Biyernes',
-      'I need to finish my report on Friday',
+      // P2: walang kailan → tanong pa rin. (May kailan → plan; tingnan sa ibaba.)
+      'kailangan kong magbayad ng kuryente',
+      'I need to finish my report',
       'task',
       'reminder',
       'alarm bukas',
@@ -106,6 +107,18 @@ void main() {
       final reply = await brain().reply(t, lang);
       expect(reply.single, isA<ClarifyEntry>(), reason: t);
       expect((reply.single as ClarifyEntry).asksKind, isTrue, reason: t);
+    }
+  });
+
+  test('P2: "kailangan kong… sa Biyernes" / "I need to… on Friday" → kusang plan (hindi na tanong)',
+      () async {
+    for (final t in [
+      'kailangan kong magbayad ng kuryente sa Biyernes',
+      'I need to finish my report on Friday',
+    ]) {
+      final c = (await brain().reply(t, lang)).single as ClarifyEntry;
+      expect(c.asksPlan, isTrue, reason: t);
+      expect(c.asksKind, isFalse, reason: t);
     }
   });
 

@@ -73,12 +73,18 @@ class ConfirmEntry extends ChatEntry {
 ///   Tulong (Level 3): [🎧 Makinig] [💡 Payo] [😄 Pampagaan] — [help].
 ///   Wala:  [✖ Wala] — [skip] = true (walang gagawin).
 class ClarifyChip {
-  const ClarifyChip(this.label, this.time) : kind = null, skip = false, help = null;
-  const ClarifyChip.kind(this.label, DraftKind this.kind) : time = null, skip = false, help = null;
-  const ClarifyChip.skip(this.label) : time = null, kind = null, skip = true, help = null;
+  const ClarifyChip(this.label, this.time) : kind = null, skip = false, help = null, plan = null;
+  const ClarifyChip.kind(this.label, DraftKind this.kind)
+      : time = null, skip = false, help = null, plan = null;
+  const ClarifyChip.skip(this.label) : time = null, kind = null, skip = true, help = null, plan = null;
 
   /// Level 3: "Kapag stressed ka, ano'ng nakakatulong?" — 'listen' / 'advice' / 'lighten'.
-  const ClarifyChip.help(this.label, String this.help) : time = null, kind = null, skip = false;
+  const ClarifyChip.help(this.label, String this.help)
+      : time = null, kind = null, skip = false, plan = null;
+
+  /// P2 / P3: [⏰ Gawing reminder] [✖ Huwag na] · [👍 Oo] [⏳ Mamaya] [✖ Hindi na].
+  const ClarifyChip.plan(this.label, PlanAction this.plan)
+      : time = null, kind = null, skip = false, help = null;
 
   final String label;
   final TimeOfDay? time;
@@ -92,8 +98,11 @@ class ClarifyChip {
   /// Chip ng stress help (StressHelp.value).
   final String? help;
 
+  /// P2 / P3: chip ng plan.
+  final PlanAction? plan;
+
   /// Chip ng oras ("8 AM" o "Iba pa").
-  bool get isTime => kind == null && !skip && help == null;
+  bool get isTime => kind == null && !skip && help == null && plan == null;
 }
 
 /// Tanong ni Zoe kapag kulang ang detalye.
@@ -110,6 +119,9 @@ class ClarifyEntry extends ChatEntry {
     this.note,
     this.source,
     this.asksHelp = false,
+    this.plan,
+    this.planId,
+    this.planNudge = false,
   });
 
   final String question;
@@ -125,6 +137,20 @@ class ClarifyEntry extends ChatEntry {
 
   /// Level 3: "Kapag stressed ka, ano'ng nakakatulong?" (isang beses lang).
   final bool asksHelp;
+
+  /// P2: balak na natandaan ("Sige, ipapaalala ko bukas…") — o P3: ang
+  /// balak na ipinapaalala ("Uy, kahapon sabi mo…") kapag [planNudge].
+  final PlanDraft? plan;
+
+  /// Database id ng plan (ibinibigay ng controller pagka-save). null = hindi
+  /// pa / hindi na-save.
+  int? planId;
+
+  /// P3: paalala (chips: Oo / Mamaya / Hindi na), hindi bagong plan.
+  final bool planNudge;
+
+  /// May plan ([plan]) — pagka-save o paalala.
+  bool get asksPlan => plan != null;
 
   /// Nasagot na → wala nang chips.
   bool answered = false;

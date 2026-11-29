@@ -28,4 +28,8 @@ class StorageConstants {
   static const searchLogTable = 'search_log';
   static const learnedTermsTable = 'learned_terms';
   static const searchFeedbackTable = 'search_feedback';
+
+  // P2 (v17): mga balak na kusang natandaan ni Zoe sa usapan
+  // ("gusto ko puntahan yung bagong store bukas"). Kasama sa "Burahin lahat".
+  static const plansTable = 'plans';
 }

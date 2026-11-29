@@ -9,8 +9,10 @@ import 'package:zoe_remind/ai/parser/when_parser.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
 import 'package:zoe_remind/database/models/note.dart';
+import 'package:zoe_remind/database/models/plan.dart';
 import 'package:zoe_remind/database/models/reminder_occurrence.dart';
 import 'package:zoe_remind/database/repositories/memory_repository.dart';
+import 'package:zoe_remind/database/repositories/plan_repository.dart';
 import 'package:zoe_remind/database/repositories/reminder_repository.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
 import 'package:zoe_remind/database/repositories/task_repository.dart';
@@ -34,6 +36,8 @@ import 'package:zoe_remind/memory/companion_profile.dart';
 import 'package:zoe_remind/memory/habit_rules.dart';
 import 'package:zoe_remind/memory/memory_recall.dart';
 import 'package:zoe_remind/memory/memory_rules.dart';
+import 'package:zoe_remind/memory/plan_nudger.dart';
+import 'package:zoe_remind/memory/plan_rules.dart';
 import 'package:zoe_remind/rag/history_query.dart';
 import 'package:zoe_remind/rag/rag_learning.dart';
 import 'package:zoe_remind/rag/rag_models.dart';
@@ -84,6 +88,16 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///  10. Memories (B5): "tandaan mo na mas gusto ko ng morning reminders" →
 ///      memory card (Accept muna). OFF ang long-term memory → note card na lang.
 ///      Data ("tandaan mo, wifi password ay…") → note pa rin (MemoryRules).
+///  10b. P1: gusto / ayaw nang walang "tandaan mo" ("ayoko ng maagang meeting",
+///      "I hate long meetings", "gusto ko ng kape sa umaga") → kusang memory,
+///      maikling "Noted 💜" (walang card). OFF → gaya ng dati.
+///  10c. P2: balak + kailan sa usapan ("gusto ko puntahan yun bukas", "I need to
+///      do groceries tomorrow") → kusang plan (ang controller ang nagse-save),
+///      maikling "Sige, ipapaalala ko bukas…" + [⏰ Gawing reminder] [✅ Gawing task]
+///      [✖ Huwag na]. OFF ang memory / hindi pala balak → gaya ng dati.
+///  10d. P3: paalala ng balak sa chat ([nudgeEntries]; ang controller ang
+///      tumatawag pagbukas ng chat / pagkatapos ng sagot) + kasama ang mga
+///      balak sa "ano plano ko bukas?".
 ///  11. Tanong muna (phrase bank): kapag HINDI malinaw na utos
 ///      ("meeting kay boss 3pm bukas", "kailangan kong magbayad…", "task",
 ///      "remember… i love to remind about…", hula ni Qwen) → hindi agad card:
@@ -142,6 +156,7 @@ class ChatPreviewBrain {
     Future<void> Function()? markHelpAsked,
     Future<List<String>> Function()? memories,
     RagLearning? learning,
+    Future<List<Plan>> Function(DateTime day)? plansOn,
   })  : _reminders = reminders ?? ReminderRepository(),
         _tasks = tasks ?? TaskRepository(),
         _retriever = retriever ?? Retriever(),
@@ -162,7 +177,8 @@ class ChatPreviewBrain {
             (() async => await SettingsRepository().getValue(helpAskedKey) == 'true'),
         _markHelpAsked = markHelpAsked ?? (() => SettingsRepository().setValue(helpAskedKey, 'true')),
         _memoriesOf = memories ??
-            (() async => [for (final m in await MemoryRepository().getAll()) m.content]);
+            (() async => [for (final m in await MemoryRepository().getAll()) m.content]),
+        _plansOn = plansOn ?? ((day) => PlanRepository().forDay(day));
 
   /// Settings key: naitanong na ba ang "Kapag stressed ka, ano'ng nakakatulong?"
   /// (Binubura ng "Burahin lahat".)
@@ -212,6 +228,9 @@ class ChatPreviewBrain {
 
   /// Memory Recall: lahat ng memory (content lang). Default: MemoryRepository.
   final Future<List<String>> Function() _memoriesOf;
+
+  /// P3: mga balak sa isang araw ("ano plano ko bukas?"). Default: PlanRepository.
+  final Future<List<Plan>> Function(DateTime day) _plansOn;
 
   /// Ang alam ni Zoe tungkol sa user (kinukuha isang beses kada reply).
   CompanionProfile _profile = CompanionProfile.empty;
@@ -359,8 +378,15 @@ class ChatPreviewBrain {
         return [TextEntry(fromZoe: true, text: _say(ZoeSituation.thanks))];
 
       // "tandaan mo na mas gusto ko ng morning reminders" → memory card (B5).
+      // P1: "ayoko ng maagang meeting" (walang "tandaan mo") → "Noted 💜".
       case ZoeRoute.memory:
+        if (route.learned) return gently(await _learned(text, route, lower));
         return gently(await _memory(text));
+
+      // P2: "gusto ko puntahan yun bukas", "I need to do groceries tomorrow" →
+      // kusang natatandaan (ang controller ang nagse-save) + chips.
+      case ZoeRoute.plan:
+        return gently(await _plan(text, route, lower));
 
       // Hindi malinaw ("meeting 3pm bukas", "kailangan kong…", "task",
       // "remember… i love to remind…") → TANONG muna, hindi agad card.
@@ -559,6 +585,13 @@ class ChatPreviewBrain {
     ];
   }
 
+  /// P1: linya pagka-save ng gusto / ayaw na natutunan nang kusa ("Noted 💜").
+  String notedLine(ZoeLanguage lang) {
+    _lang = lang;
+    _mood = _moodOf();
+    return _say(ZoeSituation.prefNoted);
+  }
+
   /// "✖ Wala" / "wag na" sa tanong → maikling sagot, walang card.
   String skipLine(ZoeLanguage lang) {
     _lang = lang;
@@ -694,6 +727,133 @@ class ChatPreviewBrain {
     return [ConfirmEntry.memory(MemoryDraft(content: content))];
   }
 
+  /// P1: gusto / ayaw na natutunan nang kusa ("ayoko ng maagang meeting") →
+  /// memory draft na tahimik (auto-save + "Noted 💜"). OFF ang long-term
+  /// memory → gaya ng dati (hindi humingi ang user na tandaan, kaya walang
+  /// "naka-OFF" na paliwanag).
+  Future<List<ChatEntry>> _learned(String text, ChatRoute route, String lower) async {
+    final content = MemoryRules.extract(TextNormalizer.normalize(text, forDisplay: true));
+    if (content.isEmpty || !await _memoryOnSafe()) return _fallback(route, text, lower);
+    return [ConfirmEntry.memory(MemoryDraft(content: content, quiet: true))];
+  }
+
+  // ───────────────────────── P2: Plans ─────────────────────────
+
+  /// P2: balak na may kailan → [planEntry] (ang controller ang nagse-save
+  /// agad, walang card). Hindi pala balak / OFF ang long-term memory →
+  /// ang dating daan ([_fallback]).
+  Future<List<ChatEntry>> _plan(String text, ChatRoute route, String lower) async {
+    final read = PlanRules.read(text, now: _now());
+    if (read == null || !await _memoryOnSafe()) return _fallback(route, text, lower);
+    return [planEntry(PlanDraft(text: read.text, day: read.day, time: read.time))];
+  }
+
+  /// "Sige, tatandaan ko — ipapaalala ko bukas pagbukas mo ng chat. 😊"
+  ///   [⏰ Gawing reminder] [✅ Gawing task] [✖ Huwag na]
+  ClarifyEntry planEntry(PlanDraft p) => ClarifyEntry(
+        question: _say(ZoeSituation.planSaved, {'when': _planWhen(p)}),
+        plan: p,
+        chips: [
+          ClarifyChip.plan(_t('⏰ Make it a reminder', '⏰ Gawing reminder'), PlanAction.reminder),
+          ClarifyChip.plan(_t('✅ Make it a task', '✅ Gawing task'), PlanAction.task),
+          ClarifyChip.plan(_t('✖ Never mind', '✖ Huwag na'), PlanAction.undo),
+        ],
+      );
+
+  /// "bukas" / "mamaya" / "sa Sabado, 7:00 PM" (English: "tomorrow"…).
+  String _planWhen(PlanDraft p) =>
+      PlanRules.whenLabel(p.day, p.time, now: _now(), english: _lang == ZoeLanguage.english);
+
+  /// Sagot pagkatapos pumili / mag-type sa plan (P2 / P3). Ang controller ang
+  /// nagpapalit ng estado sa database.
+  ///   reminder → reminder card (o "Anong oras?" kapag walang oras)
+  ///   task     → task card
+  ///   undo / yes / later / no → maikling linya
+  List<ChatEntry> afterPlan(PlanAction action, PlanDraft p, ZoeLanguage lang) {
+    _lang = lang;
+    _mood = _moodOf();
+    final title = PlanRules.title(p.text);
+    return switch (action) {
+      PlanAction.reminder => [completeReminder(ReminderDraft(title: title, date: p.day, time: p.time))],
+      PlanAction.task => [ConfirmEntry.task(TaskDraft(title: title, date: p.day, time: p.time))],
+      PlanAction.undo => [TextEntry(fromZoe: true, text: _say(ZoeSituation.planUndo))],
+      PlanAction.yes => [TextEntry(fromZoe: true, text: _say(ZoeSituation.planYes))],
+      PlanAction.later => [TextEntry(fromZoe: true, text: _say(ZoeSituation.planLater))],
+      PlanAction.no => [TextEntry(fromZoe: true, text: _say(ZoeSituation.planNo))],
+    };
+  }
+
+  // ───────────────────────── P3: paalala sa chat ─────────────────────────
+
+  /// "Uy, kahapon sabi mo: “…”. Tuloy ba today? 😊" — bawat balak ay may
+  /// sariling chips; ang sobra → "May 2 pang plans ka today…".
+  ///   today: [👍 Oo, tuloy] [⏳ Mamaya] [✖ Hindi na]
+  ///   again: [👍 Oo, tuloy] [✖ Hindi na]
+  ///   late:  [👍 Oo, natuloy] [✖ Hindi]
+  /// Ang controller ang nagmamarka na naipaalala na (nudged).
+  List<ChatEntry> nudgeEntries(NudgeBatch batch, ZoeLanguage lang) {
+    _lang = lang;
+    _mood = _moodOf();
+    final english = _lang == ZoeLanguage.english;
+    final out = <ChatEntry>[];
+    for (final n in batch.nudges) {
+      final p = n.plan;
+      final DateTime day;
+      try {
+        day = p.day;
+      } catch (_) {
+        continue;
+      }
+      final vars = {'plan': p.text, 'ago': PlanNudger.ago(p.createdAt, _now(), english: english)};
+      final yes = ClarifyChip.plan(_t('👍 Yes', '👍 Oo, tuloy'), PlanAction.yes);
+      final no = ClarifyChip.plan(_t('✖ Not anymore', '✖ Hindi na'), PlanAction.no);
+      final (situation, chips) = switch (n.kind) {
+        NudgeKind.today => (
+            ZoeSituation.planNudgeToday,
+            [yes, ClarifyChip.plan(_t('⏳ Later', '⏳ Mamaya'), PlanAction.later), no],
+          ),
+        NudgeKind.again => (ZoeSituation.planNudgeAgain, [yes, no]),
+        NudgeKind.late => (
+            ZoeSituation.planNudgeLate,
+            [
+              ClarifyChip.plan(_t('👍 Yes, it did', '👍 Oo, natuloy'), PlanAction.yes),
+              ClarifyChip.plan(_t('✖ No', '✖ Hindi'), PlanAction.no),
+            ],
+          ),
+      };
+      out.add(ClarifyEntry(
+        question: _say(situation, vars),
+        chips: chips,
+        plan: PlanDraft(text: p.text, day: day, time: p.time),
+        planId: p.id,
+        planNudge: true,
+      ));
+    }
+    if (out.isNotEmpty && batch.more > 0) {
+      out.add(TextEntry(fromZoe: true, text: _say(ZoeSituation.planMore, {'count': '${batch.more}'})));
+    }
+    return out;
+  }
+
+  /// Mga balak sa [day] (OFF ang memory / pumalya → wala).
+  Future<List<Plan>> _plansSafe(DateTime day) async {
+    try {
+      if (!await _memoryOnSafe()) return const [];
+      return await _plansOn(day);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// P1 / P2 na hindi natuloy → ang dating daan: hindi sigurado na reminder /
+  /// task → "Reminder ba 'to, task, o note?"; iba pa → karaniwang sagot.
+  Future<List<ChatEntry>> _fallback(ChatRoute route, String text, String lower) async {
+    if (!route.sure && _isCreate(route.intent)) {
+      return [askKind(text, memory: route.memoryChip)];
+    }
+    return _answer(route.intent, text, lower);
+  }
+
   ChatEntry _note(String text) {
     // "i-note mo: abc" → kunin ang nasa likod ng ":" kung meron.
     // Hindi kasama ang ":" ng oras ("5:30").
@@ -708,7 +868,10 @@ class ChatPreviewBrain {
         r'\b(save|add)\s+(this\s+|it\s+)?(as\s+)?(a\s+)?(new\s+)?note\b',
         r'\bnote\s+(this|it)\b',
         r'\bnew\s+note\b',
-        r'\b(paki[\s-]?)?tandaan\s+mo(\s+(ito|to))?(\s+na)?\b',
+        r'\b(paki[\s-]?)?tandaan\s+mo(\s+(ito|to|yan|yun|iyan|iyon))?(\s+na)?\b',
+        // F1: "… pakitandaan", "tandaan yan", "remember it / mo" (kahit nasa dulo)
+        r'\bpakitandaan\b|\btandaan\s+(yan|yun|iyan|iyon|ito|to)\b',
+        r'\bremember\s+(it|mo|yan|yun)\b',
         r'\b(write|jot)\s+(this|it|that)\s+down\b',
         r'\bremember\s+(that|this)\b',
         r'\b(keep|save)\s+(this|it)(\s+for\s+me)?\b',
@@ -1182,6 +1345,7 @@ class ChatPreviewBrain {
   }
 
   /// Ano ang naka-schedule sa [day] (today, bukas, o "sa Sabado").
+  /// P3: kasama ang mga balak na natandaan sa usapan (plans).
   Future<ChatEntry> _scheduleOn(DateTime day) async {
     final isToday = ZoeDate.sameDay(day, _today0);
     final label = ZoeDate.pretty(day);
@@ -1189,10 +1353,13 @@ class ChatPreviewBrain {
     final tasks = (await _tasks.getAll()).where((t) => t.date == ZoeDate.key(day)).toList();
     final pending = tasks.where((t) => !t.isDone).toList();
     final done = tasks.length - pending.length;
+    // P3: mga balak na natandaan sa usapan ("ano plano ko bukas?").
+    final plans = await _plansSafe(day);
 
     final names = [
       ...pending.take(3).map((t) => t.title),
       ...reminders.take(2).map((r) => r.title),
+      ...plans.take(2).map((p) => PlanRules.title(p.text)),
     ];
     final items = names.join(', ');
     final String text;
@@ -1219,6 +1386,8 @@ class ChatPreviewBrain {
             '${reminders.length} ${_plural(reminders.length, 'reminder')}'
             ' · ${ZoeDate.prettyTime(ZoeDate.parseTime(reminders.first.time))}',
           ),
+        if (plans.isNotEmpty)
+          AnswerRow(AnswerTone.memory, '${plans.length} ${_plural(plans.length, 'plan')} · ${plans.first.text}'),
       ],
     );
   }

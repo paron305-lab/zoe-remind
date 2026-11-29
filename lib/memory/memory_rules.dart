@@ -15,6 +15,13 @@ import 'package:zoe_remind/rag/query_terms.dart';
 ///   "remember… i love to remind about…"             → TANONG muna (memory o reminder?)
 ///   "allergic ako sa hipon" / "paborito ko ang sinigang" → MEMORY (auto-learn,
 ///                                                       kahit walang "tandaan")
+///   F1: "ayoko ng maagang meeting ah remember it"   → MEMORY ("remember it" /
+///       "remember mo" / "pakitandaan" / "tandaan yan", kahit nasa dulo)
+///   P1: "ayoko ng maagang meeting" / "I hate long meetings"
+///       / "gusto ko ng kape sa umaga" → MEMORY nang walang "tandaan mo"
+///       ([isPreference]) — pero hindi tanong, hindi tungkol sa iba / kay Zoe,
+///       hindi pansamantala ("ayoko na", "ayoko ng maingay ngayon",
+///       "gusto ko matulog"). Sagot: maikling "Noted 💜".
 class MemoryRules {
   MemoryRules._();
 
@@ -29,7 +36,11 @@ class MemoryRules {
       r'|\bkeep\s+in\s+mind\b|\b(?:isaisip|isa-isip|alalahanin)\s+mo\b'
       r"|\b(?:don'?t|never)\s+forget\b(?:\s+that\b)?"
       r'|\b(?:huwag|wag)\s+mong?\s+(?:kakalimutan|kalimutan)\s+na\b'
-      r"|\bnote\s+that\s+(?=(?:i|i'm|im|my)\b)|\bfor\s+the\s+record\b|\bfyi\b";
+      r"|\bnote\s+that\s+(?=(?:i|i'm|im|my)\b)|\bfor\s+the\s+record\b|\bfyi\b"
+      // F1: "… remember it", "remember mo na…", "pakitandaan", "tandaan yan" (kahit nasa dulo).
+      // Hindi: "I can't remember it", "di ko na remember yun".
+      r"|(?<!(?:can'?t|cannot|don'?t|didn'?t|not|never|di|hindi|ko|na)\s)\bremember\s+(?:it|mo|yan|yun|iyan|iyon)\b"
+      r'|\bpakitandaan\b|\btandaan\s+(?:yan|yun|iyan|iyon|ito|to)\b';
 
   /// "tandaan mo", "remember that", "keep in mind"…
   static final _trigger = RegExp(_triggerPattern, caseSensitive: false);
@@ -71,6 +82,54 @@ class MemoryRules {
     r"|\bi\s+(?:don'?t|do\s+not)\s+eat\s+(?!(?:enough|much|well|properly|anymore|anything|lately)\b)",
   );
 
+  /// P1 — gusto / ayaw na pangmatagalan, natututunan kahit walang "tandaan mo":
+  ///   "ayoko ng maagang meeting" · "ayaw ko sa maingay" · "hindi ko gusto ang ampalaya"
+  ///   "mas gusto ko ng tsaa" · "gusto ko ang ulan" · "gusto ko ng kape sa umaga"
+  ///   "love ko ang sinigang" · "I hate long meetings" · "I prefer short replies"
+  /// Hindi: "gusto ko ng kape" (gusto NGAYON, walang "lagi / sa umaga…"),
+  /// "gusto ko matulog", "ayoko na" (pagod / suko), tanong — tingnan ang [_prefNot].
+  static final _preference = RegExp(
+    r'\b(?:ayoko|ayaw\s+ko|(?:hindi|di)\s+ko\s+gusto|hate\s+ko)\s+(?:talaga\s+|po\s+)?'
+    r'(?:ng|sa|ang|yung|kapag|pag)\s+[a-z]'
+    r'|\bmas\s+gusto\s+ko(?:ng)?\s+(?:ang\s+|ng\s+|yung\s+|na\s+|sa\s+|kapag\s+|pag\s+)?[a-z]'
+    r'|\b(?:love|bet|trip|hilig)\s+ko\s+(?:talaga\s+)?(?:ang|yung|ng|sa|kapag|pag)\s+[a-z]'
+    r'|\bgusto\s+ko\s+(?:talaga\s+)?ang\s+[a-z]'
+    r'|\bgusto\s+ko(?:ng)?\s+(?:talaga\s+)?(?:ng|yung)\s+[a-z][^.!?,]*?'
+    r'\b(?:sa\s+umaga|sa\s+gabi|sa\s+hapon|sa\s+tanghali|tuwing|lagi|palagi|araw-araw|every|always|usually)\b'
+    r"|\bi\s+(?:really\s+|absolutely\s+|kinda\s+|just\s+|also\s+|totally\s+)?"
+    r"(?:like|love|hate|enjoy|prefer|dislike|adore|can'?t\s+stand|don'?t\s+like|do\s+not\s+like"
+    r"|don'?t\s+enjoy)\s+[a-z]",
+  );
+
+  /// P1 — "gusto ko ng reminder sa umaga" = humihingi ng item, hindi kagustuhan
+  /// (tatanungin pa rin kung reminder / task / note). "Mas gusto ko ng morning
+  /// reminders" / "ayoko ng maingay na alarm" = kagustuhan pa rin.
+  static final _prefRequest = RegExp(
+    r'^gusto\s+ko(?:ng)?\s+(?:talaga\s+)?(?:ng|yung)\b.*\b(?:reminders?|alarms?|paalala|tasks?|to-?dos?'
+    r'|notes?)\b',
+  );
+
+  /// P1 — dati / kung / sana bago mismo ang gusto / ayaw ("dati ayoko ng gulay").
+  static final _prefBefore =
+      RegExp(r'\b(?:dati|noon|nung|noong|used\s+to|kung|sana|if|baka|maybe|siguro)\b[^,.!?;]*$');
+
+  /// P1 — HINDI kagustuhan (tinitingnan sa bahaging tumama lang):
+  ///   pansamantala / dati / kung  → "ayoko ng maingay ngayon", "dati gusto ko ang…"
+  ///   tungkol kay Zoe / sa ibang tao / malabo → "I love you", "ayoko sa'yo",
+  ///     "ayoko kay boss", "I hate it", "ayoko ng ganito"
+  ///   mabigat na damdamin → "I hate my life", "ayoko sa sarili ko"
+  static final _prefNot = RegExp(
+    r'\b(?:ngayon|ngayong|today|tonight|now|mamaya|mamayang|bukas|tomorrow|muna|kanina|kahapon'
+    r'|yesterday|later|dati|noon|nung|noong|used\s+to|kung|sana|if|wish|baka|maybe|siguro)\b'
+    r"|\b(?:ayoko|ko|like|love|hate|enjoy|prefer|dislike|adore|stand)\s+"
+    r'(?:(?:ng|sa|ang|yung|talaga|kasi|po|na)\s+)*'
+    r"(?:you|ya|u|ka|kita|ikaw|sayo|sa'?yo|iyo|your|yours|siya|sya|sila|him|her|them|si|kay|kina"
+    r'|ni|nina|it|that|this|those|these|ganito|ganyan|ganun|ganon|ganoon|ito|yan|yun|iyan|iyon'
+    r'|nito|niyan|niyon|dito|diyan|doon|dun|myself|self|life|everything|everyone|everybody'
+    r'|people|sarili|buhay|lahat|mundo|na)\b'
+    r'|\bmy\s+(?:self|life)\b|\b(?:mo|your)\b',
+  );
+
   /// Dulo ng katotohanan sa auto-learn ("…, diba sinabi ko sayo" / "… kasi …").
   static final _factEnd = RegExp(
     r'\s*(?:[,.!?;]|\b(?:diba|di\s+ba|sinabi|sabi\s+ko|remember|right|tama|alam\s+mo'
@@ -106,6 +165,33 @@ class MemoryRules {
     return true;
   }
 
+  /// P1: gusto / ayaw na pangmatagalan, kahit walang "tandaan mo".
+  /// "ayoko ng maagang meeting" → true. "gusto ko ng kape" / "ayoko na" /
+  /// "ayoko ng maingay ngayon" / tanong → false. [lower] = maliit na titik.
+  /// (Ang ChatRouter ang nagsasala ng pagod / malungkot na tono.)
+  static bool isPreference(String lower) {
+    final clause = _preferenceClause(lower);
+    if (clause == null) return false;
+    if (_asks.hasMatch(lower) || _remindVerb.hasMatch(lower)) return false;
+    if (_prefNot.hasMatch(clause) || _prefRequest.hasMatch(clause)) return false;
+    if (WhenParser.time(clause) != null || _soon.hasMatch(clause)) return false;
+    return true;
+  }
+
+  /// Ang bahaging gusto / ayaw lang ("ayoko ng maagang meeting kasi antok
+  /// pa ako" → "ayoko ng maagang meeting"). null = walang gusto / ayaw.
+  static String? _preferenceClause(String lower) {
+    final m = _preference.firstMatch(lower);
+    if (m == null) return null;
+    // "dati ayoko ng gulay", "kung ayoko ng…" — sa unahan mismo ng gusto / ayaw.
+    final before = lower.substring(m.start < 24 ? 0 : m.start - 24, m.start);
+    if (_prefBefore.hasMatch(before)) return null;
+    var clause = lower.substring(m.start);
+    final end = _factEnd.firstMatch(clause);
+    if (end != null && end.start > 0) clause = clause.substring(0, end.start);
+    return clause;
+  }
+
   /// May "tandaan mo / remember" ba? (Para sa 💜 Tandaan chip sa tanong.)
   static bool hasTrigger(String lower) => _trigger.hasMatch(lower) || _identity.hasMatch(lower);
 
@@ -124,7 +210,9 @@ class MemoryRules {
     } else {
       // Auto-learn (walang "tandaan mo"): ang katotohanan lang, hindi ang buong
       // mensahe. "wait allergic ako sa hipon diba sinabi ko sayo" → "Allergic ako sa hipon"
-      final f = _selfFact.firstMatch(s.toLowerCase());
+      // P1: gusto / ayaw ("hey zoe ayoko ng maagang meeting kasi…" → "Ayoko ng maagang meeting").
+      final low = s.toLowerCase();
+      final f = _selfFact.firstMatch(low) ?? _preference.firstMatch(low);
       if (f != null) {
         s = s.substring(f.start);
         final end = _factEnd.firstMatch(s.toLowerCase());
@@ -137,7 +225,8 @@ class MemoryRules {
         RegExp(r'^[\s,.:;-]*(?:(?:na|that|po|ito|to)\b[\s,:;-]*)?', caseSensitive: false), '');
     // "…, zoe" / "…, ha" / "… yan" sa hulihan
     s = s.replaceFirst(
-        RegExp(r'[\s,]*\b(?:zoe|yan|iyan|ha|ah|okay|ok|please|po)\b[\s.!?]*$', caseSensitive: false),
+        RegExp(r'[\s,]*\b(?:zoe|yan|iyan|yun|iyon|ha|ah|okay|ok|please|po)\b[\s.!?]*$',
+            caseSensitive: false),
         '');
     s = s.replaceAll(RegExp(r'^[\s,.:;-]+|[\s,.!;:-]+$'), '').replaceAll(RegExp(r'\s+'), ' ');
     if (s.isEmpty) return '';

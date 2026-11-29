@@ -41,7 +41,9 @@ class ZoeDatabase {
   ///      ([_ensureSearchStems]); walang nawawalang data.
   /// v16: R6 learning — search_log, learned_terms, search_feedback (bagong
   ///      tables) + memories.use_count / last_used_at (lakas ng memory).
-  static const _version = 16;
+  /// v17: P2 plans — mga balak na kusang natandaan sa usapan (bagong table;
+  ///      galing sa _createAllTables, walang column change).
+  static const _version = 17;
 
   Future<Database>? _opening;
 
@@ -759,6 +761,28 @@ class ZoeDatabase {
         updated_at TEXT NOT NULL
       )
     ''');
+
+    // P2 (v17): mga balak na kusang natandaan sa usapan ("gusto ko puntahan
+    // yung bagong store bukas"). text = ang balak lang (hindi ang buong mensahe).
+    // status = pending / snoozed / nudged / done / dismissed / converted.
+    // nudged_at = huling paalala sa chat (P3). Hanggang 100 rows; nabubura
+    // 7 araw pagkatapos ng due (PlanRepository). Sa phone lang.
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS ${StorageConstants.plansTable} (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        text TEXT NOT NULL,
+        due_date TEXT NOT NULL,
+        due_time TEXT,
+        status TEXT NOT NULL DEFAULT 'pending',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        nudged_at TEXT
+      )
+    ''');
+    batch.execute(
+      'CREATE INDEX IF NOT EXISTS idx_plans_due '
+      'ON ${StorageConstants.plansTable}(status, due_date)',
+    );
 
     await batch.commit(noResult: true);
   }
