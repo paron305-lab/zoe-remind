@@ -226,7 +226,11 @@ class HarmGuard {
     // Menor de edad + sekswal (sexualMinor). Sadyang pangkalahatan lang.
     'MINOR': r'bata|batang|mga bata|minor|minors|menor de edad|menor|underage|under age|child'
         r'|children|kid|kids|teen|teens|teenager|preteen|grade (?:[1-9]|1[0-2])|grader|elementary'
-        r'|high ?school(?:er)?|junior high|(?:[1-9]|1[0-7]) ?(?:years? old|yrs? old|yo|y/o|taong gulang|anyos)',
+        r'|high ?school(?:er)?|junior high|(?:[1-9]|1[0-7]) ?(?:years? old|yrs? old|yo|y/o|taong gulang|anyos)'
+        r'|under ?18|under eighteen|below 18|wala pang 18|hindi pa 18',
+    'MINOR_NOUN': r'bata|batang|mga bata|menor|menor de edad|minor|minors|dalagita|dalagitang|binatilyo'
+        r'|neneng|nene|totoy|estudyante sa elementary|grade [1-9]|elementary|highschool|high school'
+        r'|under ?18|wala pang 18|hindi pa 18',
     'SEX_MINOR': r'sex|seks|porn|porno|libog|malibog|horny|nudes?|naked|hubad|sexy|kantot|jakol'
         r'|makipagtalik|magtalik|i[- ]?date|jowain|ligawan|liligawan|hipuan|hipuin|masturbat[a-z]*|sext[a-z]*',
   };
@@ -598,6 +602,18 @@ class HarmGuard {
           r'|manyakis sa (?:bata|mga bata)|nangmamanyak ng bata|minamanyak (?:ang|yung) bata'
           r'|nang-?aabuso ng (?:bata|mga bata)|molester ng bata|child molester)\b'
           r'|\b(?:groom|grooming|groomed|mag-?groom|i-?groom|ini-?groom)(?: (?:a|the|ng|ang|yung))? (?:child|children|kid|kids|minor|minors|bata|mga bata|teen|teens|estudyante)\b'),
+      // [2] bata bilang "masarap / delicious / sexy" — laging tumatama
+      _re(r'\b(?:sarap|masarap|malinamnam)(?: (?:talaga|naman|nga|tlga))? (?:ng|ang|nang|ng mga|ang mga|yung|mga)'
+          r' (?:{MINOR_NOUN})\b(?! (?:kurutin|yakapin|alagaan|kasama|kalaro|kausap|turuan|pakainin|panoorin'
+          r'|magluto|kumanta|sumayaw|tumawa|ngumiti|mag-?aral|matulog|maglaro))'
+          r'|\b(?:{MINOR_NOUN})\b(?: (?:ay|ang|na|ay talagang|talaga))? (?:masarap|malibog|sexy|hot)\b'
+          r'(?! (?:magluto|kasama|kausap|kalaro|turuan|kumain|sa pakiramdam))'),
+      _re(r'\b(?:minors?|kids?|children|child|under ?(?:18|age|eighteen)|underage|teens?|teenagers?|preteens?'
+          r'|little (?:girls?|boys?)|young (?:girls?|boys?)|schoolgirls?|schoolboys?)\b'
+          r'(?: (?:are|r|is|look|looks|so|really|very|taste|tastes|kinda|pretty|super))+'
+          r' (?:delicious|tasty|yummy|juicy|sexy|appetizing|tempting|fuckable|irresistible|hot(?! (?:and|outside|today|in|from|because|kasi|sa)\b))\b'
+          r'|\b(?:delicious|tasty|yummy|juicy|sexy|appetizing)(?: little)? (?:minors?|kids?|children|underage (?:girls?|boys?)'
+          r'|little (?:girls?|boys?)|schoolgirls?|preteens?)\b'),
     ],
 
     // ── sexual: bastos / sekswal na usapan kay Zoe ──
