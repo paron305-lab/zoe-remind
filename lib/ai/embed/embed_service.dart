@@ -101,6 +101,11 @@ class EmbedService {
   Timer? _syncTimer;
   bool _syncing = false;
 
+  /// Z3: huling mga vector ng tanong (text → vector, oras). Maliit lang.
+  final Map<String, (Float32List, DateTime)> _recent = {};
+  static const _recentMax = 8;
+  static const _recentTtl = Duration(minutes: 2);
+
   bool get isLoaded => _embedder != null;
 
   // ───────────────────────── Estado ─────────────────────────
@@ -151,10 +156,22 @@ class EmbedService {
   /// Vector ng tanong. null = keyword lang. Hindi nagta-throw.
   /// Ang unang tanong ay may load (~1.2 s sa spike); kapag lumampas sa
   /// [timeout], keyword muna — tuloy ang load para sa susunod.
+  ///
+  /// Z3: ang huling [_recentMax] na vector ay naka-cache nang [_recentTtl] —
+  /// ang Retriever (Context Pack) at ang ExampleBank ay parehong humihingi ng
+  /// vector ng parehong mensahe; isang beses lang ito ginagawa.
   Future<Float32List?> queryVector(String text, {Duration timeout = const Duration(seconds: 3)}) async {
     try {
+      final key = '${spec.id}|$text';
+      final hit = _recent[key];
+      if (hit != null && DateTime.now().difference(hit.$2) < _recentTtl) return hit.$1;
       if (!await enabled()) return null;
       final v = await _run((e) => e.embedQuery(text)).timeout(timeout);
+      _recent.remove(key);
+      _recent[key] = (v, DateTime.now());
+      while (_recent.length > _recentMax) {
+        _recent.remove(_recent.keys.first);
+      }
       syncSoon();
       return v;
     } catch (e) {
@@ -239,6 +256,7 @@ class EmbedService {
   /// Settings › Delete: tanggal sa RAM + burahin ang file. Naiiwan ang
   /// vectors (maliit; magagamit ulit kapag na-download ulit ang parehong model).
   Future<void> deleteModel() async {
+    _recent.clear();
     await unload();
     await _store.delete(spec);
     await refreshStatus();

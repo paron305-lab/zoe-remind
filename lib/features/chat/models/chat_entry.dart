@@ -15,7 +15,7 @@ sealed class ChatEntry {
 /// Ordinaryong bubble. [footnote] = maliit na grey na linya sa ilalim
 /// (hal. "Assuming you mean Monday, Sep 22").
 /// Z2: [ai] != null → sariling sagot ni Qwen (pumasa sa Sandbox) → may "⋯"
-/// na "I-report ang sagot na ito".
+/// na "I-report ang sagot na ito". Z3: + 👍 / 👎 (example bank).
 class TextEntry extends ChatEntry {
   TextEntry({required this.fromZoe, required this.text, this.footnote, this.ai});
   final bool fromZoe;
@@ -27,13 +27,19 @@ class TextEntry extends ChatEntry {
 /// Z2: detalye ng sagot na galing kay Qwen (para sa report).
 /// Ito lang ang maipapadala kapag nag-report ang user: [userMessage] + ang
 /// sagot mismo (+ model, wika). Walang user ID, memory, o ibang chat.
+///
+/// Z3: [facts] (Context Pack noon) at [feedback] — para sa example bank
+/// (👍 / 👎 / "salamat"). Ang [facts] ay HINDI ipinapadala sa report; sa
+/// phone lang ito (example_bank).
 class AiReply {
-  const AiReply({
+  AiReply({
     required this.userMessage,
     required this.fallback,
     this.model,
     this.lang = 'taglish',
-  });
+    this.facts = '',
+    DateTime? at,
+  }) : at = at ?? DateTime.now();
 
   /// Ang mensahe ng user na sinagot.
   final String userMessage;
@@ -46,6 +52,18 @@ class AiReply {
 
   /// 'en' / 'tl' / 'taglish'.
   final String lang;
+
+  /// Z3: pack.toPrompt() noong sumagot si Zoe (para sa halimbawa).
+  final String facts;
+
+  /// Kailan sumagot (para sa "salamat" sa loob ng 2 minuto).
+  final DateTime at;
+
+  /// Z3: 1 = 👍, −1 = 👎, 0 = wala pa. Binabago ng controller.
+  int feedback = 0;
+
+  /// Z3: nabilang na ang "salamat" / "hindi yan" pagkatapos nito (isang beses).
+  bool acked = false;
 }
 
 /// Maliit na pill sa gitna (hal. "Language: English", "New chat").

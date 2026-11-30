@@ -30,8 +30,8 @@ void main() {
   Future<Set<String>> columns(String table) async =>
       (await db.rawQuery('PRAGMA table_info($table)')).map((c) => c['name'] as String).toSet();
 
-  test('v16 (+ v17, v18): may bagong tables at memories.use_count / last_used_at', () async {
-    expect(await db.getVersion(), 18);
+  test('v16 (+ v17, v18, v19): may bagong tables at memories.use_count / last_used_at', () async {
+    expect(await db.getVersion(), 19);
     expect(await columns(StorageConstants.searchLogTable),
         containsAll(['question', 'search_query', 'hit_count', 'top_key', 'sure', 'outcome', 'doc_key']));
     expect(await columns(StorageConstants.learnedTermsTable), containsAll(['term', 'alt', 'count']));

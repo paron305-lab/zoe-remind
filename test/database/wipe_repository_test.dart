@@ -14,7 +14,7 @@ import 'package:zoe_remind/database/repositories/wipe_repository.dart';
 /// Sinisigurado na "Burahin lahat" = wala nang natirang data ng user,
 /// pero nandiyan pa ang pangalan, settings ng app at ang model.
 /// R6: kasama ang search_log, learned_terms at search_feedback. P2: plans.
-/// Z1b: embeddings (vectors).
+/// Z1b: embeddings (vectors). Z3: example_bank (mga nagustuhang sagot).
 void main() {
   const now = '2026-11-23T10:00:00.000';
 
@@ -163,6 +163,17 @@ void main() {
       'dims': 2,
       'vec': Uint8List.fromList([0, 0, 128, 63, 0, 0, 0, 0]),
       'text_hash': 'abc',
+      'updated_at': now,
+    });
+    // Z3: nagustuhang sagot ni Zoe (may mensahe ng user).
+    await db.insert(StorageConstants.exampleBankTable, {
+      'user_text': 'pagod na ako',
+      'reply': 'Pahinga ka muna ha 💜',
+      'facts': '[mood] user: tired 1 · zoe: gentle',
+      'lang': 'taglish',
+      'source': 'like',
+      'score': 1.0,
+      'created_at': now,
       'updated_at': now,
     });
     // P2: balak na natandaan sa usapan.

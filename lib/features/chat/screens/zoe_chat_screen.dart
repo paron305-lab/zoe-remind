@@ -20,6 +20,7 @@ import 'package:zoe_remind/features/chat/widgets/report_sheet.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart';
 import 'package:zoe_remind/features/reminders/widgets/new_reminder_widgets.dart';
+import 'package:zoe_remind/memory/example_bank.dart';
 import 'package:zoe_remind/memory/memory_rules.dart';
 import 'package:zoe_remind/supabase/report_service.dart';
 
@@ -195,6 +196,25 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
     }
   }
 
+  /// Z3: 👍 / 👎 sa sariling sagot ni Zoe → example bank. Maikling snack
+  /// lang kapag may dapat malaman ang user (na-save, OFF ang memory…).
+  Future<void> _rate(TextEntry t, int value) async {
+    final wasSame = t.ai?.feedback == value;
+    final r = await _chat.rateAiReply(t, value);
+    if (!mounted || r == null || wasSame) return;
+    final msg = switch (r) {
+      RateResult.saved => _chat.t("Thanks! I'll reply more like this 💜",
+          'Salamat! Ganito na ang mga sagot ko 💜'),
+      RateResult.removed => _chat.t("Got it — I'll avoid replies like that.",
+          'Sige — iiwasan ko ang ganyang sagot.'),
+      RateResult.off => _chat.t('Long-term memory is OFF, so I can\'t learn from this.',
+          'Naka-OFF ang long-term memory kaya hindi ko ito matatandaan.'),
+      RateResult.skipped => null,
+      RateResult.failed => _chat.t("Sorry, I couldn't save that.", 'Pasensya, hindi ko na-save.'),
+    };
+    if (msg != null) ZoeSnack.show(context, msg, error: r == RateResult.failed);
+  }
+
   Future<void> _pickLanguage() async {
     final picked = await showModalBottomSheet<ZoeLanguage>(
       context: context,
@@ -352,6 +372,9 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
             text: t.text,
             footnote: t.footnote,
             onReport: t.ai == null ? null : () => _report(t),
+            onLike: t.ai == null ? null : () => _rate(t, 1),
+            onDislike: t.ai == null ? null : () => _rate(t, -1),
+            feedback: t.ai?.feedback ?? 0,
           ),
         InfoEntry i => InfoPill(i.text),
         TypingEntry() => const TypingBubble(),

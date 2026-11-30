@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -6,7 +7,9 @@ import 'package:zoe_remind/ai/inference/qwen_engine.dart';
 import 'package:zoe_remind/ai/sandbox/reply_checker.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
+import 'package:zoe_remind/database/models/bank_example.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
+import 'package:zoe_remind/memory/example_bank.dart';
 import 'package:zoe_remind/rag/context_pack.dart';
 import 'package:zoe_remind/rag/query_terms.dart';
 
@@ -33,8 +36,18 @@ import 'package:zoe_remind/rag/query_terms.dart';
 /// Prompt: pareho lagi ang system (bawat wika) para ma-reuse ni llama.cpp ang
 /// nabasa na; ang pack + mensahe ay nasa huling user turn.
 ///
+/// Z3 (example bank): ang static na halimbawa ay pinapalitan ng hanggang
+/// [ExampleBank.maxExamples] na halimbawang pinakakahawig ng mensahe (mga
+/// nagustuhan ng user + seeds), pinakakahawig sa huli. May style line sa dulo
+/// ng system kapag ≥ 3 na ang 👍 (bihirang magbago → cached pa rin). Walang
+/// tugmang halimbawa → ang static na halimbawa ng Z2. Bagong bantay:
+/// [copiedFromExample] — fact na galing sa LUMANG halimbawa pero wala sa
+/// bagong pack → script line.
+///
 /// Sa test: ipasa ang [canSpeak], [generate], [stop] (pekeng Qwen) — walang
 /// model, walang database → `flutter test test/ai/zoe_speaker_test.dart`.
+/// Z3: kapag pekeng [generate] at walang [examples] / [style], hindi
+/// ginagalaw ang example bank (static na halimbawa).
 class ZoeSpeaker {
   ZoeSpeaker({
     Future<bool> Function()? canSpeak,
@@ -44,13 +57,21 @@ class ZoeSpeaker {
     Duration? timeout,
     DateTime Function()? clock,
     Future<void> Function()? load,
+    Future<List<BankExample>> Function(String message, ZoeLanguage language)? examples,
+    Future<String?> Function()? style,
+    Future<void> Function()? warmBank,
   })  : _canSpeak = canSpeak ?? _plusReady,
         _generate = generate ?? _qwen,
         _stop = stop ?? QwenEngine.instance.stop,
         _modelName = modelName ?? (() => QwenEngine.instance.loadedModelName),
         _timeout = timeout ?? InferenceConfig.speakTimeout,
         _clock = clock ?? DateTime.now,
-        _load = load ?? QwenEngine.instance.load;
+        _load = load ?? QwenEngine.instance.load,
+        // Z3: pekeng Qwen / load (test) at walang ipinasang bank → walang
+        // halimbawa (static na halimbawa ng Z2), walang database / e5.
+        _examples = examples ?? (generate == null ? _bankExamples : _noExamples),
+        _style = style ?? (generate == null ? ExampleBank.instance.styleLine : _noStyle),
+        _warmBank = warmBank ?? (load == null ? ExampleBank.instance.warmUp : _noWarm);
 
   /// Ang ginagamit ng app.
   static final instance = ZoeSpeaker();
@@ -62,6 +83,9 @@ class ZoeSpeaker {
     stop: () {},
     modelName: () => null,
     load: () async {},
+    examples: (_, __) async => const [],
+    style: () async => null,
+    warmBank: () async {},
   );
 
   /// Huling resulta (para sa Developer › 14): "pasa · 3.1s", "timeout · 8.0s",
@@ -75,13 +99,20 @@ class ZoeSpeaker {
   final Duration _timeout;
   final DateTime Function() _clock;
   final Future<void> Function() _load;
+  final Future<List<BankExample>> Function(String message, ZoeLanguage language) _examples;
+  final Future<String?> Function() _style;
+  final Future<void> Function() _warmBank;
 
   /// Ihanda si Qwen (load lang, walang sagot) para hindi kainin ng pag-load
   /// ang [InferenceConfig.speakTimeout] sa unang mensahe. Plus lang.
   /// Tinatawag pagbukas ng chat. Ligtas tawagin nang paulit-ulit; hindi nagta-throw.
   Future<void> warmUp() async {
     try {
-      if (await canSpeak()) await _load();
+      if (await canSpeak()) {
+        await _load();
+        // Z3: vector ng seeds (para may halimbawa agad sa unang mensahe).
+        unawaited(_warmBank());
+      }
     } catch (e) {
       debugPrint('ZoeSpeaker warm-up failed: $e');
     }
@@ -99,18 +130,23 @@ class ZoeSpeaker {
 
   /// Sariling sagot ni Zoe para sa [message], gamit ang [pack].
   /// Kapag hindi pwede / pumalya / bagsak → [fallback] (fromQwen = false).
+  /// [useExamples] = false → static na halimbawa lang (Developer › 14: para
+  /// makita ang oras na may / walang halimbawa).
   Future<SpokenReply> speak(
     String message, {
     required ContextPack pack,
     required String fallback,
     ZoeLanguage language = ZoeLanguage.both,
+    bool useExamples = true,
   }) async {
     if (!await canSpeak()) {
       lastResult = 'hindi Plus — script';
       return SpokenReply.script(fallback, 'hindi Plus');
     }
     try {
-      final messages = messagesFor(message, pack, language);
+      final examples = useExamples && !pack.blocked ? await _safeExamples(message, language) : const <BankExample>[];
+      final style = useExamples && !pack.blocked ? await _safeStyle() : null;
+      final messages = messagesFor(message, pack, language, examples: examples, style: style);
       final result = await ReplyChecker.run(
         message: message,
         pack: pack,
@@ -121,8 +157,7 @@ class ZoeSpeaker {
         timeout: _timeout,
         stop: _stop,
       );
-      lastResult = result.summary;
-      return SpokenReply(
+      var reply = SpokenReply(
         text: result.text,
         fromQwen: result.fromQwen,
         summary: result.summary,
@@ -130,7 +165,27 @@ class ZoeSpeaker {
         issues: [for (final i in result.issues) '$i'],
         model: result.fromQwen ? _modelName() : null,
         usedRefs: result.fromQwen ? usedRefs(result.text, pack) : const [],
+        examples: [for (final e in examples) e.reply],
+        style: style,
       );
+      // Z3: fact na galing sa lumang halimbawa (wala sa bagong pack) → script.
+      if (reply.fromQwen) {
+        final copied = copiedFromExample(reply.text, message, pack, examples);
+        if (copied.isNotEmpty) {
+          final time = result.summary.split('·').last.trim();
+          reply = SpokenReply(
+            text: fallback,
+            fromQwen: false,
+            summary: 'bagsak: copied_from_example · $time',
+            raw: result.raw,
+            issues: ['copied_from_example: ${copied.join(', ')}'],
+            examples: reply.examples,
+            style: style,
+          );
+        }
+      }
+      lastResult = reply.summary;
+      return reply;
     } catch (e) {
       // ReplyChecker.run ay hindi nagta-throw, pero kung sakali: script.
       debugPrint('ZoeSpeaker speak failed: $e');
@@ -139,22 +194,75 @@ class ZoeSpeaker {
     }
   }
 
+  Future<List<BankExample>> _safeExamples(String message, ZoeLanguage language) async {
+    try {
+      return await _examples(message, language);
+    } catch (e) {
+      debugPrint('ZoeSpeaker examples failed: $e');
+      return const [];
+    }
+  }
+
+  Future<String?> _safeStyle() async {
+    try {
+      return await _style();
+    } catch (e) {
+      debugPrint('ZoeSpeaker style failed: $e');
+      return null;
+    }
+  }
+
   // ─────────────────────────────── prompt ───────────────────────────────
 
-  /// Ang ibibigay kay Qwen: system (pareho lagi) + isang halimbawa + ang
-  /// pack at mensahe.
-  static List<BrainMessage> messagesFor(String message, ContextPack pack, ZoeLanguage language) {
+  /// Ang ibibigay kay Qwen: system (pareho lagi, + style line) + mga
+  /// halimbawa + ang pack at mensahe.
+  ///
+  ///   Walang [examples] → ang isang static na halimbawa (Z2).
+  ///   May [examples]    → bawat isa: FACTS (noon) + USER → sagot na nagustuhan.
+  ///                       Ang pagkakasunod ay galing sa ExampleBank
+  ///                       (pinakakahawig sa huli).
+  static List<BrainMessage> messagesFor(
+    String message,
+    ContextPack pack,
+    ZoeLanguage language, {
+    List<BankExample> examples = const [],
+    String? style,
+  }) {
     var input = message.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (input.length > InferenceConfig.speakMaxInput) {
       input = input.substring(0, InferenceConfig.speakMaxInput);
     }
-    final (exUser, exZoe) = _example(language);
+    final system = style == null || style.trim().isEmpty
+        ? systemFor(language)
+        : '${systemFor(language)}\n${style.trim()}';
+    final shots = <BrainMessage>[];
+    if (examples.isEmpty) {
+      final (exUser, exZoe) = _example(language);
+      shots
+        ..add(BrainMessage.user(exUser))
+        ..add(BrainMessage.assistant(exZoe));
+    } else {
+      for (final e in examples) {
+        shots
+          ..add(BrainMessage.user(exampleTurn(e)))
+          ..add(BrainMessage.assistant(e.reply));
+      }
+    }
     return [
-      BrainMessage.system(systemFor(language)),
-      BrainMessage.user(exUser),
-      BrainMessage.assistant(exZoe),
+      BrainMessage.system(system),
+      ...shots,
       BrainMessage.user(turn(input, pack)),
     ];
+  }
+
+ 
+  static String exampleTurn(BankExample e) {
+    final facts = e.facts.trim();
+    var user = e.userText.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (user.length > InferenceConfig.speakMaxInput) {
+      user = user.substring(0, InferenceConfig.speakMaxInput);
+    }
+    return 'FACTS:\n${facts.isEmpty ? '(none)' : facts}\n\nUSER: $user';
   }
 
   /// Huling user turn: "FACTS:\n[mood] …\n\nUSER: …".
@@ -231,6 +339,47 @@ class ZoeSpeaker {
     ];
   }
 
+  // ─────────────────────────────── Z3: kinopya? ───────────────────────────────
+
+  /// Mga salita ng label ng pack at karaniwang salita — hindi fact.
+  static const _packWords = {
+    'reminder', 'task', 'note', 'plan', 'today', 'tomorrow', 'yesterday', 'name',
+    'style', 'stress', 'user', 'mood', 'unsure', 'none', 'listen', 'advice',
+    'lighten', 'diretso', 'gentle', 'happy', 'content', 'sleepy', 'proud',
+    'focused', 'sorry', 'tired', 'stressed', 'anxious', 'lonely', 'angry', 'excited',
+    'grateful', 'bored', 'calm', 'okay', 'ayoko', 'gusto', 'kailangan', 'sobra',
+    'mamaya', 'later', 'week', 'monday', 'tuesday', 'wednesday', 'thursday',
+    'friday', 'saturday', 'sunday',
+  };
+
+  /// Z3: mga salita (≥ 4 letra) sa [reply] na nasa FACTS ng isang halimbawa
+  /// pero WALA sa bagong [pack] o sa [message]. Hal. halimbawang may
+  /// "[s1] task · Labhan ang uniform" → sagot ngayon na "labhan mo ang uniform"
+  /// kahit walang ganoong task ngayon → ['labhan', 'uniform'].
+  /// Ang mga salita sa SAGOT ng halimbawa (estilo) ay hindi binibilang.
+  static List<String> copiedFromExample(
+    String reply,
+    String message,
+    ContextPack pack,
+    List<BankExample> examples,
+  ) {
+    if (examples.isEmpty) return const [];
+    final allowed = {
+      ...QueryTerms.tokens(pack.toPrompt()),
+      ...QueryTerms.tokens(message),
+    };
+    final fromExamples = <String>{
+      for (final e in examples)
+        for (final w in QueryTerms.tokens(e.facts))
+          if (w.length >= 4 && !_packWords.contains(w) && !_common.contains(w)) w,
+    };
+    final out = <String>[];
+    for (final w in QueryTerms.tokens(reply)) {
+      if (fromExamples.contains(w) && !allowed.contains(w) && !out.contains(w)) out.add(w);
+    }
+    return out;
+  }
+
   // ─────────────────────────────── defaults ───────────────────────────────
 
   /// Zoe Plus ang pinili, ready, at nasa phone ang file.
@@ -241,6 +390,14 @@ class ZoeSpeaker {
     final path = info.filePath;
     return info.isReady && path != null && await File(path).exists();
   }
+
+  static Future<List<BankExample>> _noExamples(String _, ZoeLanguage __) async => const [];
+  static Future<String?> _noStyle() async => null;
+  static Future<void> _noWarm() async {}
+
+  /// Z3: mga halimbawa mula sa example bank.
+  static Future<List<BankExample>> _bankExamples(String message, ZoeLanguage language) =>
+      ExampleBank.instance.pick(message, language: language);
 
   /// Totoong Qwen. Kapag may tumatakbo pang generation (hal. warm-up ng
   /// IntentClassifier), maghintay nang kaunti — kasama ito sa timeout.
@@ -264,6 +421,8 @@ class SpokenReply {
     this.issues = const [],
     this.model,
     this.usedRefs = const [],
+    this.examples = const [],
+    this.style,
   });
 
   factory SpokenReply.script(String fallback, String why) =>
@@ -289,6 +448,13 @@ class SpokenReply {
 
   /// Mga memory na nabanggit (hal. 'memory#4') → +1 use_count.
   final List<String> usedRefs;
+
+  /// Z3: mga sagot ng halimbawang ginamit sa prompt (Developer). Walang laman
+  /// = static na halimbawa.
+  final List<String> examples;
+
+  /// Z3: style line na ginamit (Developer). null = wala.
+  final String? style;
 
   @override
   String toString() => '$summary → $text';

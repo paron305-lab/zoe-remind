@@ -14,6 +14,7 @@ import 'package:zoe_remind/features/settings/screens/brain_test_screen.dart';
 import 'package:zoe_remind/features/settings/widgets/context_pack_card.dart';
 import 'package:zoe_remind/features/settings/widgets/embed_spike_card.dart';
 import 'package:zoe_remind/features/settings/widgets/embed_status_card.dart';
+import 'package:zoe_remind/features/settings/widgets/example_bank_card.dart';
 import 'package:zoe_remind/features/settings/widgets/harm_guard_card.dart';
 import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
 import 'package:zoe_remind/features/settings/widgets/sandbox_card.dart';
@@ -291,7 +292,8 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               _section('14. Nagsasalita si Zoe (Z2)'),
               Text(
                 'Totoong Qwen (Zoe Plus) + Context Pack + Sandbox. Subukan lahat → '
-                'oras at ilan ang pumasa → Kopyahin → i-paste kay Claude.',
+                'oras at ilan ang pumasa → Kopyahin → i-paste kay Claude. '
+                'Z3: subukan nang may at walang halimbawa para makita ang dagdag na oras.',
                 style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
               ),
               const SizedBox(height: 8),
@@ -307,6 +309,17 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               ),
               const SizedBox(height: 8),
               const HarmGuardCard(),
+              const SizedBox(height: 24),
+
+              _section('16. Example bank (Z3)'),
+              Text(
+                'Mga sagot ni Zoe na ni-👍 / "salamat" — halimbawa sa prompt ni Qwen (Plus). '
+                'Pumili → makikita kung aling halimbawa at gaano kalapit (cosine). '
+                'Kopyahin → i-paste kay Claude.',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const ExampleBankCard(),
             ],
           ),
         ),

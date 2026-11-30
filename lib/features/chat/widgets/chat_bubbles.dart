@@ -96,16 +96,30 @@ class UserBubble extends StatelessWidget {
 
 /// Bubble ni Zoe. Z2: [onReport] != null → sariling sagot ni Qwen:
 /// may maliit na "⋯" sa ilalim at long-press → "I-report ang sagot na ito".
-/// (Script lines → walang ⋯.)
+/// Z3: [onLike] / [onDislike] → 👍 👎 sa tabi ng ⋯ (example bank);
+/// [feedback] 1 = naka-👍, −1 = naka-👎 (puno ang icon).
+/// (Script lines → walang ⋯ / 👍 / 👎.)
 class ZoeBubble extends StatelessWidget {
   final String text;
   final String? footnote;
   final VoidCallback? onReport;
-  const ZoeBubble({super.key, required this.text, this.footnote, this.onReport});
+  final VoidCallback? onLike;
+  final VoidCallback? onDislike;
+  final int feedback;
+  const ZoeBubble({
+    super.key,
+    required this.text,
+    this.footnote,
+    this.onReport,
+    this.onLike,
+    this.onDislike,
+    this.feedback = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
     final report = onReport;
+    final hasActions = report != null || onLike != null || onDislike != null;
     final bubble = ZoeSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,19 +130,34 @@ class ZoeBubble extends StatelessWidget {
             const SizedBox(height: 6),
             Text(footnote!, style: ChatText.footnote),
           ],
-          if (report != null) ...[
+          if (hasActions) ...[
             const SizedBox(height: 2),
-            Semantics(
-              button: true,
-              label: 'Report this reply',
-              child: InkWell(
-                borderRadius: BorderRadius.circular(10),
-                onTap: report,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-                  child: Icon(Icons.more_horiz_rounded, size: 20, color: HomeColors.inkSoft),
-                ),
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onLike != null)
+                  _BubbleAction(
+                    icon: feedback == 1 ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined,
+                    label: 'Like this reply',
+                    color: feedback == 1 ? HomeColors.lavender : HomeColors.inkSoft,
+                    onTap: onLike!,
+                  ),
+                if (onDislike != null)
+                  _BubbleAction(
+                    icon: feedback == -1 ? Icons.thumb_down_alt_rounded : Icons.thumb_down_alt_outlined,
+                    label: 'Dislike this reply',
+                    color: feedback == -1 ? HomeColors.coral : HomeColors.inkSoft,
+                    onTap: onDislike!,
+                  ),
+                if (report != null)
+                  _BubbleAction(
+                    icon: Icons.more_horiz_rounded,
+                    label: 'Report this reply',
+                    color: HomeColors.inkSoft,
+                    onTap: report,
+                    size: 20,
+                  ),
+              ],
             ),
           ],
         ],
@@ -136,6 +165,38 @@ class ZoeBubble extends StatelessWidget {
     );
     return ZoeRow(
       child: report == null ? bubble : GestureDetector(onLongPress: report, child: bubble),
+    );
+  }
+}
+
+/// Maliit na icon button sa ilalim ng AI reply (👍 / 👎 / ⋯).
+class _BubbleAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  final double size;
+  const _BubbleAction({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+    this.size = 17,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+          child: Icon(icon, size: size, color: color),
+        ),
+      ),
     );
   }
 }

@@ -37,4 +37,9 @@ class StorageConstants {
   // kahulugan — multilingual-e5-small). Ginagawa sa phone; kasama sa
   // "Burahin lahat".
   static const embeddingsTable = 'embeddings';
+
+  // Z3 (v19): mga sagot ni Zoe na nagustuhan ng user (👍 / "salamat") —
+  // ginagamit bilang halimbawa sa prompt ni Qwen (Plus). Sa phone lang;
+  // kasama sa "Burahin lahat".
+  static const exampleBankTable = 'example_bank';
 }

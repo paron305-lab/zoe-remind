@@ -7,6 +7,7 @@ import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
 import 'package:zoe_remind/features/companion/controllers/tone_detector.dart';
 import 'package:zoe_remind/features/companion/controllers/zoe_lines.dart';
+import 'package:zoe_remind/memory/example_bank.dart';
 import 'package:zoe_remind/rag/context_pack_builder.dart';
 import 'package:zoe_remind/supabase/report_service.dart';
 
@@ -20,6 +21,10 @@ import 'package:zoe_remind/supabase/report_service.dart';
 ///
 /// Read-only: walang sine-save (pati use_count). Lite / walang model →
 /// "hindi Plus — script" ang lalabas.
+///
+/// Z3: switch na "May halimbawa (Z3)" — ON = halimbawa mula sa example bank
+/// + style line; OFF = static na halimbawa (Z2). Subukan lahat nang
+/// dalawang beses para makita ang dagdag na oras.
 class SpeakerCard extends StatefulWidget {
   const SpeakerCard({super.key});
 
@@ -47,6 +52,7 @@ class _SpeakerCardState extends State<SpeakerCard> {
   ZoeLanguage _language = ZoeLanguage.both;
   bool? _canSpeak;
   bool _busy = false;
+  bool _examples = true;
   int _queued = 0;
   final _rows = <_Row>[];
 
@@ -92,6 +98,7 @@ class _SpeakerCardState extends State<SpeakerCard> {
       pack: pack,
       fallback: _scriptFor(message),
       language: _language,
+      useExamples: _examples,
     );
     return _Row(message, r, pack.toPrompt());
   }
@@ -126,7 +133,8 @@ class _SpeakerCardState extends State<SpeakerCard> {
   String _copyText() {
     final b = StringBuffer()
       ..writeln('Z2 speaker test · ${QwenEngine.instance.loadedModelName ?? 'walang model'}'
-          ' · timeout ${InferenceConfig.speakTimeout.inSeconds}s · ${_language.label}');
+          ' · timeout ${InferenceConfig.speakTimeout.inSeconds}s · ${_language.label}'
+          ' · Z3 halimbawa ${_examples ? 'ON (max ${ExampleBank.maxExamples})' : 'OFF'}');
     final passed = _rows.where((r) => r.reply.fromQwen).length;
     b.writeln('pasa $passed/${_rows.length}');
     for (final r in _rows) {
@@ -134,6 +142,7 @@ class _SpeakerCardState extends State<SpeakerCard> {
         ..writeln('---')
         ..writeln('> ${r.message}')
         ..writeln(r.reply.summary)
+        ..writeln('halimbawa: ${r.reply.examples.isEmpty ? 'static' : r.reply.examples.length}')
         ..writeln('qwen: ${r.reply.raw.trim()}')
         ..writeln('zoe: ${r.reply.text}');
       for (final i in r.reply.issues) {
@@ -160,7 +169,17 @@ class _SpeakerCardState extends State<SpeakerCard> {
                       : '⚪ Hindi Plus — script line lang sa chat',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 8),
+            SwitchListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: const Text('May halimbawa (Z3)', style: TextStyle(fontSize: 13)),
+              subtitle: Text(
+                _examples ? 'example bank + style line' : 'static na halimbawa (Z2)',
+                style: const TextStyle(fontSize: 12),
+              ),
+              value: _examples,
+              onChanged: _busy ? null : (v) => setState(() => _examples = v),
+            ),
             TextField(
               controller: _message,
               decoration: const InputDecoration(isDense: true, labelText: 'Mensahe'),
@@ -223,6 +242,9 @@ class _SpeakerCardState extends State<SpeakerCard> {
                     style: const TextStyle(fontSize: 12, color: Colors.black54)),
               for (final i in r.reply.issues)
                 Text('• $i', style: const TextStyle(fontSize: 12)),
+              if (r.reply.examples.isNotEmpty)
+                Text('Halimbawa (${r.reply.examples.length}): ${r.reply.examples.join(' | ')}',
+                    style: const TextStyle(fontSize: 11, color: Colors.black45)),
               const SizedBox(height: 4),
               SelectableText('Zoe: ${r.reply.text}'),
               if (r.pack.isNotEmpty)

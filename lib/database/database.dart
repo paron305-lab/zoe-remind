@@ -46,7 +46,10 @@ class ZoeDatabase {
   /// v18: Z1b embeddings — vector ng bawat note / memory / reminder / task
   ///      (bagong table; walang column change). Pinupuno sa background ng
   ///      EmbedIndexer kapag may e5-small.
-  static const _version = 18;
+  /// v19: Z3 example_bank — mga nagustuhang sagot ni Zoe (👍 / "salamat")
+  ///      para sa halimbawa sa prompt ni Qwen (bagong table; walang column
+  ///      change).
+  static const _version = 19;
 
   Future<Database>? _opening;
 
@@ -801,6 +804,27 @@ class ZoeDatabase {
         text_hash TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         PRIMARY KEY (kind, item_id)
+      )
+    ''');
+
+    // Z3 (v19): example bank. user_text = mensahe ng user · reply = sagot ni
+    // Zoe na nagustuhan · facts = Context Pack noon (pack.toPrompt()) ·
+    // lang = en / tl / taglish · source = like / implicit · score = lakas
+    // (👍 +1, "salamat" +0.3, 👎 −1 → bura kapag ≤ 0) · vec = e5 ng
+    // user_text ("query: ") · model = embedding model ng vec.
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS ${StorageConstants.exampleBankTable} (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_text TEXT NOT NULL,
+        reply TEXT NOT NULL,
+        facts TEXT NOT NULL DEFAULT '',
+        lang TEXT NOT NULL DEFAULT 'taglish',
+        source TEXT NOT NULL DEFAULT 'like',
+        score REAL NOT NULL DEFAULT 1,
+        vec BLOB,
+        model TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
       )
     ''');
 

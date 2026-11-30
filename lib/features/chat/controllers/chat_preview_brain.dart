@@ -577,6 +577,7 @@ class ChatPreviewBrain {
           fallback: script,
           model: spoken.model,
           lang: langCode(_lang),
+          facts: pack.toPrompt(), // Z3: para sa example bank (sa phone lang)
         ),
       );
     } catch (_) {

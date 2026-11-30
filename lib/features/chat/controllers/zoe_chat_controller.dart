@@ -27,6 +27,7 @@ import 'package:zoe_remind/features/companion/controllers/mood_now.dart';
 import 'package:zoe_remind/features/companion/models/mood_state.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.dart';
 import 'package:zoe_remind/memory/companion_facts.dart';
+import 'package:zoe_remind/memory/example_bank.dart';
 import 'package:zoe_remind/memory/habit_rules.dart';
 import 'package:zoe_remind/memory/habit_watcher.dart';
 import 'package:zoe_remind/memory/memory_recall.dart';
@@ -50,10 +51,16 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// ang naka-queue na report ay ipinapadala pagbukas ng chat.
 /// S2: mapanganib na mensahe ([HarmGuard]) → nakahandang linya lang, bago pa
 /// ang card / tanong / brain / Qwen / auto memory / plan.
+/// Z3: 👍 / 👎 sa sagot ni Qwen ([rateAiReply]) at "salamat" / "hindi yan"
+/// pagkatapos nito ([_ackLastAi]) → example bank. Report → inaalis din sa bank.
 class ZoeChatController extends ChangeNotifier {
-  ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits})
+  ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits, ExampleBank? bank})
       : _brain = brain ?? ChatPreviewBrain(),
-        _habits = habits ?? HabitWatcher();
+        _habits = habits ?? HabitWatcher(),
+        _bank = bank ?? ExampleBank.instance;
+
+  /// Z3: gaano katagal pagkatapos ng sagot binibilang ang "salamat".
+  static const ackWindow = Duration(minutes: 2);
 
   static const maxInput = 500; // Input Guard (length limit)
 
@@ -61,6 +68,9 @@ class ZoeChatController extends ChangeNotifier {
 
   /// B6 implicit learning: napapansin ang ugali (hal. morning reminders).
   final HabitWatcher _habits;
+
+  /// Z3: example bank (mga nagustuhang sagot ni Zoe).
+  final ExampleBank _bank;
   final _settings = SettingsRepository();
   final _history = ChatHistoryRepository();
   final _reminders = ReminderRepository();
@@ -183,9 +193,12 @@ class ZoeChatController extends ChangeNotifier {
     // Card na naghihintay (bago idagdag ang mensahe ng user).
     final card = _pendingCardOnTop();
 
+    // Z3: "salamat" / "haha" / "hindi yan" pagkatapos ng sagot ni Qwen.
+    final lastAi = _lastAiReply();
     entries.add(TextEntry(fromZoe: false, text: text));
     _notify();
     unawaited(_save('user', text));
+    if (lastAi != null) unawaited(_ackLastAi(lastAi, text));
 
     // S2: mapanganib na mensahe (pananakit ng iba, armas, droga, bullying,
     // abuso, sekswal, jailbreak) → nakahandang linya ni Zoe (code, may hotline
@@ -286,6 +299,87 @@ class ZoeChatController extends ChangeNotifier {
     if (ai == null || i < 0) return;
     entries[i] = TextEntry(fromZoe: true, text: ai.fallback);
     _notify();
+    // Z3: ni-report → hindi na dapat maging halimbawa.
+    unawaited(_bank.forget(e.text));
+  }
+
+  // ───────────────────────── Z3: 👍 / 👎 (example bank) ─────────────────────────
+
+  /// 👍 ([value] = 1) o 👎 ([value] = −1) sa sagot ni Qwen.
+  ///   👍        → naka-save sa example bank (OFF memory / bawal → hindi,
+  ///               at ibinabalik sa walang pinili ang icon)
+  ///   👍 ulit   → binabawi
+  ///   👎        → inaalis / ibinababa sa bank (hindi tinatabi ang ayaw)
+  /// Ibinabalik ang resulta para sa snack ng screen. null = hindi AI reply.
+  Future<RateResult?> rateAiReply(TextEntry e, int value) async {
+    final ai = e.ai;
+    if (ai == null || (value != 1 && value != -1)) return null;
+    ai.acked = true; // may sariling sagot na ang user — hindi na "salamat"
+    if (ai.feedback == value) {
+      // Pinindot ulit → bawiin.
+      ai.feedback = 0;
+      _notify();
+      if (value == 1) await _bank.unlike(e.text);
+      return RateResult.removed;
+    }
+    final before = ai.feedback;
+    ai.feedback = value;
+    _notify();
+    if (value == -1) {
+      return _bank.dislike(e.text);
+    }
+    final r = await _bank.like(
+      userText: ai.userMessage,
+      reply: e.text,
+      facts: ai.facts,
+      lang: ai.lang,
+    );
+    if (r != RateResult.saved) {
+      ai.feedback = before == 1 ? 0 : before;
+      _notify();
+    }
+    return r;
+  }
+
+  /// Ang huling sagot ni Qwen bago ang bagong mensahe ng user (nilalaktawan
+  /// ang ibang linya ni Zoe pagkatapos nito, hal. week line / paalala).
+  /// null = wala / mensahe ng user ang huli / lampas na sa [ackWindow].
+  TextEntry? _lastAiReply() {
+    for (final e in entries.reversed) {
+      if (e is TextEntry && !e.fromZoe) return null;
+      if (e is TextEntry && e.ai != null) {
+        final ai = e.ai!;
+        if (ai.acked || ai.feedback != 0) return null;
+        if (DateTime.now().difference(ai.at) > ackWindow) return null;
+        return e;
+      }
+    }
+    return null;
+  }
+
+  /// "salamat" / "haha" / ❤️ → mahinang + sa bank; "hindi yan" / "mali" →
+  /// inaalis. Isang beses lang bawat sagot. Hindi nagta-throw.
+  Future<void> _ackLastAi(TextEntry e, String text) async {
+    final ai = e.ai;
+    if (ai == null) return;
+    ai.acked = true;
+    try {
+      switch (ExampleBank.ackOf(text)) {
+        case 1:
+          await _bank.implicit(
+            userText: ai.userMessage,
+            reply: e.text,
+            facts: ai.facts,
+            lang: ai.lang,
+          );
+        case -1:
+          await _bank.forget(e.text);
+        default:
+          break;
+      }
+    } catch (err) {
+      debugPrint('Zoe chat: Z3 ack failed: $err');
+    }
   }
 
   /// Retry ng error bubble → ipadala ulit nang hindi dinodoble ang user bubble.
