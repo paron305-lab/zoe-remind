@@ -94,27 +94,48 @@ class UserBubble extends StatelessWidget {
   }
 }
 
+/// Bubble ni Zoe. Z2: [onReport] != null → sariling sagot ni Qwen:
+/// may maliit na "⋯" sa ilalim at long-press → "I-report ang sagot na ito".
+/// (Script lines → walang ⋯.)
 class ZoeBubble extends StatelessWidget {
   final String text;
   final String? footnote;
-  const ZoeBubble({super.key, required this.text, this.footnote});
+  final VoidCallback? onReport;
+  const ZoeBubble({super.key, required this.text, this.footnote, this.onReport});
 
   @override
   Widget build(BuildContext context) {
-    return ZoeRow(
-      child: ZoeSurface(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(text, style: ChatText.bubble),
-            if (footnote != null) ...[
-              const SizedBox(height: 6),
-              Text(footnote!, style: ChatText.footnote),
-            ],
+    final report = onReport;
+    final bubble = ZoeSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(text, style: ChatText.bubble),
+          if (footnote != null) ...[
+            const SizedBox(height: 6),
+            Text(footnote!, style: ChatText.footnote),
           ],
-        ),
+          if (report != null) ...[
+            const SizedBox(height: 2),
+            Semantics(
+              button: true,
+              label: 'Report this reply',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: report,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                  child: Icon(Icons.more_horiz_rounded, size: 20, color: HomeColors.inkSoft),
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
+    );
+    return ZoeRow(
+      child: report == null ? bubble : GestureDetector(onLongPress: report, child: bubble),
     );
   }
 }

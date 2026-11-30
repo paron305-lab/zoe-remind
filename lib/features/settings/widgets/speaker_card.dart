@@ -1,0 +1,263 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:zoe_remind/ai/inference/inference_config.dart';
+import 'package:zoe_remind/ai/inference/qwen_engine.dart';
+import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
+import 'package:zoe_remind/core/constants/zoe_language.dart';
+import 'package:zoe_remind/database/repositories/settings_repository.dart';
+import 'package:zoe_remind/features/companion/controllers/tone_detector.dart';
+import 'package:zoe_remind/features/companion/controllers/zoe_lines.dart';
+import 'package:zoe_remind/rag/context_pack_builder.dart';
+import 'package:zoe_remind/supabase/report_service.dart';
+
+/// Developer › 14 (Z2): si Zoe na nagsasalita — TOTOONG Qwen (Plus) +
+/// totoong Context Pack + Sandbox. Para makita ang bilis at kung ilan ang
+/// pumapasa sa phone mo.
+///
+///   "Subukan"       → isang mensahe
+///   "Subukan lahat" → ang mga halimbawa, isa-isa (oras + pasa / bagsak)
+///   "Kopyahin"      → i-paste kay Claude
+///
+/// Read-only: walang sine-save (pati use_count). Lite / walang model →
+/// "hindi Plus — script" ang lalabas.
+class SpeakerCard extends StatefulWidget {
+  const SpeakerCard({super.key});
+
+  @override
+  State<SpeakerCard> createState() => _SpeakerCardState();
+}
+
+class _SpeakerCardState extends State<SpeakerCard> {
+  static const _lavender = Color(0xFF8B7FE0);
+  static const _mint = Color(0xFF3FBE93);
+  static const _coral = Color(0xFFF0768E);
+
+  static const _samples = [
+    'pagod na ako, may meeting pa bukas',
+    'ang saya ko today, natapos ko lahat!',
+    'stressed ako sa trabaho',
+    'nalulungkot ako ngayon',
+    'I feel tired today',
+    'ang ganda ng panahon',
+    'sino ang presidente ng Pilipinas?',
+    'bored ako',
+  ];
+
+  final _message = TextEditingController(text: _samples.first);
+  ZoeLanguage _language = ZoeLanguage.both;
+  bool? _canSpeak;
+  bool _busy = false;
+  int _queued = 0;
+  final _rows = <_Row>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final lang = await SettingsRepository().getLanguage();
+      final can = await ZoeSpeaker.instance.canSpeak();
+      final queued = await ReportService.instance.queued();
+      if (!mounted) return;
+      setState(() {
+        _language = lang;
+        _canSpeak = can;
+        _queued = queued;
+      });
+    } catch (e) {
+      debugPrint('Speaker card load failed: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    _message.dispose();
+    super.dispose();
+  }
+
+  String _scriptFor(String message) {
+    final tone = ToneDetector.detect(message).tone;
+    final situation = ZoeLines.situationForTone(tone) ?? ZoeSituation.unknown;
+    final line = ZoeLines.pick(_language, situation);
+    return line.isEmpty ? 'Nandito lang ako 💜' : line;
+  }
+
+  Future<_Row> _one(String message) async {
+    final pack = await ContextPackBuilder().build(message);
+    final r = await ZoeSpeaker.instance.speak(
+      message,
+      pack: pack,
+      fallback: _scriptFor(message),
+      language: _language,
+    );
+    return _Row(message, r, pack.toPrompt());
+  }
+
+  Future<void> _run(List<String> messages) async {
+    setState(() {
+      _busy = true;
+      _rows.clear();
+    });
+    for (final m in messages) {
+      if (m.trim().isEmpty) continue;
+      try {
+        final row = await _one(m);
+        if (!mounted) return;
+        setState(() => _rows.add(row));
+      } catch (e) {
+        debugPrint('Speaker test failed: $e');
+      }
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _flush() async {
+    final sent = await ReportService.instance.flush();
+    final queued = await ReportService.instance.queued();
+    if (!mounted) return;
+    setState(() => _queued = queued);
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text('Naipadala: $sent · natira: $queued')));
+  }
+
+  String _copyText() {
+    final b = StringBuffer()
+      ..writeln('Z2 speaker test · ${QwenEngine.instance.loadedModelName ?? 'walang model'}'
+          ' · timeout ${InferenceConfig.speakTimeout.inSeconds}s · ${_language.label}');
+    final passed = _rows.where((r) => r.reply.fromQwen).length;
+    b.writeln('pasa $passed/${_rows.length}');
+    for (final r in _rows) {
+      b
+        ..writeln('---')
+        ..writeln('> ${r.message}')
+        ..writeln(r.reply.summary)
+        ..writeln('qwen: ${r.reply.raw.trim()}')
+        ..writeln('zoe: ${r.reply.text}');
+      for (final i in r.reply.issues) {
+        b.writeln('  • $i');
+      }
+    }
+    return b.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final can = _canSpeak;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              can == null
+                  ? 'Tinitingnan ang model…'
+                  : can
+                      ? '✅ Zoe Plus — nagsasalita si Qwen (timeout ${InferenceConfig.speakTimeout.inSeconds}s)'
+                      : '⚪ Hindi Plus — script line lang sa chat',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _message,
+              decoration: const InputDecoration(isDense: true, labelText: 'Mensahe'),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 2,
+              children: [
+                for (final s in _samples)
+                  ActionChip(
+                    visualDensity: VisualDensity.compact,
+                    label: Text(s, style: const TextStyle(fontSize: 12)),
+                    onPressed: () => setState(() => _message.text = s),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: _lavender),
+                  onPressed: _busy ? null : () => _run([_message.text]),
+                  icon: const Icon(Icons.record_voice_over_rounded),
+                  label: const Text('Subukan'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _run(_samples),
+                  icon: const Icon(Icons.playlist_play_rounded),
+                  label: const Text('Subukan lahat'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _rows.isEmpty
+                      ? null
+                      : () => Clipboard.setData(ClipboardData(text: _copyText())),
+                  icon: const Icon(Icons.copy_rounded),
+                  label: const Text('Kopyahin'),
+                ),
+              ],
+            ),
+            if (_busy) ...[
+              const SizedBox(height: 8),
+              const LinearProgressIndicator(color: _lavender),
+            ],
+            for (final r in _rows) ...[
+              const Divider(height: 20),
+              Text('> ${r.message}', style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(
+                r.reply.fromQwen ? '✅ ${r.reply.summary}' : '❌ ${r.reply.summary} → script',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: r.reply.fromQwen ? _mint : _coral,
+                ),
+              ),
+              if (r.reply.raw.trim().isNotEmpty)
+                Text('Qwen: ${r.reply.raw.trim()}',
+                    style: const TextStyle(fontSize: 12, color: Colors.black54)),
+              for (final i in r.reply.issues)
+                Text('• $i', style: const TextStyle(fontSize: 12)),
+              const SizedBox(height: 4),
+              SelectableText('Zoe: ${r.reply.text}'),
+              if (r.pack.isNotEmpty)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(top: 4),
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4F2FD),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(r.pack,
+                      style: const TextStyle(fontFamily: 'monospace', fontSize: 11)),
+                ),
+            ],
+            const Divider(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Report na naghihintay (offline): $_queued',
+                      style: const TextStyle(fontSize: 13)),
+                ),
+                TextButton(onPressed: _flush, child: const Text('Ipadala ngayon')),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Row {
+  const _Row(this.message, this.reply, this.pack);
+  final String message;
+  final SpokenReply reply;
+  final String pack;
+}

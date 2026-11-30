@@ -14,11 +14,38 @@ sealed class ChatEntry {
 
 /// Ordinaryong bubble. [footnote] = maliit na grey na linya sa ilalim
 /// (hal. "Assuming you mean Monday, Sep 22").
+/// Z2: [ai] != null → sariling sagot ni Qwen (pumasa sa Sandbox) → may "⋯"
+/// na "I-report ang sagot na ito".
 class TextEntry extends ChatEntry {
-  TextEntry({required this.fromZoe, required this.text, this.footnote});
+  TextEntry({required this.fromZoe, required this.text, this.footnote, this.ai});
   final bool fromZoe;
   final String text;
   final String? footnote;
+  final AiReply? ai;
+}
+
+/// Z2: detalye ng sagot na galing kay Qwen (para sa report).
+/// Ito lang ang maipapadala kapag nag-report ang user: [userMessage] + ang
+/// sagot mismo (+ model, wika). Walang user ID, memory, o ibang chat.
+class AiReply {
+  const AiReply({
+    required this.userMessage,
+    required this.fallback,
+    this.model,
+    this.lang = 'taglish',
+  });
+
+  /// Ang mensahe ng user na sinagot.
+  final String userMessage;
+
+  /// Script line na ipapalit kapag ni-report (itinatago ang sagot ni Qwen).
+  final String fallback;
+
+  /// Hal. 'Qwen3.5-2B-Q4_K_M'.
+  final String? model;
+
+  /// 'en' / 'tl' / 'taglish'.
+  final String lang;
 }
 
 /// Maliit na pill sa gitna (hal. "Language: English", "New chat").

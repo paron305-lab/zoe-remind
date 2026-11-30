@@ -15,6 +15,20 @@ class InferenceConfig {
   /// Default na haba ng sagot (tokens). Maikli lang para mabilis.
   static const defaultMaxTokens = 256;
 
+  // ───────────── Z2: si Zoe na nagsasalita (ZoeSpeaker, Plus 2B lang) ─────────────
+
+  /// Haba ng sariling sagot ni Zoe (tokens). 1–2 maikling pangungusap;
+  /// ang Sandbox (ReplyChecker.maxChars = 280 letra) ang huling bantay.
+  static const speakMaxTokens = 64;
+
+  /// Gaano katagal hihintayin si Qwen ("typing…") bago script line.
+  /// Kasama ang paghihintay sa load at sa naunang generation.
+  /// Aayusin ayon sa sukat sa phone (Developer › 14).
+  static const speakTimeout = Duration(seconds: 8);
+
+  /// Pinakamahabang mensahe ng user na ibibigay kay Qwen (letra).
+  static const speakMaxInput = 300;
+
   /// CPU threads: max 4 para hindi gamitin ang lahat ng cores
   /// (mas umiinit at mas mabagal kapag pati maliliit na cores).
   static int get threads => max(2, min(4, Platform.numberOfProcessors));

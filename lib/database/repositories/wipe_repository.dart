@@ -64,7 +64,8 @@ class WipeRepository {
   ];
 
   /// Settings keys na nagsisimula sa mga ito (hal. habit_suggest_study).
-  static const userSettingPrefixes = ['habit_suggest_'];
+  /// Z2: `ai_report_` = report na hindi pa naipadala (queue) + bilang ngayong araw.
+  static const userSettingPrefixes = ['habit_suggest_', 'ai_report_'];
 
   /// Burahin lahat ng data ng user. Isang transaction: lahat o wala.
   /// Pagkatapos: VACUUM para lumiit ang file at walang matirang lumang laman.

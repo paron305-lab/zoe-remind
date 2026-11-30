@@ -54,6 +54,9 @@ void main() {
       'mood_log_noted_on': '2026-11-23',
       'occurrences_scanned_until': '2026-11-23',
       'habit_suggest_study': '2026-11-20',
+      // Z2: report na hindi pa naipadala + bilang ngayong araw
+      'ai_report_queue': '[{"reason":"wrong","user_message":"hi","zoe_reply":"hello"}]',
+      'ai_report_day': '2026-11-23|2',
     }.entries) {
       await db.insert('settings', {'key': kv.key, 'value': kv.value, 'updated_at': now},
           conflictAlgorithm: ConflictAlgorithm.replace);
@@ -220,6 +223,8 @@ void main() {
     expect(await setting('mood_log_noted_on'), isNull);
     expect(await setting('occurrences_scanned_until'), isNull);
     expect(await setting('habit_suggest_study'), isNull);
+    expect(await setting('ai_report_queue'), isNull);
+    expect(await setting('ai_report_day'), isNull);
   });
 
   test('gumagana pa ang app pagkatapos: pwede ulit mag-add, at nasa search pa', () async {

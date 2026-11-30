@@ -240,7 +240,7 @@ class _SandboxCardState extends State<SandboxCard> {
             ],
             const SizedBox(height: 4),
             const Text(
-              'Walang model dito — ang tinype mo ang "Qwen". Hindi pa ginagamit sa chat (Z2 pa).',
+              'Walang model dito — ang tinype mo ang "Qwen". Sa chat: Z2 (Zoe Plus) — tingnan ang › 14.',
               style: TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ],

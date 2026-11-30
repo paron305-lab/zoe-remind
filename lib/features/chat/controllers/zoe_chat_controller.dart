@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
+import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
 import 'package:zoe_remind/database/models/model_info.dart';
@@ -29,6 +30,7 @@ import 'package:zoe_remind/memory/habit_rules.dart';
 import 'package:zoe_remind/memory/habit_watcher.dart';
 import 'package:zoe_remind/memory/memory_recall.dart';
 import 'package:zoe_remind/memory/plan_nudger.dart';
+import 'package:zoe_remind/supabase/report_service.dart';
 
 /// Estado ng header: Ready / Thinking… / No brain yet / Downloading.
 enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
@@ -43,6 +45,8 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// P2: balak na may kailan → auto-save rin ([_autoPlans]), may "✖ Huwag na"
 /// at "⏰ Gawing reminder" / "✅ Gawing task".
 /// P3: paalala ng balak pagbukas ng chat / pagkatapos ng sagot ([_nudgePlans]).
+/// Z2: sariling sagot ni Zoe (Plus) → may "⋯" → I-report → [hideAiReply];
+/// ang naka-queue na report ay ipinapadala pagbukas ng chat.
 class ZoeChatController extends ChangeNotifier {
   ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits})
       : _brain = brain ?? ChatPreviewBrain(),
@@ -92,6 +96,10 @@ class ZoeChatController extends ChangeNotifier {
     _notify();
     // P3: "Uy, kahapon sabi mo…" pagbukas ng chat.
     unawaited(_nudgePlans());
+    // Z2: mga report na hindi naipadala noon (walang internet).
+    unawaited(ReportService.instance.flush());
+    // Z2: Zoe Plus → i-load na si Qwen habang nagbabasa / nagta-type ang user.
+    unawaited(ZoeSpeaker.instance.warmUp());
   }
 
   @override
@@ -250,6 +258,16 @@ class ZoeChatController extends ChangeNotifier {
       return const _CardReply();
     }
     return null;
+  }
+
+  /// Z2: ni-report ang sagot ni Qwen → itago ito at ipakita ang script line
+  /// (wala nang "⋯"). Ang naka-save sa chat history ay hindi binabago.
+  void hideAiReply(TextEntry e) {
+    final ai = e.ai;
+    final i = entries.indexOf(e);
+    if (ai == null || i < 0) return;
+    entries[i] = TextEntry(fromZoe: true, text: ai.fallback);
+    _notify();
   }
 
   /// Retry ng error bubble → ipadala ulit nang hindi dinodoble ang user bubble.

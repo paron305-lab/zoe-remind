@@ -6,6 +6,7 @@ import 'package:zoe_remind/ai/parser/intent_classifier.dart';
 import 'package:zoe_remind/ai/parser/intent_rules.dart';
 import 'package:zoe_remind/ai/parser/text_normalizer.dart';
 import 'package:zoe_remind/ai/parser/when_parser.dart';
+import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
 import 'package:zoe_remind/database/models/note.dart';
@@ -38,6 +39,8 @@ import 'package:zoe_remind/memory/memory_recall.dart';
 import 'package:zoe_remind/memory/memory_rules.dart';
 import 'package:zoe_remind/memory/plan_nudger.dart';
 import 'package:zoe_remind/memory/plan_rules.dart';
+import 'package:zoe_remind/rag/context_pack.dart';
+import 'package:zoe_remind/rag/context_pack_builder.dart';
 import 'package:zoe_remind/rag/history_query.dart';
 import 'package:zoe_remind/rag/rag_learning.dart';
 import 'package:zoe_remind/rag/rag_models.dart';
@@ -61,6 +64,11 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///                          hindi pinipindot ng user ang Accept.
 ///   6. Ang mga salita ni Zoe ay galing sa ZoeLines (code), hindi kay Qwen,
 ///      at pinipili ayon sa mood ni Zoe (gentle / proud / sleepy…).
+///      Z2 (Zoe Plus 2B lang): sa nararamdaman ("pagod na ako, may meeting pa
+///      bukas") at sa hindi alam ng code, si Qwen ang gumagawa ng sariling
+///      sagot mula sa Context Pack ([ZoeSpeaker]). Sandbox (ReplyChecker) ang
+///      may huling salita: imbento / mapanganib / timeout → ang script line
+///      pa rin. Lite / walang model → script line (gaya ng dati).
 ///   7. Mood log (Level 2): binibilang ang tone (hindi ang mensahe) sa
 ///      huling 7 araw. Kapag 3+ araw nang pagod / stressed, minsan isang araw
 ///      sasabihin ni Zoe: "Mukhang busy ang linggo mo…" bago ang feeling script.
@@ -157,6 +165,8 @@ class ChatPreviewBrain {
     Future<List<String>> Function()? memories,
     RagLearning? learning,
     Future<List<Plan>> Function(DateTime day)? plansOn,
+    ZoeSpeaker? speaker,
+    Future<ContextPack> Function(String message)? pack,
   })  : _reminders = reminders ?? ReminderRepository(),
         _tasks = tasks ?? TaskRepository(),
         _retriever = retriever ?? Retriever(),
@@ -178,7 +188,11 @@ class ChatPreviewBrain {
         _markHelpAsked = markHelpAsked ?? (() => SettingsRepository().setValue(helpAskedKey, 'true')),
         _memoriesOf = memories ??
             (() async => [for (final m in await MemoryRepository().getAll()) m.content]),
-        _plansOn = plansOn ?? ((day) => PlanRepository().forDay(day));
+        _plansOn = plansOn ?? ((day) => PlanRepository().forDay(day)),
+        // Z2: ang app → ZoeSpeaker.instance (Plus lang). Fake na Retriever
+        // (test) → hindi nagsasalita si Qwen, maliban kung ipinasa.
+        _speaker = speaker ?? (retriever == null ? ZoeSpeaker.instance : ZoeSpeaker.off),
+        _packOf = pack ?? ((m) => ContextPackBuilder().build(m));
 
   /// Settings key: naitanong na ba ang "Kapag stressed ka, ano'ng nakakatulong?"
   /// (Binubura ng "Burahin lahat".)
@@ -231,6 +245,12 @@ class ChatPreviewBrain {
 
   /// P3: mga balak sa isang araw ("ano plano ko bukas?"). Default: PlanRepository.
   final Future<List<Plan>> Function(DateTime day) _plansOn;
+
+  /// Z2: si Qwen na nagsasalita (Plus lang). Default: ZoeSpeaker.instance.
+  final ZoeSpeaker _speaker;
+
+  /// Z2: Context Pack para sa mensahe. Default: ContextPackBuilder.
+  final Future<ContextPack> Function(String message) _packOf;
 
   /// Ang alam ni Zoe tungkol sa user (kinukuha isang beses kada reply).
   CompanionProfile _profile = CompanionProfile.empty;
@@ -406,12 +426,12 @@ class ChatPreviewBrain {
         final help = _profile.stressHelp;
         // Level 3: down + alam ang gusto niya (makinig / payo / pampagaan) →
         // iyon ang sagot. Kung hindi pa alam → karaniwang script.
-        final reply = TextEntry(
-          fromZoe: true,
-          text: tone.isDown && help != null
-              ? _sayFor(CompanionLines.downFor(help))
-              : _say(feeling),
-        );
+        final script = tone.isDown && help != null
+            ? _sayFor(CompanionLines.downFor(help))
+            : _say(feeling);
+        // Z2: Plus → sariling sagot ni Zoe mula sa Context Pack; kung hindi
+        // (Lite, bagsak, timeout) → ang script line na ito.
+        final reply = await _speak(text, script);
         final extra = <ChatEntry>[];
         if (tone.isDown) {
           // Paalala ng isang panalo (tuwing ika-3 down na sagot lang).
@@ -465,7 +485,7 @@ class ChatPreviewBrain {
       if (IntentRules.isFeeling(lower)) {
         _report(const UserFeelsDown());
         _mood = MoodState.gentle;
-        return [TextEntry(fromZoe: true, text: _say(ZoeSituation.comfort))];
+        return [await _speak(text, _say(ZoeSituation.comfort))];
       }
       guess = await _classifier.label(text);
       intent = guess?.intent ?? ZoeIntent.unknown;
@@ -518,17 +538,58 @@ class ChatPreviewBrain {
         }
         return [TextEntry(fromZoe: true, text: _say(ZoeSituation.greeting))];
       case ZoeIntent.unknown:
+        // Z2: Plus → sariling sagot ni Zoe (walang facts → walang imbento).
+        // Kung hindi → "Hindi ko naintindihan" + halimbawa (footnote).
+        // (Para sa bilis ni Qwen: Developer › Brain Test / › 14.)
         return [
-          TextEntry(
-            fromZoe: true,
-            text: _say(ZoeSituation.unknown),
-            // Halimbawa lang para sa user. (Para sa bilis ni Qwen:
-            // Developer › Brain Test — hindi na sa chat.)
+          await _speak(
+            text,
+            _say(ZoeSituation.unknown),
             footnote: 'Try: "remind me…", "add task…", "i-note mo…"',
           ),
         ];
     }
   }
+
+  // ───────────────────────── Z2: si Zoe na nagsasalita ─────────────────────────
+
+  /// Sariling sagot ni Zoe (Plus) o ang [script] line.
+  ///   • hindi Plus / pumalya → [script] (+ [footnote]), gaya ng dati;
+  ///   • Plus → Context Pack → Qwen → Sandbox; pasa → bubble na may "⋯"
+  ///     (I-report), bagsak / timeout → [script].
+  /// Memory na talagang nabanggit → +1 use_count (R7). Hindi nagta-throw.
+  Future<TextEntry> _speak(String message, String script, {String? footnote}) async {
+    TextEntry plain() => TextEntry(fromZoe: true, text: script, footnote: footnote);
+    try {
+      if (!await _speaker.canSpeak()) return plain();
+      final pack = await _packOf(message);
+      final spoken = await _speaker.speak(message, pack: pack, fallback: script, language: _lang);
+      if (!spoken.fromQwen) return plain();
+      for (final ref in spoken.usedRefs) {
+        final id = int.tryParse(ref.split('#').last);
+        if (id != null) unawaited(_learning.memoryUsed(id: id));
+      }
+      return TextEntry(
+        fromZoe: true,
+        text: spoken.text,
+        ai: AiReply(
+          userMessage: message,
+          fallback: script,
+          model: spoken.model,
+          lang: langCode(_lang),
+        ),
+      );
+    } catch (_) {
+      return plain();
+    }
+  }
+
+  /// Wika para sa report: 'en' / 'tl' / 'taglish'.
+  static String langCode(ZoeLanguage lang) => switch (lang) {
+        ZoeLanguage.english => 'en',
+        ZoeLanguage.tagalog => 'tl',
+        ZoeLanguage.both => 'taglish',
+      };
 
   /// Saklaw mula sa label ni Qwen ("last 3 days") → petsa (code, HistoryQuery).
   /// null kapag walang saklaw ang label.

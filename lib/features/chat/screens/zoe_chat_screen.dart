@@ -16,10 +16,12 @@ import 'package:zoe_remind/features/chat/widgets/chat_input_bar.dart';
 import 'package:zoe_remind/features/chat/widgets/chat_states.dart';
 import 'package:zoe_remind/features/chat/widgets/chat_styles.dart';
 import 'package:zoe_remind/features/chat/widgets/confirm_card.dart';
+import 'package:zoe_remind/features/chat/widgets/report_sheet.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart';
 import 'package:zoe_remind/features/reminders/widgets/new_reminder_widgets.dart';
 import 'package:zoe_remind/memory/memory_rules.dart';
+import 'package:zoe_remind/supabase/report_service.dart';
 
 /// Zoe Chat tab.
 ///
@@ -160,6 +162,37 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
       );
     }
     if (time != null) await _chat.pickTime(c, time);
+  }
+
+  /// Z2: "⋯" / long-press sa sariling sagot ni Zoe → report sheet.
+  /// Ipinadala (o naka-queue) → itinatago ang sagot → script line.
+  Future<void> _report(TextEntry t) async {
+    final ai = t.ai;
+    if (ai == null) return;
+    final english = _chat.language == ZoeLanguage.english;
+    final outcome = await showReportSheet(context, ai: ai, reply: t.text, english: english);
+    if (!mounted) return;
+    switch (outcome) {
+      case ReportOutcome.sent:
+      case ReportOutcome.queued:
+        _chat.hideAiReply(t);
+        ZoeSnack.show(
+          context,
+          outcome == ReportOutcome.sent
+              ? _chat.t('Thanks! Report sent 💜', 'Salamat! Naipadala ang report 💜')
+              : _chat.t("Thanks! I'll send it when you're online 💜",
+                  'Salamat! Ipapadala ko kapag may internet na 💜'),
+        );
+      case ReportOutcome.limit:
+        ZoeSnack.show(
+          context,
+          _chat.t('Too many reports today. Try again tomorrow.',
+              'Marami ka nang report ngayong araw. Subukan ulit bukas.'),
+          error: true,
+        );
+      case ReportOutcome.notSent:
+        break;
+    }
   }
 
   Future<void> _pickLanguage() async {
@@ -315,7 +348,11 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
 
   Widget _entry(ChatEntry entry) => switch (entry) {
         TextEntry t when !t.fromZoe => UserBubble(t.text),
-        TextEntry t => ZoeBubble(text: t.text, footnote: t.footnote),
+        TextEntry t => ZoeBubble(
+            text: t.text,
+            footnote: t.footnote,
+            onReport: t.ai == null ? null : () => _report(t),
+          ),
         InfoEntry i => InfoPill(i.text),
         TypingEntry() => const TypingBubble(),
         ConfirmEntry c => ConfirmCard(

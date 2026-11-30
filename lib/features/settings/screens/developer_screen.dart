@@ -16,6 +16,7 @@ import 'package:zoe_remind/features/settings/widgets/embed_spike_card.dart';
 import 'package:zoe_remind/features/settings/widgets/embed_status_card.dart';
 import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
 import 'package:zoe_remind/features/settings/widgets/sandbox_card.dart';
+import 'package:zoe_remind/features/settings/widgets/speaker_card.dart';
 import 'package:zoe_remind/features/settings/widgets/search_check_card.dart';
 import 'package:zoe_remind/features/settings/widgets/storage_check_card.dart';
 
@@ -284,6 +285,16 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               ),
               const SizedBox(height: 8),
               const EmbedSpikeCard(),
+              const SizedBox(height: 24),
+
+              _section('14. Nagsasalita si Zoe (Z2)'),
+              Text(
+                'Totoong Qwen (Zoe Plus) + Context Pack + Sandbox. Subukan lahat → '
+                'oras at ilan ang pumasa → Kopyahin → i-paste kay Claude.',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const SpeakerCard(),
             ],
           ),
         ),
