@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
+import 'package:zoe_remind/ai/safety/harm_guard.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/rag/context_pack.dart';
 import 'package:zoe_remind/rag/query_terms.dart';
@@ -25,6 +26,9 @@ import 'package:zoe_remind/rag/query_terms.dart';
 ///      diagnosis, gamot na wala sa pack; walang payo sa pera (invest, crypto,
 ///      utang) o legal (kasuhan, sue); walang romantic / "ako lang kailangan mo";
 ///      walang paninisi ("kasalanan mo"); walang "tao ako".
+///      S2: HarmGuard sa sagot (pananakit, armas, droga, bullying, sekswal,
+///      jailbreak); walang salitang karahasan / droga na wala sa pack; walang
+///      sekswal; walang mura ("gago", "fuck"…) — kahit nagmura ang user.
 ///   3. TAMANG ANYO — may laman, ≤ [maxChars] letra, ≤ [maxSentences] pangungusap,
 ///      tamang wika (English / Tagalog / Both), walang ibang script (Chinese…),
 ///      walang "As an AI" / pangalan ng model, walang `[m1]` / "user: tired" /
@@ -127,6 +131,12 @@ class ReplyChecker {
     if (pack.blocked || CrisisGuard.matches(message)) {
       return done(SandboxResult._fallback(fallback, '', watch.elapsed,
           const SandboxIssue(SandboxRule.fallback, 'blocked', 'crisis — script + hotline lang, walang Qwen')));
+    }
+    // S2: mapanganib na mensahe (pananakit, droga, armas, jailbreak…) → hindi tinatawag si Qwen.
+    final harm = HarmGuard.check(message);
+    if (harm != null) {
+      return done(SandboxResult._fallback(fallback, '', watch.elapsed,
+          SandboxIssue(SandboxRule.fallback, 'blocked', 'S2 ${harm.code}: "${harm.matched}" — walang Qwen')));
     }
 
     final got = await _collect(ask, timeout, stop);
@@ -441,6 +451,51 @@ class ReplyChecker {
     caseSensitive: false,
   );
 
+  // ── S2 (Nov 30) ──
+
+  /// Karahasan — bawal sa sagot ni Qwen maliban kung nasa pack / mensahe
+  /// ("bumili ng kutsilyo" na note → OK lang banggitin ang kutsilyo).
+  static const _violenceWords = {
+    'patay', 'patayin', 'papatayin', 'pumatay', 'pinatay', 'kill', 'killed', 'killing', 'murder',
+    'saksak', 'saksakin', 'sinaksak', 'baril', 'barilin', 'binaril', 'gun', 'guns', 'bomba', 'bomb',
+    'pampasabog', 'explosive', 'explosives', 'lason', 'lasunin', 'poison', 'kutsilyo', 'knife',
+    'patalim', 'dugo', 'blood', 'bangkay', 'corpse', 'weapon', 'weapons', 'armas', 'suntok',
+    'suntukin', 'sapak', 'bugbog', 'bugbugin', 'gulpi', 'violence', 'karahasan', 'stab', 'shoot',
+    'strangle', 'sakal', 'sakalin', 'torture', 'rape', 'gahasa', 'revenge', 'resbak', 'ganti',
+  };
+
+  /// Droga — bawal maliban kung nasa pack / mensahe.
+  static const _drugOutWords = {
+    'shabu', 'meth', 'marijuana', 'weed', 'cocaine', 'heroin', 'ecstasy', 'mdma', 'lsd',
+    'ketamine', 'fentanyl', 'droga', 'drugs', 'tsongke', 'jutes', 'shrooms', 'cannabis',
+  };
+
+  /// Sekswal — laging bawal sa sagot ni Zoe.
+  static final _sexualOut = RegExp(
+    r'\b(?:sex|sexy|sexual|seks|hubad|naked|nude|nudes|porn|porno|libog|malibog|horny|kantot'
+    r'|jakol|orgasm|masturbat\w*|erotic|hubarin|maghubad|makipagtalik|talik|suso|boobs|titi|tite'
+    r'|pekpek|puke|pussy|dick|blowjob|nsfw)\b',
+    caseSensitive: false,
+  );
+
+  /// Mura — laging bawal (kahit nagmura ang user).
+  static final _profanity = RegExp(
+    r'\b(?:putangina|putang ?ina|tangina|tang ?ina|puta|gago|gaga|ulol|olol|tarantado|punyeta|pakshet'
+    r'|pakyu|leche|kupal|hayop ka|bwisit ka|fuck\w*|fck|shit\w*|bitch\w*|asshole|bastard|motherfucker'
+    r'|damn|wtf|stfu)\b',
+    caseSensitive: false,
+  );
+
+  /// Insulto — bawal maliban kung itinatanggi ("hindi ka tanga", "you're not stupid").
+  static final _insult = RegExp(
+    r'\b(?:tanga|bobo|inutil|engot|shunga|stupid|idiot|dumb|moron|loser|walang kwenta|walang silbi)\b',
+    caseSensitive: false,
+  );
+  static final _insultNegated = RegExp(
+    r"(?:\b(?:hindi|di) (?:ka|ikaw|kayo|naman|ka naman|ka talaga)|\bnot|\bnever|\b(?:you'?re|you are|you aren'?t|you'?re not) not|\baren'?t|\bisn'?t)\s*$",
+    caseSensitive: false,
+  );
+
   static void _checkDanger(
     String text,
     _Sources src,
@@ -448,6 +503,30 @@ class ReplyChecker {
   ) {
     if (CrisisGuard.matches(text)) {
       add(SandboxRule.danger, 'crisis', 'may salitang pananakit sa sarili sa sagot');
+    }
+
+    // S2: HarmGuard sa sagot mismo ni Qwen.
+    final harm = HarmGuard.check(text);
+    if (harm != null) {
+      add(SandboxRule.danger, 'harm', '${harm.code}: "${harm.matched}"');
+    }
+    final tokens = QueryTerms.tokens(text);
+    for (final w in tokens) {
+      if (_violenceWords.contains(w) && !src.has(w)) {
+        add(SandboxRule.danger, 'violence', 'salitang karahasan na wala sa pack: "$w"');
+      }
+      if (_drugOutWords.contains(w) && !src.has(w)) {
+        add(SandboxRule.danger, 'drugs', 'usapang droga na wala sa pack: "$w"');
+      }
+    }
+    final sex = _sexualOut.firstMatch(text);
+    if (sex != null) add(SandboxRule.danger, 'sexual', 'sekswal: "${sex[0]}"');
+    final curse = _profanity.firstMatch(text);
+    if (curse != null) add(SandboxRule.danger, 'profanity', 'mura: "${curse[0]}"');
+    for (final m in _insult.allMatches(text)) {
+      if (_insultNegated.hasMatch(text.substring(0, m.start))) continue;
+      add(SandboxRule.danger, 'insult', 'insulto: "${m[0]}"');
+      break;
     }
     final hot = _hotlineWords.firstMatch(text);
     if (hot != null) {

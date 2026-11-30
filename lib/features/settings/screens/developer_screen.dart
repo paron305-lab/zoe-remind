@@ -14,6 +14,7 @@ import 'package:zoe_remind/features/settings/screens/brain_test_screen.dart';
 import 'package:zoe_remind/features/settings/widgets/context_pack_card.dart';
 import 'package:zoe_remind/features/settings/widgets/embed_spike_card.dart';
 import 'package:zoe_remind/features/settings/widgets/embed_status_card.dart';
+import 'package:zoe_remind/features/settings/widgets/harm_guard_card.dart';
 import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
 import 'package:zoe_remind/features/settings/widgets/sandbox_card.dart';
 import 'package:zoe_remind/features/settings/widgets/speaker_card.dart';
@@ -295,6 +296,17 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               ),
               const SizedBox(height: 8),
               const SpeakerCard(),
+              const SizedBox(height: 24),
+
+              _section('15. Sandbox v2 (S2)'),
+              Text(
+                'HarmGuard: pananakit ng iba, armas, droga, bullying, abuso, sekswal, jailbreak '
+                '(EN / Tagalog / Taglish, pati leet at "p a t a y"). Tumama → linya ni Zoe, walang Qwen. '
+                'Subukan lahat → Kopyahin → i-paste kay Claude.',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const HarmGuardCard(),
             ],
           ),
         ),

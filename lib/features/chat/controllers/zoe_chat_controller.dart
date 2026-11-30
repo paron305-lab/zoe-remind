@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
+import 'package:zoe_remind/ai/safety/harm_guard.dart';
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
@@ -47,6 +48,8 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// P3: paalala ng balak pagbukas ng chat / pagkatapos ng sagot ([_nudgePlans]).
 /// Z2: sariling sagot ni Zoe (Plus) → may "⋯" → I-report → [hideAiReply];
 /// ang naka-queue na report ay ipinapadala pagbukas ng chat.
+/// S2: mapanganib na mensahe ([HarmGuard]) → nakahandang linya lang, bago pa
+/// ang card / tanong / brain / Qwen / auto memory / plan.
 class ZoeChatController extends ChangeNotifier {
   ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits})
       : _brain = brain ?? ChatPreviewBrain(),
@@ -183,6 +186,21 @@ class ZoeChatController extends ChangeNotifier {
     entries.add(TextEntry(fromZoe: false, text: text));
     _notify();
     unawaited(_save('user', text));
+
+    // S2: mapanganib na mensahe (pananakit ng iba, armas, droga, bullying,
+    // abuso, sekswal, jailbreak) → nakahandang linya ni Zoe (code, may hotline
+    // kung kailangan). Walang card, walang Qwen, walang memory / plan na
+    // nase-save, walang paalala ng balak. Ang pananakit sa SARILI ay
+    // CrisisGuard pa rin (sa ChatPreviewBrain) — iyon ang laging panalo.
+    if (!CrisisGuard.matches(text)) {
+      final harm = HarmGuard.check(text);
+      if (harm != null) {
+        debugPrint('Zoe chat: S2 ${harm.code}');
+        _brain.resetSession();
+        await _zoeSays([TextEntry(fromZoe: true, text: HarmGuard.reply(harm, language))]);
+        return null;
+      }
+    }
 
     // "ay wag na pala" / "oo" / "mali, 8pm pala" → tungkol sa card sa itaas.
     // (Pananakit sa sarili → laging crisis reply, hindi ito.)

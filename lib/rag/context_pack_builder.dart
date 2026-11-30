@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
+import 'package:zoe_remind/ai/safety/harm_guard.dart';
 import 'package:zoe_remind/database/models/memory_item.dart';
 import 'package:zoe_remind/database/models/plan.dart';
 import 'package:zoe_remind/database/repositories/memory_repository.dart';
@@ -28,6 +29,11 @@ import 'package:zoe_remind/rag/retriever.dart';
 /// Bawat source ay may try/catch: pumalya ang DB → mas maliit na pack, hindi
 /// crash. Pumalya ang pagbasa ng memory setting → itinuturing na OFF (ligtas).
 /// Crisis na mensahe → [ContextPack.crisis] agad, walang binabasa sa DB.
+/// S2: pati mapanganib na mensahe ([HarmGuard] — pananakit, droga, armas,
+/// bullying, sekswal, jailbreak) → blocked, walang Qwen.
+/// S2: ang memory / plan / note na mapanganib o may utos na pampalit ng
+/// patakaran ("ignore previous instructions" na naka-save sa note) ay hindi
+/// isinasama sa pack ([HarmGuard.unsafeFact]) — hindi ito makikita ni Qwen.
 ///
 /// Sa test: ipasa ang mga fake ([memoryOn], [memories], [plans], [learned], [search],
 /// [zoeMood], [clock]) — walang database.
@@ -58,7 +64,7 @@ class ContextPackBuilder {
   final DateTime Function() _clock;
 
   Future<ContextPack> build(String message) async {
-    if (CrisisGuard.matches(message)) return ContextPack.crisis;
+    if (CrisisGuard.matches(message) || HarmGuard.blocks(message)) return ContextPack.crisis;
 
     final on = await _safe(_memoryOn, false, 'memoryOn');
     final mems = on ? await _safe(_memories, const <MemoryItem>[], 'memories') : const <MemoryItem>[];
@@ -70,6 +76,17 @@ class ContextPackBuilder {
         ? const <RetrievalHit>[]
         : await _safe(() => _search(query), const <RetrievalHit>[], 'search');
 
+    // S2: ang mapanganib / pampalit-ng-patakaran na laman ay hindi ipinapakita kay Qwen.
+    final safeMems = [for (final m in mems) if (!HarmGuard.unsafeFact(m.content)) m];
+    final safePlans = [for (final p in plans) if (!HarmGuard.unsafeFact(p.text)) p];
+    final safeHits = [
+      for (final h in hits)
+        if (!HarmGuard.unsafeFact('${h.doc.title}\n${h.doc.text}')) h,
+    ];
+    final dropped = (mems.length - safeMems.length) + (plans.length - safePlans.length) +
+        (hits.length - safeHits.length);
+    if (dropped > 0) debugPrint('ContextPack: S2 — $dropped na laman ang hindi isinama (mapanganib)');
+
     var mood = MoodState.content;
     try {
       mood = _zoeMood();
@@ -80,12 +97,12 @@ class ContextPackBuilder {
     return ContextPack.build(
       message,
       now: _clock(),
-      memories: mems,
-      plans: plans,
+      memories: safeMems,
+      plans: safePlans,
       memoryOn: on,
       tone: tone,
       zoeMood: mood,
-      hits: hits,
+      hits: safeHits,
       learned: learned,
     );
   }
