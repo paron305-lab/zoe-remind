@@ -43,11 +43,14 @@ class MainActivity : FlutterActivity() {
             }
 
         // Zoe's Brain: kaya ba ng phone ang Zoe Plus? (RAM + free storage)
+        // Z1: + libreng RAM ngayon at lowMemory (bago mag-load ng embedding model).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zoe/device")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "totalRamMb" -> result.success(totalRamMb())
                     "freeStorageMb" -> result.success(freeStorageMb())
+                    "availRamMb" -> result.success(availRamMb())
+                    "lowMemory" -> result.success(lowMemory())
                     else -> result.notImplemented()
                 }
             }
@@ -63,6 +66,26 @@ class MainActivity : FlutterActivity() {
         (info.totalMem / (1024L * 1024L)).toInt()
     } catch (e: Exception) {
         -1
+    }
+
+    /** Z1: libreng RAM ng phone ngayon sa MB (nagbabago bawat segundo). */
+    private fun availRamMb(): Int = try {
+        val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val info = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(info)
+        (info.availMem / (1024L * 1024L)).toInt()
+    } catch (e: Exception) {
+        -1
+    }
+
+    /** Z1: true = sinasabi ng Android na kulang na ang RAM. */
+    private fun lowMemory(): Boolean = try {
+        val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val info = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(info)
+        info.lowMemory
+    } catch (e: Exception) {
+        false
     }
 
     /** Free space sa app storage (kung saan nase-save ang model) sa MB. */

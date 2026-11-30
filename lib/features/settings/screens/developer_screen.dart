@@ -12,6 +12,7 @@ import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.da
 import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart';
 import 'package:zoe_remind/features/settings/screens/brain_test_screen.dart';
 import 'package:zoe_remind/features/settings/widgets/context_pack_card.dart';
+import 'package:zoe_remind/features/settings/widgets/embed_spike_card.dart';
 import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
 import 'package:zoe_remind/features/settings/widgets/sandbox_card.dart';
 import 'package:zoe_remind/features/settings/widgets/search_check_card.dart';
@@ -265,6 +266,16 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               ),
               const SizedBox(height: 8),
               const SandboxCard(),
+              const SizedBox(height: 24),
+
+              _section('13. Z1 Spike (embeddings)'),
+              Text(
+                'Sinusubok ang pag-unawa sa kahulugan sa phone mo: bilis, RAM, at bench '
+                '(keyword vs kahulugan vs hybrid). Download → Run → Kopyahin → i-paste kay Claude.',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const EmbedSpikeCard(),
             ],
           ),
         ),
