@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/ai/embed/embed_service.dart';
 import 'package:zoe_remind/core/theme/zoe_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -42,6 +43,9 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
     super.initState();
     _chat.addListener(_refresh);
     _chat.init();
+    // Z1b: ihanda ang pag-unawa (load + vector ng bagong notes) habang
+    // nagta-type pa ang user, para mabilis ang unang tanong.
+    EmbedService.instance.syncSoon(delay: const Duration(seconds: 2));
   }
 
   @override

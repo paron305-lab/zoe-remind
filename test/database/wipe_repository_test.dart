@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -12,6 +14,7 @@ import 'package:zoe_remind/database/repositories/wipe_repository.dart';
 /// Sinisigurado na "Burahin lahat" = wala nang natirang data ng user,
 /// pero nandiyan pa ang pangalan, settings ng app at ang model.
 /// R6: kasama ang search_log, learned_terms at search_feedback. P2: plans.
+/// Z1b: embeddings (vectors).
 void main() {
   const now = '2026-11-23T10:00:00.000';
 
@@ -147,6 +150,16 @@ void main() {
       'doc_key': 'note#1',
       'good': 1,
       'bad': 0,
+      'updated_at': now,
+    });
+    // Z1b: vector ng isang item.
+    await db.insert(StorageConstants.embeddingsTable, {
+      'kind': 'note',
+      'item_id': 1,
+      'model': 'me5-small-q8',
+      'dims': 2,
+      'vec': Uint8List.fromList([0, 0, 128, 63, 0, 0, 0, 0]),
+      'text_hash': 'abc',
       'updated_at': now,
     });
     // P2: balak na natandaan sa usapan.

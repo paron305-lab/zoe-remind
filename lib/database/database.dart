@@ -43,7 +43,10 @@ class ZoeDatabase {
   ///      tables) + memories.use_count / last_used_at (lakas ng memory).
   /// v17: P2 plans — mga balak na kusang natandaan sa usapan (bagong table;
   ///      galing sa _createAllTables, walang column change).
-  static const _version = 17;
+  /// v18: Z1b embeddings — vector ng bawat note / memory / reminder / task
+  ///      (bagong table; walang column change). Pinupuno sa background ng
+  ///      EmbedIndexer kapag may e5-small.
+  static const _version = 18;
 
   Future<Database>? _opening;
 
@@ -783,6 +786,23 @@ class ZoeDatabase {
       'CREATE INDEX IF NOT EXISTS idx_plans_due '
       'ON ${StorageConstants.plansTable}(status, due_date)',
     );
+
+    // Z1b (v18): vector ng bawat item para sa pag-unawa sa kahulugan.
+    // kind = note / memory / reminder / task · item_id = id sa table nito.
+    // model = hal. 'me5-small-q8' (nagpalit ng model → ginagawa ulit).
+    // vec = Float32 (little-endian) · text_hash = para malaman kung nabago.
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS ${StorageConstants.embeddingsTable} (
+        kind TEXT NOT NULL,
+        item_id INTEGER NOT NULL,
+        model TEXT NOT NULL,
+        dims INTEGER NOT NULL,
+        vec BLOB NOT NULL,
+        text_hash TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (kind, item_id)
+      )
+    ''');
 
     await batch.commit(noResult: true);
   }

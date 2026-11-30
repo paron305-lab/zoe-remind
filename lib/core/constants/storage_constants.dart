@@ -32,4 +32,9 @@ class StorageConstants {
   // P2 (v17): mga balak na kusang natandaan ni Zoe sa usapan
   // ("gusto ko puntahan yung bagong store bukas"). Kasama sa "Burahin lahat".
   static const plansTable = 'plans';
+
+  // Z1b (v18): vector ng bawat note / memory / reminder / task (pag-unawa sa
+  // kahulugan — multilingual-e5-small). Ginagawa sa phone; kasama sa
+  // "Burahin lahat".
+  static const embeddingsTable = 'embeddings';
 }

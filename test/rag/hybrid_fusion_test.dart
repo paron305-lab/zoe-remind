@@ -202,6 +202,31 @@ void main() {
     });
   });
 
+  group('Z1b', () {
+    test('zScores = pareho ng z sa rankSims', () {
+      const base = [0.75, 0.76, 0.74, 0.75, 0.77, 0.73, 0.75, 0.76, 0.74, 0.90];
+      final z = HybridFusion.zScores(base);
+      final ranked = HybridFusion.rankSims(docs, base);
+      for (final h in ranked) {
+        expect(h.z, closeTo(z[h.doc.id - 1], 1e-9));
+      }
+    });
+
+    test('HybridConfig.chosen (galing sa spike): zM 3.0 · zS ∞ · w 0.3', () {
+      const c = HybridConfig.chosen;
+      expect(c.zMaybe, 3.0);
+      expect(c.upgrades, isFalse);
+      expect(c.semWeight, 0.3);
+    });
+
+    test('chosen: hindi kailanman nagiging sigurado ang galing sa keyword "Baka"', () {
+      final out = HybridFusion.fuse([kw(1, coverage: 0.6), kw(10, coverage: 0.5)], sims({1: 0.95}),
+          config: HybridConfig.chosen);
+      expect(out.first.doc.id, 1);
+      expect(out.every((h) => !h.isSure), isTrue);
+    });
+  });
+
   test('bench: walang vectors (walang model) → eksaktong pareho ng keyword', () {
     final bdocs = RagBench.retrievalDocs();
     final keyword = RagBench.run((c) => RagBench.keywordAnswer(c.question, bdocs));

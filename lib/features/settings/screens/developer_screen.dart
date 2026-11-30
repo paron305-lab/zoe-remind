@@ -13,6 +13,7 @@ import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart
 import 'package:zoe_remind/features/settings/screens/brain_test_screen.dart';
 import 'package:zoe_remind/features/settings/widgets/context_pack_card.dart';
 import 'package:zoe_remind/features/settings/widgets/embed_spike_card.dart';
+import 'package:zoe_remind/features/settings/widgets/embed_status_card.dart';
 import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
 import 'package:zoe_remind/features/settings/widgets/sandbox_card.dart';
 import 'package:zoe_remind/features/settings/widgets/search_check_card.dart';
@@ -268,10 +269,17 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               const SandboxCard(),
               const SizedBox(height: 24),
 
-              _section('13. Z1 Spike (embeddings)'),
+              _section('13. Pag-unawa (Z1 embeddings)'),
               Text(
-                'Sinusubok ang pag-unawa sa kahulugan sa phone mo: bilis, RAM, at bench '
-                '(keyword vs kahulugan vs hybrid). Download → Run → Kopyahin → i-paste kay Claude.',
+                'Salita + kahulugan (multilingual-e5-small). Auto-detect ayon sa RAM; '
+                'kusang ginagawa ang vectors sa background. Subukan: keyword vs hybrid.',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const EmbedStatusCard(),
+              const SizedBox(height: 16),
+              Text(
+                'Spike (Z1a): bilis, RAM at bench sa phone. Run → Kopyahin → i-paste kay Claude.',
                 style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
               ),
               const SizedBox(height: 8),

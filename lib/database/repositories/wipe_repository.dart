@@ -12,6 +12,7 @@ import 'package:zoe_remind/database/database.dart';
 ///   memories (+ memories_fts), zoe_mood, mood_log,
 ///   R6: search_log, learned_terms, search_feedback (natutunan ni Zoe),
 ///   P2: plans (mga balak na natandaan sa usapan),
+///   Z1b: embeddings (vector ng bawat item — galing sa laman ng user),
 ///   sariling task categories (babalik ang 7 default),
 ///   settings na galing sa gamit ng user (mood log noted, habit suggestions,
 ///   missed scan).
@@ -43,6 +44,8 @@ class WipeRepository {
     StorageConstants.searchFeedbackTable,
     // P2: mga balak na natandaan sa usapan.
     StorageConstants.plansTable,
+    // Z1b: vectors (galing sa notes / memories / reminders / tasks).
+    StorageConstants.embeddingsTable,
   ];
 
   /// Search index (FTS4). Kusang nabubura ng triggers, pero binubura rin

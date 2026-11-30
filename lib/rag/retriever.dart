@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:zoe_remind/database/repositories/search_repository.dart';
+import 'package:zoe_remind/rag/hybrid_fusion.dart';
 import 'package:zoe_remind/rag/query_terms.dart';
 import 'package:zoe_remind/rag/rag_learning.dart';
 import 'package:zoe_remind/rag/rag_models.dart';
 import 'package:zoe_remind/rag/search_scope.dart';
+import 'package:zoe_remind/rag/semantic_search.dart';
 import 'package:zoe_remind/rag/stemmer.dart';
 
 /// RAG retrieval (deterministic): hinahanap sa notes, memories, reminders at
@@ -51,19 +53,35 @@ import 'package:zoe_remind/rag/stemmer.dart';
 ///     nagbabago ang coverage, kaya hindi nagiging "sigurado" ang maling sagot.
 ///   Ang bench (pure [rank]) ay walang learning — pareho pa rin ang score.
 ///
+/// Z1b — kahulugan (embeddings, multilingual-e5-small):
+///   • Kapag SIGURADO na ang keyword → hindi na hinahanap ang kahulugan.
+///   • Kung hindi: SemanticSearch → HybridFusion.fuse (HybridConfig.chosen):
+///     inaayos ulit ang mga "Baka ito?" at pwedeng magdagdag ng "Baka ito?"
+///     na walang salitang tumama ("pang-connect sa internet" → Wifi note).
+///     Hindi kailanman ginagawang sigurado ng kahulugan ang sagot.
+///   • Walang model / kulang RAM / pumalya → keyword lang, eksaktong gaya dati.
+///
 /// Mga numero: galing sa R2 bench (test/rag/rag_bench_test.dart) —
 /// tingnan ang claude/r2-ranking-handoff.md bago baguhin.
 class Retriever {
   /// [learning] = null at walang [repo] → [RagLearning.instance] (ang app).
   /// May [repo] (fake sa test) → walang learning maliban kung ipinasa.
-  Retriever({SearchRepository? repo, DateTime Function()? clock, RagLearning? learning})
-      : _repo = repo ?? SearchRepository(),
+  /// Z1b: [semantic] — pareho: walang [repo] → SemanticSearch (ang app);
+  /// may [repo] → wala (keyword lang) maliban kung ipinasa.
+  Retriever({
+    SearchRepository? repo,
+    DateTime Function()? clock,
+    RagLearning? learning,
+    SemanticLookup? semantic,
+  })  : _repo = repo ?? SearchRepository(),
         _clock = clock ?? DateTime.now,
-        _learning = learning ?? (repo == null ? RagLearning.instance : null);
+        _learning = learning ?? (repo == null ? RagLearning.instance : null),
+        _semantic = semantic ?? (repo == null ? SemanticSearch.instance.lookup : null);
 
   final SearchRepository _repo;
   final DateTime Function() _clock;
   final RagLearning? _learning;
+  final SemanticLookup? _semantic;
 
   /// R6: ang learning na ginagamit (para sa chat brain). null = wala.
   RagLearning? get learning => _learning;
@@ -117,23 +135,45 @@ class Retriever {
     final terms = scope.all;
     if (terms.isEmpty) return const [];
     final docs = await _repo.candidates(terms, includeMemories: includeMemories);
-    if (docs.isEmpty) return const [];
-    CorpusStats? stats;
-    try {
-      stats = await _repo.corpusStats(terms, includeMemories: includeMemories);
-    } catch (_) {
-      stats = null;
+    var hits = const <RetrievalHit>[];
+    if (docs.isNotEmpty) {
+      CorpusStats? stats;
+      try {
+        stats = await _repo.corpusStats(terms, includeMemories: includeMemories);
+      } catch (_) {
+        stats = null;
+      }
+      // Kandidato lang ang hawak dito (hindi lahat ng notes) → kapag hindi alam
+      // ang laki, tinatantiya sa [rank].
+      hits = rankFor(
+        scope,
+        docs,
+        now: _clock(),
+        stats: stats ?? CorpusStats.unknown,
+        kindTotals: _repo.itemTotals,
+        boosts: learned.boosts,
+      );
     }
-    // Kandidato lang ang hawak dito (hindi lahat ng notes) → kapag hindi alam
-    // ang laki, tinatantiya sa [rank].
-    return rankFor(
-      scope,
-      docs,
-      now: _clock(),
-      stats: stats ?? CorpusStats.unknown,
-      kindTotals: _repo.itemTotals,
-      boosts: learned.boosts,
-    ).take(limit).toList();
+
+    // Z1b: sigurado na → hindi na kailangan ang kahulugan.
+    final semantic = _semantic;
+    if (semantic == null || (hits.isNotEmpty && hits.first.isSure)) {
+      return hits.take(limit).toList();
+    }
+    List<SemanticHit>? sem;
+    try {
+      sem = await semantic(question, includeMemories: includeMemories);
+    } catch (_) {
+      sem = null;
+    }
+    if (sem == null || sem.isEmpty) return hits.take(limit).toList();
+    return HybridFusion.fuse(
+      hits,
+      sem,
+      config: HybridConfig.chosen,
+      kinds: scope.isScoped ? scope.kinds : null,
+      limit: limit,
+    );
   }
 
   /// R4 — pure (walang database): [rank], pero kapag may binanggit na uri

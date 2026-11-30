@@ -25,6 +25,7 @@ import 'package:zoe_remind/features/settings/widgets/profile_card.dart';
 import 'package:zoe_remind/features/settings/widgets/settings_dialogs.dart';
 import 'package:zoe_remind/features/settings/widgets/settings_styles.dart';
 import 'package:zoe_remind/features/settings/widgets/settings_tiles.dart';
+import 'package:zoe_remind/features/settings/widgets/understanding_tile.dart';
 import 'package:zoe_remind/supabase/model_config_service.dart';
 
 /// Settings tab (Screen 09).
@@ -721,6 +722,10 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                             onUse: () => _useModel(tier),
                           ),
                         ],
+                      // Z1b: pag-unawa sa kahulugan (e5-small) — kasama ng
+                      // Zoe Lite / Plus ang download.
+                      const SizedBox(height: 6),
+                      UnderstandingTile(palette: p),
 
                       // 4. Reminders
                       SettingsSection('Reminders', palette: p),

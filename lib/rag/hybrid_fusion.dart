@@ -58,6 +58,12 @@ class HybridConfig {
   /// Kulang dito ang docs → hindi maaasahan ang z → keyword lang.
   final int minDocs;
 
+  /// Z1b — ang ginagamit sa chat. Galing sa spike sa phone ni AC (Nov 30,
+  /// multilingual-e5-small): hit@1 138 → 141, hit@3 142 → 148, paraphrase
+  /// 5 → 11 / 18, honest 9, sureWrong 1 (pareho ng keyword lang).
+  /// zStrong = ∞: hindi kailanman ginagawang sigurado ng kahulugan ang sagot.
+  static const chosen = HybridConfig(zMaybe: 3.0, zStrong: double.infinity, semWeight: 0.3);
+
   bool get upgrades => zStrong.isFinite;
 
   String get label => 'zM ${zMaybe.toStringAsFixed(1)} · '
@@ -121,11 +127,18 @@ class HybridFusion {
     return rankSims(docs, sims);
   }
 
+  /// Z1b: z ng bawat sim (median + MAD ng LAHAT) — para sa SemanticSearch,
+  /// na kumukuha lang ng doc ng pinakamalalapit.
+  static List<double> zScores(List<double> sims) {
+    final stats = _Stats.of(sims);
+    return [for (final s in sims) stats.z(s)];
+  }
+
   /// Pareho ng [score] pero galing na sa sims (tests / spike).
   static List<SemanticHit> rankSims(List<RetrievalDoc> docs, List<double> sims) {
     if (docs.isEmpty) return const [];
-    final stats = _Stats.of(sims);
-    final hits = [for (var i = 0; i < docs.length; i++) SemanticHit(docs[i], sims[i], stats.z(sims[i]))];
+    final z = zScores(sims);
+    final hits = [for (var i = 0; i < docs.length; i++) SemanticHit(docs[i], sims[i], z[i])];
     hits.sort((a, b) {
       final c = b.sim.compareTo(a.sim);
       return c != 0 ? c : a.doc.id.compareTo(b.doc.id);

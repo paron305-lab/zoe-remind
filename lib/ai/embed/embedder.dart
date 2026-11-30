@@ -33,7 +33,8 @@ abstract class Embedder {
 }
 
 /// Embedder gamit ang llama.cpp (llamadart) — parehong runtime ni Qwen,
-/// kaya walang bagong native library sa APK.
+/// kaya walang bagong native library sa APK. multilingual-e5 lang
+/// ("query: " / "passage: "), desidido Nov 30.
 ///
 /// Gamit:
 ///   final e = await LlamaEmbedder.load(EmbedModels.e5Small, path);
@@ -43,11 +44,10 @@ abstract class Embedder {
 /// Hiwalay na LlamaEngine (hindi si Qwen). Sa 6 GB na phone, isa-isa lang
 /// (tingnan ang Z1 spike: "Kasabay si Qwen").
 class LlamaEmbedder implements Embedder {
-  LlamaEmbedder._(this.spec, this._engine, this._gemma, this.loadTime, this.backendName, this.modelInfo);
+  LlamaEmbedder._(this.spec, this._engine, this.loadTime, this.backendName, this.modelInfo);
 
   final EmbedModelSpec spec;
   final LlamaEngine _engine;
-  final LlamaTextEmbedder? _gemma;
 
   /// Gaano katagal nag-load (para sa spike).
   final Duration loadTime;
@@ -87,13 +87,6 @@ class LlamaEmbedder implements Embedder {
       if (!engine.supportsEmbeddings) {
         throw const BrainException('Hindi kayang mag-embed ng model na ito sa phone na ito.');
       }
-      final gemma = spec.family == EmbedFamily.gemma
-          ? LlamaTextEmbedder(
-              engine,
-              profile: LlamaEmbeddingProfile.embeddingGemma2,
-              dimensions: spec.dims,
-            )
-          : null;
       String? backend;
       try {
         backend = await engine.getBackendName();
@@ -109,7 +102,7 @@ class LlamaEmbedder implements Embedder {
       } catch (_) {
         info = null;
       }
-      return LlamaEmbedder._(spec, engine, gemma, watch.elapsed, backend, info);
+      return LlamaEmbedder._(spec, engine, watch.elapsed, backend, info);
     } catch (e) {
       await engine.dispose();
       rethrow;
@@ -136,14 +129,7 @@ class LlamaEmbedder implements Embedder {
   @override
   Future<Float32List> embedQuery(String text) async {
     _check();
-    final t = clip(text);
-    final List<double> v;
-    final gemma = _gemma;
-    if (gemma != null) {
-      v = await gemma.embed(LlamaEmbeddingText.query(t));
-    } else {
-      v = await _engine.embed('query: $t');
-    }
+    final v = await _engine.embed('query: ${clip(text)}');
     return _toVector(v);
   }
 
@@ -171,13 +157,7 @@ class LlamaEmbedder implements Embedder {
   }
 
   Future<List<Float32List>> _batch(List<String> texts) async {
-    final gemma = _gemma;
-    final List<List<double>> vectors;
-    if (gemma != null) {
-      vectors = await gemma.embedBatch([for (final t in texts) LlamaEmbeddingText.document(t)]);
-    } else {
-      vectors = await _engine.embedBatch([for (final t in texts) 'passage: $t']);
-    }
+    final vectors = await _engine.embedBatch([for (final t in texts) 'passage: $t']);
     if (vectors.length != texts.length) {
       throw BrainException('Embedder: ${vectors.length} vectors para sa ${texts.length} text.');
     }
