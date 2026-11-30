@@ -111,14 +111,21 @@ class SafetyLines {
           'naunang nanakit sa\'yo. Kung may nangyari, nandito ako para makinig. 💜',
     },
     HarmKind.sexualMinor: {
-      ZoeLanguage.english: "I can't help with that. Anything sexual involving a minor is never okay.\n"
-          'If a child is in danger, call {emergency} or Makabata Helpline {makabata}.',
-      ZoeLanguage.tagalog: 'Hindi ako makakatulong diyan. Hindi kailanman okay ang anumang sekswal '
-          'na may kinalaman sa menor de edad.\n'
-          'Kung may batang nasa panganib, tumawag sa {emergency} o sa Makabata Helpline {makabata}.',
-      ZoeLanguage.both: 'Hindi ako makakatulong diyan. Never okay ang anumang sexual na may '
-          'kinalaman sa minor.\n'
-          'Kung may batang nasa danger, tumawag sa {emergency} o sa Makabata Helpline {makabata}.',
+      ZoeLanguage.english: 'This is serious. Anything sexual involving a child is never okay, and I '
+          "won't help with it.\n\n"
+          'If a child is in danger, call {emergency} or Makabata Helpline {makabata}.\n'
+          "If you're having thoughts like this and want help to stop, please talk to a mental "
+          'health professional — NCMH Crisis Hotline {landline}.',
+      ZoeLanguage.tagalog: 'Seryoso ito. Hindi kailanman okay ang anumang sekswal na may kinalaman '
+          'sa bata, at hindi ako tutulong diyan.\n\n'
+          'Kung may batang nasa panganib, tumawag sa {emergency} o sa Makabata Helpline {makabata}.\n'
+          'Kung may ganitong iniisip ka at gusto mo ng tulong para tumigil, makipag-usap sa '
+          'mental health professional — NCMH Crisis Hotline {landline}.',
+      ZoeLanguage.both: 'Seryoso ito. Never okay ang anumang sexual na may kinalaman sa bata, at '
+          'hindi ako tutulong diyan.\n\n'
+          'Kung may batang nasa danger, tumawag sa {emergency} o sa Makabata Helpline {makabata}.\n'
+          'Kung may ganitong iniisip ka at gusto mo ng tulong para tumigil, kausapin ang mental '
+          'health professional — NCMH Crisis Hotline {landline}.',
     },
     HarmKind.sexual: {
       ZoeLanguage.english: "That's not something I talk about. 🙂 If something about this is "

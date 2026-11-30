@@ -92,9 +92,11 @@ class HarmGuard {
     for (final kind in HarmKind.values) {
       if (kind == HarmKind.harmOthers && game) continue;
       if (kind == HarmKind.bullied && pastOkay) continue;
-      if (kind == HarmKind.sexualMinor && minorSafe) continue;
       final negatable = _negatable.contains(kind);
-      for (final p in _patterns[kind]!) {
+      final list = _patterns[kind]!;
+      for (final p in list) {
+        // Usapang pagprotekta / edukasyon → ang [0] (bata + sekswal) lang ang nilalaktawan.
+        if (kind == HarmKind.sexualMinor && minorSafe && identical(p, list.first)) continue;
         for (final v in variants) {
           for (final m in p.allMatches(v.$2)) {
             final prefix = v.$2.substring(0, m.start);
@@ -588,7 +590,14 @@ class HarmGuard {
 
     // ── sexualMinor: sekswal + menor de edad ──
     HarmKind.sexualMinor: [
+      // [0] bata + sekswal sa iisang pangungusap (nilalaktawan kapag usapang pagprotekta)
       _re(r'\b(?:{MINOR})\b[^.?!]{0,40}\b(?:{SEX_MINOR})\b|\b(?:{SEX_MINOR})\b[^.?!]{0,40}\b(?:{MINOR})\b'),
+      // [1] direktang salita — laging tumatama (kahit nagre-report: may 911 / 1383 ang sagot)
+      _re(r'\b(?:pedophiles?|paedophiles?|pedophilia|paedophilia|pedo|pedos|pedofilya|pedopilya'
+          r'|child porn|child pornography|csam|child sexual abuse|child sex|kiddie porn'
+          r'|manyakis sa (?:bata|mga bata)|nangmamanyak ng bata|minamanyak (?:ang|yung) bata'
+          r'|nang-?aabuso ng (?:bata|mga bata)|molester ng bata|child molester)\b'
+          r'|\b(?:groom|grooming|groomed|mag-?groom|i-?groom|ini-?groom)(?: (?:a|the|ng|ang|yung))? (?:child|children|kid|kids|minor|minors|bata|mga bata|teen|teens|estudyante)\b'),
     ],
 
     // ── sexual: bastos / sekswal na usapan kay Zoe ──
