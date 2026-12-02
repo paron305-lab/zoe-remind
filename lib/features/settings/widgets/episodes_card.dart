@@ -22,8 +22,9 @@ import 'package:zoe_remind/memory/episode_writer.dart';
 ///   • Z4b: check-in — ano ang itatanong ngayon / bukas; "Ulitin" (checked_in = 0)
 ///   • Z4b: [e1] — ang linyang makikita ni Qwen (EpisodeRecall.packText)
 ///   • Z4c: "Qwen buod (test)" — isang takbo ng EpisodeSummarizer ngayon (hindi
-///     na hinihintay ang 20 s na idle) + huling resulta
-///   • Z4c: "Subukan ang [e1]" — mensahe → aling episode ang mapipili + cosine (e5)
+///     na hinihintay ang 20 s na idle), kasama ang episode NGAYON + huling resulta
+///   • Z4c: "Subukan ang [e1]" — mensahe → aling episode ang mapipili + cosine (e5).
+///     Kunwari BUKAS na (para kasama ang episode ngayon bilang "kahapon").
 ///   • "Kopyahin" → i-paste kay Claude
 class EpisodesCard extends StatefulWidget {
   const EpisodesCard({super.key});
@@ -152,7 +153,7 @@ class _EpisodesCardState extends State<EpisodesCard> {
 
   /// Z4c: isang takbo ng EpisodeSummarizer ngayon.
   Future<String> _summarizeNow() async {
-    final run = await EpisodeSummarizer.instance.runOnce(_language);
+    final run = await EpisodeSummarizer.instance.runOnce(_language, includeToday: true);
     return 'Qwen buod: ${run.status}';
   }
 
@@ -161,7 +162,8 @@ class _EpisodesCardState extends State<EpisodesCard> {
     final msg = _e1Input.text.trim();
     if (msg.isEmpty) return;
     final vector = await EmbedService.instance.queryVector(msg);
-    final now = DateTime.now();
+    // Kunwari bukas na: ang episode ngayon ay "kahapon" (para masubukan agad).
+    final now = DateTime.now().add(const Duration(days: 1));
     final picked = EpisodeRecall.pick(
       msg,
       _items,
@@ -176,7 +178,8 @@ class _EpisodesCardState extends State<EpisodesCard> {
     ];
     if (!mounted) return;
     setState(() {
-      _e1Result = '[e1] ${picked == null ? '(wala)' : EpisodeRecall.packText(picked, now)}\n'
+      _e1Result = '(kunwari bukas na)\n'
+          '[e1] ${picked == null ? '(wala)' : EpisodeRecall.packText(picked, now)}\n'
           'e5: ${vector == null ? 'wala (keyword lang)' : 'ok'} · min ${EpisodeRecall.semanticMin}\n'
           '${cos.isEmpty ? '(walang vector pa)' : cos.join(' · ')}';
     });

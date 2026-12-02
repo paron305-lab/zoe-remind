@@ -91,11 +91,13 @@ class EpisodeSummarizer {
   // ───────────────────────── Takbo ─────────────────────────
 
   /// Isang takbo: isang Qwen na buod (Plus) + hanggang [vectorsPerRun] na vector.
-  Future<IdleRun> runOnce(ZoeLanguage language) {
+  /// [includeToday] = kasama ang episode NGAYON (Developer › 17 lang, para
+  /// masubukan agad pagkatapos ng "Ngayong araw (test)").
+  Future<IdleRun> runOnce(ZoeLanguage language, {bool includeToday = false}) {
     final running = _running;
     if (running != null) return running;
     _cancelled = false;
-    final run = _run(language).whenComplete(() => _running = null);
+    final run = _run(language, includeToday).whenComplete(() => _running = null);
     _running = run;
     return run;
   }
@@ -113,14 +115,15 @@ class EpisodeSummarizer {
     } catch (_) {}
   }
 
-  Future<IdleRun> _run(ZoeLanguage language) async {
+  Future<IdleRun> _run(ZoeLanguage language, bool includeToday) async {
     try {
       if (!await _settings.isLongTermMemoryOn()) return _done(const IdleRun('OFF ang memory'));
       final now = _clock();
       final today = DateTime(now.year, now.month, now.day);
       final from = DateTime(today.year, today.month, today.day - lookbackDays);
+      final until = includeToday ? DateTime(today.year, today.month, today.day + 1) : today;
       final episodes = [
-        for (final e in await _repo.between(ZoeDate.key(from), ZoeDate.key(today)))
+        for (final e in await _repo.between(ZoeDate.key(from), ZoeDate.key(until)))
           if (!e.isEmpty) e,
       ]..sort((a, b) => b.day.compareTo(a.day)); // pinakabago muna
 
@@ -135,7 +138,7 @@ class EpisodeSummarizer {
       }
       if (_cancelled) return _done(IdleRun('hininto (nag-send ang user)${_tail(summarized)}'));
 
-      final vectors = await _fillVectors();
+      final vectors = await _fillVectors(includeToday);
       final did = summarized.isNotEmpty || vectors > 0;
       return _done(IdleRun(
         [
@@ -209,13 +212,14 @@ class EpisodeSummarizer {
   }
 
   /// Vector ng mga episode na wala pa (o luma ang model). Ibinabalik kung ilan.
-  Future<int> _fillVectors() async {
+  Future<int> _fillVectors(bool includeToday) async {
     final model = _vectorModel();
     final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
     final from = DateTime(today.year, today.month, today.day - EpisodeRecall.packDays);
+    final until = includeToday ? DateTime(today.year, today.month, today.day + 1) : today;
     final todo = [
-      for (final e in await _repo.between(ZoeDate.key(from), ZoeDate.key(today)))
+      for (final e in await _repo.between(ZoeDate.key(from), ZoeDate.key(until)))
         if (!e.isEmpty && (e.vec == null || e.model != model)) e,
     ]..sort((a, b) => b.day.compareTo(a.day));
     var done = 0;
