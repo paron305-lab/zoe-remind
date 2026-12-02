@@ -15,6 +15,7 @@ import 'package:zoe_remind/database/repositories/wipe_repository.dart';
 /// pero nandiyan pa ang pangalan, settings ng app at ang model.
 /// R6: kasama ang search_log, learned_terms at search_feedback. P2: plans.
 /// Z1b: embeddings (vectors). Z3: example_bank (mga nagustuhang sagot).
+/// Z4: episodes (buod ng usapan bawat araw).
 void main() {
   const now = '2026-11-23T10:00:00.000';
 
@@ -173,6 +174,17 @@ void main() {
       'lang': 'taglish',
       'source': 'like',
       'score': 1.0,
+      'created_at': now,
+      'updated_at': now,
+    });
+    // Z4: buod ng usapan ng isang araw.
+    await db.insert(StorageConstants.episodesTable, {
+      'day': '2026-11-22',
+      'scope': 'day',
+      'summary': 'Mood: tired. Talked about: thesis.',
+      'moods': 'tired:2',
+      'topics': 'thesis',
+      'msg_count': 3,
       'created_at': now,
       'updated_at': now,
     });

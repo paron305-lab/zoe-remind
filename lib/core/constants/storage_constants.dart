@@ -42,4 +42,9 @@ class StorageConstants {
   // ginagamit bilang halimbawa sa prompt ni Qwen (Plus). Sa phone lang;
   // kasama sa "Burahin lahat".
   static const exampleBankTable = 'example_bank';
+
+  // Z4 (v20): episodic memory — maikling buod ng usapan bawat araw (mood,
+  // nangyari, pinag-usapan). Galing sa ai_messages; sa phone lang; kasama sa
+  // "Burahin lahat" at nabubura kasabay ng chat history.
+  static const episodesTable = 'episodes';
 }

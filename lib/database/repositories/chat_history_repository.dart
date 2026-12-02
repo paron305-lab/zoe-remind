@@ -2,13 +2,21 @@ import 'package:flutter/foundation.dart';
 import 'package:zoe_remind/core/constants/storage_constants.dart';
 import 'package:zoe_remind/database/database.dart';
 import 'package:zoe_remind/database/models/chat_message.dart';
+import 'package:zoe_remind/database/repositories/episode_repository.dart';
 
 /// Ang tanging nagbabasa/nagsusulat ng ai_conversations + ai_messages.
 /// Zoe Chat (later) → startConversation() + addMessage().
 /// Settings › Privacy & Memory → count, list, clearAll().
+///
+/// Z4: binabasa ng EpisodeWriter ang mga mensahe ng user bawat araw
+/// ([userTextsByDay]). Kapag binura ang chat ([deleteConversation] /
+/// [clearAll]), nabubura rin ang buod (episodes) ng mga araw na iyon —
+/// galing kasi sa mga mensaheng iyon. Gagawin ulit ng EpisodeWriter mula sa
+/// natirang mensahe (kung ≥ 3 pa).
 class ChatHistoryRepository {
   static const _conv = StorageConstants.conversationsTable;
   static const _msg = StorageConstants.messagesTable;
+  static const _episodes = StorageConstants.episodesTable;
 
   /// Tumataas kada may nabago, para mag-refresh ang Settings / Chat.
   static final changes = ValueNotifier<int>(0);
@@ -85,22 +93,58 @@ class ChatHistoryRepository {
     return rows.map(ChatMessage.fromRow).toList();
   }
 
+  /// Z4: mga mensahe ng USER mula [fromDay] hanggang bago ang [toDay]
+  /// ('yyyy-MM-dd'), naka-grupo bawat araw (luma muna).
+  /// Gumagana ang string compare kasi local ISO ang created_at
+  /// ("2026-12-01T23:59…" < "2026-12-02").
+  Future<Map<String, List<String>>> userTextsByDay(String fromDay, String toDay) async {
+    final db = await ZoeDatabase.instance.database;
+    final rows = await db.query(
+      _msg,
+      columns: ['content', 'created_at'],
+      where: "role = 'user' AND created_at >= ? AND created_at < ?",
+      whereArgs: [fromDay, toDay],
+      orderBy: 'created_at ASC, id ASC',
+    );
+    final out = <String, List<String>>{};
+    for (final r in rows) {
+      final at = (r['created_at'] as String?) ?? '';
+      if (at.length < 10) continue;
+      (out[at.substring(0, 10)] ??= []).add((r['content'] as String?) ?? '');
+    }
+    return out;
+  }
+
   Future<void> deleteConversation(int id) async {
     final db = await ZoeDatabase.instance.database;
     await db.transaction((txn) async {
+      // Z4: mga araw ng usapang ito → burahin ang buod ng mga araw na iyon.
+      final days = await txn.rawQuery(
+        'SELECT DISTINCT substr(created_at, 1, 10) AS d FROM $_msg WHERE conversation_id = ?',
+        [id],
+      );
+      final list = [for (final r in days) if (r['d'] is String) r['d'] as String];
+      if (list.isNotEmpty) {
+        final marks = List.filled(list.length, '?').join(', ');
+        await txn.delete(_episodes, where: "scope = 'day' AND day IN ($marks)", whereArgs: list);
+      }
       await txn.delete(_msg, where: 'conversation_id = ?', whereArgs: [id]);
       await txn.delete(_conv, where: 'id = ?', whereArgs: [id]);
     });
     changes.value++;
+    EpisodeRepository.notifyChanged();
   }
 
   /// Burahin lahat ng chat. Hindi ginagalaw ang tasks/reminders/notes.
+  /// Z4: kasama ang lahat ng episode (buod ng chat).
   Future<void> clearAll() async {
     final db = await ZoeDatabase.instance.database;
     await db.transaction((txn) async {
       await txn.delete(_msg);
       await txn.delete(_conv);
+      await txn.delete(_episodes);
     });
     changes.value++;
+    EpisodeRepository.notifyChanged();
   }
 }

@@ -1,0 +1,276 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:zoe_remind/database/models/episode.dart';
+import 'package:zoe_remind/database/repositories/episode_repository.dart';
+import 'package:zoe_remind/database/repositories/settings_repository.dart';
+import 'package:zoe_remind/memory/episode_rules.dart';
+import 'package:zoe_remind/memory/episode_writer.dart';
+
+/// Developer › 17 (Z4): episodic memory — buod ng usapan bawat araw.
+///
+///   • "Subukan": isang mensahe bawat linya → ano ang magiging buod (hindi sine-save)
+///   • "Gawin ulit (7 araw)" — catch-up na pinilit (lahat ng araw ulit)
+///   • "Ngayong araw (test)" — buod ng ngayon kahit hindi pa tapos ang araw
+///   • listahan (EN + TL) + bura bawat isa / lahat
+///   • "Kopyahin" → i-paste kay Claude
+class EpisodesCard extends StatefulWidget {
+  const EpisodesCard({super.key});
+
+  @override
+  State<EpisodesCard> createState() => _EpisodesCardState();
+}
+
+class _EpisodesCardState extends State<EpisodesCard> {
+  static const _lavender = Color(0xFF8B7FE0);
+  static const _mint = Color(0xFF3FBE93);
+  static const _coral = Color(0xFFF0768E);
+
+  static const _sample = 'pagod na ako sa trabaho\n'
+      'may exam ako sa Math bukas, kinakabahan ako\n'
+      'nag-away kami ni mama kanina\n'
+      'haha okay lang';
+
+  final _repo = EpisodeRepository();
+  final _input = TextEditingController(text: _sample);
+  List<Episode> _items = const [];
+  bool _memoryOn = true;
+  bool _busy = false;
+  String? _status;
+  EpisodeDraft? _draft;
+
+  @override
+  void initState() {
+    super.initState();
+    EpisodeRepository.changes.addListener(_load);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    EpisodeRepository.changes.removeListener(_load);
+    _input.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final items = await _repo.all();
+      final on = await SettingsRepository().isLongTermMemoryOn();
+      if (!mounted) return;
+      setState(() {
+        _items = items;
+        _memoryOn = on;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _status = '⚠️ $e');
+    }
+  }
+
+  void _try() {
+    final lines = _input.text.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+    setState(() => _draft = EpisodeRules.build('test', lines));
+  }
+
+  Future<void> _run(Future<String> Function() job) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    String msg;
+    try {
+      msg = await job();
+    } catch (e) {
+      msg = '⚠️ $e';
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _status = msg;
+    });
+    await _load();
+  }
+
+  Future<String> _redoAll() async {
+    final n = await EpisodeWriter.instance.catchUp(force: true);
+    return _memoryOn ? 'Nagawa / napalitan: $n araw' : 'OFF ang long-term memory — walang ginawa';
+  }
+
+  Future<String> _today() async {
+    final e = await EpisodeWriter.instance.writeDay(DateTime.now());
+    if (e == null) {
+      return _memoryOn
+          ? 'Wala pa: kailangan ng ≥ ${EpisodeRules.minMessages} mensahe mo ngayong araw sa Zoe Chat'
+          : 'OFF ang long-term memory — walang ginawa';
+    }
+    return e.isEmpty ? 'Nagawa, pero walang masabi (walang mood / event / paksa)' : 'Nagawa: ${e.summary}';
+  }
+
+  Future<void> _clearAll() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Burahin lahat ng episode?'),
+        content: const Text('Gagawin ulit mula sa chat history pagbukas ng chat (huling 7 araw).'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huwag')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Burahin')),
+        ],
+      ),
+    );
+    if (ok == true) await _repo.clear();
+  }
+
+  String _copyText() {
+    final b = StringBuffer()
+      ..writeln('Z4 Episodes · memory ${_memoryOn ? 'ON' : 'OFF'} · ${_items.length} row');
+    final d = _draft;
+    if (d != null) {
+      b
+        ..writeln('--- Subukan (${d.kept} ginamit, ${d.dropped} inalis) ---')
+        ..writeln(_input.text.trim())
+        ..writeln('EN: ${d.summaryEn}')
+        ..writeln('TL: ${d.summaryTl}')
+        ..writeln('moods ${d.moods.join('|')} · events ${d.events.join(',')} · topics ${d.topics.join('|')}'
+            ' · importance ${d.importance}');
+    }
+    b.writeln('--- Naka-save ---');
+    for (final e in _items) {
+      b.writeln('${e.day} [${e.scope.name}/${e.source.name}] ${e.msgCount} msg · imp ${e.importance}'
+          '${e.checkedIn ? ' · checked-in' : ''}'
+          ' · ${e.isEmpty ? '(walang masabi)' : e.summary}'
+          ' · moods ${e.moods.join('|')} · events ${e.events.join(',')} · topics ${e.topics.join('|')}');
+    }
+    return b.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _draft;
+    final filled = _items.where((e) => !e.isEmpty).length;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Mga episode (buod ng usapan)', style: TextStyle(fontWeight: FontWeight.w700)),
+                ),
+                IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded, color: _lavender)),
+              ],
+            ),
+            Text(
+              '${_items.length} naka-save · $filled may buod · long-term memory ${_memoryOn ? 'ON' : 'OFF'}',
+              style: TextStyle(fontSize: 12, color: _memoryOn ? _mint : _coral, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 10),
+
+            // ── Subukan (hindi sine-save) ──
+            const Text('Subukan — isang mensahe bawat linya:', style: TextStyle(fontSize: 12)),
+            const SizedBox(height: 4),
+            TextField(
+              controller: _input,
+              minLines: 3,
+              maxLines: 6,
+              style: const TextStyle(fontSize: 13),
+              decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+            ),
+            const SizedBox(height: 6),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: _lavender),
+              onPressed: _try,
+              icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+              label: const Text('Subukan'),
+            ),
+            if (d != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                d.isEmpty ? '(walang masabi)' : 'EN: ${d.summaryEn}\nTL: ${d.summaryTl}',
+                style: const TextStyle(fontSize: 12),
+              ),
+              Text(
+                '${d.kept} ginamit · ${d.dropped} inalis (crisis / HarmGuard) · importance ${d.importance}',
+                style: const TextStyle(fontSize: 11, color: Colors.black54),
+              ),
+            ],
+            const Divider(height: 24),
+
+            // ── Gawin / kopya / bura ──
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _run(_redoAll),
+                  icon: const Icon(Icons.history_rounded, size: 18),
+                  label: const Text('Gawin ulit (7 araw)'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _run(_today),
+                  icon: const Icon(Icons.today_rounded, size: 18),
+                  label: const Text('Ngayong araw (test)'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => Clipboard.setData(ClipboardData(text: _copyText())),
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: const Text('Kopyahin'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _items.isEmpty ? null : _clearAll,
+                  icon: const Icon(Icons.delete_sweep_rounded, size: 18, color: _coral),
+                  label: const Text('Burahin lahat'),
+                ),
+              ],
+            ),
+            if (_status != null) ...[
+              const SizedBox(height: 6),
+              Text(_status!, style: const TextStyle(fontSize: 12, color: _lavender)),
+            ],
+            const SizedBox(height: 8),
+
+            // ── Listahan ──
+            if (_items.isEmpty)
+              const Text(
+                'Wala pa. Kailangan ng ≥ 3 mensahe mo sa isang araw; ginagawa kinabukasan pagbukas '
+                'ng chat. Pindutin ang "Ngayong araw (test)" para masubukan agad.',
+                style: TextStyle(fontSize: 12),
+              )
+            else
+              for (final e in _items)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(e.source == EpisodeSource.qwen ? '🤖' : '📝'),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '${e.day} · ${e.msgCount} msg · imp ${e.importance}'
+                          '${e.checkedIn ? ' · ✔ kumusta' : ''}\n'
+                          '${e.isEmpty ? '(walang masabi)' : '${e.summary}\n${EpisodeRules.describe(e, tagalog: true)}'}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: 'Burahin',
+                        onPressed: e.id == null ? null : () => _repo.delete(e.id!),
+                        icon: const Icon(Icons.delete_outline_rounded, size: 18, color: _coral),
+                      ),
+                    ],
+                  ),
+                ),
+            const SizedBox(height: 4),
+            const Text(
+              'Kusang ginagawa pagbukas ng Zoe Chat para sa huling 7 araw (hindi ngayon). '
+              'Hindi kasama ang crisis / HarmGuard na mensahe. Nabubura kasabay ng chat history '
+              'at sa "Burahin lahat".',
+              style: TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

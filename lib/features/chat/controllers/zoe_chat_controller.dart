@@ -27,6 +27,7 @@ import 'package:zoe_remind/features/companion/controllers/mood_now.dart';
 import 'package:zoe_remind/features/companion/models/mood_state.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.dart';
 import 'package:zoe_remind/memory/companion_facts.dart';
+import 'package:zoe_remind/memory/episode_writer.dart';
 import 'package:zoe_remind/memory/example_bank.dart';
 import 'package:zoe_remind/memory/habit_rules.dart';
 import 'package:zoe_remind/memory/habit_watcher.dart';
@@ -53,6 +54,7 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// ang card / tanong / brain / Qwen / auto memory / plan.
 /// Z3: 👍 / 👎 sa sagot ni Qwen ([rateAiReply]) at "salamat" / "hindi yan"
 /// pagkatapos nito ([_ackLastAi]) → example bank. Report → inaalis din sa bank.
+/// Z4: pagbukas ng chat → buod ng usapan ng mga nakaraang araw (EpisodeWriter).
 class ZoeChatController extends ChangeNotifier {
   ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits, ExampleBank? bank})
       : _brain = brain ?? ChatPreviewBrain(),
@@ -113,6 +115,8 @@ class ZoeChatController extends ChangeNotifier {
     unawaited(ReportService.instance.flush());
     // Z2: Zoe Plus → i-load na si Qwen habang nagbabasa / nagta-type ang user.
     unawaited(ZoeSpeaker.instance.warmUp());
+    // Z4: buod ng usapan ng mga nakaraang araw (code, mabilis, lahat ng phone).
+    unawaited(EpisodeWriter.instance.catchUp());
   }
 
   @override

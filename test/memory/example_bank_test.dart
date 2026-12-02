@@ -231,8 +231,8 @@ void main() {
       await db.delete(StorageConstants.exampleBankTable);
     });
 
-    test('v19: may example_bank table', () async {
-      expect(await db.getVersion(), 19);
+    test('v19 (+ v20): may example_bank table', () async {
+      expect(await db.getVersion(), 20);
       final cols = (await db.rawQuery('PRAGMA table_info(${StorageConstants.exampleBankTable})'))
           .map((c) => c['name'] as String)
           .toSet();

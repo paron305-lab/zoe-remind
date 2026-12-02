@@ -49,7 +49,10 @@ class ZoeDatabase {
   /// v19: Z3 example_bank — mga nagustuhang sagot ni Zoe (👍 / "salamat")
   ///      para sa halimbawa sa prompt ni Qwen (bagong table; walang column
   ///      change).
-  static const _version = 19;
+  /// v20: Z4 episodes — buod ng usapan bawat araw (episodic memory). Bagong
+  ///      table lang, hiwalay sa memories para hindi lumabas sa memory search,
+  ///      Memory Recall at Context Pack m1/m2 (walang column change).
+  static const _version = 20;
 
   Future<Database>? _opening;
 
@@ -825,6 +828,35 @@ class ZoeDatabase {
         model TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
+      )
+    ''');
+
+    // Z4 (v20): episodic memory — isang buod bawat araw (scope 'day'; ang
+    // 'week' ay para sa roll-up sa Z4d). day = 'yyyy-MM-dd' (unang araw ng
+    // linggo kapag week) · summary = buod (English, para kay Qwen; '' =
+    // walang masabi, hindi na inuulit) · moods = 'tired:3|happy:1' ·
+    // events = 'exam+,fight' (+ = paparating pa) · topics = 'math|mama' ·
+    // msg_count = ilang mensahe ng user ang binasa (nagbago → gagawin ulit) ·
+    // source = code / qwen · checked_in = naitanong na ang "kumusta" (Z4b) ·
+    // vec / model = e5 ng summary (Z4b).
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS ${StorageConstants.episodesTable} (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        day TEXT NOT NULL,
+        scope TEXT NOT NULL DEFAULT 'day',
+        summary TEXT NOT NULL DEFAULT '',
+        moods TEXT NOT NULL DEFAULT '',
+        events TEXT NOT NULL DEFAULT '',
+        topics TEXT NOT NULL DEFAULT '',
+        msg_count INTEGER NOT NULL DEFAULT 0,
+        source TEXT NOT NULL DEFAULT 'code',
+        importance INTEGER NOT NULL DEFAULT 2,
+        checked_in INTEGER NOT NULL DEFAULT 0,
+        vec BLOB,
+        model TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE (scope, day)
       )
     ''');
 
