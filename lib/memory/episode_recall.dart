@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
 import 'package:zoe_remind/database/models/episode.dart';
@@ -5,6 +7,7 @@ import 'package:zoe_remind/features/companion/models/user_tone.dart';
 import 'package:zoe_remind/memory/episode_rules.dart';
 import 'package:zoe_remind/memory/plan_nudger.dart';
 import 'package:zoe_remind/rag/history_query.dart';
+import 'package:zoe_remind/rag/hybrid_fusion.dart';
 import 'package:zoe_remind/rag/query_terms.dart';
 
 /// Z4b — paano GINAGAMIT ni Zoe ang mga episode (buod ng usapan bawat araw).
@@ -18,6 +21,10 @@ import 'package:zoe_remind/rag/query_terms.dart';
 ///      exam / math. Kailangan ng tugma (paksa / event) AT salitang
 ///      pang-nakaraan, o malakas na tugma.
 ///   3. [packText] — ang linya ng `[e1]` (English, para kay Qwen).
+///
+/// Z4c: may buod si Qwen ([EpisodeSource.qwen]) → iyon ang nasa `[e1]` at sa
+/// sagot. May e5 vector ang episode at ang mensahe → tugma rin ayon sa
+/// kahulugan (cosine ≥ [semanticMin]).
 class EpisodeRecall {
   EpisodeRecall._();
 
@@ -27,8 +34,12 @@ class EpisodeRecall {
   /// Ilang araw ang ipinapakita sa sagot sa "ano pinag-usapan natin last week?".
   static const maxAnswerDays = 7;
 
-  /// Pinakamahabang `[e1]` (letra).
-  static const packChars = 120;
+  /// Pinakamahabang `[e1]` (letra). (Z4c: mas mahaba ang buod ni Qwen.)
+  static const packChars = 160;
+
+  /// Z4c: cosine (e5) para ituring na "tugma" ang episode at mensahe.
+  /// Hula — ayusin ayon sa Developer › 17 "Subukan ang [e1]".
+  static const semanticMin = 0.86;
 
   // ───────────────────────── 1. Tanong ─────────────────────────
 
@@ -89,11 +100,13 @@ class EpisodeRecall {
   ///
   /// [terms] = ang mga salita ng mensahe (ContextPack.termsOf). Ibinibigay ng
   /// ContextPack para iisang pagbasa lang.
+  /// [vector] (Z4c) = e5 ng mensahe; tumama ang kahulugan (≥ [semanticMin]) = +1.
   static Episode? pick(
     String message,
     List<Episode> episodes, {
     required DateTime now,
     required List<TermGroup> terms,
+    Float32List? vector,
   }) {
     final today = DateTime(now.year, now.month, now.day);
     final oldest = DateTime(today.year, today.month, today.day - packDays);
@@ -123,6 +136,7 @@ class EpisodeRecall {
       for (final ev in e.events) {
         if (msgEvents.contains(ev.key)) s += 2;
       }
+      if (similarity(vector, e) >= semanticMin) s++;
       return s;
     }
 
@@ -155,6 +169,13 @@ class EpisodeRecall {
     return best?.$1;
   }
 
+  /// Z4c: cosine ng [vector] (mensahe) at ng vector ng [e]. Wala / iba ang haba → 0.
+  static double similarity(Float32List? vector, Episode e) {
+    final v = e.vec;
+    if (vector == null || v == null || v.length != vector.length) return 0;
+    return HybridFusion.cosine(vector, v);
+  }
+
   /// Ang linya ng `[e1]`:
   ///   "chat · yesterday · felt worried + tired · a fight, exam (was coming up) · talked about: math, mama"
   /// Lumang araw → ISO na petsa (para masuri ng Sandbox ang "noong Lunes").
@@ -174,10 +195,18 @@ class EpisodeRecall {
     } catch (_) {
       when = e.day;
     }
+    final felt = e.moods.isEmpty
+        ? null
+        : 'felt ${e.moods.map((m) => EpisodeRules.toneLabel(m.tone, tagalog: false)).join(' + ')}';
+    // Z4c: buod ni Qwen (para sa user, kaya "you" / "ka").
+    if (e.source == EpisodeSource.qwen) {
+      var s = ['chat · $when', if (felt != null) felt, 'note to user: ${e.summary}'].join(' · ');
+      if (s.length > packChars) s = '${s.substring(0, packChars - 1).trimRight()}…';
+      return s;
+    }
     final parts = <String>[
       'chat · $when',
-      if (e.moods.isNotEmpty)
-        'felt ${e.moods.map((m) => EpisodeRules.toneLabel(m.tone, tagalog: false)).join(' + ')}',
+      if (felt != null) felt,
       if (e.events.isNotEmpty)
         e.events
             .map((ev) => ev.upcoming
@@ -212,7 +241,13 @@ class EpisodeRecall {
       if (e.isEmpty) continue;
       try {
         final day = ZoeDate.parseKey(e.day);
-        items.add((day, sentence(e.moods, e.events, e.topics, english: english)));
+        // Z4c: buod ni Qwen (nasa wika ng user noon) → mood + buod niya.
+        final s = e.source == EpisodeSource.qwen
+            ? [sentence(e.moods, const [], const [], english: english), e.summary.trim()]
+                .where((x) => x.isNotEmpty)
+                .join(' ')
+            : sentence(e.moods, e.events, e.topics, english: english);
+        items.add((day, s));
       } catch (_) {
         continue;
       }

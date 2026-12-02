@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:zoe_remind/ai/embed/embed_service.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/ai/safety/harm_guard.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
@@ -26,6 +27,7 @@ import 'package:zoe_remind/rag/retriever.dart';
 ///   s1                    → Retriever.search(ContextPack.searchQuery, walang memories)
 ///   p1 (P4)               → PlanRepository.active (kapag ON lang)
 ///   e1 (Z4b)              → EpisodeRepository.between (huling 60 araw, kapag ON lang)
+///                           Z4c: + e5 ng mensahe (kapag may episode na may vector)
 ///   mood ni Zoe           → MoodNow.current
 ///
 /// Read-only: walang sine-save (walang search_log, walang use_count) — ang
@@ -48,6 +50,7 @@ class ContextPackBuilder {
     Future<List<MemoryItem>> Function()? memories,
     Future<List<Plan>> Function()? plans,
     Future<List<Episode>> Function()? episodes,
+    Future<Float32List?> Function(String message)? vectorOf,
     Future<Map<String, List<String>>> Function()? learned,
     Future<List<RetrievalHit>> Function(String query)? search,
     MoodState Function()? zoeMood,
@@ -56,6 +59,8 @@ class ContextPackBuilder {
         _memories = memories ?? (() => MemoryRepository().getAll()),
         _plans = plans ?? (() => PlanRepository().active()),
         _episodes = episodes ?? (() => _recentEpisodes(clock ?? DateTime.now)),
+        _vectorOf = vectorOf ??
+            ((m) => EmbedService.instance.queryVector(m, timeout: const Duration(seconds: 1))),
         _learned = learned ?? (() async => (await RagLearning.instance.snapshot()).synonyms),
         _search = search ??
             ((q) => Retriever().search(q, includeMemories: false, limit: 3)),
@@ -66,6 +71,7 @@ class ContextPackBuilder {
   final Future<List<MemoryItem>> Function() _memories;
   final Future<List<Plan>> Function() _plans;
   final Future<List<Episode>> Function() _episodes;
+  final Future<Float32List?> Function(String message) _vectorOf;
   final Future<Map<String, List<String>>> Function() _learned;
   final Future<List<RetrievalHit>> Function(String query) _search;
   final MoodState Function() _zoeMood;
@@ -100,6 +106,13 @@ class ContextPackBuilder {
         (episodes.length - safeEpisodes.length) + (hits.length - safeHits.length);
     if (dropped > 0) debugPrint('ContextPack: S2 — $dropped na laman ang hindi isinama (mapanganib)');
 
+    // Z4c: e5 ng mensahe — kapag may episode na may vector lang (naka-cache
+    // na kadalasan: kinuha na ng Retriever / ExampleBank).
+    Float32List? vector;
+    if (safeEpisodes.any((e) => e.vec != null)) {
+      vector = await _safe<Float32List?>(() => _vectorOf(message), null, 'vector');
+    }
+
     var mood = MoodState.content;
     try {
       mood = _zoeMood();
@@ -113,6 +126,7 @@ class ContextPackBuilder {
       memories: safeMems,
       plans: safePlans,
       episodes: safeEpisodes,
+      messageVector: vector,
       memoryOn: on,
       tone: tone,
       zoeMood: mood,

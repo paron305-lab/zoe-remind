@@ -84,8 +84,10 @@ class EpisodeMood {
 ///   summary  "Mood: tired. Events: exam (coming up). Talked about: math."
 ///   moods    tired:3 · events exam+ · topics math
 ///
-/// [summary] ay English (para kay Qwen sa Context Pack). Ang Tagalog na
-/// bersyon ay ginagawa ng EpisodeRules.render mula sa moods / events / topics.
+/// [summary]: source code → English na buod ng code (para kay Qwen sa Context
+/// Pack); source qwen (Z4c) → 1–2 pangungusap ni Qwen sa wika ng user, para sa
+/// user ("Nag-away kayo ni mama…"). Ang Tagalog na bersyon ng code ay ginagawa
+/// ng EpisodeRules.render mula sa moods / events / topics.
 /// Walang laman ang [summary] → walang masabi sa araw na iyon (hindi na
 /// inuulit hangga't hindi nagbabago ang bilang ng mensahe).
 class Episode {
@@ -129,7 +131,7 @@ class Episode {
   /// Z4b: naitanong na ba ang "Kumusta na pakiramdam mo after kahapon?"
   final bool checkedIn;
 
-  /// Z4b: e5 ng [summary].
+  /// Z4c: e5 ng [summary] ("query: " — pareho sa mensahe, gaya ng Z3).
   final Float32List? vec;
   final String? model;
   final DateTime? createdAt;
@@ -143,12 +145,16 @@ class Episode {
   /// Down ba ang pinakamalakas na tono (pagod / stressed / malungkot…)?
   bool get down => mood?.isDown ?? false;
 
+  /// [clearVec] = alisin ang vec / model (nagbago ang buod, wala pang bagong vector).
   Episode copyWith({
     int? id,
     String? summary,
     int? msgCount,
     EpisodeSource? source,
     bool? checkedIn,
+    Float32List? vec,
+    String? model,
+    bool clearVec = false,
   }) =>
       Episode(
         id: id ?? this.id,
@@ -162,8 +168,8 @@ class Episode {
         source: source ?? this.source,
         importance: importance,
         checkedIn: checkedIn ?? this.checkedIn,
-        vec: vec,
-        model: model,
+        vec: clearVec ? null : (vec ?? this.vec),
+        model: clearVec ? null : (model ?? this.model),
         createdAt: createdAt,
         updatedAt: updatedAt,
       );

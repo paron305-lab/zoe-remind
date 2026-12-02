@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/database/models/episode.dart';
@@ -176,12 +177,14 @@ class ContextPack {
   /// [learned] = natutunang salita (RagLearning snapshot.synonyms).
   /// [plans] (P4) = mga balak (PlanRepository.active); OFF → hindi ginagamit.
   /// [episodes] (Z4b) = mga buod ng usapan (EpisodeRepository); OFF → hindi ginagamit.
+  /// [messageVector] (Z4c) = e5 ng mensahe (para sa [e1] ayon sa kahulugan).
   static ContextPack build(
     String message, {
     required DateTime now,
     List<MemoryItem> memories = const [],
     List<Plan> plans = const [],
     List<Episode> episodes = const [],
+    Float32List? messageVector,
     bool memoryOn = true,
     ToneResult? tone,
     MoodState zoeMood = MoodState.content,
@@ -199,7 +202,7 @@ class ContextPack {
     final searchTerms = termsOf(contentWords(message, drop: toneWords(t)), learned);
     final plan = memoryOn ? pickPlan(message, plans, now: now, learned: learned) : null;
     final episode = memoryOn && episodes.isNotEmpty
-        ? EpisodeRecall.pick(message, episodes, now: now, terms: memTerms)
+        ? EpisodeRecall.pick(message, episodes, now: now, terms: memTerms, vector: messageVector)
         : null;
 
     RetrievalHit? top;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zoe_remind/ai/embed/embed_service.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
 import 'package:zoe_remind/database/models/episode.dart';
@@ -8,6 +9,8 @@ import 'package:zoe_remind/database/repositories/settings_repository.dart';
 import 'package:zoe_remind/memory/episode_check_in.dart';
 import 'package:zoe_remind/memory/episode_recall.dart';
 import 'package:zoe_remind/memory/episode_rules.dart';
+import 'package:zoe_remind/memory/episode_summarizer.dart';
+import 'package:zoe_remind/rag/context_pack.dart';
 import 'package:zoe_remind/memory/episode_writer.dart';
 
 /// Developer › 17 (Z4): episodic memory — buod ng usapan bawat araw.
@@ -18,6 +21,9 @@ import 'package:zoe_remind/memory/episode_writer.dart';
 ///   • listahan (EN + TL) + bura bawat isa / lahat
 ///   • Z4b: check-in — ano ang itatanong ngayon / bukas; "Ulitin" (checked_in = 0)
 ///   • Z4b: [e1] — ang linyang makikita ni Qwen (EpisodeRecall.packText)
+///   • Z4c: "Qwen buod (test)" — isang takbo ng EpisodeSummarizer ngayon (hindi
+///     na hinihintay ang 20 s na idle) + huling resulta
+///   • Z4c: "Subukan ang [e1]" — mensahe → aling episode ang mapipili + cosine (e5)
 ///   • "Kopyahin" → i-paste kay Claude
 class EpisodesCard extends StatefulWidget {
   const EpisodesCard({super.key});
@@ -38,6 +44,9 @@ class _EpisodesCardState extends State<EpisodesCard> {
 
   final _repo = EpisodeRepository();
   final _input = TextEditingController(text: _sample);
+  final _e1Input = TextEditingController(text: 'kinakabahan pa rin ako sa math');
+  String? _e1Result;
+  ZoeLanguage _language = ZoeLanguage.both;
   List<Episode> _items = const [];
   bool _memoryOn = true;
   bool _busy = false;
@@ -55,6 +64,7 @@ class _EpisodesCardState extends State<EpisodesCard> {
   void dispose() {
     EpisodeRepository.changes.removeListener(_load);
     _input.dispose();
+    _e1Input.dispose();
     super.dispose();
   }
 
@@ -62,10 +72,12 @@ class _EpisodesCardState extends State<EpisodesCard> {
     try {
       final items = await _repo.all();
       final on = await SettingsRepository().isLongTermMemoryOn();
+      final lang = await SettingsRepository().getLanguage();
       if (!mounted) return;
       setState(() {
         _items = items;
         _memoryOn = on;
+        _language = lang;
       });
     } catch (e) {
       if (mounted) setState(() => _status = '⚠️ $e');
@@ -138,6 +150,38 @@ class _EpisodesCardState extends State<EpisodesCard> {
         : 'Itatanong ulit pagbukas ng chat ($n)';
   }
 
+  /// Z4c: isang takbo ng EpisodeSummarizer ngayon.
+  Future<String> _summarizeNow() async {
+    final run = await EpisodeSummarizer.instance.runOnce(_language);
+    return 'Qwen buod: ${run.status}';
+  }
+
+  /// Z4c: mensahe → aling episode ang [e1] + cosine ng bawat may vector.
+  Future<void> _tryE1() async {
+    final msg = _e1Input.text.trim();
+    if (msg.isEmpty) return;
+    final vector = await EmbedService.instance.queryVector(msg);
+    final now = DateTime.now();
+    final picked = EpisodeRecall.pick(
+      msg,
+      _items,
+      now: now,
+      terms: ContextPack.termsOf(ContextPack.contentWords(msg), const {}),
+      vector: vector,
+    );
+    final cos = [
+      for (final e in _items)
+        if (e.vec != null && vector != null)
+          '${e.day}: ${EpisodeRecall.similarity(vector, e).toStringAsFixed(3)}',
+    ];
+    if (!mounted) return;
+    setState(() {
+      _e1Result = '[e1] ${picked == null ? '(wala)' : EpisodeRecall.packText(picked, now)}\n'
+          'e5: ${vector == null ? 'wala (keyword lang)' : 'ok'} · min ${EpisodeRecall.semanticMin}\n'
+          '${cos.isEmpty ? '(walang vector pa)' : cos.join(' · ')}';
+    });
+  }
+
   Future<void> _clearAll() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -167,13 +211,20 @@ class _EpisodesCardState extends State<EpisodesCard> {
             ' · importance ${d.importance}');
     }
     final (nowLine, nextLine) = _checkIns();
+    if (_e1Result != null) {
+      b
+        ..writeln('--- Subukan ang [e1]: ${_e1Input.text.trim()} ---')
+        ..writeln(_e1Result);
+    }
     b
+      ..writeln('--- Qwen buod (Z4c) ---')
+      ..writeln(EpisodeSummarizer.lastResult)
       ..writeln('--- Check-in ---')
       ..writeln('ngayon: $nowLine')
       ..writeln('bukas: $nextLine')
       ..writeln('--- Naka-save ---');
     for (final e in _items) {
-      b.writeln('${e.day} [${e.scope.name}/${e.source.name}] ${e.msgCount} msg · imp ${e.importance}'
+      b.writeln('${e.day} [${e.scope.name}/${e.source.name}${e.vec == null ? '' : '/vec'}] ${e.msgCount} msg · imp ${e.importance}'
           '${e.checkedIn ? ' · checked-in' : ''}'
           ' · ${e.isEmpty ? '(walang masabi)' : e.summary}'
           ' · moods ${e.moods.join('|')} · events ${e.events.join(',')} · topics ${e.topics.join('|')}');
@@ -279,6 +330,35 @@ class _EpisodesCardState extends State<EpisodesCard> {
               icon: const Icon(Icons.replay_rounded, size: 18),
               label: const Text('Ulitin ang check-in'),
             ),
+            const Divider(height: 24),
+
+            // ── Z4c: Qwen buod + [e1] ──
+            Text(
+              'Qwen buod (huli): ${EpisodeSummarizer.lastResult}',
+              style: const TextStyle(fontSize: 12),
+            ),
+            const SizedBox(height: 4),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : () => _run(_summarizeNow),
+              icon: const Icon(Icons.smart_toy_outlined, size: 18),
+              label: const Text('Qwen buod (test)'),
+            ),
+            const SizedBox(height: 8),
+            const Text('Subukan ang [e1] — mensahe:', style: TextStyle(fontSize: 12)),
+            const SizedBox(height: 4),
+            TextField(
+              controller: _e1Input,
+              style: const TextStyle(fontSize: 13),
+              decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+            ),
+            const SizedBox(height: 6),
+            OutlinedButton.icon(
+              onPressed: _tryE1,
+              icon: const Icon(Icons.manage_search_rounded, size: 18),
+              label: const Text('Subukan ang [e1]'),
+            ),
+            if (_e1Result != null)
+              Text(_e1Result!, style: const TextStyle(fontSize: 12)),
             if (_status != null) ...[
               const SizedBox(height: 6),
               Text(_status!, style: const TextStyle(fontSize: 12, color: _lavender)),
@@ -299,7 +379,7 @@ class _EpisodesCardState extends State<EpisodesCard> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(e.source == EpisodeSource.qwen ? '🤖' : '📝'),
+                      Text('${e.source == EpisodeSource.qwen ? '🤖' : '📝'}${e.vec == null ? '' : '🧭'}'),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(

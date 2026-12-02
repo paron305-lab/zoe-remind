@@ -29,6 +29,7 @@ import 'package:zoe_remind/features/companion/models/mood_state.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.dart';
 import 'package:zoe_remind/memory/companion_facts.dart';
 import 'package:zoe_remind/memory/episode_check_in.dart';
+import 'package:zoe_remind/memory/episode_summarizer.dart';
 import 'package:zoe_remind/memory/episode_writer.dart';
 import 'package:zoe_remind/memory/example_bank.dart';
 import 'package:zoe_remind/memory/habit_rules.dart';
@@ -59,6 +60,8 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// Z4: pagbukas ng chat → buod ng usapan ng mga nakaraang araw (EpisodeWriter).
 /// Z4b: tapos noon, kung walang P3 nudge → "Kumusta na pakiramdam mo after
 /// kahapon?" (EpisodeCheckIn, isang beses bawat episode) ([_checkIn]).
+/// Z4c: walang ginagawa ang user nang 20 s → EpisodeSummarizer (Plus: buod ni
+/// Qwen ng isang araw; e5 vector ng buod). Nag-send → hinihinto agad ([_armIdle]).
 class ZoeChatController extends ChangeNotifier {
   ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits, ExampleBank? bank})
       : _brain = brain ?? ChatPreviewBrain(),
@@ -106,6 +109,9 @@ class ZoeChatController extends ChangeNotifier {
   /// P3: may tumatakbong pagtingin ng paalala (para hindi dumoble).
   bool _nudging = false;
 
+  /// Z4c: timer ng idle (EpisodeSummarizer).
+  Timer? _idle;
+
   // ───────────────────────── Lifecycle ─────────────────────────
 
   Future<void> init() async {
@@ -132,11 +138,31 @@ class ZoeChatController extends ChangeNotifier {
     final nudged = await _nudgePlans();
     await EpisodeWriter.instance.catchUp();
     if (!nudged) await _checkIn();
+    _armIdle();
+  }
+
+  // ───────────────────────── Idle (Z4c) ─────────────────────────
+
+  /// Simulan ulit ang bilang ng idle ([EpisodeSummarizer.idleDelay]).
+  void _armIdle() {
+    _idle?.cancel();
+    if (_disposed) return;
+    _idle = Timer(EpisodeSummarizer.idleDelay, () => unawaited(_onIdle()));
+  }
+
+  /// 20 s na walang ginagawa → isang takbo ng EpisodeSummarizer. May nagawa →
+  /// subukan ulit sa susunod na idle (susunod na araw / vector).
+  Future<void> _onIdle() async {
+    if (_disposed || thinking) return;
+    final run = await EpisodeSummarizer.instance.runOnce(language);
+    if (run.didWork && !_disposed && !thinking) _armIdle();
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _idle?.cancel();
+    unawaited(EpisodeSummarizer.instance.cancel());
     SettingsRepository.changes.removeListener(_loadSettings);
     ChatHistoryRepository.changes.removeListener(_onHistoryChanged);
     super.dispose();
@@ -209,6 +235,10 @@ class ZoeChatController extends ChangeNotifier {
     if (text.isEmpty || thinking || !canChat) return null;
     if (text.length > maxInput) text = text.substring(0, maxInput);
 
+    // Z4c: may ginagawa si Qwen sa idle (buod) → ihinto agad para sa user.
+    _idle?.cancel();
+    final stopping = EpisodeSummarizer.instance.cancel();
+
     // Card na naghihintay (bago idagdag ang mensahe ng user).
     final card = _pendingCardOnTop();
 
@@ -255,6 +285,7 @@ class ZoeChatController extends ChangeNotifier {
         return null;
       }
     }
+    await stopping;
     await _respond(text);
     return null;
   }
@@ -405,6 +436,8 @@ class ZoeChatController extends ChangeNotifier {
   Future<void> retry(ErrorEntry e) async {
     entries.remove(e);
     _notify();
+    _idle?.cancel();
+    await EpisodeSummarizer.instance.cancel(); // Z4c
     await _respond(e.retryText);
   }
 
@@ -527,6 +560,8 @@ class ZoeChatController extends ChangeNotifier {
       };
       if (line != null) await _save('zoe', line);
     }
+    // Z4c: bagong idle pagkatapos ng bawat sinabi ni Zoe.
+    _armIdle();
   }
 
   // ───────────────────────── Auto memory ─────────────────────────
