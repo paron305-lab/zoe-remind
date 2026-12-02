@@ -232,6 +232,10 @@ class EpisodeRules {
     'kayo', 'nyo', 'ninyo', 'inyo', 'mismo', 'buong', 'bawat', 'iba', 'ibang',
     'dami', 'daming', 'nakakastress', 'nakakapagod', 'nakakainis', 'nakakaiyak', 'nakakatuwa',
     'nakakatakot', 'nakakakaba', 'tapusin', 'matapos', 'natapos', 'bago',
+    // Z4c: mga tanong kay Zoe tungkol sa usapan ("ano pinag-usapan natin?") — hindi paksa.
+    'pinagusapan', 'napagusapan', 'pinag', 'napag', 'usapan', 'kwento', 'kuwento', 'kwentuhan',
+    'pinagkwentuhan', 'nagkwentuhan', 'chat', 'recap', 'summary', 'naalala', 'naaalala',
+    'natatandaan', 'remember',
     // English
     'okay', 'ok', 'sure', 'yes', 'yeah', 'yep', 'nope', 'thanks', 'thank', 'ty', 'pls',
     'just', 'really', 'very', 'so', 'too', 'also', 'but', 'because', 'then', 'now', 'today',
