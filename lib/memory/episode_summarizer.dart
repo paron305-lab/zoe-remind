@@ -79,8 +79,12 @@ class EpisodeSummarizer {
   final DateTime Function() _clock;
   final Duration _timeout;
 
-  /// Mga araw na bumagsak ngayong bukas ang app (hindi na uulitin).
+  /// Mga araw na bumagsak ngayong bukas ang app (hindi na uulitin), bilang
+  /// 'araw#bilang ng mensahe' — ginawa ulit ang episode (may bagong mensahe)
+  /// → susubukan ulit.
   final _failed = <String>{};
+
+  static String _key(Episode e) => '${e.day}#${e.msgCount}';
 
   Future<IdleRun>? _running;
   bool _cancelled = false;
@@ -92,7 +96,8 @@ class EpisodeSummarizer {
 
   /// Isang takbo: isang Qwen na buod (Plus) + hanggang [vectorsPerRun] na vector.
   /// [includeToday] = kasama ang episode NGAYON (Developer › 17 lang, para
-  /// masubukan agad pagkatapos ng "Ngayong araw (test)").
+  /// masubukan agad pagkatapos ng "Ngayong araw (test)"). Sa Developer, sinusubukan
+  /// ulit kahit bumagsak na.
   Future<IdleRun> runOnce(ZoeLanguage language, {bool includeToday = false}) {
     final running = _running;
     if (running != null) return running;
@@ -128,23 +133,28 @@ class EpisodeSummarizer {
       ]..sort((a, b) => b.day.compareTo(a.day)); // pinakabago muna
 
       var summarized = '';
-      if (await _canSpeak()) {
-        for (final e in episodes) {
+      final pending = [for (final e in episodes) if (e.source == EpisodeSource.code) e];
+      final canSpeak = await _canSpeak();
+      if (canSpeak) {
+        for (final e in pending) {
           if (_cancelled) break;
-          if (e.source != EpisodeSource.code || _failed.contains(e.day)) continue;
+          if (!includeToday && _failed.contains(_key(e))) continue;
           summarized = await _summarize(e, language);
           break; // isa lang bawat idle
         }
+      } else if (pending.isNotEmpty) {
+        // Para makita sa Developer kung bakit walang buod ni Qwen.
+        summarized = 'qwen: hindi pa handa (Plus + naka-download na model)';
       }
       if (_cancelled) return _done(IdleRun('hininto (nag-send ang user)${_tail(summarized)}'));
 
       final vectors = await _fillVectors(includeToday);
-      final did = summarized.isNotEmpty || vectors > 0;
+      final did = (canSpeak && summarized.isNotEmpty) || vectors > 0;
       return _done(IdleRun(
         [
           if (summarized.isNotEmpty) summarized,
           if (vectors > 0) 'vector: $vectors',
-          if (!did) 'walang gagawin',
+          if (summarized.isEmpty && vectors == 0) 'walang gagawin',
         ].join(' · '),
         didWork: did,
       ));
@@ -167,10 +177,13 @@ class EpisodeSummarizer {
     final next = ZoeDate.key(DateTime(d.year, d.month, d.day + 1));
     final all = (await _history.userTextsByDay(e.day, next))[e.day] ?? const <String>[];
     final kept = EpisodeRules.keep(all);
-    if (kept.isEmpty || all.length != e.msgCount) {
-      // Walang magagamit, o nagbago ang mga mensahe (gagawin ulit ng EpisodeWriter).
-      _failed.add(e.day);
-      return 'qwen ${e.day}: laktaw';
+    if (kept.isEmpty) {
+      _failed.add(_key(e));
+      return 'qwen ${e.day}: laktaw (walang magagamit na mensahe)';
+    }
+    if (all.length != e.msgCount) {
+      // May bagong mensahe → gagawin ulit ng EpisodeWriter (o "Ngayong araw (test)").
+      return 'qwen ${e.day}: laktaw (${all.length} mensahe na, ${e.msgCount} sa episode — gawin ulit muna)';
     }
 
     final messages = messagesFor(e, kept, language);
@@ -198,7 +211,7 @@ class EpisodeSummarizer {
     }
     final secs = '${(result.elapsed.inMilliseconds / 1000).toStringAsFixed(1)}s';
     if (!ok) {
-      _failed.add(e.day);
+      _failed.add(_key(e));
       return 'qwen ${e.day}: bagsak ${issues.join(', ')} · $secs';
     }
 
