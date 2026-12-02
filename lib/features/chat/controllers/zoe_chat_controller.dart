@@ -12,6 +12,7 @@ import 'package:zoe_remind/database/models/plan.dart';
 import 'package:zoe_remind/database/models/reminder.dart';
 import 'package:zoe_remind/database/models/task.dart';
 import 'package:zoe_remind/database/repositories/chat_history_repository.dart';
+import 'package:zoe_remind/database/repositories/episode_repository.dart';
 import 'package:zoe_remind/database/repositories/memory_repository.dart';
 import 'package:zoe_remind/database/repositories/note_repository.dart';
 import 'package:zoe_remind/database/repositories/plan_repository.dart';
@@ -27,6 +28,7 @@ import 'package:zoe_remind/features/companion/controllers/mood_now.dart';
 import 'package:zoe_remind/features/companion/models/mood_state.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.dart';
 import 'package:zoe_remind/memory/companion_facts.dart';
+import 'package:zoe_remind/memory/episode_check_in.dart';
 import 'package:zoe_remind/memory/episode_writer.dart';
 import 'package:zoe_remind/memory/example_bank.dart';
 import 'package:zoe_remind/memory/habit_rules.dart';
@@ -55,6 +57,8 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// Z3: 👍 / 👎 sa sagot ni Qwen ([rateAiReply]) at "salamat" / "hindi yan"
 /// pagkatapos nito ([_ackLastAi]) → example bank. Report → inaalis din sa bank.
 /// Z4: pagbukas ng chat → buod ng usapan ng mga nakaraang araw (EpisodeWriter).
+/// Z4b: tapos noon, kung walang P3 nudge → "Kumusta na pakiramdam mo after
+/// kahapon?" (EpisodeCheckIn, isang beses bawat episode) ([_checkIn]).
 class ZoeChatController extends ChangeNotifier {
   ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits, ExampleBank? bank})
       : _brain = brain ?? ChatPreviewBrain(),
@@ -80,6 +84,7 @@ class ZoeChatController extends ChangeNotifier {
   final _notes = NoteRepository();
   final _memories = MemoryRepository();
   final _plans = PlanRepository();
+  final _episodes = EpisodeRepository();
 
   final List<ChatEntry> entries = [];
   ModelInfo model = ModelInfo.none;
@@ -109,14 +114,24 @@ class ZoeChatController extends ChangeNotifier {
     await _loadSettings();
     loading = false;
     _notify();
-    // P3: "Uy, kahapon sabi mo…" pagbukas ng chat.
-    unawaited(_nudgePlans());
+    // P3 → Z4 → Z4b: "Uy, kahapon sabi mo…", buod ng mga nakaraang araw,
+    // tapos "Kumusta na pakiramdam mo after kahapon?" (kung walang P3).
+    unawaited(_openChecks());
     // Z2: mga report na hindi naipadala noon (walang internet).
     unawaited(ReportService.instance.flush());
     // Z2: Zoe Plus → i-load na si Qwen habang nagbabasa / nagta-type ang user.
     unawaited(ZoeSpeaker.instance.warmUp());
-    // Z4: buod ng usapan ng mga nakaraang araw (code, mabilis, lahat ng phone).
-    unawaited(EpisodeWriter.instance.catchUp());
+  }
+
+  /// Pagbukas ng chat, ganitong order:
+  ///   1. P3 nudge ng balak;
+  ///   2. Z4 buod ng mga nakaraang araw (code, mabilis, lahat ng phone);
+  ///   3. Z4b check-in — kapag WALANG lumabas na P3 nudge (P3 muna, isang
+  ///      paalala lang bawat pagbukas).
+  Future<void> _openChecks() async {
+    final nudged = await _nudgePlans();
+    await EpisodeWriter.instance.catchUp();
+    if (!nudged) await _checkIn();
   }
 
   @override
@@ -450,22 +465,49 @@ class ZoeChatController extends ChangeNotifier {
   /// chips, at minamarkahang naipaalala na (isang beses lang bawat plan).
   /// Sa chat lang — walang notification. Hindi kapag OFF ang long-term
   /// memory o malungkot / pagod ang mood ni Zoe (gentle).
-  Future<void> _nudgePlans() async {
-    if (_nudging || _disposed || thinking) return;
+  /// true = may lumabas na paalala.
+  Future<bool> _nudgePlans() async {
+    if (_nudging || _disposed || thinking) return false;
     _nudging = true;
     try {
-      if (!await _settings.isLongTermMemoryOn()) return;
-      if (MoodNow.current == MoodState.gentle) return;
+      if (!await _settings.isLongTermMemoryOn()) return false;
+      if (MoodNow.current == MoodState.gentle) return false;
       final batch = PlanNudger.pick(await _plans.active(), DateTime.now());
-      if (batch.isEmpty || _disposed) return;
+      if (batch.isEmpty || _disposed) return false;
       for (final n in batch.nudges) {
         await _plans.setStatus(n.plan.id!, PlanStatus.nudged);
       }
       await _zoeSays(_brain.nudgeEntries(batch, language));
+      return true;
     } catch (err) {
       debugPrint('Zoe chat: plan nudge failed: $err');
+      return false;
     } finally {
       _nudging = false;
+    }
+  }
+
+  // ───────────────────────── Check-in (Z4b) ─────────────────────────
+
+  /// "Kumusta na pakiramdam mo after kahapon?" — isang beses, kinabukasan ng
+  /// mabigat na araw (EpisodeCheckIn). Hindi kapag OFF ang long-term memory,
+  /// may sinasagot pa si Zoe, o may card / tanong pa sa itaas.
+  /// Pagkapakita → checked_in (hindi na uulitin, kahit gawin ulit ang episode).
+  Future<void> _checkIn() async {
+    if (_disposed || thinking) return;
+    try {
+      if (!await _settings.isLongTermMemoryOn()) return;
+      if (_pendingCardOnTop() != null || _openClarify() != null) return;
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final yesterday = DateTime(today.year, today.month, today.day - 1);
+      final episodes = await _episodes.between(ZoeDate.key(yesterday), ZoeDate.key(today));
+      final e = EpisodeCheckIn.pick(episodes, now);
+      if (e == null || _disposed || thinking) return;
+      await _episodes.setCheckedIn(e.id!);
+      await _zoeSays([TextEntry(fromZoe: true, text: EpisodeCheckIn.lineFor(e, language))]);
+    } catch (err) {
+      debugPrint('Zoe chat: check-in failed: $err');
     }
   }
 

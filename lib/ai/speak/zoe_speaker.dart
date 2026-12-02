@@ -277,14 +277,14 @@ class ZoeSpeaker {
       'Reply to USER in 1 or 2 short sentences, like a kind friend texting.\n'
       'Rules:\n'
       '- Use ONLY the FACTS. Never invent names, people, times, dates, numbers or events.\n'
-      '- If a fact fits (a reminder, task, plan or something the user told you), mention it naturally.\n'
+      '- If a fact fits (a reminder, task, plan, an earlier chat or something the user told you), mention it naturally.\n'
       '- If a fact ends with (unsure), do not mention it.\n'
       '- Never give phone numbers, hotlines, medicine, money or legal advice.\n'
       '- No lists, no labels like [s1], no "As an AI". You are not human.\n'
       '- ${_languageRule(language)}\n'
       'FACTS: [u] the user (name = what to call them), [m] what the user told you before, '
-      '[p] the user\'s plan, [s] the user\'s saved reminder, task or note, '
-      '[mood] how the user feels and your mood.';
+      '[p] the user\'s plan, [e] what you and the user talked about on an earlier day, '
+      '[s] the user\'s saved reminder, task or note, [mood] how the user feels and your mood.';
 
   static String _languageRule(ZoeLanguage language) => switch (language) {
         ZoeLanguage.english => 'Reply in English.',
@@ -350,6 +350,8 @@ class ZoeSpeaker {
     'grateful', 'bored', 'calm', 'okay', 'ayoko', 'gusto', 'kailangan', 'sobra',
     'mamaya', 'later', 'week', 'monday', 'tuesday', 'wednesday', 'thursday',
     'friday', 'saturday', 'sunday',
+    // Z4b: mga label ng [e1].
+    'chat', 'felt', 'talked', 'about', 'coming', 'worried', 'upset',
   };
 
   /// Z3: mga salita (≥ 4 letra) sa [reply] na nasa FACTS ng isang halimbawa

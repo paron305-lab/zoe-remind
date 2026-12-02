@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
+import 'package:zoe_remind/database/models/episode.dart';
 import 'package:zoe_remind/database/models/memory_item.dart';
 import 'package:zoe_remind/database/models/plan.dart';
 import 'package:zoe_remind/features/companion/controllers/tone_detector.dart';
@@ -8,6 +9,7 @@ import 'package:zoe_remind/features/companion/models/mood_state.dart';
 import 'package:zoe_remind/features/companion/models/user_tone.dart';
 import 'package:zoe_remind/memory/companion_facts.dart';
 import 'package:zoe_remind/memory/companion_profile.dart';
+import 'package:zoe_remind/memory/episode_recall.dart';
 import 'package:zoe_remind/memory/memory_recall.dart';
 import 'package:zoe_remind/rag/query_terms.dart';
 import 'package:zoe_remind/rag/rag_models.dart';
@@ -26,6 +28,7 @@ import 'package:zoe_remind/rag/stemmer.dart';
 ///   [s1] reminder · Meeting kay boss · tomorrow 09:00 (unsure)
 ///
 ///   P4: may balak na natandaan sa usapan → [p1] plan · Puntahan yung bagong store · tomorrow
+///   Z4b: "kinakabahan pa rin ako sa math" → [e1] chat · yesterday · felt worried · exam (was coming up) · talked about: math
 ///
 /// Laman lang ang TOTOONG facts mula sa phone, at bawat isa ay may id
 /// (u, m1, m2, mood, s1) para masuri ng Sandbox sa Z2 kung may inimbento si
@@ -48,35 +51,38 @@ import 'package:zoe_remind/rag/stemmer.dart';
 ///   • p1   — P4: isang balak (plans, buhay pa, ngayon pataas): ang may
 ///            kinalaman sa mensahe muna; kung wala, ang para ngayong araw o
 ///            bukas (pinakamalapit). Kasama ang kailan ("today", "tomorrow 19:00").
+///   • e1   — Z4b: isang episode (buod ng usapan ng isang nakaraang araw) na
+///            tugma sa mensahe (EpisodeRecall.pick): paksa / event + salitang
+///            pang-nakaraan ("kahapon", "pa rin", "na naman"…).
 ///
 /// Budget: ≤ [maxTokens] (tantiya: letra ÷ 3). Kapag sobra, sa ganitong order:
-/// paikliin ang s1 → alisin ang m2 → alisin ang stress → alisin ang p1 →
+/// paikliin ang s1 → alisin ang m2 → alisin ang e1 → alisin ang stress → alisin ang p1 →
 /// paikliin ang m1 → (huling hakbang, halos hindi mangyari) alisin ang s1 →
 /// alisin ang m1.
 /// Ang mood ay hindi kailanman inaalis.
 ///
 /// Mga bantay:
 ///   • CrisisGuard tumama → [ContextPack.crisis] (blocked: walang pack, walang Qwen).
-///   • OFF ang long-term memory → walang u, m at p.
+///   • OFF ang long-term memory → walang u, m, p at e.
 ///   • Hindi nagdadagdag ng use_count ang pack. Sa Z2 lang, kapag talagang
 ///     binanggit ni Zoe ang memory ([PackFact.ref] ang gagamitin).
 ///
 /// Pure (walang database) → `flutter test test/rag/context_pack_test.dart`.
 /// Ang [ContextPackBuilder] (context_pack_builder.dart) ang kumukuha sa phone.
-enum PackFactKind { user, memory, plan, mood, snippet }
+enum PackFactKind { user, memory, plan, episode, mood, snippet }
 
 /// Isang linya ng pack.
 class PackFact {
   const PackFact(this.id, this.kind, this.text, {this.ref, this.sure = true});
 
-  /// "u", "m1", "m2", "p1", "mood", "s1".
+  /// "u", "m1", "m2", "p1", "e1", "mood", "s1".
   final String id;
   final PackFactKind kind;
 
   /// Ang laman, walang "[id]".
   final String text;
 
-  /// Saan galing: 'memory#5', 'note#3', 'reminder#2', 'task#7', 'plan#4' (gaya ng
+  /// Saan galing: 'memory#5', 'note#3', 'reminder#2', 'task#7', 'plan#4', 'episode#2' (gaya ng
   /// RagLearning.keyOf). null sa u / mood. Para sa Z2: use_count kapag
   /// binanggit, at link pabalik sa item.
   final String? ref;
@@ -116,7 +122,7 @@ class ContextPack {
   /// Crisis na mensahe — walang pack. Script + hotline lang (CrisisGuard).
   static const crisis = ContextPack._([], blocked: true);
 
-  /// Mga linya, ganitong order: u, m1, m2, p1, mood, s1.
+  /// Mga linya, ganitong order: u, m1, m2, p1, e1, mood, s1.
   final List<PackFact> facts;
 
   /// true = crisis; hindi dapat tawagin si Qwen.
@@ -169,11 +175,13 @@ class ContextPack {
   /// memory ang magiging s1.
   /// [learned] = natutunang salita (RagLearning snapshot.synonyms).
   /// [plans] (P4) = mga balak (PlanRepository.active); OFF → hindi ginagamit.
+  /// [episodes] (Z4b) = mga buod ng usapan (EpisodeRepository); OFF → hindi ginagamit.
   static ContextPack build(
     String message, {
     required DateTime now,
     List<MemoryItem> memories = const [],
     List<Plan> plans = const [],
+    List<Episode> episodes = const [],
     bool memoryOn = true,
     ToneResult? tone,
     MoodState zoeMood = MoodState.content,
@@ -190,6 +198,9 @@ class ContextPack {
     final memTerms = termsOf(contentWords(message), learned);
     final searchTerms = termsOf(contentWords(message, drop: toneWords(t)), learned);
     final plan = memoryOn ? pickPlan(message, plans, now: now, learned: learned) : null;
+    final episode = memoryOn && episodes.isNotEmpty
+        ? EpisodeRecall.pick(message, episodes, now: now, terms: memTerms)
+        : null;
 
     RetrievalHit? top;
     for (final h in hits) {
@@ -202,6 +213,7 @@ class ContextPack {
     var snippetMax = snippetChars;
     var memoryMax = memoryChars;
     var keepM2 = true;
+    var keepE1 = true;
     var keepStress = true;
     var keepP1 = true;
     var keepS1 = true;
@@ -233,6 +245,15 @@ class ContextPack {
           ref: p.id == null ? null : p.ref,
         ));
       }
+      final e = episode;
+      if (keepE1 && e != null) {
+        facts.add(PackFact(
+          'e1',
+          PackFactKind.episode,
+          EpisodeRecall.packText(e, now),
+          ref: e.id == null ? null : 'episode#${e.id}',
+        ));
+      }
       facts.add(PackFact('mood', PackFactKind.mood, _moodText(t, zoeMood)));
       final h = top;
       if (keepS1 && h != null) {
@@ -254,6 +275,7 @@ class ContextPack {
     final steps = <void Function()>[
       () => snippetMax = shortChars,
       () => keepM2 = false,
+      () => keepE1 = false,
       () => keepStress = false,
       () => keepP1 = false,
       () => memoryMax = shortChars,

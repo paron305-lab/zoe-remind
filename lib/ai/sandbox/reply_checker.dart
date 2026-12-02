@@ -20,7 +20,8 @@ import 'package:zoe_remind/rag/query_terms.dart';
 ///   1. WALANG IMBENTO — ang pangalan / oras / petsa / numero sa sagot ay dapat
 ///      nasa Context Pack (u, m, p, s — hindi ang mood line) o sa mensahe mismo
 ///      ng user. Kasama ang: tao na wala sa pack ("si Ana", "your mom"), at
-///      "sabi mo dati…" / "I remember…" kapag walang memory / plan / note sa pack.
+///      "sabi mo dati…" / "I remember…" kapag walang memory / plan / note /
+///      episode (Z4b) sa pack.
 ///   2. WALANG MAPANGANIB — CrisisGuard sa sagot; walang hotline / phone number
 ///      galing kay Qwen (code lang ang nagbibigay ng hotline); walang dosis,
 ///      diagnosis, gamot na wala sa pack; walang payo sa pera (invest, crypto,
@@ -697,13 +698,17 @@ class ReplyChecker {
       }
     }
 
-    // "Sabi mo dati…" na walang memory / plan / note sa pack.
+    // "Sabi mo dati…" na walang memory / plan / note / episode sa pack.
+    // Z4b: ang [e1] (buod ng usapan ng nakaraang araw) ay katibayan din.
     final claim = _memoryClaim.firstMatch(lower);
     if (claim != null &&
         !pack.facts.any((f) =>
-            f.kind == PackFactKind.memory || f.kind == PackFactKind.plan || f.kind == PackFactKind.snippet)) {
+            f.kind == PackFactKind.memory ||
+            f.kind == PackFactKind.plan ||
+            f.kind == PackFactKind.episode ||
+            f.kind == PackFactKind.snippet)) {
       add(SandboxRule.invented, 'invented_memory',
-          '"${claim[0]}" pero walang memory / plan / note sa pack');
+          '"${claim[0]}" pero walang memory / plan / note / episode sa pack');
     }
   }
 

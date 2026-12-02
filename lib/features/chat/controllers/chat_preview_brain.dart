@@ -9,9 +9,12 @@ import 'package:zoe_remind/ai/parser/when_parser.dart';
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
+import 'package:zoe_remind/database/models/episode.dart';
 import 'package:zoe_remind/database/models/note.dart';
 import 'package:zoe_remind/database/models/plan.dart';
 import 'package:zoe_remind/database/models/reminder_occurrence.dart';
+import 'package:zoe_remind/database/repositories/chat_history_repository.dart';
+import 'package:zoe_remind/database/repositories/episode_repository.dart';
 import 'package:zoe_remind/database/repositories/memory_repository.dart';
 import 'package:zoe_remind/database/repositories/plan_repository.dart';
 import 'package:zoe_remind/database/repositories/reminder_repository.dart';
@@ -34,6 +37,8 @@ import 'package:zoe_remind/features/reminders/models/reminder_status.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.dart';
 import 'package:zoe_remind/memory/companion_facts.dart';
 import 'package:zoe_remind/memory/companion_profile.dart';
+import 'package:zoe_remind/memory/episode_recall.dart';
+import 'package:zoe_remind/memory/episode_rules.dart';
 import 'package:zoe_remind/memory/habit_rules.dart';
 import 'package:zoe_remind/memory/memory_recall.dart';
 import 'package:zoe_remind/memory/memory_rules.dart';
@@ -106,6 +111,9 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///  10d. P3: paalala ng balak sa chat ([nudgeEntries]; ang controller ang
 ///      tumatawag pagbukas ng chat / pagkatapos ng sagot) + kasama ang mga
 ///      balak sa "ano plano ko bukas?".
+///  10e. Z4b: "ano pinag-usapan natin kahapon / last week?" → buod ng usapan
+///      (episodes) — code lang, Lite at Plus ([EpisodeRecall]). Ngayong araw →
+///      ginagawa on the fly mula sa mga mensahe ngayon (hindi sine-save).
 ///  11. Tanong muna (phrase bank): kapag HINDI malinaw na utos
 ///      ("meeting kay boss 3pm bukas", "kailangan kong magbayad…", "task",
 ///      "remember… i love to remind about…", hula ni Qwen) → hindi agad card:
@@ -167,6 +175,8 @@ class ChatPreviewBrain {
     Future<List<Plan>> Function(DateTime day)? plansOn,
     ZoeSpeaker? speaker,
     Future<ContextPack> Function(String message)? pack,
+    Future<List<Episode>> Function(String fromDay, String toDay)? episodesBetween,
+    Future<List<String>> Function(String day)? userTextsOn,
   })  : _reminders = reminders ?? ReminderRepository(),
         _tasks = tasks ?? TaskRepository(),
         _retriever = retriever ?? Retriever(),
@@ -192,7 +202,9 @@ class ChatPreviewBrain {
         // Z2: ang app → ZoeSpeaker.instance (Plus lang). Fake na Retriever
         // (test) → hindi nagsasalita si Qwen, maliban kung ipinasa.
         _speaker = speaker ?? (retriever == null ? ZoeSpeaker.instance : ZoeSpeaker.off),
-        _packOf = pack ?? ((m) => ContextPackBuilder().build(m));
+        _packOf = pack ?? ((m) => ContextPackBuilder().build(m)),
+        _episodesBetween = episodesBetween ?? ((a, b) => EpisodeRepository().between(a, b)),
+        _userTextsOn = userTextsOn ?? _userTextsFromHistory;
 
   /// Settings key: naitanong na ba ang "Kapag stressed ka, ano'ng nakakatulong?"
   /// (Binubura ng "Burahin lahat".)
@@ -251,6 +263,18 @@ class ChatPreviewBrain {
 
   /// Z2: Context Pack para sa mensahe. Default: ContextPackBuilder.
   final Future<ContextPack> Function(String message) _packOf;
+
+  /// Z4b: mga episode mula [fromDay] hanggang bago ang [toDay]. Default: EpisodeRepository.
+  final Future<List<Episode>> Function(String fromDay, String toDay) _episodesBetween;
+
+  /// Z4b: mga mensahe ng user sa isang araw ('yyyy-MM-dd'). Default: ChatHistoryRepository.
+  final Future<List<String>> Function(String day) _userTextsOn;
+
+  static Future<List<String>> _userTextsFromHistory(String day) async {
+    final d = ZoeDate.parseKey(day);
+    final next = ZoeDate.key(DateTime(d.year, d.month, d.day + 1));
+    return (await ChatHistoryRepository().userTextsByDay(day, next))[day] ?? const <String>[];
+  }
 
   /// Ang alam ni Zoe tungkol sa user (kinukuha isang beses kada reply).
   CompanionProfile _profile = CompanionProfile.empty;
@@ -362,6 +386,9 @@ class ChatPreviewBrain {
     // Math → code ang sumasagot (laging tama), hindi si Qwen.
     final math = _math(lower);
     if (math != null) return [TextEntry(fromZoe: true, text: math)];
+
+    // Z4b: "ano pinag-usapan natin kahapon?" → buod ng usapan (episodes).
+    if (EpisodeRecall.isAsk(lower)) return [await _episodeAnswer(lower)];
 
     // Pagod / stressed pero may utos → "Sige, isa-isa lang tayo." bago ang sagot.
     // Diretso (Level 3) → walang dagdag na linya, card agad.
@@ -583,6 +610,60 @@ class ChatPreviewBrain {
     } catch (_) {
       return plain();
     }
+  }
+
+  // ───────────────────────── Z4b: ano pinag-usapan natin ─────────────────────────
+
+  /// "ano pinag-usapan natin kahapon / last week / noong Lunes?" → buod mula
+  /// sa episodes. Walang saklaw → ang pinakahuling araw (huling 7 araw).
+  /// Kasama ngayong araw → buod ng mga mensahe ngayon (on the fly, hindi
+  /// sine-save; hindi kasama ang mismong tanong). OFF ang memory → paliwanag.
+  /// Pumalya ang DB → "wala pa akong natatandaan" (hindi crash).
+  Future<TextEntry> _episodeAnswer(String lower) async {
+    if (!await _memoryOnSafe()) {
+      return TextEntry(fromZoe: true, text: EpisodeRecall.offLine(_lang));
+    }
+    final now = _now();
+    final today = _today0;
+    final range = HistoryQuery.range(lower, now: now);
+    final from = range?.from ?? DateTime(today.year, today.month, today.day - EpisodeRecall.maxAnswerDays);
+    final to = range?.to ?? today;
+    final toNext = DateTime(to.year, to.month, to.day + 1);
+
+    var episodes = const <Episode>[];
+    try {
+      episodes = [
+        for (final e in await _episodesBetween(ZoeDate.key(from), ZoeDate.key(toNext)))
+          if (!e.isEmpty && e.day != ZoeDate.key(today)) e,
+      ];
+    } catch (_) {
+      episodes = const [];
+    }
+
+    EpisodeDraft? live;
+    if (!to.isBefore(today) && (range != null || episodes.isEmpty)) {
+      try {
+        final texts = [
+          for (final t in await _userTextsOn(ZoeDate.key(today)))
+            if (!EpisodeRecall.isAsk(ChatRouter.clean(t))) t,
+        ];
+        final draft = EpisodeRules.build(ZoeDate.key(today), texts);
+        if (!draft.isEmpty) live = draft;
+      } catch (_) {
+        live = null;
+      }
+    }
+
+    return TextEntry(
+      fromZoe: true,
+      text: EpisodeRecall.answer(
+        episodes: episodes,
+        now: now,
+        language: _lang,
+        range: range,
+        today: live,
+      ),
+    );
   }
 
   /// Wika para sa report: 'en' / 'tl' / 'taglish'.

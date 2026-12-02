@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zoe_remind/core/constants/zoe_language.dart';
+import 'package:zoe_remind/core/utils/zoe_date.dart';
 import 'package:zoe_remind/database/models/episode.dart';
 import 'package:zoe_remind/database/repositories/episode_repository.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
+import 'package:zoe_remind/memory/episode_check_in.dart';
+import 'package:zoe_remind/memory/episode_recall.dart';
 import 'package:zoe_remind/memory/episode_rules.dart';
 import 'package:zoe_remind/memory/episode_writer.dart';
 
@@ -12,6 +16,8 @@ import 'package:zoe_remind/memory/episode_writer.dart';
 ///   • "Gawin ulit (7 araw)" — catch-up na pinilit (lahat ng araw ulit)
 ///   • "Ngayong araw (test)" — buod ng ngayon kahit hindi pa tapos ang araw
 ///   • listahan (EN + TL) + bura bawat isa / lahat
+///   • Z4b: check-in — ano ang itatanong ngayon / bukas; "Ulitin" (checked_in = 0)
+///   • Z4b: [e1] — ang linyang makikita ni Qwen (EpisodeRecall.packText)
 ///   • "Kopyahin" → i-paste kay Claude
 class EpisodesCard extends StatefulWidget {
   const EpisodesCard({super.key});
@@ -103,6 +109,35 @@ class _EpisodesCardState extends State<EpisodesCard> {
     return e.isEmpty ? 'Nagawa, pero walang masabi (walang mood / event / paksa)' : 'Nagawa: ${e.summary}';
   }
 
+  /// Z4b: ang check-in ngayon (episode kahapon) at bukas (episode ngayon).
+  (String, String) _checkIns() {
+    final now = DateTime.now();
+    final tomorrow = now.add(const Duration(days: 1));
+    String line(DateTime at) {
+      final e = EpisodeCheckIn.pick(_items, at);
+      return e == null ? '(wala)' : '${e.day}: ${EpisodeCheckIn.lineFor(e, ZoeLanguage.both)}';
+    }
+
+    return (line(now), line(tomorrow));
+  }
+
+  /// Z4b: itanong ulit ang check-in ng kahapon (para sa test).
+  Future<String> _redoCheckIn() async {
+    final now = DateTime.now();
+    final y = ZoeDate.key(DateTime(now.year, now.month, now.day - 1));
+    final t = ZoeDate.key(DateTime(now.year, now.month, now.day));
+    var n = 0;
+    for (final e in _items) {
+      if ((e.day == y || e.day == t) && e.checkedIn && e.id != null) {
+        await _repo.setCheckedIn(e.id!, value: false);
+        n++;
+      }
+    }
+    return n == 0
+        ? 'Walang naitanong na check-in kahapon / ngayon'
+        : 'Itatanong ulit pagbukas ng chat ($n)';
+  }
+
   Future<void> _clearAll() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -131,12 +166,18 @@ class _EpisodesCardState extends State<EpisodesCard> {
         ..writeln('moods ${d.moods.join('|')} · events ${d.events.join(',')} · topics ${d.topics.join('|')}'
             ' · importance ${d.importance}');
     }
-    b.writeln('--- Naka-save ---');
+    final (nowLine, nextLine) = _checkIns();
+    b
+      ..writeln('--- Check-in ---')
+      ..writeln('ngayon: $nowLine')
+      ..writeln('bukas: $nextLine')
+      ..writeln('--- Naka-save ---');
     for (final e in _items) {
       b.writeln('${e.day} [${e.scope.name}/${e.source.name}] ${e.msgCount} msg · imp ${e.importance}'
           '${e.checkedIn ? ' · checked-in' : ''}'
           ' · ${e.isEmpty ? '(walang masabi)' : e.summary}'
           ' · moods ${e.moods.join('|')} · events ${e.events.join(',')} · topics ${e.topics.join('|')}');
+      if (!e.isEmpty) b.writeln('   [e1] ${EpisodeRecall.packText(e, DateTime.now())}');
     }
     return b.toString();
   }
@@ -222,6 +263,22 @@ class _EpisodesCardState extends State<EpisodesCard> {
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+
+            // ── Z4b: check-in ──
+            Builder(builder: (_) {
+              final (nowLine, nextLine) = _checkIns();
+              return Text(
+                'Check-in ngayon: $nowLine\nCheck-in bukas: $nextLine',
+                style: const TextStyle(fontSize: 12),
+              );
+            }),
+            const SizedBox(height: 4),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : () => _run(_redoCheckIn),
+              icon: const Icon(Icons.replay_rounded, size: 18),
+              label: const Text('Ulitin ang check-in'),
+            ),
             if (_status != null) ...[
               const SizedBox(height: 6),
               Text(_status!, style: const TextStyle(fontSize: 12, color: _lavender)),
@@ -248,7 +305,8 @@ class _EpisodesCardState extends State<EpisodesCard> {
                         child: Text(
                           '${e.day} · ${e.msgCount} msg · imp ${e.importance}'
                           '${e.checkedIn ? ' · ✔ kumusta' : ''}\n'
-                          '${e.isEmpty ? '(walang masabi)' : '${e.summary}\n${EpisodeRules.describe(e, tagalog: true)}'}',
+                          '${e.isEmpty ? '(walang masabi)' : '${e.summary}\n${EpisodeRules.describe(e, tagalog: true)}'}'
+                          '${e.isEmpty ? '' : '\n[e1] ${EpisodeRecall.packText(e, DateTime.now())}'}',
                           style: const TextStyle(fontSize: 12),
                         ),
                       ),
