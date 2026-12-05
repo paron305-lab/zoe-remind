@@ -51,6 +51,8 @@ class BrainException implements Exception {
 ///   QwenEngine.instance.stop();                  // Stop button
 ///   await QwenEngine.instance.unload();          // para ma-free ang RAM
 ///   await QwenEngine.instance.switchTo(tier);    // lumipat ng Lite / Plus
+///   await QwenEngine.instance.setLora(path, scale: 0.5, fits: spec.fitsModel); // Z5a
+///   await QwenEngine.instance.clearLora();               // Z5a: balik sa base
 ///
 /// Dalawang model (Zoe Lite / Zoe Plus) pero isa lang ang naka-load.
 /// Parehong engine, parehong prompts — ang GGUF file lang ang iba.
@@ -85,6 +87,30 @@ class QwenEngine {
   /// ilan ang galing sa cache, oras bago ang unang salita, ilang token ang
   /// sagot. Kasama kahit na-Stop / nag-timeout. Para sa Developer › 14.
   LlamaGenerationUsage? lastUsage;
+
+  // ───────────── Z5a: LoRA adapter (spike, Developer › 18) ─────────────
+  //
+  // Nasa RAM lang (hindi sine-save): nawawala kapag na-unload / lumipat ng
+  // model / na-restart ang app. Sa Z5d: sine-save + ilo-load kasabay ng
+  // model (ModelParams.loras). Zoe Plus (2B) lang — iba ang base ng Lite.
+
+  /// File ng adapter na naka-apply ngayon. null = base model lang.
+  String? get loraPath => _loraPath;
+
+  /// Lakas ng adapter na naka-apply (0 kapag wala).
+  double get loraScale => _loraPath == null ? 0 : _loraScale;
+
+  /// May naka-apply bang adapter ngayon?
+  bool get hasLora => _loraPath != null && _engine != null;
+
+  /// Gaano katagal na-apply ang huling adapter (para sa Developer › 18).
+  Duration? lastLoraApply;
+
+  /// Huling error ng LoRA (hindi ito nagpapabagsak sa base model).
+  String? loraError;
+
+  String? _loraPath;
+  double _loraScale = 0;
 
   final _settings = SettingsRepository();
   LlamaEngine? _engine;
@@ -165,6 +191,77 @@ class QwenEngine {
     await unload();
     await _settings.setActiveTier(tier);
     await load();
+  }
+
+  /// Z5a: i-apply ang LoRA adapter sa [path] na may [scale] sa naka-load na
+  /// model (nilo-load muna kung wala pa). Parehong file → scale lang ang
+  /// nagbabago. Iba na file → inaalis muna ang luma.
+  ///
+  /// [fits] (hal. `LoraSpec.fitsModel`): kapag hindi tugma ang naka-load na
+  /// model (hal. Zoe Lite), hindi ia-apply — iba ang laki ng mga layer at
+  /// puwedeng mag-crash si llama.cpp.
+  ///
+  /// Pumalya → [BrainException]; base model pa rin (walang crash).
+  Future<void> setLora(
+    String path, {
+    required double scale,
+    required bool Function(String? loadedModelName) fits,
+  }) async {
+    await load();
+    final engine = _engine;
+    if (engine == null) throw const BrainException('Zoe is Loading.');
+    if (!fits(loadedModelName)) {
+      throw BrainException(
+          'Hindi tugma ang adapter sa ${loadedModelName ?? 'model'} — Zoe Plus (Qwen3.5-2B) lang. '
+          "Gamitin muna ang Zoe Plus sa Settings › Zoe's Brain.");
+    }
+    if (isGenerating) throw const BrainException('ZOE is Generating.');
+    if (!await File(path).exists()) {
+      throw const BrainException('Wala ang adapter file. I-download muna.');
+    }
+    final watch = Stopwatch()..start();
+    try {
+      final old = _loraPath;
+      if (old != null && old != path) {
+        await engine.removeLoraSource(ModelSource.path(old));
+        _loraPath = null;
+      }
+      await engine.setLoraSource(ModelSource.path(path), scale: scale);
+      _loraPath = path;
+      _loraScale = scale;
+      loraError = null;
+      lastLoraApply = watch.elapsed;
+    } catch (e) {
+      loraError = '$e';
+      // Linisin para siguradong base model ang susunod na sagot.
+      try {
+        await engine.clearLoras();
+      } catch (_) {
+        // Walang maaalis / hindi suportado — base pa rin.
+      }
+      _loraPath = null;
+      _loraScale = 0;
+      throw BrainException('Hindi na-apply ang LoRA: $e');
+    }
+  }
+
+  /// Z5a: alisin ang lahat ng adapter → base model ulit. Ligtas kahit wala.
+  /// Kapag sumasagot pa si Qwen, hinihintay munang tumigil (stopAndWait).
+  Future<void> clearLora() async {
+    final engine = _engine;
+    final had = _loraPath != null;
+    _loraPath = null;
+    _loraScale = 0;
+    if (engine == null || !had) return;
+    if (isGenerating) await stopAndWait();
+    try {
+      await engine.clearLoras();
+    } catch (e) {
+      loraError = '$e';
+      // Hindi maalis → i-unload para siguradong base ang susunod na load.
+      debugPrint('Brain clearLora failed: $e — unloading');
+      await unload();
+    }
   }
 
   /// Magpadala ng messages kay Qwen; lumalabas ang sagot nang paunti-unti.
@@ -252,6 +349,9 @@ class QwenEngine {
     _loadedPath = null;
     loadedTier = null;
     loadedModelName = null;
+    // Z5a: kasama ng model na nawawala ang adapter (hindi ina-apply ulit).
+    _loraPath = null;
+    _loraScale = 0;
     if (engine != null) {
       engine.cancelGeneration();
       try {

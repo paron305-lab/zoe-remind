@@ -17,6 +17,7 @@ import 'package:zoe_remind/features/settings/widgets/embed_status_card.dart';
 import 'package:zoe_remind/features/settings/widgets/episodes_card.dart';
 import 'package:zoe_remind/features/settings/widgets/example_bank_card.dart';
 import 'package:zoe_remind/features/settings/widgets/harm_guard_card.dart';
+import 'package:zoe_remind/features/settings/widgets/lora_spike_card.dart';
 import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
 import 'package:zoe_remind/features/settings/widgets/sandbox_card.dart';
 import 'package:zoe_remind/features/settings/widgets/speaker_card.dart';
@@ -332,6 +333,17 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               ),
               const SizedBox(height: 8),
               const EpisodesCard(),
+              const SizedBox(height: 24),
+
+              _section('18. Boses ni Zoe — LoRA spike (Z5a)'),
+              Text(
+                'Kaya ba ng phone ang LoRA adapter sa ibabaw ni Zoe Plus? Download → Patakbuhin A/B '
+                '(base vs LoRA, parehong 5 tanong) → oras, RAM at kung nagbago ang sagot. '
+                'Inaalis ang adapter pagkatapos (base pa rin ang chat). Kopyahin → i-paste kay Claude.',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const LoraSpikeCard(),
             ],
           ),
         ),
