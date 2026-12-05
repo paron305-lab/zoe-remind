@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
@@ -25,6 +27,11 @@ import 'package:zoe_remind/supabase/report_service.dart';
 /// Z3: switch na "May halimbawa (Z3)" — ON = halimbawa mula sa example bank
 /// + style line; OFF = static na halimbawa (Z2). Subukan lahat nang
 /// dalawang beses para makita ang dagdag na oras.
+///
+/// Sukat (Dec 5): bawat row ay may sukat ni llama.cpp — ilang token ang
+/// prompt, ilan ang galing sa cache, oras bago ang unang salita (pagbasa ng
+/// prompt), at bilis ng pagsagot. Switch na "Sukat (timeout 30 s)" →
+/// hinahayaang matapos si Qwen para makita ang TOTOONG oras.
 class SpeakerCard extends StatefulWidget {
   const SpeakerCard({super.key});
 
@@ -53,8 +60,11 @@ class _SpeakerCardState extends State<SpeakerCard> {
   bool? _canSpeak;
   bool _busy = false;
   bool _examples = true;
+  bool _measure = false;
+  static const _measureTimeout = Duration(seconds: 30);
   int _queued = 0;
   final _rows = <_Row>[];
+  String _loadNote = '';
 
   @override
   void initState() {
@@ -102,8 +112,12 @@ class _SpeakerCardState extends State<SpeakerCard> {
       fallback: _scriptFor(message),
       language: _language,
       useExamples: _examples,
+      timeout: _measure ? _measureTimeout : null,
     );
-    return _Row(message, r, pack.toPrompt());
+    // Hintaying matapos / tumigil si Qwen para kumpleto ang sukat.
+    await QwenEngine.instance.stopAndWait();
+    final usage = QwenEngine.usageLine(QwenEngine.instance.lastUsage);
+    return _Row(message, r, pack.toPrompt(), usage);
   }
 
   Future<void> _run(List<String> messages) async {
@@ -111,6 +125,13 @@ class _SpeakerCardState extends State<SpeakerCard> {
       _busy = true;
       _rows.clear();
     });
+    // I-load muna si Qwen (gaya ng pagbukas ng chat) para hindi kasama ang
+    // pag-load sa oras ng unang test.
+    final load = Stopwatch()..start();
+    await ZoeSpeaker.instance.warmUp();
+    _loadNote = QwenEngine.instance.lastLoadTime == null
+        ? 'load: ${load.elapsed.inMilliseconds} ms'
+        : 'load: ${load.elapsed.inMilliseconds} ms (unang load ${QwenEngine.instance.lastLoadTime!.inMilliseconds} ms)';
     for (final m in messages) {
       if (m.trim().isEmpty) continue;
       try {
@@ -137,7 +158,10 @@ class _SpeakerCardState extends State<SpeakerCard> {
     final b = StringBuffer()
       ..writeln('Z2 speaker test · ${QwenEngine.instance.loadedModelName ?? 'walang model'}'
           ' · timeout ${InferenceConfig.speakTimeout.inSeconds}s · ${_language.label}'
-          ' · Z3 halimbawa ${_examples ? 'ON (max ${ExampleBank.maxExamples})' : 'OFF'}');
+          ' · Z3 halimbawa ${_examples ? 'ON (max ${ExampleBank.maxExamples})' : 'OFF'}'
+          '${_measure ? ' · SUKAT (timeout ${_measureTimeout.inSeconds}s)' : ''}')
+      ..writeln('threads ${InferenceConfig.threads} · chunk ${InferenceConfig.promptChunk}'
+          ' · cpu ${Platform.numberOfProcessors} · $_loadNote');
     final passed = _rows.where((r) => r.reply.fromQwen).length;
     b.writeln('pasa $passed/${_rows.length}');
     for (final r in _rows) {
@@ -145,6 +169,7 @@ class _SpeakerCardState extends State<SpeakerCard> {
         ..writeln('---')
         ..writeln('> ${r.message}')
         ..writeln(r.reply.summary)
+        ..writeln(r.usage)
         ..writeln('halimbawa: ${r.reply.examples.isEmpty ? 'static' : r.reply.examples.length}')
         ..writeln('qwen: ${r.reply.raw.trim()}')
         ..writeln('zoe: ${r.reply.text}');
@@ -182,6 +207,17 @@ class _SpeakerCardState extends State<SpeakerCard> {
               ),
               value: _examples,
               onChanged: _busy ? null : (v) => setState(() => _examples = v),
+            ),
+            SwitchListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Sukat (timeout 30 s)', style: TextStyle(fontSize: 13)),
+              subtitle: Text(
+                _measure ? 'hinahayaang matapos si Qwen — totoong oras' : 'timeout ${InferenceConfig.speakTimeout.inSeconds}s gaya ng chat',
+                style: const TextStyle(fontSize: 12),
+              ),
+              value: _measure,
+              onChanged: _busy ? null : (v) => setState(() => _measure = v),
             ),
             TextField(
               controller: _message,
@@ -240,6 +276,7 @@ class _SpeakerCardState extends State<SpeakerCard> {
                   color: r.reply.fromQwen ? _mint : _coral,
                 ),
               ),
+              Text(r.usage, style: const TextStyle(fontSize: 11, color: Colors.black54)),
               if (r.reply.raw.trim().isNotEmpty)
                 Text('Qwen: ${r.reply.raw.trim()}',
                     style: const TextStyle(fontSize: 12, color: Colors.black54)),
@@ -281,8 +318,9 @@ class _SpeakerCardState extends State<SpeakerCard> {
 }
 
 class _Row {
-  const _Row(this.message, this.reply, this.pack);
+  const _Row(this.message, this.reply, this.pack, this.usage);
   final String message;
   final SpokenReply reply;
   final String pack;
+  final String usage;
 }

@@ -132,12 +132,15 @@ class ZoeSpeaker {
   /// Kapag hindi pwede / pumalya / bagsak → [fallback] (fromQwen = false).
   /// [useExamples] = false → static na halimbawa lang (Developer › 14: para
   /// makita ang oras na may / walang halimbawa).
+  /// [timeout] = pang-sukat lang (Developer › 14 "Sukat"); sa chat, ang
+  /// [InferenceConfig.speakTimeout] pa rin.
   Future<SpokenReply> speak(
     String message, {
     required ContextPack pack,
     required String fallback,
     ZoeLanguage language = ZoeLanguage.both,
     bool useExamples = true,
+    Duration? timeout,
   }) async {
     if (!await canSpeak()) {
       lastResult = 'hindi Plus — script';
@@ -154,7 +157,7 @@ class ZoeSpeaker {
         ask: () => _generate(messages),
         language: language,
         now: _clock(),
-        timeout: _timeout,
+        timeout: timeout ?? _timeout,
         stop: _stop,
       );
       var reply = SpokenReply(

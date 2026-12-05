@@ -81,6 +81,11 @@ class QwenEngine {
   /// Pangalan ng file ng naka-load na model (hal. Qwen3.5-2B-Q4_K_M).
   String? loadedModelName;
 
+  /// Sukat ng huling sagot (galing sa llama.cpp): ilang token ang prompt,
+  /// ilan ang galing sa cache, oras bago ang unang salita, ilang token ang
+  /// sagot. Kasama kahit na-Stop / nag-timeout. Para sa Developer › 14.
+  LlamaGenerationUsage? lastUsage;
+
   final _settings = SettingsRepository();
   LlamaEngine? _engine;
   Future<void>? _loading;
@@ -176,6 +181,7 @@ class QwenEngine {
     if (isGenerating) throw const BrainException('ZOE is Generating.');
 
     state.value = BrainState.generating;
+    lastUsage = null;
     try {
       final stream = engine.create(
         messages.map((m) => m.toLlama()).toList(),
@@ -185,6 +191,8 @@ class QwenEngine {
         enableThinking: false, // walang <think>, diretso sagot (mas mabilis)
       );
       await for (final chunk in stream) {
+        final usage = chunk.usage;
+        if (usage != null) lastUsage = usage;
         final text = chunk.text;
         if (text.isNotEmpty) yield text;
       }
@@ -195,6 +203,29 @@ class QwenEngine {
         _onSettingsChanged();
       }
     }
+  }
+
+  /// Isang linya para sa Developer › 14, hal.
+  /// "prompt 431 tok (cache 0) · 1st 6.2s (69 tok/s) · sagot 18 tok · 2.1s (8.6 tok/s) · total 8.3s".
+  static String usageLine(LlamaGenerationUsage? u) {
+    if (u == null) return 'sukat: wala';
+    String s(Duration? d) => d == null ? '?' : '${(d.inMilliseconds / 1000).toStringAsFixed(1)}s';
+    String rate(int n, Duration? d) =>
+        d == null || d.inMilliseconds <= 0 ? '' : ' (${(n * 1000 / d.inMilliseconds).toStringAsFixed(1)} tok/s)';
+    final cached = u.cachedPromptTokens;
+    final fresh = u.promptTokens - (cached ?? 0);
+    final first = u.timeToFirstToken;
+    final total = u.duration;
+    final gen = first != null && total != null ? total - first : null;
+    if (first == null) {
+      // Na-Stop habang binabasa pa ang prompt: ilan ang nabasa sa loob ng total.
+      return 'prompt ${u.promptTokens} tok nabasa (cache ${cached ?? '?'}) · hindi pa tapos basahin'
+          ' · ${s(total)}${rate(fresh, total)} · sagot ${u.completionTokens} tok';
+    }
+    return 'prompt ${u.promptTokens} tok (cache ${cached ?? '?'})'
+        ' · 1st ${s(first)}${rate(fresh, first)}'
+        ' · sagot ${u.completionTokens} tok · ${s(gen)}${rate(u.completionTokens, gen)}'
+        ' · total ${s(total)}';
   }
 
   /// Ihinto ang kasalukuyang sagot (Stop button).
