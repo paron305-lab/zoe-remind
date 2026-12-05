@@ -54,7 +54,10 @@ class ExampleBank {
 
   /// Ilang halimbawa sa prompt. Bawat isa ≈ 40–80 tokens na binabasa ni Qwen
   /// bago sumagot → ayusin ayon sa Developer › 14 (may / walang halimbawa).
-  static const maxExamples = 2;
+  /// Z4c-fix (Dec 2): 2 → 1. Sa › 14, nag-timeout (8 s) na may 2, at ang
+  /// pangalawa ay madalas hindi bagay (hal. "uniform" para sa "ang saya ko").
+  /// Ang 1 = ang pinakakahawig lang.
+  static const maxExamples = 1;
 
   /// Pinakamababang cosine (e5) para maging halimbawa. Ang e5 ay mataas
   /// kahit hindi magkaugnay (~0.75), kaya 0.80. Tingnan sa Developer › 16.

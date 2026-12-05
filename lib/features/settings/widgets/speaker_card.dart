@@ -92,6 +92,9 @@ class _SpeakerCardState extends State<SpeakerCard> {
   }
 
   Future<_Row> _one(String message) async {
+    // Z4c-fix: tapusin muna ang naunang sagot (hal. nag-timeout) para malinis
+    // ang oras ng bawat test at walang "ZOE is Generating".
+    await QwenEngine.instance.stopAndWait();
     final pack = await ContextPackBuilder().build(message);
     final r = await ZoeSpeaker.instance.speak(
       message,

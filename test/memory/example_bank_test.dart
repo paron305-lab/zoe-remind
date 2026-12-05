@@ -51,9 +51,15 @@ void main() {
     final e = ex('E', [0.5, 0.866, 0]);
 
     test('2 halimbawa, walang halos pareho, pinakakahawig sa HULI', () {
-      final r = ExampleBank.choose(q, [a, b, c, d, e], 'taglish');
+      final r = ExampleBank.choose(q, [a, b, c, d, e], 'taglish', k: 2);
       expect([for (final s in r) s.example.userText], ['C', 'A']);
       expect(r.last.sim, greaterThan(r.first.sim));
+    });
+
+    test('Z4c-fix: default = 1 halimbawa lang (ang pinakakahawig)', () {
+      expect(ExampleBank.maxExamples, 1);
+      final r = ExampleBank.choose(q, [a, b, c, d, e], 'taglish');
+      expect([for (final s in r) s.example.userText], ['A']);
     });
 
     test('mababa sa minSim → hindi kasama', () {
@@ -62,9 +68,9 @@ void main() {
     });
 
     test('parehong wika muna; kulang → kahit anong wika', () {
-      final r = ExampleBank.choose(q, [c, d], 'taglish');
+      final r = ExampleBank.choose(q, [c, d], 'taglish', k: 2);
       expect({for (final s in r) s.example.userText}, {'C', 'D'});
-      final onlyEn = ExampleBank.choose(q, [a, b, c, d], 'en');
+      final onlyEn = ExampleBank.choose(q, [a, b, c, d], 'en', k: 2);
       expect(onlyEn.map((s) => s.example.userText), contains('D'));
     });
 

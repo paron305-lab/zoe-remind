@@ -29,6 +29,19 @@ class InferenceConfig {
   /// Pinakamahabang mensahe ng user na ibibigay kay Qwen (letra).
   static const speakMaxInput = 300;
 
+  // ───────────── Z4c-fix: pagtigil ni Qwen ─────────────
+
+  /// Ilang token ng prompt ang binabasa ni llama.cpp sa isang tawag (n_ubatch).
+  /// Ang Stop ay tinitingnan lang BAGO ang bawat tawag — sa default na 512,
+  /// ang buong prompt (≈ 400–600 tokens) ay isang tawag, kaya hindi mapigil si
+  /// Qwen hangga't hindi niya natatapos basahin (ito ang "ZOE is Generating"
+  /// sa Developer › 14 pagkatapos ng timeout). 128 → humihinto sa loob ng
+  /// ~1 s; halos pareho ang bilis sa CPU.
+  static const promptChunk = 128;
+
+  /// Gaano katagal hihintayin na tumigil si Qwen pagkatapos ng Stop.
+  static const stopWait = Duration(seconds: 3);
+
   /// CPU threads: max 4 para hindi gamitin ang lahat ng cores
   /// (mas umiinit at mas mabagal kapag pati maliliit na cores).
   static int get threads => max(2, min(4, Platform.numberOfProcessors));
@@ -41,6 +54,7 @@ class InferenceConfig {
         gpuLayers: 0,
         numberOfThreads: threads,
         numberOfThreadsBatch: threads,
+        microBatchSize: promptChunk, // Z4c-fix: mapipigil habang binabasa ang prompt
       );
 
   /// Sampling para sa normal na chat (Qwen non-thinking recommended).

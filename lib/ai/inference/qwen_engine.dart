@@ -200,6 +200,20 @@ class QwenEngine {
   /// Ihinto ang kasalukuyang sagot (Stop button).
   void stop() => _engine?.cancelGeneration();
 
+  /// Z4c-fix: ihinto ang kasalukuyang sagot AT hintaying tumigil talaga si
+  /// Qwen (hanggang [max]). true = libre na. Walang tumatakbo → true agad.
+  /// Gamit: bago tumawag ulit kay Qwen pagkatapos ng timeout, para hindi
+  /// "ZOE is Generating." ang susunod.
+  Future<bool> stopAndWait({Duration max = InferenceConfig.stopWait}) async {
+    if (!isGenerating) return true;
+    stop();
+    final until = DateTime.now().add(max);
+    while (isGenerating && DateTime.now().isBefore(until)) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    return !isGenerating;
+  }
+
   /// Alisin ang model sa RAM (hal. kapag matagal hindi ginagamit o na-delete).
   Future<void> unload() async {
     final engine = _engine;

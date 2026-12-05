@@ -401,14 +401,12 @@ class ZoeSpeaker {
   static Future<List<BankExample>> _bankExamples(String message, ZoeLanguage language) =>
       ExampleBank.instance.pick(message, language: language);
 
-  /// Totoong Qwen. Kapag may tumatakbo pang generation (hal. warm-up ng
-  /// IntentClassifier), maghintay nang kaunti — kasama ito sa timeout.
+  /// Totoong Qwen. Kapag may tumatakbo pang generation (lumang sagot na
+  /// nag-timeout, buod ng Z4c, warm-up ng IntentClassifier) → Stop + hintay
+  /// (≤ 3 s) — mas mahalaga ang sagot sa user. Kasama ito sa timeout.
   static Stream<String> _qwen(List<BrainMessage> messages) async* {
     final engine = QwenEngine.instance;
-    final until = DateTime.now().add(const Duration(seconds: 3));
-    while (engine.isGenerating && DateTime.now().isBefore(until)) {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    }
+    await engine.stopAndWait();
     yield* engine.generate(messages, maxTokens: InferenceConfig.speakMaxTokens);
   }
 }
