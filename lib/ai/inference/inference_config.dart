@@ -30,7 +30,10 @@ class InferenceConfig {
   /// Dec 5 (script muna): sa chat, lumalabas agad ang script line ni Zoe at
   /// pinapalitan ng sagot ni Qwen kapag dumating at pumasa sa Sandbox.
   /// Ito ang hintay sa background (walang "typing…" na nakikita ang user).
-  static const speakBackgroundTimeout = Duration(seconds: 30);
+  /// Dec 5 (AC): hayaan si Qwen — 30 s → 120 s. Safety net lang ito kung
+  /// ma-stuck; sa normal, kusang natatapos si Qwen (≤ 40 token) at hinihinto
+  /// kapag nag-send ulit ang user o isinara ang chat.
+  static const speakBackgroundTimeout = Duration(seconds: 120);
 
   /// Pinakamahabang mensahe ng user na ibibigay kay Qwen (letra).
   static const speakMaxInput = 300;
