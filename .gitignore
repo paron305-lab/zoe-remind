@@ -52,3 +52,5 @@ run_log.txt
 
 # Supabase keys (secret — huwag i-commit)
 env.json
+# Z5b — LoRA dataset (gawa ng tool/lora/build_dataset.py)
+/training/data/
