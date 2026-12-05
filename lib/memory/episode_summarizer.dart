@@ -144,7 +144,7 @@ class EpisodeSummarizer {
         }
       } else if (pending.isNotEmpty) {
         // Para makita sa Developer kung bakit walang buod ni Qwen.
-        summarized = 'qwen: hindi pa handa (Plus + naka-download na model)';
+        summarized = 'qwen: hindi pa handa — ${await ZoeSpeaker.plusDiagnosis()}';
       }
       if (_cancelled) return _done(IdleRun('hininto (nag-send ang user)${_tail(summarized)}'));
 

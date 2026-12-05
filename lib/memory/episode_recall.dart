@@ -222,7 +222,7 @@ class EpisodeRecall {
 
   // ───────────────────────── 3. Sagot ─────────────────────────
 
-  /// Sagot sa [isAsk].
+  /// Sagot sa [isAsk]. Z4d: kasama ang weekly (scope week) — "Linggo ng Sep 7: …".
   ///
   /// [episodes] = mga araw na may buod sa saklaw (luma muna o kahit anong
   /// order — inaayos dito). [today] = buod ng usapan NGAYON (hindi naka-save,
@@ -236,25 +236,31 @@ class EpisodeRecall {
     EpisodeDraft? today,
   }) {
     final english = language == ZoeLanguage.english;
-    final items = <(DateTime, String)>[];
+    // (araw, weekly ba, pangungusap)
+    final items = <(DateTime, bool, String)>[];
     for (final e in episodes) {
       if (e.isEmpty) continue;
       try {
         final day = ZoeDate.parseKey(e.day);
+        final week = e.scope == EpisodeScope.week;
         // Z4c: buod ni Qwen (nasa wika ng user noon) → mood + buod niya.
         final s = e.source == EpisodeSource.qwen
             ? [sentence(e.moods, const [], const [], english: english), e.summary.trim()]
                 .where((x) => x.isNotEmpty)
                 .join(' ')
             : sentence(e.moods, e.events, e.topics, english: english);
-        items.add((day, s));
+        items.add((day, week, s));
       } catch (_) {
         continue;
       }
     }
     final t = today;
     if (t != null && !t.isEmpty) {
-      items.add((DateTime(now.year, now.month, now.day), sentence(t.moods, t.events, t.topics, english: english)));
+      items.add((
+        DateTime(now.year, now.month, now.day),
+        false,
+        sentence(t.moods, t.events, t.topics, english: english),
+      ));
     }
     items.sort((a, b) => a.$1.compareTo(b.$1));
 
@@ -268,8 +274,8 @@ class EpisodeRecall {
     // Walang saklaw → ang pinakahuling araw lang.
     final show = range == null ? [items.last] : items;
     if (show.length == 1) {
-      final (day, s) = show.single;
-      return '${_cap(_when(day, now, english: english))}: $s';
+      final (day, week, s) = show.single;
+      return '${_cap(_when(day, now, english: english, week: week))}: $s';
     }
 
     final shown = show.length > maxAnswerDays ? show.sublist(show.length - maxAnswerDays) : show;
@@ -277,7 +283,7 @@ class EpisodeRecall {
     final head = english ? "Here's what we talked about:" : 'Ito ang mga napag-usapan natin:';
     final lines = [
       head,
-      for (final (day, s) in shown) '• ${_cap(_when(day, now, english: english))}: $s',
+      for (final (day, week, s) in shown) '• ${_cap(_when(day, now, english: english, week: week))}: $s',
       if (more > 0) english ? '…and $more more day${more == 1 ? '' : 's'}.' : '…at $more araw pa.',
     ];
     return lines.join('\n');
@@ -332,7 +338,9 @@ class EpisodeRecall {
   static String _cap(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
   /// "Kahapon (Dec 1)" · "Noong Lunes (Nov 30)" · "Ngayong araw" / EN.
-  static String _when(DateTime day, DateTime now, {required bool english}) {
+  /// Z4d: weekly → "Linggo ng Sep 7" / "Week of Sep 7".
+  static String _when(DateTime day, DateTime now, {required bool english, bool week = false}) {
+    if (week) return english ? 'week of ${ZoeDate.short(day)}' : 'linggo ng ${ZoeDate.short(day)}';
     final today = DateTime(now.year, now.month, now.day);
     if (day == today) return english ? 'today' : 'ngayong araw';
     final ago = PlanNudger.ago(day, now, english: english);

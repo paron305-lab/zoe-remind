@@ -114,6 +114,7 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///  10e. Z4b: "ano pinag-usapan natin kahapon / last week?" → buod ng usapan
 ///      (episodes) — code lang, Lite at Plus ([EpisodeRecall]). Ngayong araw →
 ///      ginagawa on the fly mula sa mga mensahe ngayon (hindi sine-save).
+///      Z4d: lumang saklaw → kasama ang weekly roll-up.
 ///  11. Tanong muna (phrase bank): kapag HINDI malinaw na utos
 ///      ("meeting kay boss 3pm bukas", "kailangan kong magbayad…", "task",
 ///      "remember… i love to remind about…", hula ni Qwen) → hindi agad card:
@@ -176,6 +177,7 @@ class ChatPreviewBrain {
     ZoeSpeaker? speaker,
     Future<ContextPack> Function(String message)? pack,
     Future<List<Episode>> Function(String fromDay, String toDay)? episodesBetween,
+    Future<List<Episode>> Function(String fromDay, String toDay)? weeksBetween,
     Future<List<String>> Function(String day)? userTextsOn,
   })  : _reminders = reminders ?? ReminderRepository(),
         _tasks = tasks ?? TaskRepository(),
@@ -204,6 +206,7 @@ class ChatPreviewBrain {
         _speaker = speaker ?? (retriever == null ? ZoeSpeaker.instance : ZoeSpeaker.off),
         _packOf = pack ?? ((m) => ContextPackBuilder().build(m)),
         _episodesBetween = episodesBetween ?? ((a, b) => EpisodeRepository().between(a, b)),
+        _weeksBetween = weeksBetween ?? ((a, b) => EpisodeRepository().weeksBetween(a, b)),
         _userTextsOn = userTextsOn ?? _userTextsFromHistory;
 
   /// Settings key: naitanong na ba ang "Kapag stressed ka, ano'ng nakakatulong?"
@@ -266,6 +269,9 @@ class ChatPreviewBrain {
 
   /// Z4b: mga episode mula [fromDay] hanggang bago ang [toDay]. Default: EpisodeRepository.
   final Future<List<Episode>> Function(String fromDay, String toDay) _episodesBetween;
+
+  /// Z4d: mga weekly (roll-up ng lumang araw) sa saklaw. Default: EpisodeRepository.
+  final Future<List<Episode>> Function(String fromDay, String toDay) _weeksBetween;
 
   /// Z4b: mga mensahe ng user sa isang araw ('yyyy-MM-dd'). Default: ChatHistoryRepository.
   final Future<List<String>> Function(String day) _userTextsOn;
@@ -638,6 +644,16 @@ class ChatPreviewBrain {
       ];
     } catch (_) {
       episodes = const [];
+    }
+    // Z4d: may saklaw (hal. "noong September") → pati ang weekly ng lumang araw.
+    if (range != null) {
+      try {
+        episodes = [
+          ...episodes,
+          for (final w in await _weeksBetween(ZoeDate.key(from), ZoeDate.key(toNext)))
+            if (!w.isEmpty) w,
+        ];
+      } catch (_) {}
     }
 
     EpisodeDraft? live;

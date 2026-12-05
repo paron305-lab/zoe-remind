@@ -10,7 +10,8 @@ import 'package:zoe_remind/database/repositories/episode_repository.dart';
 ///
 /// Z4: binabasa ng EpisodeWriter ang mga mensahe ng user bawat araw
 /// ([userTextsByDay]). Kapag binura ang chat ([deleteConversation] /
-/// [clearAll]), nabubura rin ang buod (episodes) ng mga araw na iyon —
+/// [clearAll]), nabubura rin ang buod (episodes) ng mga araw na iyon (Z4d: at
+/// ang weekly ng mga linggong iyon) —
 /// galing kasi sa mga mensaheng iyon. Gagawin ulit ng EpisodeWriter mula sa
 /// natirang mensahe (kung ≥ 3 pa).
 class ChatHistoryRepository {
@@ -127,12 +128,29 @@ class ChatHistoryRepository {
       if (list.isNotEmpty) {
         final marks = List.filled(list.length, '?').join(', ');
         await txn.delete(_episodes, where: "scope = 'day' AND day IN ($marks)", whereArgs: list);
+        // Z4d: pati ang weekly ng mga linggong iyon (galing din sa usapang ito).
+        final weeks = <String>{
+          for (final d in list)
+            if (_mondayOf(d) case final m?) m,
+        }.toList();
+        if (weeks.isNotEmpty) {
+          final wm = List.filled(weeks.length, '?').join(', ');
+          await txn.delete(_episodes, where: "scope = 'week' AND day IN ($wm)", whereArgs: weeks);
+        }
       }
       await txn.delete(_msg, where: 'conversation_id = ?', whereArgs: [id]);
       await txn.delete(_conv, where: 'id = ?', whereArgs: [id]);
     });
     changes.value++;
     EpisodeRepository.notifyChanged();
+  }
+
+  /// Z4d: Lunes ng linggo ng 'yyyy-MM-dd' (o null kapag hindi petsa).
+  static String? _mondayOf(String day) {
+    final d = DateTime.tryParse(day);
+    if (d == null) return null;
+    final m = DateTime(d.year, d.month, d.day - (d.weekday - DateTime.monday));
+    return '${m.year.toString().padLeft(4, '0')}-${m.month.toString().padLeft(2, '0')}-${m.day.toString().padLeft(2, '0')}';
   }
 
   /// Burahin lahat ng chat. Hindi ginagalaw ang tasks/reminders/notes.

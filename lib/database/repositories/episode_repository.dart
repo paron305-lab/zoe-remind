@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:zoe_remind/core/constants/storage_constants.dart';
+import 'package:zoe_remind/core/utils/zoe_date.dart';
 import 'package:zoe_remind/database/database.dart';
 import 'package:zoe_remind/database/models/episode.dart';
 
@@ -42,6 +43,33 @@ class EpisodeRepository {
       _table,
       where: "scope = 'day' AND day >= ? AND day < ?",
       whereArgs: [fromDay, toDay],
+      orderBy: 'day ASC',
+    );
+    return [for (final r in rows) Episode.fromRow(r)];
+  }
+
+  /// Z4d: mga daily episode bago ang [day] ('yyyy-MM-dd'), luma muna.
+  Future<List<Episode>> dailyBefore(String day) async {
+    final db = await ZoeDatabase.instance.database;
+    final rows = await db.query(
+      _table,
+      where: "scope = 'day' AND day < ?",
+      whereArgs: [day],
+      orderBy: 'day ASC',
+    );
+    return [for (final r in rows) Episode.fromRow(r)];
+  }
+
+  /// Z4d: mga weekly na may araw sa [fromDay] hanggang bago ang [toDay].
+  /// (Ang day ng weekly = Lunes; sakop nito ang Lunes–Linggo.)
+  Future<List<Episode>> weeksBetween(String fromDay, String toDay) async {
+    final db = await ZoeDatabase.instance.database;
+    final from = ZoeDate.parseKey(fromDay);
+    final earliest = ZoeDate.key(DateTime(from.year, from.month, from.day - 6));
+    final rows = await db.query(
+      _table,
+      where: "scope = 'week' AND day >= ? AND day < ?",
+      whereArgs: [earliest, toDay],
       orderBy: 'day ASC',
     );
     return [for (final r in rows) Episode.fromRow(r)];
@@ -100,6 +128,26 @@ class EpisodeRepository {
   Future<void> delete(int id) async {
     final db = await ZoeDatabase.instance.database;
     await db.delete(_table, where: 'id = ?', whereArgs: [id]);
+    _changed();
+  }
+
+  /// Z4d: burahin ayon sa id (mga daily na na-roll up na).
+  Future<void> deleteIds(Iterable<int> ids) async {
+    final list = ids.toList();
+    if (list.isEmpty) return;
+    final db = await ZoeDatabase.instance.database;
+    final marks = List.filled(list.length, '?').join(', ');
+    await db.delete(_table, where: 'id IN ($marks)', whereArgs: list);
+    _changed();
+  }
+
+  /// Z4d: burahin ang weekly ng mga linggong ito (Lunes, 'yyyy-MM-dd').
+  Future<void> deleteWeeks(Iterable<String> mondays) async {
+    final list = mondays.toSet().toList();
+    if (list.isEmpty) return;
+    final db = await ZoeDatabase.instance.database;
+    final marks = List.filled(list.length, '?').join(', ');
+    await db.delete(_table, where: "scope = 'week' AND day IN ($marks)", whereArgs: list);
     _changed();
   }
 

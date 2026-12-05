@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zoe_remind/ai/embed/embed_service.dart';
+import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
 import 'package:zoe_remind/database/models/episode.dart';
@@ -8,6 +9,7 @@ import 'package:zoe_remind/database/repositories/episode_repository.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
 import 'package:zoe_remind/memory/episode_check_in.dart';
 import 'package:zoe_remind/memory/episode_recall.dart';
+import 'package:zoe_remind/memory/episode_rollup.dart';
 import 'package:zoe_remind/memory/episode_rules.dart';
 import 'package:zoe_remind/memory/episode_summarizer.dart';
 import 'package:zoe_remind/rag/context_pack.dart';
@@ -25,6 +27,9 @@ import 'package:zoe_remind/memory/episode_writer.dart';
 ///     na hinihintay ang 20 s na idle), kasama ang episode NGAYON + huling resulta
 ///   • Z4c: "Subukan ang [e1]" — mensahe → aling episode ang mapipili + cosine (e5).
 ///     Kunwari BUKAS na (para kasama ang episode ngayon bilang "kahapon").
+///   • Z4d: Plus diagnosis (bakit hindi handa si Qwen) · "Silipin ang roll-up"
+///     (ano ang magiging weekly ng mga daily ngayon, HINDI sine-save) ·
+///     "Roll-up ngayon" (ang talagang roll-up: lampas 60 araw lang)
 ///   • "Kopyahin" → i-paste kay Claude
 class EpisodesCard extends StatefulWidget {
   const EpisodesCard({super.key});
@@ -47,6 +52,8 @@ class _EpisodesCardState extends State<EpisodesCard> {
   final _input = TextEditingController(text: _sample);
   final _e1Input = TextEditingController(text: 'kinakabahan pa rin ako sa math');
   String? _e1Result;
+  String _plus = '…';
+  String? _rollupPreview;
   ZoeLanguage _language = ZoeLanguage.both;
   List<Episode> _items = const [];
   bool _memoryOn = true;
@@ -74,11 +81,13 @@ class _EpisodesCardState extends State<EpisodesCard> {
       final items = await _repo.all();
       final on = await SettingsRepository().isLongTermMemoryOn();
       final lang = await SettingsRepository().getLanguage();
+      final plus = await ZoeSpeaker.plusDiagnosis();
       if (!mounted) return;
       setState(() {
         _items = items;
         _memoryOn = on;
         _language = lang;
+        _plus = plus;
       });
     } catch (e) {
       if (mounted) setState(() => _status = '⚠️ $e');
@@ -151,6 +160,28 @@ class _EpisodesCardState extends State<EpisodesCard> {
         : 'Itatanong ulit pagbukas ng chat ($n)';
   }
 
+  /// Z4d: ano ang magiging weekly ng mga daily NGAYON (kahit < 60 araw).
+  /// Hindi sine-save, walang binubura.
+  void _previewRollup() {
+    final byWeek = <String, List<Episode>>{};
+    for (final e in _items) {
+      if (e.scope != EpisodeScope.day || e.isEmpty) continue;
+      (byWeek[EpisodeRollup.weekKeyOf(e.day)] ??= []).add(e);
+    }
+    final lines = [
+      for (final w in byWeek.entries) '${w.key}: ${EpisodeRollup.merge(w.key, w.value).summary}',
+    ];
+    setState(() => _rollupPreview = lines.isEmpty ? '(walang daily)' : lines.join('\n'));
+  }
+
+  /// Z4d: ang totoong roll-up (lampas 60 araw lang).
+  Future<String> _rollupNow() async {
+    final n = await EpisodeWriter.instance.rollUp();
+    return n == 0
+        ? 'Roll-up: wala pang daily na lampas ${EpisodeRollup.keepDays} araw'
+        : 'Roll-up: $n linggo';
+  }
+
   /// Z4c: isang takbo ng EpisodeSummarizer ngayon.
   Future<String> _summarizeNow() async {
     final run = await EpisodeSummarizer.instance.runOnce(_language, includeToday: true);
@@ -219,8 +250,13 @@ class _EpisodesCardState extends State<EpisodesCard> {
         ..writeln('--- Subukan ang [e1]: ${_e1Input.text.trim()} ---')
         ..writeln(_e1Result);
     }
+    if (_rollupPreview != null) {
+      b
+        ..writeln('--- Silipin ang roll-up (Z4d) ---')
+        ..writeln(_rollupPreview);
+    }
     b
-      ..writeln('--- Qwen buod (Z4c) ---')
+      ..writeln('--- Qwen buod (Z4c) · $_plus ---')
       ..writeln(EpisodeSummarizer.lastResult)
       ..writeln('--- Check-in ---')
       ..writeln('ngayon: $nowLine')
@@ -337,7 +373,7 @@ class _EpisodesCardState extends State<EpisodesCard> {
 
             // ── Z4c: Qwen buod + [e1] ──
             Text(
-              'Qwen buod (huli): ${EpisodeSummarizer.lastResult}',
+              'Qwen: $_plus\nQwen buod (huli): ${EpisodeSummarizer.lastResult}',
               style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 4),
@@ -362,6 +398,27 @@ class _EpisodesCardState extends State<EpisodesCard> {
             ),
             if (_e1Result != null)
               Text(_e1Result!, style: const TextStyle(fontSize: 12)),
+            const Divider(height: 24),
+
+            // ── Z4d: weekly roll-up ──
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _previewRollup,
+                  icon: const Icon(Icons.preview_rounded, size: 18),
+                  label: const Text('Silipin ang roll-up'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _run(_rollupNow),
+                  icon: const Icon(Icons.calendar_view_week_rounded, size: 18),
+                  label: const Text('Roll-up ngayon'),
+                ),
+              ],
+            ),
+            if (_rollupPreview != null)
+              Text('(hindi sine-save)\n$_rollupPreview', style: const TextStyle(fontSize: 12)),
             if (_status != null) ...[
               const SizedBox(height: 6),
               Text(_status!, style: const TextStyle(fontSize: 12, color: _lavender)),
@@ -386,7 +443,7 @@ class _EpisodesCardState extends State<EpisodesCard> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          '${e.day} · ${e.msgCount} msg · imp ${e.importance}'
+                          '${e.scope == EpisodeScope.week ? 'Linggo ng ${e.day}' : e.day} · ${e.msgCount} msg · imp ${e.importance}'
                           '${e.checkedIn ? ' · ✔ kumusta' : ''}\n'
                           '${e.isEmpty ? '(walang masabi)' : '${e.summary}\n${EpisodeRules.describe(e, tagalog: true)}'}'
                           '${e.isEmpty ? '' : '\n[e1] ${EpisodeRecall.packText(e, DateTime.now())}'}',
@@ -406,7 +463,7 @@ class _EpisodesCardState extends State<EpisodesCard> {
             const Text(
               'Kusang ginagawa pagbukas ng Zoe Chat para sa huling 7 araw (hindi ngayon). '
               'Hindi kasama ang crisis / HarmGuard na mensahe. Nabubura kasabay ng chat history '
-              'at sa "Burahin lahat".',
+              'at sa "Burahin lahat". Lampas 60 araw → isang buod bawat linggo.',
               style: TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ],

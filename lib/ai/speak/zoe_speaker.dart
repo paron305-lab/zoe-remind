@@ -384,6 +384,25 @@ class ZoeSpeaker {
 
   // ─────────────────────────────── defaults ───────────────────────────────
 
+  /// Z4d: bakit hindi makapagsalita si Qwen (para sa Developer):
+  ///   "ok — Plus ready" · "active: lite (hindi Plus)" · "Plus: downloading"
+  ///   · "Plus: ready pero wala ang file: /…/qwen.gguf". Hindi nagta-throw.
+  static Future<String> plusDiagnosis() async {
+    try {
+      final settings = SettingsRepository();
+      final tier = await settings.getActiveTier();
+      if (tier != ModelTier.plus) return 'active: ${tier.name} (hindi Plus)';
+      final info = await settings.getModelInfo(ModelTier.plus);
+      if (!info.isReady) return 'Plus: ${info.status?.name ?? 'wala pang download'}';
+      final path = info.filePath;
+      if (path == null) return 'Plus: ready pero walang file path';
+      if (!await File(path).exists()) return 'Plus: ready pero wala ang file: $path';
+      return 'ok — Plus ready';
+    } catch (e) {
+      return 'pumalya: $e';
+    }
+  }
+
   /// Zoe Plus ang pinili, ready, at nasa phone ang file.
   static Future<bool> _plusReady() async {
     final settings = SettingsRepository();

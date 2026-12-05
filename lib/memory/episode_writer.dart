@@ -4,6 +4,7 @@ import 'package:zoe_remind/database/models/episode.dart';
 import 'package:zoe_remind/database/repositories/chat_history_repository.dart';
 import 'package:zoe_remind/database/repositories/episode_repository.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
+import 'package:zoe_remind/memory/episode_rollup.dart';
 import 'package:zoe_remind/memory/episode_rules.dart';
 
 /// Z4a — gumagawa ng episode (buod ng usapan bawat araw).
@@ -25,6 +26,8 @@ import 'package:zoe_remind/memory/episode_rules.dart';
 ///   • Hindi nagta-throw. Pumalya → susubukan ulit sa susunod na bukas.
 ///
 /// Z4c: dito rin papalitan ni Qwen (Plus, sa idle) ang buod ng code.
+/// Z4d: pagkatapos ng catch-up → [rollUp]: ang mga daily na lampas 60 araw
+/// (buong linggo) → isang weekly bawat linggo; binubura ang mga daily na iyon.
 class EpisodeWriter {
   EpisodeWriter({
     ChatHistoryRepository? history,
@@ -95,9 +98,36 @@ class EpisodeWriter {
         if (!byDay.containsKey(day)) gone.add(day);
       }
       await _repo.deleteDays(gone);
+      await rollUp();
       return written;
     } catch (e) {
       debugPrint('Episode catch-up failed: $e');
+      return 0;
+    }
+  }
+
+  /// Z4d: daily na lampas [EpisodeRollup.keepDays] araw → weekly. Ibinabalik
+  /// kung ilang linggo ang nagawa / nadagdagan. OFF ang memory → wala.
+  /// Hindi nagta-throw.
+  Future<int> rollUp() async {
+    try {
+      if (!await _settings.isLongTermMemoryOn()) return 0;
+      final now = _clock();
+      final today = DateTime(now.year, now.month, now.day);
+      final cutoff = DateTime(today.year, today.month, today.day - EpisodeRollup.keepDays);
+      final old = await _repo.dailyBefore(ZoeDate.key(cutoff));
+      final due = EpisodeRollup.dueWeeks(old, now);
+      var weeks = 0;
+      for (final entry in due.entries) {
+        final existing = await _repo.byDay(entry.key, scope: EpisodeScope.week);
+        final week = EpisodeRollup.merge(entry.key, entry.value, existing: existing);
+        await _repo.upsert(week);
+        await _repo.deleteIds([for (final e in entry.value) if (e.id != null) e.id!]);
+        weeks++;
+      }
+      return weeks;
+    } catch (e) {
+      debugPrint('Episode roll-up failed: $e');
       return 0;
     }
   }
