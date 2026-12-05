@@ -184,6 +184,30 @@ PLANS = {
 PLANS["both"] = PLANS["tagalog"]
 DOWN_TONES = ["tired", "sad", "stressed", "upset", "worried"]
 
+# [mood] ayon sa mensahe (parang ToneDetector) — hindi random.
+TONE_WORDS = [
+    ("upset", r"badtrip|galit|inis|asar|bwisit|angry|annoyed|pissed"),
+    ("worried", r"kinakabahan|kaba|worried|nervous|anxious|takot|scared|nag-aalala"),
+    ("tired", r"pagod|puyat|antok|tired|exhausted|sleepy|nakakapagod|drained"),
+    ("sad", r"lungkot|malungkot|nalulungkot|iyak|sad|lonely|down|heartbroken"),
+    ("stressed", r"stress|dami|tapusin|deadline|overwhelm|sakit ng ulo|review|busy"),
+]
+# Mensaheng tungkol sa dami ng gagawin → bagay ang task tip (downAdvice).
+WORKLOAD = re.compile(r"\b(?:dami|tapusin|deadline|review|trabaho|work|finish|gagawin|task|overwhelm|stress|pagod)", re.I)
+# Malamig na simula para sa taong malungkot ("Sige. …", "Okay. …").
+COLD_OPEN = re.compile(r"^(sige|okay|ok|noted|got it)[.!]", re.I)
+# "Hi, Tin." sa gitna ng usapan — para lang kapag bumati rin ang user.
+GREET_OPEN = re.compile(r"^(hi+|hey( there)?|hello|uy|kumusta|good to see you)\b[^.!?]*[.!?]\s*", re.I)
+USER_GREETS = re.compile(r"\b(hi+|hey+|hello+|helo+|uy+|yo|kumusta|musta|good (morning|evening|afternoon))\b", re.I)
+
+
+def tone_of(rng, text):
+    for tone, pat in TONE_WORDS:
+        # simula lang ng salita: "inis" ≠ "f-inis-h", "down" ≠ "download" ok, "stress" = "stressed"
+        if re.search(rf"\b(?:{pat})", text, re.I):
+            return tone
+    return rng.choice(DOWN_TONES)
+
 
 def u_line(name=None, style=None, stress=None):
     parts = []
@@ -326,14 +350,17 @@ def main():
         def f(rng, lang, user, value):
             name = rng.choice(NAMES) if rng.random() < 0.5 else None
             style = rng.choice([None, None, "diretso", "malambing"])
-            tone = rng.choice(DOWN_TONES)
-            return name, style, [u_line(name, style, stress),
-                                 f"[mood] user: {tone} {rng.choice([1, 2, 3])} · zoe: gentle"]
+            tone = tone_of(rng, user)
+            facts = [u_line(name, style, stress), f"[mood] user: {tone} {rng.choice([1, 2, 3])} · zoe: gentle"]
+            if stress == "advice":  # task tip → may totoong gawain sa FACTS
+                w = rng.choice(WHEN)
+                facts.append(f"[s1] task · {rng.choice(TASKS[lang])} · {w[1]}")
+            return name, style, facts
         return f
 
     def facts_win(rng, lang, user, value):
         name = rng.choice(NAMES) if rng.random() < 0.5 else None
-        tone = rng.choice(DOWN_TONES)
+        tone = tone_of(rng, user)
         return name, None, [u_line(name), f"[mood] user: {tone} 2 · zoe: gentle", f"[m1] {value}"]
 
     stress_of = lambda v: lambda p: p[1] == v
@@ -359,7 +386,7 @@ def main():
         "routineSaved": (comp["routine"], facts_plain),
         "factSaved": (routes["memory"], facts_plain),
         "downListen": (feeling_down, facts_down("listen")),
-        "downAdvice": (feeling_down, facts_down("advice")),
+        "downAdvice": ([p for p in feeling_down if WORKLOAD.search(p)], facts_down("advice")),
         "downLighten": (feeling_down, facts_down("lighten")),
         "winCheer": ([(p, w) for p in feeling_down for w in rng.sample(wins, 2)], facts_win),
     }
@@ -410,10 +437,14 @@ def main():
                     cands = [c for c in cands if "{name}" not in c]
                 if cat != "winCheer":
                     cands = [c for c in cands if "{win}" not in c]
+                if cat != "greet" and not USER_GREETS.search(user):
+                    cands = [c for c in cands if not GREET_OPEN.match(c)]
+                if cat.startswith("down") or cat == "winCheer":
+                    cands = [c for c in cands if not COLD_OPEN.match(c)]
                 if not cands:
                     continue
                 reply = rng.choice(cands).replace("{name}", name or "").replace("{win}", value or "")
-                if rng.random() < 0.3 and cat != "winCheer":
+                if rng.random() < 0.3 and cat not in ("winCheer", "downAdvice"):
                     facts = facts + [distractor(rng, lang)]
                 add(lang, cat, "voice", style, facts, user, reply)
                 n += 1
