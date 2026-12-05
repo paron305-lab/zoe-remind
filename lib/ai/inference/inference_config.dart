@@ -17,14 +17,20 @@ class InferenceConfig {
 
   // ───────────── Z2: si Zoe na nagsasalita (ZoeSpeaker, Plus 2B lang) ─────────────
 
-  /// Haba ng sariling sagot ni Zoe (tokens). 1–2 maikling pangungusap;
-  /// ang Sandbox (ReplyChecker.maxChars = 280 letra) ang huling bantay.
-  static const speakMaxTokens = 64;
+  /// Haba ng sariling sagot ni Zoe (tokens). Dec 5: 64 → 40 — isang maikling
+  /// pangungusap (≈ 15 salita); mas maikli = mas mabilis (≈ 5 tok/s sa CPU).
+  /// Ang Sandbox (ReplyChecker.maxChars = 280 letra) ang huling bantay.
+  static const speakMaxTokens = 40;
 
   /// Gaano katagal hihintayin si Qwen ("typing…") bago script line.
   /// Kasama ang paghihintay sa load at sa naunang generation.
   /// Aayusin ayon sa sukat sa phone (Developer › 14).
   static const speakTimeout = Duration(seconds: 8);
+
+  /// Dec 5 (script muna): sa chat, lumalabas agad ang script line ni Zoe at
+  /// pinapalitan ng sagot ni Qwen kapag dumating at pumasa sa Sandbox.
+  /// Ito ang hintay sa background (walang "typing…" na nakikita ang user).
+  static const speakBackgroundTimeout = Duration(seconds: 30);
 
   /// Pinakamahabang mensahe ng user na ibibigay kay Qwen (letra).
   static const speakMaxInput = 300;
@@ -46,15 +52,26 @@ class InferenceConfig {
   /// (mas umiinit at mas mabagal kapag pati maliliit na cores).
   static int get threads => max(2, min(4, Platform.numberOfProcessors));
 
+  // ───────────── Dec 5: pang-sukat sa Developer › 14 (sa RAM lang) ─────────────
+
+  /// Pinili sa Developer › 14 (null = default). Hindi sine-save — bumabalik sa
+  /// default pagsara ng app. Si Qwen lang (hindi ang e5).
+  static int? threadsOverride;
+  static int? chunkOverride;
+
+  /// Threads / chunk na talagang gamit ni Qwen.
+  static int get qwenThreads => threadsOverride ?? threads;
+  static int get qwenChunk => chunkOverride ?? promptChunk;
+
   /// CPU lang muna — experimental pa ang GPU (Vulkan) sa Android
   /// at iba-iba bawat phone. Same model + same settings sa lahat.
   static ModelParams get modelParams => ModelParams(
         contextSize: contextSize,
         device: ComputeDevice.cpu,
         gpuLayers: 0,
-        numberOfThreads: threads,
-        numberOfThreadsBatch: threads,
-        microBatchSize: promptChunk, // Z4c-fix: mapipigil habang binabasa ang prompt
+        numberOfThreads: qwenThreads,
+        numberOfThreadsBatch: qwenThreads,
+        microBatchSize: qwenChunk, // Z4c-fix: mapipigil habang binabasa ang prompt
       );
 
   /// Sampling para sa normal na chat (Qwen non-thinking recommended).

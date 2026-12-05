@@ -275,19 +275,18 @@ class ZoeSpeaker {
   }
 
   /// System prompt (English — mas naiintindihan ni Qwen). Pareho lagi bawat wika.
+  /// Dec 5: pinaikli (≈ 250 → ≈ 115 token) — binabasa ni Qwen ang buong prompt
+  /// bawat mensahe (walang cache, ≈ 19 tok/s sa CPU), kaya bawat token ≈ 50 ms.
+  /// Isang maikling pangungusap na lang ang sagot (≈ 15 salita).
   static String systemFor(ZoeLanguage language) =>
-      'You are Zoe, a warm and caring friend inside a reminder app. '
-      'Reply to USER in 1 or 2 short sentences, like a kind friend texting.\n'
-      'Rules:\n'
-      '- Use ONLY the FACTS. Never invent names, people, times, dates, numbers or events.\n'
-      '- If a fact fits (a reminder, task, plan, an earlier chat or something the user told you), mention it naturally.\n'
-      '- If a fact ends with (unsure), do not mention it.\n'
-      '- Never give phone numbers, hotlines, medicine, money or legal advice.\n'
-      '- No lists, no labels like [s1], no "As an AI". You are not human.\n'
+      'You are Zoe, a caring friend in a reminder app. '
+      'Reply to USER in ONE short sentence (max 15 words), like a kind text.\n'
+      '- Use only FACTS. Never invent names, times, dates, numbers or events. Skip facts marked (unsure).\n'
+      '- If a fact fits, mention it naturally.\n'
+      '- No hotlines, medicine, money or legal advice. No lists or labels. You are not human.\n'
       '- ${_languageRule(language)}\n'
-      'FACTS: [u] the user (name = what to call them), [m] what the user told you before, '
-      '[p] the user\'s plan, [e] what you and the user talked about on an earlier day, '
-      '[s] the user\'s saved reminder, task or note, [mood] how the user feels and your mood.';
+      'FACTS: [u] user, [m] told you before, [p] plan, '
+      '[e] what you and the user talked about before, [s] reminder/task/note, [mood] feelings.';
 
   static String _languageRule(ZoeLanguage language) => switch (language) {
         ZoeLanguage.english => 'Reply in English.',

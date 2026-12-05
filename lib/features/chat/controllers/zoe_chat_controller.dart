@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/ai/inference/qwen_engine.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/ai/safety/harm_guard.dart';
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
@@ -62,9 +63,13 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// kahapon?" (EpisodeCheckIn, isang beses bawat episode) ([_checkIn]).
 /// Z4c: walang ginagawa ang user nang 20 s → EpisodeSummarizer (Plus: buod ni
 /// Qwen ng isang araw; e5 vector ng buod). Nag-send → hinihinto agad ([_armIdle]).
+/// Dec 5 (script muna): sa Plus, lumalabas agad ang script line ni Zoe; ang
+/// sagot ni Qwen ay ginagawa sa background (≤ 30 s) at ipinapalit sa parehong
+/// bubble kapag pumasa sa Sandbox ([_upgrade]). Bagong mensahe → hinihinto ang
+/// naghihintay (nananatili ang script line).
 class ZoeChatController extends ChangeNotifier {
   ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits, ExampleBank? bank})
-      : _brain = brain ?? ChatPreviewBrain(),
+      : _brain = brain ?? ChatPreviewBrain(scriptFirst: true),
         _habits = habits ?? HabitWatcher(),
         _bank = bank ?? ExampleBank.instance;
 
@@ -112,6 +117,9 @@ class ZoeChatController extends ChangeNotifier {
   /// Z4c: timer ng idle (EpisodeSummarizer).
   Timer? _idle;
 
+  /// Dec 5: ilang sagot ni Qwen ang hinihintay pa sa background.
+  int _upgrading = 0;
+
   // ───────────────────────── Lifecycle ─────────────────────────
 
   Future<void> init() async {
@@ -153,7 +161,7 @@ class ZoeChatController extends ChangeNotifier {
   /// 20 s na walang ginagawa → isang takbo ng EpisodeSummarizer. May nagawa →
   /// subukan ulit sa susunod na idle (susunod na araw / vector).
   Future<void> _onIdle() async {
-    if (_disposed || thinking) return;
+    if (_disposed || thinking || _upgrading > 0) return;
     final run = await EpisodeSummarizer.instance.runOnce(language);
     if (run.didWork && !_disposed && !thinking) _armIdle();
   }
@@ -163,6 +171,7 @@ class ZoeChatController extends ChangeNotifier {
     _disposed = true;
     _idle?.cancel();
     unawaited(EpisodeSummarizer.instance.cancel());
+    if (_upgrading > 0) QwenEngine.instance.stop(); // Dec 5
     SettingsRepository.changes.removeListener(_loadSettings);
     ChatHistoryRepository.changes.removeListener(_onHistoryChanged);
     super.dispose();
@@ -238,6 +247,9 @@ class ZoeChatController extends ChangeNotifier {
     // Z4c: may ginagawa si Qwen sa idle (buod) → ihinto agad para sa user.
     _idle?.cancel();
     final stopping = EpisodeSummarizer.instance.cancel();
+    // Dec 5: may hinihintay pang sagot ni Qwen (script muna) → ihinto; script
+    // line na lang ang matitira sa bubble na iyon.
+    if (_upgrading > 0) QwenEngine.instance.stop();
 
     // Card na naghihintay (bago idagdag ang mensahe ng user).
     final card = _pendingCardOnTop();
@@ -558,10 +570,54 @@ class ZoeChatController extends ChangeNotifier {
         ConfirmEntry card => _cardSummary(card),
         _ => null,
       };
-      if (line != null) await _save('zoe', line);
+      if (line != null) {
+        final id = await _save('zoe', line);
+        // Dec 5: script muna → hintayin ang sagot ni Qwen sa background.
+        if (r is TextEntry && r.upgrade != null) unawaited(_upgrade(r, id));
+      }
     }
-    // Z4c: bagong idle pagkatapos ng bawat sinabi ni Zoe.
-    _armIdle();
+    // Z4c: bagong idle pagkatapos ng bawat sinabi ni Zoe (pagkatapos ng
+    // sagot ni Qwen kung may hinihintay pa — tingnan ang [_upgrade]).
+    if (_upgrading == 0) _armIdle();
+  }
+
+  // ───────────────────────── Dec 5: script muna, Qwen pagkatapos ─────────────────────────
+
+  /// Hintayin ang sagot ni Qwen para sa [e] (script line na nakikita na).
+  /// Pasa → ipalit sa parehong bubble (may ⋯ / 👍 👎) at palitan din ang
+  /// naka-save sa chat history ([id]). Bagsak / timeout / na-stop → walang
+  /// nagbabago. Hindi nagta-throw.
+  Future<void> _upgrade(TextEntry e, int? id) async {
+    _upgrading++;
+    try {
+      final ai = await e.upgrade!;
+      if (ai == null || _disposed) return;
+      final i = entries.indexOf(e);
+      if (i < 0) return; // na-clear ang chat
+      entries[i] = ai;
+      _notify();
+      if (id != null) {
+        final f = _saveQueue.then((_) => _updateNow(id, ai.text));
+        _saveQueue = f;
+        await f;
+      }
+    } catch (err) {
+      debugPrint('Zoe chat: Qwen upgrade failed: $err');
+    } finally {
+      _upgrading--;
+      if (_upgrading == 0 && !_disposed && !thinking) _armIdle();
+    }
+  }
+
+  Future<void> _updateNow(int id, String content) async {
+    _writingHistory = true;
+    try {
+      await _history.updateMessage(id, content);
+    } catch (e) {
+      debugPrint('Updating chat message failed: $e');
+    } finally {
+      _writingHistory = false;
+    }
   }
 
   // ───────────────────────── Auto memory ─────────────────────────
@@ -1170,18 +1226,21 @@ class ZoeChatController extends ChangeNotifier {
   /// Isa-isa ang pag-save para hindi dumoble ang conversation.
   Future<void> _saveQueue = Future.value();
 
-  Future<void> _save(String role, String content) {
-    _saveQueue = _saveQueue.then((_) => _saveNow(role, content));
-    return _saveQueue;
+  /// Ibinabalik ang id ng naka-save na mensahe (null = pumalya).
+  Future<int?> _save(String role, String content) {
+    final f = _saveQueue.then((_) => _saveNow(role, content));
+    _saveQueue = f;
+    return f;
   }
 
-  Future<void> _saveNow(String role, String content) async {
+  Future<int?> _saveNow(String role, String content) async {
     _writingHistory = true;
     try {
       _conversationId ??= await _history.startConversation();
-      await _history.addMessage(_conversationId!, role, content);
+      return await _history.addMessage(_conversationId!, role, content);
     } catch (e) {
       debugPrint('Saving chat message failed: $e');
+      return null;
     } finally {
       _writingHistory = false;
     }

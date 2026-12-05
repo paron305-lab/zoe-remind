@@ -51,6 +51,15 @@ class ChatHistoryRepository {
     return id;
   }
 
+  /// Dec 5 (script muna): palitan ang laman ng isang mensahe (hal. ang
+  /// script line ni Zoe → sagot ni Qwen nang dumating). Hindi binabago ang
+  /// oras. Walang row → walang nangyayari.
+  Future<void> updateMessage(int id, String content) async {
+    final db = await ZoeDatabase.instance.database;
+    final n = await db.update(_msg, {'content': content}, where: 'id = ?', whereArgs: [id]);
+    if (n > 0) changes.value++;
+  }
+
   Future<int> messageCount() async {
     final db = await ZoeDatabase.instance.database;
     final rows = await db.rawQuery('SELECT COUNT(*) AS n FROM $_msg');

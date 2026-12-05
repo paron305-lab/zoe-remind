@@ -88,6 +88,13 @@ class QwenEngine {
   /// sagot. Kasama kahit na-Stop / nag-timeout. Para sa Developer › 14.
   LlamaGenerationUsage? lastUsage;
 
+  /// Sariling sukat (kapag walang [lastUsage] — hal. na-cancel ang sagot
+  /// bago dumating ang huling chunk): oras bago ang unang salita, ilang
+  /// piraso ng sagot, kabuuang oras.
+  Duration? lastFirstText;
+  int lastChunks = 0;
+  Duration? lastElapsed;
+
   // ───────────── Z5a: LoRA adapter (spike, Developer › 18) ─────────────
   //
   // Nasa RAM lang (hindi sine-save): nawawala kapag na-unload / lumipat ng
@@ -279,6 +286,10 @@ class QwenEngine {
 
     state.value = BrainState.generating;
     lastUsage = null;
+    lastFirstText = null;
+    lastChunks = 0;
+    lastElapsed = null;
+    final watch = Stopwatch()..start();
     try {
       final stream = engine.create(
         messages.map((m) => m.toLlama()).toList(),
@@ -291,9 +302,14 @@ class QwenEngine {
         final usage = chunk.usage;
         if (usage != null) lastUsage = usage;
         final text = chunk.text;
-        if (text.isNotEmpty) yield text;
+        if (text.isNotEmpty) {
+          lastFirstText ??= watch.elapsed;
+          lastChunks++;
+          yield text;
+        }
       }
     } finally {
+      lastElapsed = watch.elapsed;
       if (_engine != null) state.value = BrainState.ready;
       if (_stale) {
         _stale = false;
@@ -323,6 +339,28 @@ class QwenEngine {
         ' · 1st ${s(first)}${rate(fresh, first)}'
         ' · sagot ${u.completionTokens} tok · ${s(gen)}${rate(u.completionTokens, gen)}'
         ' · total ${s(total)}';
+  }
+
+  /// Sukat ng huling sagot: galing sa llama.cpp kung meron; kung wala
+  /// (na-cancel bago ang huling chunk) → sariling sukat ng app.
+  String get lastUsageLine {
+    final u = lastUsage;
+    if (u != null) return usageLine(u);
+    final total = lastElapsed;
+    if (total == null) return 'sukat: wala';
+    String s(Duration d) => '${(d.inMilliseconds / 1000).toStringAsFixed(1)}s';
+    final first = lastFirstText;
+    return 'na-cancel · ${first == null ? 'walang sagot pa (binabasa pa ang prompt)' : '1st ${s(first)}'}'
+        ' · ~$lastChunks tok · total ${s(total)}';
+  }
+
+  /// Dec 5: i-load ulit si Qwen gamit ang bagong [InferenceConfig.threadsOverride]
+  /// / [InferenceConfig.chunkOverride] (Developer › 14). Ang LoRA (Z5a) ay
+  /// naaalis gaya ng sa [unload].
+  Future<void> reload() async {
+    await stopAndWait();
+    await unload();
+    await load();
   }
 
   /// Ihinto ang kasalukuyang sagot (Stop button).

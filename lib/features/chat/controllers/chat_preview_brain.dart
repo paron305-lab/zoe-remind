@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:zoe_remind/ai/inference/inference_config.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/ai/parser/intent_classifier.dart';
 import 'package:zoe_remind/ai/parser/intent_rules.dart';
@@ -179,7 +180,9 @@ class ChatPreviewBrain {
     Future<List<Episode>> Function(String fromDay, String toDay)? episodesBetween,
     Future<List<Episode>> Function(String fromDay, String toDay)? weeksBetween,
     Future<List<String>> Function(String day)? userTextsOn,
-  })  : _reminders = reminders ?? ReminderRepository(),
+    bool scriptFirst = false,
+  })  : _scriptFirst = scriptFirst,
+        _reminders = reminders ?? ReminderRepository(),
         _tasks = tasks ?? TaskRepository(),
         _retriever = retriever ?? Retriever(),
         // R6: ang app → RagLearning.instance. Fake na Retriever (test) → ang
@@ -263,6 +266,10 @@ class ChatPreviewBrain {
 
   /// Z2: si Qwen na nagsasalita (Plus lang). Default: ZoeSpeaker.instance.
   final ZoeSpeaker _speaker;
+
+  /// Dec 5: true (app) → script line agad + sagot ni Qwen sa background
+  /// ([TextEntry.upgrade]); false (tests / dati) → hinihintay si Qwen (8 s).
+  final bool _scriptFirst;
 
   /// Z2: Context Pack para sa mensahe. Default: ContextPackBuilder.
   final Future<ContextPack> Function(String message) _packOf;
@@ -595,9 +602,35 @@ class ChatPreviewBrain {
     TextEntry plain() => TextEntry(fromZoe: true, text: script, footnote: footnote);
     try {
       if (!await _speaker.canSpeak()) return plain();
+      if (_scriptFirst) {
+        // Dec 5: script line agad; sagot ni Qwen sa background (≤ 30 s) →
+        // ipapalit ng ZoeChatController kapag pumasa.
+        return TextEntry(
+          fromZoe: true,
+          text: script,
+          footnote: footnote,
+          upgrade: _qwenReply(message, script, timeout: InferenceConfig.speakBackgroundTimeout),
+        );
+      }
+      return await _qwenReply(message, script) ?? plain();
+    } catch (_) {
+      return plain();
+    }
+  }
+
+  /// Context Pack → Qwen → Sandbox. Pasa → bubble na may "⋯" / 👍 👎;
+  /// bagsak / timeout / pumalya → null. Hindi nagta-throw.
+  Future<TextEntry?> _qwenReply(String message, String script, {Duration? timeout}) async {
+    try {
       final pack = await _packOf(message);
-      final spoken = await _speaker.speak(message, pack: pack, fallback: script, language: _lang);
-      if (!spoken.fromQwen) return plain();
+      final spoken = await _speaker.speak(
+        message,
+        pack: pack,
+        fallback: script,
+        language: _lang,
+        timeout: timeout,
+      );
+      if (!spoken.fromQwen) return null;
       for (final ref in spoken.usedRefs) {
         final id = int.tryParse(ref.split('#').last);
         if (id != null) unawaited(_learning.memoryUsed(id: id));
@@ -614,7 +647,7 @@ class ChatPreviewBrain {
         ),
       );
     } catch (_) {
-      return plain();
+      return null;
     }
   }
 

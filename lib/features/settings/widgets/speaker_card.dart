@@ -32,6 +32,10 @@ import 'package:zoe_remind/supabase/report_service.dart';
 /// prompt, ilan ang galing sa cache, oras bago ang unang salita (pagbasa ng
 /// prompt), at bilis ng pagsagot. Switch na "Sukat (timeout 30 s)" →
 /// hinahayaang matapos si Qwen para makita ang TOTOONG oras.
+///
+/// Dec 5: pagpili ng threads (4 / 6 / 8) at chunk (128 / 256 / 512) → nilo-load
+/// ulit si Qwen. Sa RAM lang (bumabalik sa default pagsara ng app) — para
+/// mahanap ang pinakamabilis na setting sa phone, saka gagawing default.
 class SpeakerCard extends StatefulWidget {
   const SpeakerCard({super.key});
 
@@ -61,6 +65,9 @@ class _SpeakerCardState extends State<SpeakerCard> {
   bool _busy = false;
   bool _examples = true;
   bool _measure = false;
+  bool _reloading = false;
+  static const _threadOptions = [4, 6, 8];
+  static const _chunkOptions = [128, 256, 512];
   static const _measureTimeout = Duration(seconds: 30);
   int _queued = 0;
   final _rows = <_Row>[];
@@ -116,7 +123,7 @@ class _SpeakerCardState extends State<SpeakerCard> {
     );
     // Hintaying matapos / tumigil si Qwen para kumpleto ang sukat.
     await QwenEngine.instance.stopAndWait();
-    final usage = QwenEngine.usageLine(QwenEngine.instance.lastUsage);
+    final usage = QwenEngine.instance.lastUsageLine;
     return _Row(message, r, pack.toPrompt(), usage);
   }
 
@@ -160,7 +167,7 @@ class _SpeakerCardState extends State<SpeakerCard> {
           ' · timeout ${InferenceConfig.speakTimeout.inSeconds}s · ${_language.label}'
           ' · Z3 halimbawa ${_examples ? 'ON (max ${ExampleBank.maxExamples})' : 'OFF'}'
           '${_measure ? ' · SUKAT (timeout ${_measureTimeout.inSeconds}s)' : ''}')
-      ..writeln('threads ${InferenceConfig.threads} · chunk ${InferenceConfig.promptChunk}'
+      ..writeln('threads ${InferenceConfig.qwenThreads} · chunk ${InferenceConfig.qwenChunk}'
           ' · cpu ${Platform.numberOfProcessors} · $_loadNote');
     final passed = _rows.where((r) => r.reply.fromQwen).length;
     b.writeln('pasa $passed/${_rows.length}');
@@ -178,6 +185,47 @@ class _SpeakerCardState extends State<SpeakerCard> {
       }
     }
     return b.toString();
+  }
+
+  /// Bagong threads / chunk → i-load ulit si Qwen.
+  Future<void> _apply({int? threads, int? chunk}) async {
+    setState(() => _reloading = true);
+    if (threads != null) InferenceConfig.threadsOverride = threads;
+    if (chunk != null) InferenceConfig.chunkOverride = chunk;
+    final watch = Stopwatch()..start();
+    try {
+      await QwenEngine.instance.reload();
+      _loadNote = 'reload: ${watch.elapsed.inMilliseconds} ms';
+    } catch (e) {
+      _loadNote = 'reload pumalya: $e';
+    }
+    if (!mounted) return;
+    setState(() => _reloading = false);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+      content: Text('threads ${InferenceConfig.qwenThreads} · chunk ${InferenceConfig.qwenChunk} · $_loadNote'),
+    ));
+  }
+
+  Widget _picker(String label, List<int> options, int value, void Function(int) onPick) {
+    return Row(
+      children: [
+        SizedBox(width: 64, child: Text(label, style: const TextStyle(fontSize: 13))),
+        Expanded(
+          child: Wrap(
+            spacing: 6,
+            children: [
+              for (final o in options)
+                ChoiceChip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text('$o', style: const TextStyle(fontSize: 12)),
+                  selected: o == value,
+                  onSelected: _busy || _reloading || o == value ? null : (_) => onPick(o),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -219,6 +267,13 @@ class _SpeakerCardState extends State<SpeakerCard> {
               value: _measure,
               onChanged: _busy ? null : (v) => setState(() => _measure = v),
             ),
+            _picker('Threads', _threadOptions, InferenceConfig.qwenThreads, (v) => _apply(threads: v)),
+            _picker('Chunk', _chunkOptions, InferenceConfig.qwenChunk, (v) => _apply(chunk: v)),
+            Text(
+              'CPU: ${Platform.numberOfProcessors} cores · nilo-load ulit si Qwen kapag binago (sa RAM lang)',
+              style: const TextStyle(fontSize: 11, color: Colors.black45),
+            ),
+            if (_reloading) const LinearProgressIndicator(color: _lavender),
             TextField(
               controller: _message,
               decoration: const InputDecoration(isDense: true, labelText: 'Mensahe'),
@@ -243,12 +298,12 @@ class _SpeakerCardState extends State<SpeakerCard> {
               children: [
                 FilledButton.icon(
                   style: FilledButton.styleFrom(backgroundColor: _lavender),
-                  onPressed: _busy ? null : () => _run([_message.text]),
+                  onPressed: _busy || _reloading ? null : () => _run([_message.text]),
                   icon: const Icon(Icons.record_voice_over_rounded),
                   label: const Text('Subukan'),
                 ),
                 OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _run(_samples),
+                  onPressed: _busy || _reloading ? null : () => _run(_samples),
                   icon: const Icon(Icons.playlist_play_rounded),
                   label: const Text('Subukan lahat'),
                 ),

@@ -17,11 +17,17 @@ sealed class ChatEntry {
 /// Z2: [ai] != null → sariling sagot ni Qwen (pumasa sa Sandbox) → may "⋯"
 /// na "I-report ang sagot na ito". Z3: + 👍 / 👎 (example bank).
 class TextEntry extends ChatEntry {
-  TextEntry({required this.fromZoe, required this.text, this.footnote, this.ai});
+  TextEntry({required this.fromZoe, required this.text, this.footnote, this.ai, this.upgrade});
   final bool fromZoe;
   final String text;
   final String? footnote;
   final AiReply? ai;
+
+  /// Dec 5 (script muna): ang script line ang ipinapakita agad; kapag
+  /// dumating ang sagot ni Qwen at pumasa sa Sandbox, ito ang ipapalit
+  /// (ZoeChatController). null = walang hinihintay. Ang Future ay hindi
+  /// nagta-throw (null kapag bagsak / timeout / pumalya).
+  final Future<TextEntry?>? upgrade;
 }
 
 /// Z2: detalye ng sagot na galing kay Qwen (para sa report).
