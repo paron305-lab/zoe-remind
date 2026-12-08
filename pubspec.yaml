@@ -49,6 +49,10 @@ flutter:
     - assets/images/zoe/celebrating/
     - assets/prompts/
     - assets/music/
+    # ZoeHope (H1): ang "Zoe dictionary" — ginagawa ng tool/hope/build_hope_db.py.
+    # Hindi folder (assets/) para hindi masama ang ibang file sa assets root.
+    - assets/zoe_hope.db
+    - assets/zoe_hope_meta.json
 
   fonts:
     - family: Poppins

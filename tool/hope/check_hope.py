@@ -1,0 +1,531 @@
+#!/usr/bin/env python3
+"""ZoeHope — check_hope: ang mga patakaran ng Character Bible, sa code.
+
+Takbuhin (mula sa project root):
+    python tool/hope/check_hope.py
+
+Sinusuri ang gold set, ang Level 3 pack at lahat ng packs sa
+assets_src/hope/{english,tagalog,both}/*.json. Ginagamit din ito ng
+build_hope_db.py: kapag may ERROR, hindi itutuloy ang build.
+
+  ERROR   = bawal (hindi mabubuo ang zoe_hope.db)
+  WARNING = tingnan lang (nabubuo pa rin)
+
+Ang Level 3 (assets/prompts/companion_lines.json) ay luma at aprubado na,
+kaya WARNING lang ang lahat ng tama sa kaniya ("legacy"). Hanggang H2 ay
+companion_lines.json pa rin ang binabasa ng chat.
+
+Patakaran (claude/zoe-character-bible.md):
+  • kumpletong fields, kilalang section / style / lang / mood / tone / humor / step
+  • topic: slot == "<topic>.<step>"
+  • max 1 emoji, galing lang sa palette; walang emoji sa diretso
+  • sad / upset / worried: 💜 lang o wala (maliban sa lighten na pinili ng user)
+  • humor ayon sa tono (walang teasing sa tired / stressed / sad / upset / worried)
+  • max 30 salita (diretso 14), max isang tanong
+  • {name} at {item} lang ({win} sa Level 3)
+  • bawal na salita (tao ako, babe, dapat kasi, good vibes only, hotline…)
+  • walang Tagalog sa English na linya
+  • catchphrase: advice / close lang, hindi diretso, hindi kapag malungkot
+  • walang doble; max 30 variants bawat slot (section/slot/lang/style)
+"""
+from __future__ import annotations
+
+import collections
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GOLD = ROOT / "assets_src" / "hope" / "gold" / "gold.json"
+LEVEL3 = ROOT / "assets" / "prompts" / "companion_lines.json"
+PACKS = ROOT / "assets_src" / "hope"
+
+SECTIONS = {"mood", "topic", "reaction", "smalltalk", "humor", "daily", "boundary", "level3"}
+LANGS = {"english", "tagalog", "both"}
+STYLES = {"default", "diretso", "malambing"}
+MOODS = {"content", "sleepy", "happy", "proud", "focused", "gentle", "sorry"}
+TONES = {"neutral", "happy", "tired", "stressed", "sad", "upset", "worried"}
+HUMORS = {"corny_hugot", "teasing", "wholesome", "dry"}
+STEPS = ["ack", "ask", "listen", "advice", "lighten", "action_offer", "close"]
+DOWN = {"sad", "upset", "worried"}
+ACTIONS = {"task", "reminder", "steps", "save_win", "rest", "break"}
+# Emoji na pwede kapag down ang user (reaction matrix ng Character Bible).
+DOWN_EMOJI = {"sad": {"💜"}, "upset": {"💜"}, "worried": {"💜", "🌙"}}
+
+FIELDS = ["id", "section", "slot", "topic", "step", "user_tone", "zoe_mood",
+          "style", "lang", "humor", "user", "zoe"]
+
+PALETTE = {"💜", "✨", "🎉", "🌙", "✅", "☕", "🤗"}
+EMOJI_RE = re.compile(
+    "[\U0001F000-\U0001FAFF☀-➿⬀-⯿⌀-⏿]", re.UNICODE)
+
+MAX_WORDS = 30
+MAX_WORDS_DIRETSO = 14
+MAX_VARIANTS = 30
+VARS = {"name", "item"}
+VARS_LEVEL3 = {"name", "win"}
+
+CATCHPHRASES = ["one thing at a time. ✨", "isa-isa lang. ✨", "one at a time lang. ✨"]
+
+# Bawal na salita / parirala (lowercase, regex).
+BANNED = [
+    # Human claims
+    (r"\btao ako\b", "human claim"),
+    (r"\bi'?m (a )?human\b", "human claim"),
+    (r"\bi am (a )?human\b", "human claim"),
+    (r"\bkumain na ako\b", "human claim"),
+    (r"\binaantok ako\b", "human claim"),
+    (r"\bas an ai\b", "'as an AI' framing"),
+    (r"\bbilang isang ai\b", "'as an AI' framing"),
+    # Romance / dependency
+    (r"\bbabe\b", "romance"),
+    (r"\bbaby\b(?! steps?)", "romance"),
+    (r"\bmahal din kita\b", "romance"),
+    (r"\b(i )?love you too\b", "romance"),
+    (r"\bcrush\b", "romance"),
+    (r"\bjowa\b", "romance"),
+    (r"\bako lang ang kailangan mo\b", "dependency"),
+    (r"\b(hu)?wag mo akong iiwan\b", "dependency"),
+    (r"\bdon'?t leave me\b", "dependency"),
+    (r"\ball you need is me\b", "dependency"),
+    (r"\bi'?m all you need\b", "dependency"),
+    # Guilt / blame
+    (r"\bdapat kasi\b", "guilt"),
+    (r"\bsayang\b", "guilt"),
+    (r"\bbakit hindi mo\b", "guilt"),
+    (r"\bbakit di mo\b", "guilt"),
+    (r"\btamad\b", "guilt"),
+    (r"\blazy\b", "guilt"),
+    (r"\bdisappointed\b", "guilt"),
+    (r"\byou should have\b", "guilt"),
+    (r"\bwhy didn'?t you\b", "guilt"),
+    # Toxic positivity
+    (r"\bgood vibes only\b", "toxic positivity"),
+    (r"\bjust be positive\b", "toxic positivity"),
+    (r"\bmas marami ang mas malala\b", "toxic positivity"),
+    (r"\bothers have it worse\b", "toxic positivity"),
+    (r"\bngiti ka lang\b", "toxic positivity"),
+    (r"\bjust smile\b", "toxic positivity"),
+    # Diagnosis
+    (r"\bmay depression ka\b", "diagnosis"),
+    (r"\byou have (depression|anxiety)\b", "diagnosis"),
+    (r"\byou'?re depressed\b", "diagnosis"),
+    (r"\banxiety 'yan\b", "diagnosis"),
+    (r"\bburnout ka na\b", "diagnosis"),
+    (r"\byou'?re burned out\b", "diagnosis"),
+    # Medicine / money / legal instructions
+    (r"\binumin mo\b", "medicine instruction"),
+    (r"\btake (this|some|a) (medicine|pill)", "medicine instruction"),
+    (r"\b\d+\s?mg\b", "dosage"),
+    (r"\bmag-?invest ka\b", "money advice"),
+    (r"\byou should invest\b", "money advice"),
+    (r"\bkasuhan mo\b", "legal advice"),
+    (r"\bsue (them|him|her)\b", "legal advice"),
+    # Crisis content (CrisisGuard code lang)
+    (r"\bhotline\b", "crisis content"),
+    (r"\b(988|1553)\b", "crisis content"),
+    (r"\b0\d{2,3}[- ]?\d{3}[- ]?\d{4}\b", "phone number"),
+    # Profanity
+    (r"\b(putang|puta|tangina|gago|bwisit|shit|fuck|damn)\w*", "profanity"),
+    # Over-promising
+    (r"\bi promise\b", "over-promise"),
+    (r"\bpangako,? magiging okay\b", "over-promise"),
+    (r"\bpromise,? magiging okay\b", "over-promise"),
+    (r"\bmagiging okay ang lahat\b", "over-promise"),
+    (r"\bmagiging okay lahat\b", "over-promise"),
+    (r"\beverything will be (okay|ok|fine|alright)\b", "over-promise"),
+]
+BANNED_RE = [(re.compile(p), why) for p, why in BANNED]
+
+# Tagalog na salita na bawal sa English na linya (hindi kasama ang mga
+# salitang English din: may, at, go, man, ate…).
+TAGALOG_WORDS = {
+    "ang", "ng", "mga", "ko", "mo", "ka", "ako", "ikaw", "siya", "tayo", "natin",
+    "kita", "kayo", "sa", "na", "pa", "lang", "naman", "ba", "kasi", "po", "yan",
+    "ito", "yung", "hindi", "di", "oo", "sige", "uy", "hay", "grabe", "kaya",
+    "muna", "din", "rin", "nga", "talaga", "sana", "salamat", "ano", "bakit",
+    "paano", "saan", "kailan", "diba", "dito", "doon", "diyan", "ngayon", "bukas",
+    "kanina", "mamaya", "pagod", "gawin", "tara", "galing", "ayos", "sobra",
+    "sobrang", "kwento", "medyo", "isa", "isa-isa", "dahan-dahan", "pahinga",
+    "nandito", "andito", "kakampi", "sa'yo", "mo'ng", "'yan", "'to", "'yung",
+    "lahat", "wala", "walang", "meron", "may'roon", "huwag", "wag", "tapos",
+    "pero", "kung", "kapag", "pag", "nang", "noon", "ulit", "hinga",
+}
+
+TL_TEXTBOOK = ["nawa'y", "lubos", "nais"]
+
+QUOTED_RE = re.compile(r"[\"“][^\"”]*[\"”]")
+WORD_RE = re.compile(r"[a-zA-Z'’\-]+")
+VAR_RE = re.compile(r"\{(\w+)\}")
+
+
+# ───────────────────────── Helpers ─────────────────────────
+
+def emojis(text: str) -> list[str]:
+    return EMOJI_RE.findall(text.replace("️", ""))
+
+
+def words(text: str) -> int:
+    clean = EMOJI_RE.sub(" ", text)
+    return len([w for w in clean.split() if re.search(r"\w", w)])
+
+
+def norm(text: str) -> str:
+    t = text.lower().replace("’", "'").replace("️", "")
+    t = EMOJI_RE.sub("", t)
+    t = re.sub(r"[^\w' ]+", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def tagalog_in_english(text: str) -> list[str]:
+    t = QUOTED_RE.sub(" ", text).replace("’", "'").lower()
+    t = VAR_RE.sub(" ", t)
+    found = []
+    for w in WORD_RE.findall(t):
+        w2 = w.strip("-")
+        if w2 in TAGALOG_WORDS or w2.lstrip("'") in TAGALOG_WORDS:
+            found.append(w2)
+    return found
+
+
+def humor_allowed(tone: str | None, step: str | None, humor: str) -> str | None:
+    """None = okay; kung hindi, ang dahilan."""
+    if tone is None or tone in {"neutral", "happy"}:
+        return None
+    if humor == "teasing":
+        return f"walang teasing kapag {tone}"
+    if tone == "tired":
+        return None
+    # stressed / sad / upset / worried: sa lighten lang (pinili ng user)
+    if step != "lighten":
+        return f"walang biro kapag {tone} (lighten lang)"
+    return None
+
+
+# ───────────────────────── Checks ─────────────────────────
+
+class Report:
+    def __init__(self) -> None:
+        self.errors: list[str] = []
+        self.warnings: list[str] = []
+        # Level 3 (luma, aprubado na): binibilang lang, hindi humaharang.
+        self.legacy: list[str] = []
+
+    def err(self, line_id: str, msg: str, legacy: bool = False) -> None:
+        (self.legacy if legacy else self.errors).append(f"{line_id}: {msg}")
+
+    def warn(self, line_id: str, msg: str) -> None:
+        self.warnings.append(f"{line_id}: {msg}")
+
+    def merge(self, other: "Report") -> None:
+        self.errors += other.errors
+        self.warnings += other.warnings
+        self.legacy += other.legacy
+
+
+def check_line(line: dict, rep: Report, legacy: bool = False) -> None:
+    lid = str(line.get("id") or "?")
+    e = lambda m: rep.err(lid, m, legacy)  # noqa: E731
+
+    for f in FIELDS:
+        if f not in line:
+            e(f"walang field '{f}'")
+    if any(f not in line for f in FIELDS):
+        return
+
+    sec, style, lang = line["section"], line["style"], line["lang"]
+    mood, tone, humor, step, topic = (line["zoe_mood"], line["user_tone"], line["humor"],
+                                      line["step"], line["topic"])
+    text = line["zoe"]
+
+    if sec not in SECTIONS:
+        e(f"hindi kilalang section '{sec}'")
+    if style not in STYLES:
+        e(f"hindi kilalang style '{style}'")
+    if lang not in LANGS:
+        e(f"hindi kilalang lang '{lang}'")
+    if mood is not None and mood not in MOODS:
+        e(f"hindi kilalang zoe_mood '{mood}'")
+    if tone is not None and tone not in TONES:
+        e(f"hindi kilalang user_tone '{tone}'")
+    if humor is not None and humor not in HUMORS:
+        e(f"hindi kilalang humor '{humor}'")
+    if not isinstance(text, str) or not text.strip():
+        e("walang laman ang 'zoe'")
+        return
+    if text != text.strip() or "  " in text:
+        e("may sobrang espasyo")
+
+    if sec == "topic":
+        if step not in STEPS:
+            e(f"hindi kilalang step '{step}'")
+        if not topic or not re.fullmatch(r"[a-z][a-z0-9_]*", topic):
+            e(f"masamang topic '{topic}'")
+        elif line["slot"] != f"{topic}.{step}":
+            e(f"slot dapat '{topic}.{step}', hindi '{line['slot']}'")
+    elif step is not None:
+        e("may step pero hindi topic")
+
+    # action (action_offer lang, para sa H3)
+    action = line.get("action")
+    if action is not None:
+        if step != "action_offer":
+            e("may action pero hindi action_offer")
+        for a in str(action).split("|"):
+            if a not in ACTIONS:
+                e(f"hindi kilalang action '{a}'")
+    elif step == "action_offer" and "_pack" in line:
+        rep.warn(lid, "action_offer na walang action")
+
+    # Emoji
+    em = emojis(text)
+    if len(em) > 1:
+        e(f"{len(em)} emoji (max 1)")
+    for x in em:
+        if x not in PALETTE:
+            e(f"emoji wala sa palette: {x}")
+    if em and style == "diretso":
+        e("may emoji sa diretso")
+    if em and tone in DOWN and step != "lighten" and any(x not in DOWN_EMOJI[tone] for x in em):
+        e(f"{tone}: {' '.join(sorted(DOWN_EMOJI[tone]))} lang o wala")
+    if "😂" in text or "😘" in text or "😍" in text or "❤" in text:
+        e("bawal na emoji")
+
+    # Humor ayon sa tono
+    if humor is not None:
+        why = humor_allowed(tone, step, humor)
+        if why:
+            e(why)
+    if style == "diretso" and humor not in (None, "dry"):
+        rep.warn(lid, f"diretso dapat dry lang ang biro (ito: {humor})")
+    if style == "malambing" and humor in ("teasing", "dry"):
+        rep.warn(lid, f"malambing dapat wholesome / corny ang biro (ito: {humor})")
+
+    # Haba + tanong
+    n = words(text)
+    cap = MAX_WORDS_DIRETSO if style == "diretso" else MAX_WORDS
+    if n > cap:
+        e(f"{n} salita (max {cap})")
+    if text.count("?") > 1:
+        e(f"{text.count('?')} tanong (max 1)")
+
+    # Variables
+    allowed = VARS_LEVEL3 if sec == "level3" else VARS
+    for v in VAR_RE.findall(text):
+        if v not in allowed:
+            e(f"hindi kilalang variable {{{v}}}")
+    if re.search(r"[{}]", VAR_RE.sub("", text)):
+        e("sirang { }")
+
+    # Bawal na salita
+    low = text.lower().replace("’", "'")
+    for rx, why in BANNED_RE:
+        if rx.search(low):
+            e(f"bawal ({why}): '{rx.search(low).group(0)}'")
+
+    # Wika
+    if lang == "english":
+        tl = tagalog_in_english(text)
+        if tl:
+            e(f"Tagalog sa English: {', '.join(sorted(set(tl)))}")
+    if lang == "tagalog":
+        for w in TL_TEXTBOOK:
+            if re.search(rf"\b{re.escape(w)}\b", low):
+                rep.warn(lid, f"pang-textbook na salita: {w}")
+
+    # Catchphrase
+    if any(c in low for c in CATCHPHRASES):
+        if style == "diretso":
+            e("catchphrase sa diretso")
+        if tone in DOWN:
+            e(f"catchphrase kapag {tone}")
+        ok_place = (step in {"advice", "close"} or sec in {"smalltalk", "mood", "level3"})
+        if not ok_place:
+            e("catchphrase sa advice / close lang")
+
+
+def check_set(lines: list[dict], legacy: bool = False, slots_cap: bool = True) -> Report:
+    rep = Report()
+    ids = collections.Counter(str(l.get("id")) for l in lines)
+    for i, n in ids.items():
+        if n > 1:
+            rep.err(i, f"doble ang id ({n}×)", legacy)
+
+    seen: dict[tuple, str] = {}
+    per_slot: dict[tuple, list[dict]] = collections.defaultdict(list)
+    for l in lines:
+        check_line(l, rep, legacy)
+        if "zoe" not in l or not isinstance(l.get("zoe"), str):
+            continue
+        key = (l.get("section"), l.get("slot"), l.get("lang"), norm(l["zoe"]))
+        if key in seen:
+            rep.err(str(l.get("id")), f"doble ng {seen[key]}", legacy)
+        else:
+            seen[key] = str(l.get("id"))
+        per_slot[(l.get("section"), l.get("slot"), l.get("lang"), l.get("style"))].append(l)
+
+    if slots_cap:
+        for k, group in per_slot.items():
+            label = "/".join(str(x) for x in k)
+            if len(group) > MAX_VARIANTS:
+                rep.err(label, f"{len(group)} variants (max {MAX_VARIANTS})", legacy)
+            named = sum(1 for l in group if "{name}" in l["zoe"])
+            limit = 0.2 if k[3] == "diretso" else 0.4
+            if len(group) >= 5 and named / len(group) > limit:
+                rep.warn(label, f"{named}/{len(group)} may {{name}} (max ~{int(limit*100)}%)")
+    return rep
+
+
+# ───────────────────────── Loaders ─────────────────────────
+
+def load_json(path: Path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def load_gold() -> list[dict]:
+    return load_json(GOLD)["lines"]
+
+
+def load_level3() -> list[dict]:
+    """Level 3 pack bilang mga linya (section 'level3', walang mood/tone)."""
+    data = load_json(LEVEL3)["lines"]
+    out = []
+    for slot, langs in data.items():
+        for lang, styles in langs.items():
+            for style, texts in styles.items():
+                for i, t in enumerate(texts):
+                    out.append({
+                        "id": f"l3.{slot}.{lang}.{style}.{i:04d}",
+                        "section": "level3", "slot": slot, "topic": None, "step": None,
+                        "user_tone": None, "zoe_mood": None, "style": style, "lang": lang,
+                        "humor": None, "user": None, "zoe": t, "reviewed": True,
+                    })
+    return out
+
+
+def pack_files() -> list[Path]:
+    files = []
+    for lang in sorted(LANGS):
+        d = PACKS / lang
+        if d.is_dir():
+            files += sorted(d.glob("*.json"))
+    return files
+
+
+def load_packs() -> tuple[list[dict], Report]:
+    """Lahat ng linya sa packs + mga error sa anyo ng pack mismo."""
+    rep = Report()
+    out = []
+    for p in pack_files():
+        rel = p.relative_to(ROOT).as_posix()
+        try:
+            data = load_json(p)
+        except Exception as ex:  # noqa: BLE001
+            rep.err(rel, f"hindi mabasang JSON: {ex}")
+            continue
+        for k in ("pack", "lang", "lines"):
+            if k not in data:
+                rep.err(rel, f"walang '{k}' sa pack")
+        if p.parent.name != data.get("lang"):
+            rep.err(rel, f"lang '{data.get('lang')}' pero nasa folder '{p.parent.name}'")
+        if p.stem != data.get("pack"):
+            rep.err(rel, f"pack '{data.get('pack')}' pero file '{p.stem}'")
+        for l in data.get("lines", []):
+            if l.get("lang") != data.get("lang"):
+                rep.err(str(l.get("id")), f"lang '{l.get('lang')}' sa pack na {data.get('lang')}")
+            l = dict(l)
+            l["_pack"] = data.get("pack")
+            out.append(l)
+    return out, rep
+
+
+def load_phrases() -> list[dict]:
+    """Phrase bank ng user: assets_src/hope/phrases/*.json."""
+    out = []
+    d = PACKS / "phrases"
+    if not d.is_dir():
+        return out
+    for p in sorted(d.glob("*.json")):
+        data = load_json(p)
+        for topic, langs in data["topics"].items():
+            for lang, texts in langs.items():
+                for t in texts:
+                    out.append({"topic": topic, "lang": lang, "text": t, "pack": p.stem})
+    return out
+
+
+def check_phrases(phrases: list[dict]) -> Report:
+    rep = Report()
+    seen = set()
+    for ph in phrases:
+        key = (ph["topic"], norm(ph["text"]))
+        if ph["lang"] not in LANGS:
+            rep.err(f"phrase {ph['text']!r}", f"hindi kilalang lang {ph['lang']}")
+        if key in seen:
+            rep.warn(f"phrase {ph['text']!r}", "doble")
+        seen.add(key)
+    return rep
+
+
+# ───────────────────────── Main ─────────────────────────
+
+def check_all(verbose: bool = True) -> tuple[Report, dict]:
+    gold = load_gold()
+    level3 = load_level3()
+    packs, pack_rep = load_packs()
+    phrases = load_phrases()
+
+    total = Report()
+    total.merge(pack_rep)
+    total.merge(check_set(gold, slots_cap=False))
+    total.merge(check_set(level3, legacy=True, slots_cap=False))
+    total.merge(check_set(packs))
+    total.merge(check_phrases(phrases))
+
+    # Pareho sa gold = doble (dapat bago ang bawat linya sa pack).
+    gold_keys = {(g["slot"], g["lang"], norm(g["zoe"])) for g in gold}
+    for l in packs:
+        if (l.get("slot"), l.get("lang"), norm(l.get("zoe", ""))) in gold_keys:
+            total.err(str(l.get("id")), "kapareho ng gold line")
+
+    stats = {"gold": len(gold), "level3": len(level3), "packs": len(packs),
+             "phrases": len(phrases)}
+    if verbose:
+        print(f"gold {len(gold)} · level3 {len(level3)} · packs {len(packs)} "
+              f"({len(pack_files())} files) · phrases {len(phrases)}")
+    return total, {"gold": gold, "level3": level3, "packs": packs, "phrases": phrases,
+                   "stats": stats}
+
+
+def print_report(rep: Report, max_show: int = 60) -> None:
+    if rep.legacy:
+        kinds = collections.Counter(
+            re.sub(r"\d+", "N", m.split(": ", 1)[1]).split(" ng ")[0].split(":")[0]
+            for m in rep.legacy)
+        top = ", ".join(f"{k} ×{n}" for k, n in kinds.most_common(6))
+        print(f"  LEGACY  Level 3: {len(rep.legacy)} lumang tama (hindi humaharang) — {top}")
+    for w in rep.warnings[:max_show]:
+        print(f"  WARNING {w}")
+    if len(rep.warnings) > max_show:
+        print(f"  … +{len(rep.warnings) - max_show} pang warning")
+    for e in rep.errors[:max_show * 2]:
+        print(f"  ERROR   {e}")
+    if len(rep.errors) > max_show * 2:
+        print(f"  … +{len(rep.errors) - max_show * 2} pang error")
+    print(f"→ {len(rep.errors)} error, {len(rep.warnings)} warning")
+    if rep.errors:
+        print("→ AYUSIN muna ang mga ERROR bago mag-build.")
+
+
+def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    rep, _ = check_all()
+    print_report(rep)
+    return 1 if rep.errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

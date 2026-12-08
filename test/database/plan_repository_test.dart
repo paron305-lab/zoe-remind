@@ -34,8 +34,8 @@ void main() {
     await db.delete(StorageConstants.plansTable);
   });
 
-  test('v17 (+ v18, v19, v20): may plans table', () async {
-    expect(await db.getVersion(), 20);
+  test('v17 (+ v18, v19, v20, v21): may plans table', () async {
+    expect(await db.getVersion(), 21);
     final cols = (await db.rawQuery('PRAGMA table_info(${StorageConstants.plansTable})'))
         .map((c) => c['name'] as String)
         .toSet();

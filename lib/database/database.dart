@@ -52,7 +52,10 @@ class ZoeDatabase {
   /// v20: Z4 episodes — buod ng usapan bawat araw (episodic memory). Bagong
   ///      table lang, hiwalay sa memories para hindi lumabas sa memory search,
   ///      Memory Recall at Context Pack m1/m2 (walang column change).
-  static const _version = 20;
+  /// v21: ZoeHope H1 hope_seen — mga linyang nakita na ng user bawat slot
+  ///      (para hindi maulit). Bagong table lang (walang column change).
+  ///      Ang mga linya mismo ay nasa hiwalay na zoe_hope.db (read-only).
+  static const _version = 21;
 
   Future<Database>? _opening;
 
@@ -859,6 +862,21 @@ class ZoeDatabase {
         UNIQUE (scope, day)
       )
     ''');
+
+    // ZoeHope H1 (v21): mga linyang nakita na (no-repeat). slot_key =
+    // 'section/slot/lang' (hal. 'topic/overwhelmed.ack/tagalog') · uid = stable
+    // id ng linya sa zoe_hope.db · hanggang 30 bawat slot (HopeSeenRepository).
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS ${StorageConstants.hopeSeenTable} (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slot_key TEXT NOT NULL,
+        uid TEXT NOT NULL,
+        seen_at TEXT NOT NULL,
+        UNIQUE (slot_key, uid)
+      )
+    ''');
+    batch.execute(
+        'CREATE INDEX IF NOT EXISTS hope_seen_slot ON ${StorageConstants.hopeSeenTable} (slot_key, seen_at)');
 
     await batch.commit(noResult: true);
   }

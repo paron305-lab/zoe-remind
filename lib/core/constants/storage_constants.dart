@@ -47,4 +47,9 @@ class StorageConstants {
   // nangyari, pinag-usapan). Galing sa ai_messages; sa phone lang; kasama sa
   // "Burahin lahat" at nabubura kasabay ng chat history.
   static const episodesTable = 'episodes';
+
+  // ZoeHope H1 (v21): mga linya ni Zoe na nakita na ng user bawat slot (para
+  // hindi maulit). Ang mga linya mismo ay nasa assets/zoe_hope.db (read-only,
+  // hiwalay na file). Kasama sa "Burahin lahat".
+  static const hopeSeenTable = 'hope_seen';
 }

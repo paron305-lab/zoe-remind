@@ -17,6 +17,7 @@ import 'package:zoe_remind/features/settings/widgets/embed_status_card.dart';
 import 'package:zoe_remind/features/settings/widgets/episodes_card.dart';
 import 'package:zoe_remind/features/settings/widgets/example_bank_card.dart';
 import 'package:zoe_remind/features/settings/widgets/harm_guard_card.dart';
+import 'package:zoe_remind/features/settings/widgets/hope_db_card.dart';
 import 'package:zoe_remind/features/settings/widgets/lora_spike_card.dart';
 import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
 import 'package:zoe_remind/features/settings/widgets/sandbox_card.dart';
@@ -344,6 +345,17 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               ),
               const SizedBox(height: 8),
               const LoraSpikeCard(),
+              const SizedBox(height: 24),
+
+              _section('19. ZoeHope DB (H1)'),
+              Text(
+                'Ang "Zoe dictionary" (assets/zoe_hope.db): version, bilang ng linya bawat section '
+                'at wika, at sample pick na may fallback (exact → no_mood → default_style → generic). '
+                'Walang nagbabago sa Zoe Chat hanggang H2. Kopyahin → i-paste kay Claude.',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const HopeDbCard(),
             ],
           ),
         ),
