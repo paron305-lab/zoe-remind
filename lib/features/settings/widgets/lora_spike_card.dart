@@ -8,17 +8,20 @@ import 'package:zoe_remind/ai/inference/qwen_engine.dart';
 import 'package:zoe_remind/ai/lora/lora_models.dart';
 import 'package:zoe_remind/ai/lora/lora_spike.dart';
 import 'package:zoe_remind/ai/lora/lora_store.dart';
+import 'package:zoe_remind/ai/lora/zoe_voice.dart';
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/device/device_memory.dart';
 import 'package:zoe_remind/rag/context_pack_builder.dart';
 
-/// Developer › 18 (Z5a): LoRA spike — kaya ba ng phone ang runtime LoRA
-/// adapter sa ibabaw ni Zoe Plus (Qwen3.5-2B)?
+/// Developer › 18: A/B ng boses ni Zoe (LoRA) sa ibabaw ni Zoe Plus.
 ///
-///   [Download]         → huggingface.co + SHA-256 (models/lora/, ~21 MB)
-///   [Patakbuhin A/B]   → 5 tanong sa base → i-apply ang LoRA → parehong
-///                        5 tanong → alisin ang LoRA. Oras, RAM, sukat.
+///   [Download]         → huggingface.co + SHA-256 (models/lora/, ~21 MB).
+///                        Z5d-2: kusang dina-download na kasama ng Zoe Plus.
+///   [Patakbuhin A/B]   → Z5d-2: SALITAN bawat tanong —
+///                          base → pahinga 3 s → LoRA → pahinga 3 s → susunod.
+///                        6 na Zoe-type na tanong (LoraSpike.prompts).
+///                        Hatol bawat sagot: haba, Sandbox, umiwas, mood, wika.
 ///   "Totoong Zoe prompt" → ZoeSpeaker (Context Pack + Sandbox) imbes na
 ///                        maikling prompt — mas mabagal (~20 s bawat isa).
 ///   [Kopyahin]         → i-paste kay Claude
@@ -45,7 +48,7 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
 
   bool _ready = false;
   String _plus = 'tinitingnan…';
-  double _scale = 0.5;
+  double _scale = ZoeVoice.scale;
   bool _realPrompt = false;
   bool _busy = false;
   String? _status;
@@ -69,7 +72,7 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
         _plus = plus;
       });
     } catch (e) {
-      debugPrint('LoRA spike refresh failed: $e');
+      debugPrint('LoRA A/B refresh failed: $e');
     }
   }
 
@@ -94,6 +97,7 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
   }
 
   /// Isang takbo, maikling prompt: system + tanong, maxTokens 48.
+  /// Sinusuri rin ng Sandbox (laban sa tanong lang — walang memory).
   Future<LoraRun> _short(LoraPrompt p, double scale) async {
     final engine = QwenEngine.instance;
     await engine.stopAndWait();
@@ -119,18 +123,27 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
     }
     watch.stop();
     await engine.stopAndWait();
+    final text = buf.toString();
+    bool? pass;
+    String? summary;
+    if (error == null && !timedOut && text.trim().isNotEmpty) {
+      (pass, summary) = LoraSpike.sandboxCheck(p, text);
+    }
     return LoraRun(
       prompt: p,
       scale: scale,
-      text: buf.toString(),
+      text: text,
       elapsed: watch.elapsed,
       usage: QwenEngine.usageLine(engine.lastUsage),
       timedOut: timedOut,
       error: error,
+      sandbox: summary,
+      sandboxPass: pass,
     );
   }
 
   /// Isang takbo, totoong Zoe prompt: ZoeSpeaker (Context Pack + Sandbox).
+  /// Hawak ng card ang adapter, kaya hindi ito pinapalitan ng `voice: true`.
   Future<LoraRun> _real(LoraPrompt p, double scale) async {
     final engine = QwenEngine.instance;
     await engine.stopAndWait();
@@ -148,14 +161,16 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
       watch.stop();
       await engine.stopAndWait();
       final raw = r.raw.trim();
+      final timedOut = r.summary.contains('timeout');
       return LoraRun(
         prompt: p,
         scale: scale,
         text: raw.isEmpty ? r.text : raw,
         elapsed: watch.elapsed,
         usage: QwenEngine.usageLine(engine.lastUsage),
-        timedOut: r.summary.contains('timeout'),
+        timedOut: timedOut,
         sandbox: '${r.fromQwen ? '✅' : '❌'} ${r.summary}',
+        sandboxPass: timedOut || raw.isEmpty ? null : r.fromQwen,
       );
     } catch (e) {
       watch.stop();
@@ -166,6 +181,15 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
 
   Future<LoraRun> _one(LoraPrompt p, double scale) =>
       _realPrompt ? _real(p, scale) : _short(p, scale);
+
+  /// Pahinga sa pagitan ng mga takbo. false = umalis na sa screen.
+  Future<bool> _rest() async {
+    _say('Pahinga ${LoraSpike.rest.inSeconds} s…');
+    await Future<void>.delayed(LoraSpike.rest);
+    return mounted;
+  }
+
+  Duration? _longer(Duration? a, Duration b) => a == null || b > a ? b : a;
 
   Future<void> _runAb() async {
     final engine = QwenEngine.instance;
@@ -193,42 +217,49 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
       if (_realPrompt) await ZoeSpeaker.instance.warmUp();
       rssBase = DeviceMemory.appRssMb;
       availBase = await DeviceMemory.availRamMb();
+      final path = await LoraStore.pathOf(_spec);
+      final n = LoraSpike.prompts.length;
 
-      // 1) Base
-      for (final p in LoraSpike.prompts) {
-        _say('Base: ${p.text}');
-        final r = await _one(p, 0);
+      // Salitan: base → pahinga → LoRA → pahinga → susunod na tanong.
+      for (var i = 0; i < n; i++) {
+        final p = LoraSpike.prompts[i];
+        if (i > 0 && !await _rest()) return;
+
+        // 1) Base
+        final w = Stopwatch()..start();
+        await engine.clearLora();
+        clear = _longer(clear, w.elapsed);
+        _say('${i + 1}/$n base: ${p.text}');
+        final base = await _one(p, 0);
         if (!mounted) return;
-        setState(() => _runs.add(r));
-      }
+        setState(() => _runs.add(base));
+        if (!await _rest()) return;
 
-      // 2) I-apply ang LoRA
-      _say('Ina-apply ang LoRA (scale ${_scale.toStringAsFixed(1)})…');
-      try {
-        await engine.setLora(await LoraStore.pathOf(_spec), scale: _scale, fits: _spec.fitsModel);
-        apply = engine.lastLoraApply;
-        rssLora = DeviceMemory.appRssMb;
-        availLora = await DeviceMemory.availRamMb();
-      } catch (e) {
-        loraError = '$e';
-      }
-
-      // 3) May LoRA (kapag na-apply)
-      if (loraError == null) {
-        for (final p in LoraSpike.prompts) {
-          _say('LoRA ${_scale.toStringAsFixed(1)}: ${p.text}');
-          final r = await _one(p, _scale);
-          if (!mounted) return;
-          setState(() => _runs.add(r));
+        // 2) LoRA
+        try {
+          await engine.setLora(path, scale: _scale, fits: _spec.fitsModel);
+          final a = engine.lastLoraApply;
+          if (a != null) apply = _longer(apply, a);
+          if (i == 0) {
+            rssLora = DeviceMemory.appRssMb;
+            availLora = await DeviceMemory.availRamMb();
+          }
+        } catch (e) {
+          loraError = '$e';
+          break;
         }
+        _say('${i + 1}/$n LoRA ${_scale.toStringAsFixed(1)}: ${p.text}');
+        final lora = await _one(p, _scale);
+        if (!mounted) return;
+        setState(() => _runs.add(lora));
       }
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     } finally {
-      // 4) Laging alisin, tapos ibalik sa auto (Z5d: boses ni Zoe sa chat).
+      // Laging alisin, tapos ibalik sa auto (Z5d: boses ni Zoe sa chat).
       final w = Stopwatch()..start();
       await engine.clearLora();
-      clear = w.elapsed;
+      clear = _longer(clear, w.elapsed);
       rssClear = DeviceMemory.appRssMb;
       engine.releaseLora();
       if (mounted) {
@@ -268,6 +299,8 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
   @override
   Widget build(BuildContext context) {
     final env = _env;
+    final perRun = _realPrompt ? 20 : 6; // tantiyang segundo bawat takbo
+    final minutes = ((LoraSpike.prompts.length * 2 * (perRun + LoraSpike.rest.inSeconds)) / 60).ceil();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -318,12 +351,15 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
                       ),
                     if (_ready)
                       TextButton(onPressed: _busy ? null : _delete, child: const Text('Delete')),
+                    if (!_ready && ZoeVoice.lastDownloadError != null)
+                      Text('huling auto-download: ${ZoeVoice.lastDownloadError}',
+                          style: const TextStyle(fontSize: 12, color: _coral)),
                   ],
                 );
               },
             ),
             const SizedBox(height: 8),
-            const Text('Scale (lakas ng adapter)', style: TextStyle(fontSize: 13)),
+            const Text('Scale (lakas ng adapter) — sa chat: 0.5', style: TextStyle(fontSize: 13)),
             Wrap(
               spacing: 6,
               children: [
@@ -342,13 +378,19 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
               title: const Text('Totoong Zoe prompt', style: TextStyle(fontSize: 13)),
               subtitle: Text(
                 _realPrompt
-                    ? 'Context Pack + Sandbox (gaya ng › 14) — ~20 s bawat tanong'
+                    ? 'Context Pack + Sandbox (gaya ng chat) — ~20 s bawat takbo'
                     : 'maikling prompt (${LoraSpike.maxTokens} tok) — mabilis, pang-sukat ng LoRA',
                 style: const TextStyle(fontSize: 12),
               ),
               value: _realPrompt,
               onChanged: _busy ? null : (v) => setState(() => _realPrompt = v),
             ),
+            Text(
+              '${LoraSpike.prompts.length} tanong · salitan base → LoRA · pahinga '
+              '${LoraSpike.rest.inSeconds} s · ~$minutes min',
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            const SizedBox(height: 6),
             Wrap(
               spacing: 8,
               runSpacing: 4,
@@ -372,7 +414,10 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
               const SizedBox(height: 8),
               if (_status != null) Text(_status!, style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 4),
-              const LinearProgressIndicator(color: _lavender),
+              LinearProgressIndicator(
+                value: _runs.length / (LoraSpike.prompts.length * 2),
+                color: _lavender,
+              ),
             ],
             if (_error != null) ...[
               const SizedBox(height: 8),
@@ -404,6 +449,13 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
                   ),
                   Text(r.usage, style: const TextStyle(fontSize: 11, color: Colors.black45)),
                   SelectableText(r.error ?? r.text.trim(), style: const TextStyle(fontSize: 13)),
+                  Text(
+                    LoraSpike.grade(r).line,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: LoraSpike.grade(r).good ? _mint : _coral,
+                    ),
+                  ),
                 ],
               ],
           ],

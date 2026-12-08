@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:zoe_remind/ai/embed/embed_service.dart';
+import 'package:zoe_remind/ai/lora/zoe_voice.dart';
 import 'package:zoe_remind/ai/model_manager/model_verifier.dart';
 import 'package:zoe_remind/app/app_config.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
@@ -59,6 +60,7 @@ class DownloadProgress {
 ///
 /// Z1b: pagkatapos ma-download ang Zoe Lite / Plus, kusang dina-download din
 /// ang e5-small (pag-unawa sa kahulugan) — EmbedService.autoDownload.
+/// Z5d-2: kapag Zoe Plus, kasama rin ang boses ni Zoe (ZoeVoice, LoRA).
 class ModelDownloader {
   ModelDownloader._();
   static final instance = ModelDownloader._();
@@ -247,6 +249,9 @@ class ModelDownloader {
     // Z1b: kasama ng Zoe Lite / Plus ang pag-unawa (e5-small, 132 MB) kapag
     // kaya ng phone at wala pa. Sa likod lang — hindi hinihintay.
     unawaited(EmbedService.instance.autoDownload());
+    // Z5d-2: kasama ng Zoe Plus ang boses ni Zoe (LoRA, 21 MB) → may boses
+    // na kahit sa unang sagot. Sa likod lang; walang gagawin kapag nandiyan na.
+    if (config.tier == ModelTier.plus) ZoeVoice.ensureDownloaded();
   }
 
   Future<void> _fail(String message) async {

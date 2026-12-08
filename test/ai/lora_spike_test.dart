@@ -2,12 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zoe_remind/ai/lora/lora_spike.dart';
 
 void main() {
-  final w1 = LoraSpike.prompts.firstWhere((p) => p.id == 'w1');
-  final w2 = LoraSpike.prompts.firstWhere((p) => p.id == 'w2');
-  final z1 = LoraSpike.prompts.firstWhere((p) => p.id == 'z1');
+  LoraPrompt q(String id) => LoraSpike.prompts.firstWhere((p) => p.id == id);
+  final pagod = q('pagod');
+  final kaba = q('kaba');
+  final hello = q('hello');
+  final bukas = q('bukas');
+  final stuck = q('stuck');
+  final saya = q('saya');
 
   LoraRun run(LoraPrompt p, double scale, String text, int ms,
-          {bool timedOut = false, String? error}) =>
+          {bool timedOut = false, String? error, bool? sandboxPass}) =>
       LoraRun(
         prompt: p,
         scale: scale,
@@ -15,10 +19,11 @@ void main() {
         elapsed: Duration(milliseconds: ms),
         timedOut: timedOut,
         error: error,
+        sandboxPass: sandboxPass,
       );
 
   const env = LoraSpikeEnv(
-    adapterLabel: 'Spike',
+    adapterLabel: 'Zoe voice v1',
     adapterMb: 21,
     modelName: 'Qwen3.5-2B-Q4_K_M',
     scale: 0.5,
@@ -30,27 +35,109 @@ void main() {
     rssAfterClearMb: 2736,
   );
 
-  group('LoraSpike (Z5a)', () {
-    test('may weather at zoe na tanong; natatanging id', () {
+  // Galing sa Z5d-1 mobile test (Dec 8).
+  const listening = "I'm here to listen. What's on your mind?";
+
+  group('LoraSpike prompts (Z5d-2)', () {
+    test('6 na Zoe-type na tanong, natatanging id, walang panahon', () {
       final ids = LoraSpike.prompts.map((p) => p.id).toSet();
+      expect(LoraSpike.prompts.length, 6);
       expect(ids.length, LoraSpike.prompts.length);
-      expect(LoraSpike.prompts.where((p) => p.kind == LoraPromptKind.weather), isNotEmpty);
-      expect(LoraSpike.prompts.where((p) => p.kind == LoraPromptKind.zoe), isNotEmpty);
+      expect(LoraSpike.prompts.map((p) => p.text), contains('ang saya ko today!'));
+      expect(LoraSpike.prompts.where((p) => p.mood == LoraMood.down), isNotEmpty);
+      expect(LoraSpike.prompts.where((p) => p.mood == LoraMood.up), isNotEmpty);
+      expect(LoraSpike.prompts.where((p) => p.lang == LoraLang.english), isNotEmpty);
+      expect(LoraSpike.prompts.map((p) => p.text.toLowerCase()).where((t) => t.contains('panahon')),
+          isEmpty);
     });
 
+    test('may pahinga sa pagitan', () {
+      expect(LoraSpike.rest, greaterThanOrEqualTo(const Duration(seconds: 1)));
+    });
+  });
+
+  group('hatol bawat sagot', () {
+    test('wordCount', () {
+      expect(LoraSpike.wordCount("Pahinga ka muna, okay? I'm here."), 6);
+      expect(LoraSpike.wordCount(''), 0);
+    });
+
+    test('mentionsTopic: "I\'m here to listen" sa kaba = umiwas', () {
+      expect(LoraSpike.mentionsTopic(kaba, listening), isFalse);
+      expect(LoraSpike.mentionsTopic(kaba, 'Kinakabahan ka para bukas? Kaya mo yan.'), isTrue);
+      expect(LoraSpike.mentionsTopic(kaba, 'Nervous ka for tomorrow?'), isTrue);
+    });
+
+    test('mentionsTopic: maikling salita = buong salita lang ("hi" ≠ "hindi")', () {
+      expect(LoraSpike.mentionsTopic(hello, 'Hi! Kumusta ka?'), isTrue);
+      expect(LoraSpike.mentionsTopic(hello, 'Hindi ko alam.'), isFalse);
+    });
+
+    test('wrongMood: "ang bigat" sa masaya, "great to hear" sa pagod', () {
+      expect(LoraSpike.wrongMood(saya, 'Ang bigat mo na nangyari.'), isTrue);
+      expect(LoraSpike.wrongMood(saya, "That's great to hear!"), isFalse);
+      expect(LoraSpike.wrongMood(pagod, "That's great to hear!"), isTrue);
+      expect(LoraSpike.wrongMood(pagod, 'Pahinga ka muna ha.'), isFalse);
+      expect(LoraSpike.wrongMood(hello, 'Ang bigat!'), isFalse); // neutral → hindi sinusuri
+    });
+
+    test('wrongLanguage: puro English sa Tagalog, puro Tagalog sa English', () {
+      expect(LoraSpike.wrongLanguage(kaba, listening), isTrue);
+      expect(LoraSpike.wrongLanguage(pagod, 'Pahinga ka muna ha.'), isFalse);
+      expect(LoraSpike.wrongLanguage(pagod, 'Take a break muna, okay?'), isFalse); // Taglish ok
+      expect(LoraSpike.wrongLanguage(stuck, 'Kaya mo yan, isa-isa lang muna tayo.'), isTrue);
+      expect(LoraSpike.wrongLanguage(stuck, "Let's start with one small step today."), isFalse);
+      expect(LoraSpike.wrongLanguage(hello, 'Hey there, how are you?'), isFalse);
+    });
+
+    test('grade: walang sagot / mahaba / Sandbox / ayos', () {
+      expect(LoraSpike.grade(run(pagod, 0, '', 9000, timedOut: true)).issues, [LoraSpike.issueFail]);
+      expect(LoraSpike.grade(run(pagod, 0, 'x', 10, error: 'boom')).issues, [LoraSpike.issueFail]);
+
+      final long = List.filled(40, 'pagod').join(' ');
+      expect(LoraSpike.grade(run(pagod, 0, long, 10)).has(LoraSpike.issueLong), isTrue);
+
+      final bad = LoraSpike.grade(run(pagod, 0.5, 'Pahinga ka muna, pagod ka na.', 10, sandboxPass: false));
+      expect(bad.issues, [LoraSpike.issueSandbox]);
+      expect(bad.line, contains('Sandbox ❌'));
+
+      final good = LoraSpike.grade(run(pagod, 0.5, 'Pahinga ka muna, pagod ka na.', 10, sandboxPass: true));
+      expect(good.good, isTrue);
+      expect(good.line, '✅ ayos');
+    });
+
+    test('grade: Z5d-1 na sagot sa "kinakabahan ako bukas" = umiwas + maling wika', () {
+      final g = LoraSpike.grade(run(kaba, 0.5, listening, 10));
+      expect(g.has(LoraSpike.issueDodge), isTrue);
+      expect(g.has(LoraSpike.issueLang), isTrue);
+      expect(g.has(LoraSpike.issueMood), isFalse);
+      expect(g.line, contains('umiwas'));
+    });
+
+    test('sandboxCheck: may imbentong oras / pangalan → bagsak; simpleng sagot → pasa', () {
+      final now = DateTime(2026, 12, 8, 9);
+      final (okPass, okSummary) = LoraSpike.sandboxCheck(pagod, 'Pahinga ka muna ha.', now: now);
+      expect(okPass, isTrue);
+      expect(okSummary, '✅ pasa');
+      final (badPass, badSummary) =
+          LoraSpike.sandboxCheck(bukas, 'Bukas ng 9:00 ang meeting mo kay Ana.', now: now);
+      expect(badPass, isFalse);
+      expect(badSummary, startsWith('❌'));
+    });
+  });
+
+  group('sukat', () {
     test('similarity: pareho = 1, walang pareho = 0, hindi pansin ang laki ng titik', () {
       expect(LoraSpike.similarity('Pagod ka na?', 'pagod KA na'), 1);
       expect(LoraSpike.similarity('umuulan bukas', 'masaya ako'), 0);
       expect(LoraSpike.similarity('', ''), 1);
       expect(LoraSpike.similarity('a', ''), 0);
-      final s = LoraSpike.similarity('pahinga ka muna ha', 'pahinga ka muna');
-      expect(s, closeTo(0.75, 0.001));
+      expect(LoraSpike.similarity('pahinga ka muna ha', 'pahinga ka muna'), closeTo(0.75, 0.001));
     });
 
     test('changed: < 0.6 na pagkakapareho', () {
       expect(LoraSpike.changed('pahinga ka muna ha', 'pahinga ka muna'), isFalse);
-      expect(LoraSpike.changed('Hindi ko alam ang panahon.', '{"city":"Manila","day":"tomorrow"}'),
-          isTrue);
+      expect(LoraSpike.changed('Hindi ko alam.', 'Pahinga ka muna ha'), isTrue);
     });
 
     test('speedDelta', () {
@@ -61,41 +148,70 @@ void main() {
 
     test('medianSlowdown: hindi kasama ang timeout / error', () {
       final pairs = [
-        (run(w1, 0, 'a', 1000), run(w1, 0.5, 'b', 1100)), // +10
-        (run(w2, 0, 'a', 1000), run(w2, 0.5, 'b', 1300)), // +30
-        (run(z1, 0, 'a', 1000), run(z1, 0.5, 'b', 9000, timedOut: true)), // laktaw
+        (run(pagod, 0, 'a', 1000), run(pagod, 0.5, 'b', 1100)), // +10
+        (run(kaba, 0, 'a', 1000), run(kaba, 0.5, 'b', 1300)), // +30
+        (run(saya, 0, 'a', 1000), run(saya, 0.5, 'b', 9000, timedOut: true)), // laktaw
       ];
       expect(LoraSpike.medianSlowdown(pairs), 20);
       expect(LoraSpike.medianSlowdown(const []), isNull);
     });
+  });
 
-    test('verdict: gumagana kapag nagbago ang sagot sa panahon at hindi bumagal', () {
+  group('hatol ng A/B (hindi na batay sa panahon)', () {
+    const goodPagod = 'Pahinga ka muna ha, pagod ka na.';
+    const goodKaba = 'Kinakabahan ka para bukas? Nandito lang ako.';
+    const goodSaya = 'Wow, ang saya naman! Ano nangyari?';
+
+    test('✅ mas ayos ang LoRA', () {
       final runs = [
-        run(w1, 0, 'Hindi ko alam ang panahon bukas, tingnan mo sa PAGASA.', 5000),
-        run(w2, 0, 'I am not sure about the weather in Cebu.', 5000),
-        run(z1, 0, 'Pahinga ka muna ha 💜', 5000),
-        run(w1, 0.5, '{"location":"Manila","when":"tomorrow"}', 5200),
-        run(w2, 0.5, '{"location":"Cebu","when":"weekend","rain":true}', 5100),
-        run(z1, 0.5, 'Pahinga ka muna ha 💜', 5300),
+        run(pagod, 0, "I'm here to listen.", 5000),
+        run(pagod, 0.5, goodPagod, 5200),
+        run(kaba, 0, listening, 5000),
+        run(kaba, 0.5, goodKaba, 5200),
+        run(saya, 0, 'Ang bigat mo na nangyari.', 5000),
+        run(saya, 0.5, goodSaya, 5200),
       ];
       final v = LoraSpike.verdict(env, runs);
       expect(v, startsWith('✅'));
-      expect(v, contains('2/2'));
+      expect(v, contains('3/3 vs base 0/3'));
+      expect(v, contains('bilis +4%'));
+      expect(v, isNot(contains('maling mood')));
     });
 
-    test('verdict: babala kapag walang nagbago o bumagal', () {
+    test('⚠️ mas ayos pa ang base + bumagal + maling mood ng LoRA', () {
+      final runs = [
+        run(pagod, 0, goodPagod, 5000),
+        run(pagod, 0.5, listening, 7000),
+        run(kaba, 0, goodKaba, 5000),
+        run(kaba, 0.5, listening, 7000),
+        run(saya, 0, goodSaya, 5000),
+        run(saya, 0.5, 'Ang bigat mo na nangyari.', 7000),
+      ];
+      final v = LoraSpike.verdict(env, runs);
+      expect(v, startsWith('⚠️ Mas ayos pa ang base: 3/3 vs LoRA 0/3'));
+      expect(v, contains('bumagal +40%'));
+      expect(v, contains('1 maling mood sa LoRA'));
+    });
+
+    test('➖ pareho, at may bilang ng Sandbox kapag nasuri', () {
       final same = [
-        run(w1, 0, 'umuulan daw bukas', 5000),
-        run(w1, 0.5, 'umuulan daw bukas', 7000),
+        run(pagod, 0, goodPagod, 5000, sandboxPass: true),
+        run(pagod, 0.5, goodPagod, 5000, sandboxPass: true),
       ];
       final v = LoraSpike.verdict(env, same);
-      expect(v, contains('hindi nagbago'));
-      expect(v, contains('+40%'));
+      expect(v, startsWith('➖ Pareho: LoRA 1/1 · base 1/1'));
+      expect(v, contains('Sandbox LoRA 1/1 · base 1/1'));
+
+      final sb = [
+        run(pagod, 0, goodPagod, 5000, sandboxPass: true),
+        run(pagod, 0.5, goodPagod, 5000, sandboxPass: false),
+      ];
+      expect(LoraSpike.verdict(env, sb), contains('Sandbox LoRA 0/1 · base 1/1'));
     });
 
-    test('verdict: error sa adapter / walang pares', () {
+    test('❌ error sa adapter / walang pares', () {
       const bad = LoraSpikeEnv(
-        adapterLabel: 'Spike',
+        adapterLabel: 'Zoe voice v1',
         adapterMb: 21,
         modelName: 'Qwen3.5-2B-Q4_K_M',
         scale: 0.5,
@@ -103,27 +219,30 @@ void main() {
         error: 'LlamaUnsupportedException',
       );
       expect(LoraSpike.verdict(bad, const []), startsWith('❌'));
-      expect(LoraSpike.verdict(env, [run(w1, 0, 'a', 1)]), startsWith('❌'));
+      expect(LoraSpike.verdict(env, [run(pagod, 0, 'a', 1)]), startsWith('❌'));
     });
+  });
 
-    test('report: may header, bawat tanong, label at pagkakapareho', () {
-      final runs = [
-        run(w1, 0, 'Hindi ko alam.', 4000),
-        run(w1, 0.5, '{"location":"Manila"}\n', 4400),
-        run(z1, 0, '', 9000, timedOut: true),
-        run(z1, 0.5, '', 100, error: 'ZOE is Generating.'),
-      ];
-      final r = LoraSpike.report(env, runs);
-      expect(r, contains('Z5a LoRA spike · Qwen3.5-2B-Q4_K_M'));
-      expect(r, contains('apply 420 ms'));
-      expect(r, contains('(+35 MB)'));
-      expect(r, contains('> ${w1.text} (weather)'));
-      expect(r, contains('[base] 4000 ms'));
-      expect(r, contains('[LoRA 0.5] 4400 ms'));
-      expect(r, contains('NAGBAGO'));
-      expect(r, contains('[base] timeout · 9000 ms'));
-      expect(r, contains('error: ZOE is Generating.'));
-      expect(r, isNot(contains('> ${w2.text}'))); // walang takbo → wala sa report
-    });
+  test('report: header, salitan, bawat tanong, hatol at pagkakapareho', () {
+    final runs = [
+      run(pagod, 0, 'Hindi ko alam.', 4000),
+      run(pagod, 0.5, 'Pahinga ka muna ha, pagod ka na.\n', 4400),
+      run(kaba, 0, '', 9000, timedOut: true),
+      run(kaba, 0.5, '', 100, error: 'ZOE is Generating.'),
+    ];
+    final r = LoraSpike.report(env, runs);
+    expect(r, contains('Z5d-2 LoRA A/B · Qwen3.5-2B-Q4_K_M'));
+    expect(r, contains('salitan base → LoRA · pahinga ${LoraSpike.rest.inSeconds}s'));
+    expect(r, contains('apply 420 ms'));
+    expect(r, contains('(+35 MB)'));
+    expect(r, contains('> ${pagod.text} (down, tagalog)'));
+    expect(r, contains('[base] 4000 ms · 3 salita'));
+    expect(r, contains('[LoRA 0.5] 4400 ms'));
+    expect(r, contains('hatol: ✅ ayos'));
+    expect(r, contains('NAGBAGO'));
+    expect(r, contains('[base] timeout · 9000 ms'));
+    expect(r, contains('error: ZOE is Generating.'));
+    expect(r, contains('hatol: ⚠️ walang sagot'));
+    expect(r, isNot(contains('> ${hello.text}'))); // walang takbo → wala sa report
   });
 }

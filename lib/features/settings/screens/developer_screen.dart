@@ -335,11 +335,11 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               const EpisodesCard(),
               const SizedBox(height: 24),
 
-              _section('18. Boses ni Zoe — LoRA spike (Z5a)'),
+              _section('18. Boses ni Zoe — LoRA A/B (Z5d)'),
               Text(
-                'Kaya ba ng phone ang LoRA adapter sa ibabaw ni Zoe Plus? Download → Patakbuhin A/B '
-                '(base vs LoRA, parehong 5 tanong) → oras, RAM at kung nagbago ang sagot. '
-                'Inaalis ang adapter pagkatapos (base pa rin ang chat). Kopyahin → i-paste kay Claude.',
+                'Base vs boses ni Zoe (LoRA), salitan bawat tanong na may pahinga, 6 na Zoe-type na '
+                'tanong. Hatol bawat sagot: haba, Sandbox, umiwas, mood, wika. Built-in na ang boses '
+                'sa chat (Zoe Plus, 0.5) — babalik ito pagkatapos ng A/B. Kopyahin → i-paste kay Claude.',
                 style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
               ),
               const SizedBox(height: 8),
