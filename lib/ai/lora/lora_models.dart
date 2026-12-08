@@ -7,10 +7,9 @@
 ///   • gaano kalaki ang dagdag na RAM,
 ///   • bumabagal ba ang pagbasa ng prompt at pagsagot.
 ///
-/// Ang spike adapter ay HINDI boses ni Zoe — "Weather Radio" (mmaccrate),
-/// na nagta-tama ng tanong tungkol sa panahon. Ginagamit lang para makita
-/// na NAGBABAGO ang sagot kapag naka-ON (patunay na gumagana ang adapter).
-/// Sa Z5c papalitan ito ng sariling `zoe-voice-v1.gguf`.
+/// Z5c-3: pinalitan na ang spike ("Weather Radio", mmaccrate) ng sariling
+/// `zoe-voice-v1.gguf` — LoRA na tinrain sa sariling mga linya ni Zoe
+/// (Colab, Dec 6: eval loss 0.833 → 0.302). Nasa Hugging Face ni AC.
 ///
 /// Patakaran (gaya ng Qwen at e5):
 ///   • huggingface.co lang, HTTPS lang, may SHA-256 (Secure Design).
@@ -29,7 +28,7 @@ class LoraSpec {
     this.note = '',
   });
 
-  /// Maikling id (hal. 'spike-weather-radio').
+  /// Maikling id (hal. 'zoe-voice-v1').
   final String id;
   final String label;
   final String fileName;
@@ -77,23 +76,24 @@ class LoraSpec {
 class LoraModels {
   LoraModels._();
 
-  /// Z5a spike: public na adapter para sa Qwen3.5-2B (Unsloth Q4_K_M base).
-  /// F16, ~21 MB, Apache-2.0.
-  static const spikeWeatherRadio = LoraSpec(
-    id: 'spike-weather-radio',
-    label: 'Spike · Weather Radio (Qwen3.5-2B)',
-    fileName: 'weather-radio-qwen3.5-2b-lora-f16.gguf',
-    url: 'https://huggingface.co/mmaccrate/model-cartidges/resolve/main/'
-        'weather-radio-qwen3.5-2b-lora-f16.gguf',
-    sha256: '298ab07a6c2290cff4a76c13d9a86458555905b4d6f78899b1497c495530d01e',
-    sizeBytes: 21837344,
+  /// Z5c: sariling boses ni Zoe para sa Qwen3.5-2B (Unsloth Q4_K_M base).
+  /// F16, r 16, alpha 16, 2 epoch, ~21 MB. Tinrain sa sariling mga linya ni
+  /// Zoe lang (walang user data).
+  static const zoeVoiceV1 = LoraSpec(
+    id: 'zoe-voice-v1',
+    label: 'Boses ni Zoe · v1 (Qwen3.5-2B)',
+    fileName: 'zoe-voice-v1.gguf',
+    url: 'https://huggingface.co/pAULP02/zoe_voice/resolve/main/'
+        'zoe-voice-v1.gguf',
+    sha256: '55a8307dc53aa72ca91a8c6798b7ec7cda1536e1a56940ddc077f8abb5864eee',
+    sizeBytes: 21836800,
     baseModel: 'Qwen3.5-2B',
     license: 'Apache-2.0',
-    note: 'Pang-test lang (hindi boses ni Zoe): ginagawang structured na sagot ang tanong '
-        'tungkol sa panahon. Kapag nagbago ang sagot sa ON → gumagana ang LoRA.',
+    note: 'Z5c-3 test: ikumpara ang base at LoRA sa parehong tanong. '
+        'Mas "Zoe" ba? Maikli? May inimbento? Gaano katagal?',
   );
 
-  static const all = [spikeWeatherRadio];
+  static const all = [zoeVoiceV1];
 
   /// Mga scale na susubukan (0 = base). Panimula ayon sa llamadart: 0.4–0.8.
   static const scales = [0.3, 0.5, 0.8, 1.0];

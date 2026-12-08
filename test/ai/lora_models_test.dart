@@ -2,13 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zoe_remind/ai/lora/lora_models.dart';
 
 void main() {
-  const spec = LoraModels.spikeWeatherRadio;
+  const spec = LoraModels.zoeVoiceV1;
 
-  group('LoraSpec (Z5a)', () {
-    test('spike adapter: ligtas na link + SHA-256 + laki', () {
+  group('LoraSpec (Z5c)', () {
+    test('zoe-voice-v1: ligtas na link + SHA-256 + laki', () {
       expect(spec.isSafeUrl, isTrue);
       expect(spec.sha256, hasLength(64));
-      expect(spec.sizeBytes, 21837344);
+      expect(spec.sizeBytes, 21836800);
+      expect(spec.url, contains('/pAULP02/zoe_voice/'));
       expect(spec.sizeMb, 21);
       expect(spec.fileName, endsWith('.gguf'));
       expect(spec.url, endsWith(spec.fileName));

@@ -39,7 +39,7 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
   static const _coral = Color(0xFFF0768E);
 
   final _store = LoraStore.instance;
-  final _spec = LoraModels.spikeWeatherRadio;
+  final _spec = LoraModels.zoeVoiceV1;
 
   bool _ready = false;
   String _plus = 'tinitingnan…';
