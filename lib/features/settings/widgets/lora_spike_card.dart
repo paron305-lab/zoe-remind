@@ -23,9 +23,11 @@ import 'package:zoe_remind/rag/context_pack_builder.dart';
 ///                        maikling prompt — mas mabagal (~20 s bawat isa).
 ///   [Kopyahin]         → i-paste kay Claude
 ///
-/// Ligtas sa chat: laging inaalis ang adapter pagkatapos ng test (pati kapag
-/// pumalya), kaya base model pa rin ang gamit ni Zoe sa chat. Walang sine-save
-/// sa database. Ang adapter file lang ang naiiwan (may [Delete]).
+/// Z5d: built-in na ang boses ni Zoe sa chat (Zoe Plus, scale 0.5). Habang
+/// tumatakbo ang A/B, hawak ng card ang adapter (tunay na base ang "base");
+/// pagkatapos (pati kapag pumalya) → `releaseLora()` → babalik ang boses ni
+/// Zoe sa susunod na sagot. [Delete] dito → kusang ida-download ulit kapag
+/// Zoe Plus ang gamit (Settings › Delete ng Zoe Plus ang tunay na pagbura).
 class LoraSpikeCard extends StatefulWidget {
   const LoraSpikeCard({super.key});
 
@@ -80,8 +82,10 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
   }
 
   Future<void> _delete() async {
-    await QwenEngine.instance.clearLora();
+    final engine = QwenEngine.instance;
+    await engine.clearLora();
     await _store.delete(_spec);
+    engine.releaseLora();
     await _refresh();
   }
 
@@ -221,11 +225,12 @@ class _LoraSpikeCardState extends State<LoraSpikeCard> {
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     } finally {
-      // 4) Laging alisin — base model ulit para sa chat.
+      // 4) Laging alisin, tapos ibalik sa auto (Z5d: boses ni Zoe sa chat).
       final w = Stopwatch()..start();
       await engine.clearLora();
       clear = w.elapsed;
       rssClear = DeviceMemory.appRssMb;
+      engine.releaseLora();
       if (mounted) {
         setState(() {
           _busy = false;

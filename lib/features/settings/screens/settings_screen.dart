@@ -2,6 +2,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zoe_remind/ai/lora/zoe_voice.dart';
 import 'package:zoe_remind/ai/model_manager/model_downloader.dart';
 import 'package:zoe_remind/app/app_config.dart';
 import 'package:zoe_remind/core/constants/ai_constants.dart';
@@ -449,6 +450,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     await _save(() async {
       freed = await _settings.deleteModel(tier);
       await _downloader.clearPartials(fileName);
+      // Z5d: walang silbi ang boses ni Zoe nang walang Zoe Plus.
+      if (tier == ModelTier.plus) await ZoeVoice.deleteFile();
     });
     await _loadModels();
     if (!mounted) return;

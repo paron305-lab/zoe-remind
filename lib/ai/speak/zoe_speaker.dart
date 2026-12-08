@@ -425,10 +425,11 @@ class ZoeSpeaker {
   /// Totoong Qwen. Kapag may tumatakbo pang generation (lumang sagot na
   /// nag-timeout, buod ng Z4c, warm-up ng IntentClassifier) → Stop + hintay
   /// (≤ 3 s) — mas mahalaga ang sagot sa user. Kasama ito sa timeout.
+  /// Z5d: `voice: true` → boses ni Zoe (LoRA, scale 0.5) kapag Zoe Plus.
   static Stream<String> _qwen(List<BrainMessage> messages) async* {
     final engine = QwenEngine.instance;
     await engine.stopAndWait();
-    yield* engine.generate(messages, maxTokens: InferenceConfig.speakMaxTokens);
+    yield* engine.generate(messages, maxTokens: InferenceConfig.speakMaxTokens, voice: true);
   }
 }
 

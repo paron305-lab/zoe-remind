@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:llamadart/llamadart.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
+import 'package:zoe_remind/ai/lora/zoe_voice.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/database/models/model_info.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
@@ -51,8 +52,10 @@ class BrainException implements Exception {
 ///   QwenEngine.instance.stop();                  // Stop button
 ///   await QwenEngine.instance.unload();          // para ma-free ang RAM
 ///   await QwenEngine.instance.switchTo(tier);    // lumipat ng Lite / Plus
-///   await QwenEngine.instance.setLora(path, scale: 0.5, fits: spec.fitsModel); // Z5a
-///   await QwenEngine.instance.clearLora();               // Z5a: balik sa base
+///   QwenEngine.instance.generate([...], voice: true);   // Z5d: boses ni Zoe (Plus)
+///   await QwenEngine.instance.setLora(path, scale: 0.5, fits: spec.fitsModel); // Developer › 18
+///   await QwenEngine.instance.clearLora();               // Developer › 18: base
+///   QwenEngine.instance.releaseLora();                   // Developer › 18 tapos → auto ulit
 ///
 /// Dalawang model (Zoe Lite / Zoe Plus) pero isa lang ang naka-load.
 /// Parehong engine, parehong prompts — ang GGUF file lang ang iba.
@@ -95,11 +98,16 @@ class QwenEngine {
   int lastChunks = 0;
   Duration? lastElapsed;
 
-  // ───────────── Z5a: LoRA adapter (spike, Developer › 18) ─────────────
+  // ───────────── Z5a/Z5d: LoRA adapter (boses ni Zoe) ─────────────
   //
-  // Nasa RAM lang (hindi sine-save): nawawala kapag na-unload / lumipat ng
-  // model / na-restart ang app. Sa Z5d: sine-save + ilo-load kasabay ng
-  // model (ModelParams.loras). Zoe Plus (2B) lang — iba ang base ng Lite.
+  // Z5d (auto): bago ang bawat sagot, tinitingnan ng [generate] kung dapat
+  // naka-apply ang boses ni Zoe ([ZoeVoice.decide]): `voice: true` + hindi
+  // JSON + Zoe Plus + nasa phone ang adapter → scale 0.5; kung hindi → base.
+  // Mabilis ang palit (0–7 ms sa phone); nililinis ni llamadart ang prompt
+  // cache sa bawat palit, kaya walang halong base/LoRA na cache.
+  //
+  // Developer › 18 (manual): [setLora] / [clearLora] → hawak ng Developer
+  // ang adapter (hindi gagalawin ng auto) hanggang [releaseLora] o unload.
 
   /// File ng adapter na naka-apply ngayon. null = base model lang.
   String? get loraPath => _loraPath;
@@ -116,8 +124,12 @@ class QwenEngine {
   /// Huling error ng LoRA (hindi ito nagpapabagsak sa base model).
   String? loraError;
 
+  /// true = hawak ng Developer › 18 ang adapter (hindi ginagalaw ng auto).
+  bool get loraManual => _loraManual;
+
   String? _loraPath;
   double _loraScale = 0;
+  bool _loraManual = false;
 
   final _settings = SettingsRepository();
   LlamaEngine? _engine;
@@ -226,6 +238,7 @@ class QwenEngine {
     if (!await File(path).exists()) {
       throw const BrainException('Wala ang adapter file. I-download muna.');
     }
+    _loraManual = true;
     final watch = Stopwatch()..start();
     try {
       final old = _loraPath;
@@ -254,11 +267,15 @@ class QwenEngine {
 
   /// Z5a: alisin ang lahat ng adapter → base model ulit. Ligtas kahit wala.
   /// Kapag sumasagot pa si Qwen, hinihintay munang tumigil (stopAndWait).
+  ///
+  /// Z5d: hawak na ng Developer (base kahit `voice: true`) hanggang
+  /// [releaseLora] o unload — para tunay na base ang "base" na takbo sa A/B.
   Future<void> clearLora() async {
     final engine = _engine;
     final had = _loraPath != null;
     _loraPath = null;
     _loraScale = 0;
+    _loraManual = true; // kahit hindi pa naka-load (hal. A/B: clear → load → base)
     if (engine == null || !had) return;
     if (isGenerating) await stopAndWait();
     try {
@@ -271,13 +288,72 @@ class QwenEngine {
     }
   }
 
+  /// Z5d: tapos na ang Developer › 18 → ibalik sa auto. Sa susunod na sagot
+  /// ni Zoe (`voice: true`) kusang ia-apply ulit ang boses ni Zoe.
+  void releaseLora() => _loraManual = false;
+
+  /// Z5d: itugma ang adapter sa sagot na gagawin. Hindi nagtatapon ng
+  /// error — pumalya → base model, [loraError], at pahinga ([ZoeVoice.brokenFor]).
+  Future<void> _syncVoice({required bool voice, required bool json}) async {
+    final engine = _engine;
+    if (engine == null || _loraManual) return;
+    final wantVoice = voice && !json && ZoeVoice.fits(loadedModelName);
+    final action = ZoeVoice.decide(
+      voice: voice,
+      json: json,
+      modelName: loadedModelName,
+      // Hindi na tinitingnan ang file kapag hindi rin naman kailangan.
+      fileReady: wantVoice && await ZoeVoice.isReady(),
+      broken: ZoeVoice.isBroken(),
+      canDownload: ZoeVoice.canDownload(),
+    );
+    if (action == VoiceAction.download) ZoeVoice.ensureDownloaded();
+
+    final String? want = action == VoiceAction.apply ? await ZoeVoice.path() : null;
+    if (want == _loraPath && (want == null || _loraScale == ZoeVoice.scale)) return;
+
+    try {
+      if (want == null) {
+        await engine.clearLoras();
+        _loraPath = null;
+        _loraScale = 0;
+        return;
+      }
+      final watch = Stopwatch()..start();
+      final old = _loraPath;
+      if (old != null && old != want) {
+        await engine.removeLoraSource(ModelSource.path(old));
+        _loraPath = null;
+      }
+      await engine.setLoraSource(ModelSource.path(want), scale: ZoeVoice.scale);
+      _loraPath = want;
+      _loraScale = ZoeVoice.scale;
+      lastLoraApply = watch.elapsed;
+      loraError = null;
+    } catch (e) {
+      loraError = '$e';
+      debugPrint('Brain voice failed: $e — base muna');
+      if (want != null) ZoeVoice.markBroken();
+      try {
+        await engine.clearLoras();
+      } catch (_) {
+        // Walang maaalis — base pa rin.
+      }
+      _loraPath = null;
+      _loraScale = 0;
+    }
+  }
+
   /// Magpadala ng messages kay Qwen; lumalabas ang sagot nang paunti-unti.
   /// [json] = true → mas mababang temperature (para sa intent extraction).
+  /// [voice] = true → sagot ni Zoe sa chat: boses ni Zoe (LoRA) kapag Zoe Plus
+  /// (Z5d). false (default) → base model (intent, buod, Developer tests).
   /// Isang generation lang sa isang pagkakataon.
   Stream<String> generate(
     List<BrainMessage> messages, {
     int? maxTokens,
     bool json = false,
+    bool voice = false,
   }) async* {
     await load();
     final engine = _engine;
@@ -291,6 +367,10 @@ class QwenEngine {
     lastElapsed = null;
     final watch = Stopwatch()..start();
     try {
+      // Z5d: boses ni Zoe o base — habang "generating" na, para walang
+      // ibang sagot na makasingit habang pinapalitan ang adapter.
+      await _syncVoice(voice: voice, json: json);
+      if (_engine != engine) throw const BrainException('Zoe is Loading.');
       final stream = engine.create(
         messages.map((m) => m.toLlama()).toList(),
         params: json
@@ -355,8 +435,8 @@ class QwenEngine {
   }
 
   /// Dec 5: i-load ulit si Qwen gamit ang bagong [InferenceConfig.threadsOverride]
-  /// / [InferenceConfig.chunkOverride] (Developer › 14). Ang LoRA (Z5a) ay
-  /// naaalis gaya ng sa [unload].
+  /// / [InferenceConfig.chunkOverride] (Developer › 14). Ang LoRA ay naaalis
+  /// gaya ng sa [unload]; ia-apply ulit ng auto (Z5d) sa susunod na sagot.
   Future<void> reload() async {
     await stopAndWait();
     await unload();
@@ -387,9 +467,11 @@ class QwenEngine {
     _loadedPath = null;
     loadedTier = null;
     loadedModelName = null;
-    // Z5a: kasama ng model na nawawala ang adapter (hindi ina-apply ulit).
+    // Kasama ng model na nawawala ang adapter. Z5d: ia-apply ulit ng auto
+    // sa susunod na `generate(voice: true)`; tapos na rin ang hawak ng Developer.
     _loraPath = null;
     _loraScale = 0;
+    _loraManual = false;
     if (engine != null) {
       engine.cancelGeneration();
       try {
