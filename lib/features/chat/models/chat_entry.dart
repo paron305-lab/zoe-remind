@@ -122,20 +122,27 @@ class ConfirmEntry extends ChatEntry {
 ///   Oras:  [8 AM] [12 PM] [7 PM] — [time]; "Iba pa" = time null (time picker).
 ///   Uri:   [⏰ Reminder] [✅ Task] [📝 Note] [💜 Tandaan] — [kind].
 ///   Tulong (Level 3): [🎧 Makinig] [💡 Payo] [😄 Pampagaan] — [help].
+///   ZoeHope (H2c): [🎧 Kwento] [💡 Plano] [😄 Pampagaan] · [topic X] [Iba pa] — [hope].
 ///   Wala:  [✖ Wala] — [skip] = true (walang gagawin).
 class ClarifyChip {
-  const ClarifyChip(this.label, this.time) : kind = null, skip = false, help = null, plan = null;
+  const ClarifyChip(this.label, this.time)
+      : kind = null, skip = false, help = null, plan = null, hope = null;
   const ClarifyChip.kind(this.label, DraftKind this.kind)
-      : time = null, skip = false, help = null, plan = null;
-  const ClarifyChip.skip(this.label) : time = null, kind = null, skip = true, help = null, plan = null;
+      : time = null, skip = false, help = null, plan = null, hope = null;
+  const ClarifyChip.skip(this.label)
+      : time = null, kind = null, skip = true, help = null, plan = null, hope = null;
 
   /// Level 3: "Kapag stressed ka, ano'ng nakakatulong?" — 'listen' / 'advice' / 'lighten'.
   const ClarifyChip.help(this.label, String this.help)
-      : time = null, kind = null, skip = false, plan = null;
+      : time = null, kind = null, skip = false, plan = null, hope = null;
 
   /// P2 / P3: [⏰ Gawing reminder] [✖ Huwag na] · [👍 Oo] [⏳ Mamaya] [✖ Hindi na].
   const ClarifyChip.plan(this.label, PlanAction this.plan)
-      : time = null, kind = null, skip = false, help = null;
+      : time = null, kind = null, skip = false, help = null, hope = null;
+
+  
+  const ClarifyChip.hope(this.label, String this.hope)
+      : time = null, kind = null, skip = false, help = null, plan = null;
 
   final String label;
   final TimeOfDay? time;
@@ -152,9 +159,17 @@ class ClarifyChip {
   /// P2 / P3: chip ng plan.
   final PlanAction? plan;
 
+  /// H2c: chip ng HopeFlow (tingnan ang [ClarifyChip.hope]).
+  final String? hope;
+
   /// Chip ng oras ("8 AM" o "Iba pa").
-  bool get isTime => kind == null && !skip && help == null && plan == null;
+  bool get isTime => kind == null && !skip && help == null && plan == null && hope == null;
 }
+
+/// H2c: anong tanong ng HopeFlow ang [ClarifyEntry].
+///   choice → "Ano'ng mas kailangan mo…?" [🎧 Kwento] [💡 Plano] [😄 Pampagaan]
+///   topic  → "Tungkol ba 'to sa [X] o sa [Y]?" [X] [Y] [Iba pa]
+enum HopeAsk { choice, topic }
 
 /// Tanong ni Zoe kapag kulang ang detalye.
 /// - May [chips] → "Anong oras?" [8 AM] [12 PM] [Iba pa]
@@ -173,6 +188,9 @@ class ClarifyEntry extends ChatEntry {
     this.plan,
     this.planId,
     this.planNudge = false,
+    this.hope,
+    this.hopeTopic,
+    this.hopeSource,
   });
 
   final String question;
@@ -199,6 +217,20 @@ class ClarifyEntry extends ChatEntry {
 
   /// P3: paalala (chips: Oo / Mamaya / Hindi na), hindi bagong plan.
   final bool planNudge;
+
+  /// H2c: tanong ng HopeFlow (null = hindi). Ang type ng user ay sinasagot ng
+  /// brain (HopeFlow session), hindi ng controller.
+  final HopeAsk? hope;
+
+  /// H2c: topic ng usapan ([HopeAsk.choice]) — para gumana ang chip kahit
+  /// nag-expire na ang session.
+  final String? hopeTopic;
+
+  /// H2c: ang unang mensahe ng user (para sa tono at sa "Iba pa").
+  final String? hopeSource;
+
+  /// H2c: tanong ng HopeFlow?
+  bool get asksHope => hope != null;
 
   /// May plan ([plan]) — pagka-save o paalala.
   bool get asksPlan => plan != null;

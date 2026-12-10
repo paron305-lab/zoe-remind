@@ -324,6 +324,7 @@ class ErrorBubble extends StatelessWidget {
 
 /// "Anong oras?" + chips [8 AM] [12 PM] [7 PM] [Iba pa].
 /// "Reminder ba 'to, task, o note?" + chips [⏰ Reminder] [✅ Task] [📝 Note] [✖ Wala].
+/// H2c: "Ano'ng mas kailangan mo…?" + [🎧 Kwento] [💡 Plano] [😄 Pampagaan] (💜).
 class ClarifyBubble extends StatelessWidget {
   final ClarifyEntry entry;
   final ValueChanged<ClarifyChip> onChip;
@@ -341,7 +342,8 @@ class ClarifyBubble extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('🤔 ', style: TextStyle(fontSize: 18)),
+                // H2c: tanong ng ZoeHope → 💜 (hindi 🤔 — usapan ng nararamdaman).
+                Text(entry.asksHope ? '💜 ' : '🤔 ', style: const TextStyle(fontSize: 18)),
                 Flexible(child: Text(entry.question, style: ChatText.bubble)),
               ],
             ),

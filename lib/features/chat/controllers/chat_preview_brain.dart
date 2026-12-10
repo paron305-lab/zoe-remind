@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:zoe_remind/ai/hope/hope_chat.dart';
+import 'package:zoe_remind/ai/hope/hope_flow.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/ai/parser/intent_classifier.dart';
@@ -131,6 +134,14 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///   Wala pang stress help + down ang user → isang beses lang magtatanong:
 ///   "Kapag stressed ka, ano'ng nakakatulong?" [🎧 Makinig] [💡 Payo] [😄 Pampagaan] [✖ Huwag na]
 ///
+/// ZoeHope H2c (HopeFlow, script lang — [HopeChat]): sa `feeling` / `unknown`
+/// (bago ang Qwen label), tungkol sa user mismo, sa 5 topic ng Wave 1:
+///   "ang dami kong gagawin, di ko alam uunahin" → ack + "Ano'ng mas kailangan mo…?"
+///   [🎧 Kwento] [💡 Plano] [😄 Pampagaan] → listen / advice / lighten → close.
+///   May stressHelp na → ack + iyon agad. Hindi sigurado → "Tungkol ba 'to sa
+///   [X] o sa [Y]?" [X] [Y] [Iba pa]; Iba pa / walang kandidato → lumang script.
+///   Utos sa gitna → card (naka-pause ang usapan). Crisis / HarmGuard → reset.
+///
 /// Small talk (buong mensahe lang): "wassup" → bati; "kumusta ka?" → "Okay naman
 /// ako! Ikaw?"; "sino ka?" / "tao ka ba?" → tapat na AI si Zoe; "good night",
 /// "bye", "ang galing mo", "love you zoe" (hindi romantic), "bored ako".
@@ -180,6 +191,7 @@ class ChatPreviewBrain {
     Future<List<Episode>> Function(String fromDay, String toDay)? episodesBetween,
     Future<List<Episode>> Function(String fromDay, String toDay)? weeksBetween,
     Future<List<String>> Function(String day)? userTextsOn,
+    HopeChat? hope,
     bool scriptFirst = false,
   })  : _scriptFirst = scriptFirst,
         _reminders = reminders ?? ReminderRepository(),
@@ -210,7 +222,11 @@ class ChatPreviewBrain {
         _packOf = pack ?? ((m) => ContextPackBuilder().build(m)),
         _episodesBetween = episodesBetween ?? ((a, b) => EpisodeRepository().between(a, b)),
         _weeksBetween = weeksBetween ?? ((a, b) => EpisodeRepository().weeksBetween(a, b)),
-        _userTextsOn = userTextsOn ?? _userTextsFromHistory;
+        _userTextsOn = userTextsOn ?? _userTextsFromHistory,
+        // H2c: ang app (walang ipinasang retriever / classifier) →
+        // HopeChat.app() (zoe_hope.db). Lahat ng lumang test ay may sariling
+        // classifier → walang HopeFlow, maliban kung ipinasa (hope_chat_test).
+        _hope = hope ?? (retriever == null && classifier == null ? HopeChat.app() : null);
 
   /// Settings key: naitanong na ba ang "Kapag stressed ka, ano'ng nakakatulong?"
   /// (Binubura ng "Burahin lahat".)
@@ -283,6 +299,9 @@ class ChatPreviewBrain {
   /// Z4b: mga mensahe ng user sa isang araw ('yyyy-MM-dd'). Default: ChatHistoryRepository.
   final Future<List<String>> Function(String day) _userTextsOn;
 
+  /// H2c: ZoeHope HopeFlow (null = wala — mga lumang test).
+  final HopeChat? _hope;
+
   static Future<List<String>> _userTextsFromHistory(String day) async {
     final d = ZoeDate.parseKey(day);
     final next = ZoeDate.key(DateTime(d.year, d.month, d.day + 1));
@@ -351,6 +370,7 @@ class ChatPreviewBrain {
     // at hindi ito ginagawang mood event.
     if (CrisisGuard.matches(text)) {
       resetSession();
+      resetHope(); // H2c: tapos ang ZoeHope na usapan
       return [
         TextEntry(
           fromZoe: true,
@@ -403,6 +423,23 @@ class ChatPreviewBrain {
     // Z4b: "ano pinag-usapan natin kahapon?" → buod ng usapan (episodes).
     if (EpisodeRecall.isAsk(lower)) return [await _episodeAnswer(lower)];
 
+    // H2c: ZoeHope (HopeFlow) — ack → ask → listen / advice / lighten → close.
+    // Gate sa loob: feeling / unknown lang (bago ang Qwen label), hindi tungkol
+    // sa ibang tao. Utos habang may usapan → null (naka-pause) → dating daan.
+    final hope = await _hopeReply(text, lower, route, reported: event != null);
+    if (hope != null) return hope;
+
+    return _classic(text, lower, route, reported: event != null);
+  }
+
+  /// Ang dating daan ng chat (bago ang H2c) para sa [text] na na-route na.
+  /// Ginagamit din ng "Iba pa" sa HopeFlow ([hopeChip]) — ang lumang script.
+  /// [reported] = may naipasa nang mood event para sa mensaheng ito.
+  Future<List<ChatEntry>> _classic(String text, String lower, ChatRoute route,
+      {required bool reported}) async {
+    final tone = route.tone;
+    final aboutMe = route.route == ZoeRoute.memory || route.talk != null;
+
     // Pagod / stressed pero may utos → "Sige, isa-isa lang tayo." bago ang sagot.
     // Diretso (Level 3) → walang dagdag na linya, card agad.
     List<ChatEntry> gently(List<ChatEntry> answer) => tone.isDown && !aboutMe && !_profile.isDiretso
@@ -434,7 +471,7 @@ class ChatPreviewBrain {
 
       // "salamat" / "thank you" (kahit may "ang galing mo") → pasasalamat.
       case ZoeRoute.thanks:
-        if (event == null) _report(const UserPositive()); // isang event lang
+        if (!reported) _report(const UserPositive()); // isang event lang
         return [TextEntry(fromZoe: true, text: _say(ZoeSituation.thanks))];
 
       // "tandaan mo na mas gusto ko ng morning reminders" → memory card (B5).
@@ -500,6 +537,87 @@ class ChatPreviewBrain {
         return gently(await _answer(route.intent, text, lower));
     }
   }
+
+  // ───────────────────────── H2c: ZoeHope (HopeFlow) ─────────────────────────
+
+  /// HopeFlow para sa mensaheng ito, o null (hindi para sa HopeFlow / walang
+  /// HopeChat / pumalya → dating daan). Hindi nagta-throw.
+  Future<List<ChatEntry>?> _hopeReply(String text, String lower, ChatRoute route,
+      {required bool reported}) async {
+    final hope = _hope;
+    if (hope == null) return null;
+    HopeReply? r;
+    try {
+      r = await hope.onMessage(text, route,
+          lang: _lang, profile: _profile, mood: _mood, fallback: _hopeFallback);
+    } catch (e) {
+      debugPrint('HopeFlow failed → dating daan: $e');
+      hope.reset();
+      return null;
+    }
+    if (r == null) return null;
+    // "Iba pa" (type) → ang lumang script ng unang mensahe.
+    final classic = r.classic;
+    if (classic != null) {
+      final src = classic.isEmpty ? text : classic;
+      return _classic(src, ChatRouter.clean(src), ChatRouter.of(src), reported: true);
+    }
+    final tone = route.tone;
+    if (!reported) {
+      if (route.route == ZoeRoute.thanks) {
+        _report(const UserPositive()); // "salamat" sa dulo ng usapan
+      } else if (r.started && route.route == ZoeRoute.unknown && IntentRules.isFeeling(lower)) {
+        // Gaya ng dati ("nahihirapan ako" → malasakit): gentle si Zoe.
+        _report(const UserFeelsDown());
+        _mood = MoodState.gentle;
+      }
+    }
+    // Level 2: "Mukhang busy ang linggo mo…" (isang beses kada araw) bago ang ack.
+    if (r.started && tone.isDown) {
+      final week = await _weekLine(tone);
+      if (week != null) return [week, ...r.entries];
+    }
+    return r.entries;
+  }
+
+  /// Pinindot ang chip ng HopeFlow ([🎧 Kwento] [💡 Plano] [😄 Pampagaan] /
+  /// [topic] [Iba pa]). Iba pa (o walang HopeFlow) → lumang script ng unang
+  /// mensahe. Hindi sine-save ang pinili (hindi ito stressHelp).
+  Future<List<ChatEntry>> hopeChip(ClarifyEntry ask, ClarifyChip chip, ZoeLanguage lang) async {
+    _lang = lang;
+    _mood = _moodOf();
+    _profile = await _profileSafe();
+    await CompanionLines.ensureLoaded();
+    HopeReply? r;
+    final hope = _hope;
+    if (hope != null) {
+      try {
+        r = await hope.onChip(ask, chip,
+            lang: _lang, profile: _profile, mood: _mood, fallback: _hopeFallback);
+      } catch (e) {
+        debugPrint('HopeFlow chip failed: $e');
+        hope.reset();
+        r = null;
+      }
+    }
+    if (r != null && r.classic == null && r.entries.isNotEmpty) return r.entries;
+    final classic = r?.classic ?? '';
+    final src = classic.isNotEmpty ? classic : (ask.hopeSource ?? '');
+    if (src.trim().isEmpty) return [TextEntry(fromZoe: true, text: _say(ZoeSituation.comfort))];
+    return _classic(src, ChatRouter.clean(src), ChatRouter.of(src), reported: true);
+  }
+
+  /// H2c: tapusin ang ZoeHope na usapan (crisis, HarmGuard, bagong chat).
+  void resetHope() => _hope?.reset();
+
+  /// Linya kapag walang nakuha sa zoe_hope.db — ang lumang script.
+  String _hopeFallback(HopeStep step, StressHelp? choice) => switch (step) {
+        HopeStep.ack || HopeStep.close => _say(ZoeSituation.comfort),
+        HopeStep.ask => HopeChat.codeLine(HopeStep.ask, _lang),
+        HopeStep.listen => _sayFor(CompanionLines.downFor(StressHelp.listen)),
+        HopeStep.advice => _sayFor(CompanionLines.downFor(StressHelp.advice)),
+        HopeStep.lighten => _sayFor(CompanionLines.downFor(StressHelp.lighten)),
+      };
 
   /// Linya tungkol sa linggo (mood log), o null kung wala / nasabi na ngayong araw.
   /// Kapag pumalya ang database, null lang — hindi naaapektuhan ang sagot.

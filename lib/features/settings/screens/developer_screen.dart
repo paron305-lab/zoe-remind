@@ -18,6 +18,7 @@ import 'package:zoe_remind/features/settings/widgets/episodes_card.dart';
 import 'package:zoe_remind/features/settings/widgets/example_bank_card.dart';
 import 'package:zoe_remind/features/settings/widgets/harm_guard_card.dart';
 import 'package:zoe_remind/features/settings/widgets/hope_db_card.dart';
+import 'package:zoe_remind/features/settings/widgets/hope_flow_preview_card.dart';
 import 'package:zoe_remind/features/settings/widgets/lora_spike_card.dart';
 import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
 import 'package:zoe_remind/features/settings/widgets/sandbox_card.dart';
@@ -359,15 +360,18 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               const HopeDbCard(),
               const SizedBox(height: 24),
 
-              _section('20. ZoeHope test (H2a)'),
+              _section('20. ZoeHope test (H2a–H2c)'),
               Text(
                 'TopicDetector: keywords → FTS4 → e5 (pinakamalapit na phrase). Hintaying "handa" ang '
                 'e5 phrase vectors, saka "Bench (480)" → Kopyahin → i-paste kay Claude. '
-                'Wala pang binabago sa Zoe Chat (H2b+c).',
+                'Flow preview: HopeFlow lang (ack → ask → kwento / plano / pampagaan → close) na may '
+                'debug bawat galaw — silip lang, walang sine-save.',
                 style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
               ),
               const SizedBox(height: 8),
               const TopicTestCard(),
+              const SizedBox(height: 12),
+              const HopeFlowPreviewCard(),
             ],
           ),
         ),

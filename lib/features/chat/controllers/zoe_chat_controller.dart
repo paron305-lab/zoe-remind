@@ -67,6 +67,9 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// sagot ni Qwen ay ginagawa sa background (≤ 30 s) at ipinapalit sa parehong
 /// bubble kapag pumasa sa Sandbox ([_upgrade]). Bagong mensahe → hinihinto ang
 /// naghihintay (nananatili ang script line).
+/// H2c: ZoeHope HopeFlow — chips [🎧 Kwento] [💡 Plano] [😄 Pampagaan] /
+/// [topic] [Iba pa] → [pickHope]. Ang type na sagot ay sa brain (HopeFlow
+/// session). HarmGuard / bagong chat → tapos ang usapan ([ChatPreviewBrain.resetHope]).
 class ZoeChatController extends ChangeNotifier {
   ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits, ExampleBank? bank})
       : _brain = brain ?? ChatPreviewBrain(scriptFirst: true),
@@ -271,6 +274,7 @@ class ZoeChatController extends ChangeNotifier {
       if (harm != null) {
         debugPrint('Zoe chat: S2 ${harm.code}');
         _brain.resetSession();
+        _brain.resetHope(); // H2c
         await _zoeSays([TextEntry(fromZoe: true, text: HarmGuard.reply(harm, language))]);
         return null;
       }
@@ -809,6 +813,10 @@ class ZoeChatController extends ChangeNotifier {
     // note ang mensaheng tungkol sa pananakit sa sarili → crisis reply.
     if (CrisisGuard.matches(text)) return null;
 
+    // H2c: tanong ng HopeFlow → ang brain ang sasagot (HopeFlow session):
+    // "plano na lang" → advice, "kwento" → listen, utos → card (pause).
+    if (c.asksHope) return null;
+
     // Level 3: "Kapag stressed ka, ano'ng nakakatulong?" → "makinig ka lang" / "wag na".
     if (c.asksHelp) {
       final help = CompanionFacts.helpChoice(ContextReplies.clean(text));
@@ -869,6 +877,7 @@ class ZoeChatController extends ChangeNotifier {
 
   /// Pinindot ang chip ng uri ([⏰ Reminder] [✅ Task] [📝 Note] [💜 Tandaan] [✖ Wala]).
   Future<void> pickKind(ClarifyEntry c, ClarifyChip chip) async {
+    if (c.asksHope) return pickHope(c, chip);
     if (c.asksHelp) return pickHelp(c, chip);
     if (c.asksPlan) return pickPlan(c, chip);
     if (c.answered || !c.asksKind || chip.isTime) return;
@@ -892,6 +901,27 @@ class ZoeChatController extends ChangeNotifier {
               'Pasensya, may mali. Pwede mo bang ulitin?'),
           retryText: c.source!,
         ),
+      ];
+    }
+    await _zoeSays(next);
+  }
+
+  /// H2c: pinindot ang chip ng HopeFlow — [🎧 Kwento] [💡 Plano] [😄 Pampagaan]
+  /// (ngayon lang, hindi sine-save) o [topic] [Iba pa].
+  Future<void> pickHope(ClarifyEntry c, ClarifyChip chip) async {
+    if (c.answered || !c.asksHope || chip.hope == null) return;
+    c.answered = true;
+    _brain.resetSession();
+    entries.add(TextEntry(fromZoe: false, text: chip.label));
+    _notify();
+    unawaited(_save('user', chip.label));
+    List<ChatEntry> next;
+    try {
+      next = await _brain.hopeChip(c, chip, language);
+    } catch (e) {
+      debugPrint('Zoe chat: HopeFlow chip failed: $e');
+      next = [
+        TextEntry(fromZoe: true, text: t("I'm here. Tell me more.", 'Nandito lang ako. Kwento ka lang.')),
       ];
     }
     await _zoeSays(next);
@@ -1198,6 +1228,7 @@ class ZoeChatController extends ChangeNotifier {
     entries.clear();
     _conversationId = null;
     _brain.resetSession(); // R5: walang follow-up sa bagong chat
+    _brain.resetHope(); // H2c: bagong chat → walang ZoeHope na usapan
     _notify();
   }
 
