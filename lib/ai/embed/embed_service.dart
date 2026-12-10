@@ -180,6 +180,21 @@ class EmbedService {
     }
   }
 
+  /// H2a: vector ng maraming maikling text (phrase bank ng ZoeHope), gamit ang
+  /// "query: " — pareho ng mensahe ng user, kaya magkatulad ang kinukumpara.
+  /// Isang batch = isang [_run] (maikli lang, para hindi maipit ang search).
+  /// null = hindi kaya ngayon (Lite na walang e5, pumalya). Hindi nagta-throw.
+  Future<List<Float32List>?> queryVectors(List<String> texts) async {
+    try {
+      if (texts.isEmpty) return const [];
+      if (!await enabled()) return null;
+      return await _run((e) async => [for (final t in texts) await e.embedQuery(t)]);
+    } catch (e) {
+      debugPrint('[EmbedService] queryVectors → wala: $e');
+      return null;
+    }
+  }
+
   /// Lahat ng vector ng kasalukuyang model.
   Future<List<VectorEntry>> vectors() => VectorStore.instance.all(spec.id);
 

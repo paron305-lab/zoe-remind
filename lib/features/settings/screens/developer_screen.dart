@@ -24,6 +24,7 @@ import 'package:zoe_remind/features/settings/widgets/sandbox_card.dart';
 import 'package:zoe_remind/features/settings/widgets/speaker_card.dart';
 import 'package:zoe_remind/features/settings/widgets/search_check_card.dart';
 import 'package:zoe_remind/features/settings/widgets/storage_check_card.dart';
+import 'package:zoe_remind/features/settings/widgets/topic_test_card.dart';
 
 /// Developer (hidden): "Alarm Check" para ma-debug ang reminders sa phone
 /// (walang logs ang release APK), "Brain Test" para kay Qwen, at "Search index" (RAG). Lumalabas sa Settings › About pagkatapos
@@ -356,6 +357,17 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               ),
               const SizedBox(height: 8),
               const HopeDbCard(),
+              const SizedBox(height: 24),
+
+              _section('20. ZoeHope test (H2a)'),
+              Text(
+                'TopicDetector: keywords → FTS4 → e5 (pinakamalapit na phrase). Hintaying "handa" ang '
+                'e5 phrase vectors, saka "Bench (480)" → Kopyahin → i-paste kay Claude. '
+                'Wala pang binabago sa Zoe Chat (H2b+c).',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const TopicTestCard(),
             ],
           ),
         ),

@@ -7,6 +7,8 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:zoe_remind/ai/hope/hope_line.dart';
+import 'package:zoe_remind/ai/hope/topic_detector.dart';
+import 'package:zoe_remind/ai/hope/topic_rules.dart';
 import 'package:zoe_remind/database/repositories/hope_seen_repository.dart';
 
 /// Saan tinatandaan ang mga nakitang linya (para hindi maulit).
@@ -57,7 +59,10 @@ class MemoryHopeSeenStore implements HopeSeenStore {
 ///
 /// H1: walang gumagamit nito sa chat (companion_lines.json pa rin hanggang H2).
 /// Developer › 19 lang.
-class HopeRepo {
+///
+/// H2a: [PhraseSource] din ito — FTS4 sa phrase bank para sa TopicDetector
+/// ([match]), at [allPhrases] para sa e5 phrase vectors.
+class HopeRepo implements PhraseSource {
   HopeRepo({HopeSeenStore? seen, Random? random, String? dbPath})
       : _seen = seen ?? HopeSeenRepository(),
         _random = random ?? Random(),
@@ -255,6 +260,77 @@ class HopeRepo {
     return out;
   }
 
+  // ───────────────────────── Phrase bank (H2a) ─────────────────────────
+
+  /// Pinakamaraming phrase na ibinabalik ng [match].
+  static const _maxPhraseHits = 2000;
+
+  /// true = gumagana ang FTS4; false = walang FTS4 (hal. `flutter test` sa
+  /// Windows) → sa memory hinahanap; null = hindi pa nasusubukan.
+  bool? get phraseFts => _phraseFts;
+  bool? _phraseFts;
+
+  /// Para sa fallback na walang FTS4: lahat ng phrase + mga salita nila.
+  List<(PhraseHit, Set<String>)>? _phraseCache;
+
+  /// Mga phrase na may kahit isa sa [tokens].
+  ///
+  /// FTS4 muna. Kapag walang FTS4 ("no such module: fts4" — SQLite ng
+  /// `flutter test` sa Windows), sa memory na lang (1,200 phrases). Pareho ang
+  /// resulta ng TopicDetector: kandidato lang ito; ang Dice (parehong salita)
+  /// ang nagpapasya.
+  @override
+  Future<List<PhraseHit>> match(List<String> tokens) async {
+    final clean = [
+      for (final t in tokens)
+        if (t.replaceAll('"', '').trim().isNotEmpty) t.replaceAll('"', '').trim(),
+    ];
+    if (clean.isEmpty) return const [];
+    if (_phraseFts != false) {
+      try {
+        final db = await database;
+        final rows = await db.rawQuery(
+          'SELECT p.id AS id, p.topic AS topic, p.text AS text '
+          'FROM phrases_fts JOIN phrases p ON p.id = phrases_fts.docid '
+          'WHERE phrases_fts MATCH ? LIMIT $_maxPhraseHits',
+          [clean.map((t) => '"$t"').join(' OR ')],
+        );
+        _phraseFts = true;
+        return [
+          for (final r in rows) PhraseHit(r['id'] as int, r['topic'] as String, r['text'] as String),
+        ];
+      } catch (e) {
+        if (_phraseFts == true) rethrow; // gumana dati → ibang problema ito
+        debugPrint('HopeRepo.match: walang FTS4 → sa memory na lang ($e)');
+        _phraseFts = false;
+      }
+    }
+    final cache = _phraseCache ??= [
+      for (final p in await allPhrases()) (p, TopicRules.tokens(TopicRules.normalize(p.text)).toSet()),
+    ];
+    final want = clean.toSet();
+    return [
+      for (final (p, toks) in cache)
+        if (toks.any(want.contains)) p,
+    ];
+  }
+
+  /// Lahat ng phrase (para sa e5 vectors), ayon sa id.
+  Future<List<PhraseHit>> allPhrases() async {
+    final db = await database;
+    final rows = await db.query('phrases', columns: ['id', 'topic', 'text'], orderBy: 'id');
+    return [
+      for (final r in rows) PhraseHit(r['id'] as int, r['topic'] as String, r['text'] as String),
+    ];
+  }
+
+  /// meta.version ng nakabukas na zoe_hope.db.
+  Future<String> version() async {
+    final db = await database;
+    final rows = await db.query('meta', where: 'key = ?', whereArgs: ['version']);
+    return rows.isEmpty ? '' : '${rows.first['value']}';
+  }
+
   // ───────────────────────── Developer card ─────────────────────────
 
   Future<HopeDbStatus> status() async {
@@ -311,6 +387,8 @@ class HopeRepo {
   Future<void> close() async {
     final o = _opening;
     _opening = null;
+    _phraseCache = null;
+    _phraseFts = null;
     if (o != null) await (await o).close();
   }
 }
