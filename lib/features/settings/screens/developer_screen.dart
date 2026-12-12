@@ -360,12 +360,14 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               const HopeDbCard(),
               const SizedBox(height: 24),
 
-              _section('20. ZoeHope test (H2a–H2c)'),
+              _section('20. ZoeHope test (H2a–H3d)'),
               Text(
                 'TopicDetector: keywords → FTS4 → e5 (pinakamalapit na phrase). Hintaying "handa" ang '
                 'e5 phrase vectors, saka "Bench (480)" → Kopyahin → i-paste kay Claude. '
-                'Flow preview: HopeFlow lang (ack → ask → kwento / plano / pampagaan → close) na may '
-                'debug bawat galaw — silip lang, walang sine-save.',
+                'Flow preview: HopeFlow (ack → ask → kwento / plano / pampagaan → alok → card → close) '
+                'na may debug bawat galaw. Card = silip lang (Accept / Cancel, walang sine-save). '
+                'Sa Zoe Plus: remix ni Qwen (script vs Qwen, oras, hatol) at 3 hakbang ni Qwen. '
+                'Kopyahin → i-paste kay Claude.',
                 style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
               ),
               const SizedBox(height: 8),
