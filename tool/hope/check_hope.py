@@ -40,6 +40,13 @@ H3a (action bridge):
     may task; title ng reminder / rest / break; steps ng lahat ng kind
   • answers/*.json (sagot ng user, hindi sa db): kilalang intent, walang
     parehong sagot sa dalawang intent, ang item ay nasa text
+
+H4a (Wave 2):
+  • bagong action "note" (pros / cons, "isulat muna") → title.note.<topic>
+    (laging may {item}); bagong steps.prep (paghahanda para bukas)
+  • TOPIC_BANNED: decision → walang "kung ako sa'yo / if I were you" (hindi
+    pumipili si Zoe para sa user); lonely → walang dependency ("ako lang",
+    "only me"); sleep_habits → walang gamot / pampatulog
 """
 from __future__ import annotations
 
@@ -63,7 +70,7 @@ TONES = {"neutral", "happy", "tired", "stressed", "sad", "upset", "worried"}
 HUMORS = {"corny_hugot", "teasing", "wholesome", "dry"}
 STEPS = ["ack", "ask", "listen", "advice", "lighten", "action_offer", "close"]
 DOWN = {"sad", "upset", "worried"}
-ACTIONS = {"task", "reminder", "steps", "save_win", "rest", "break"}
+ACTIONS = {"task", "reminder", "steps", "save_win", "rest", "break", "note"}
 
 # H3a — mga step ng action bridge (hiwalay sa STEPS para hindi magbago ang
 # gen_wave1.py, na umiikot sa STEPS).
@@ -85,14 +92,27 @@ ITEM_ACTIONS = {
     "comeback": {"task", "steps", "reminder"},
 }
 
-STEP_KINDS = ["study", "work", "cleaning", "workout", "errands", "generic"]
+# H4a — Wave 2. HIWALAY pa sa ITEM_ACTIONS sa itaas: binabasa ng
+# test/hope/action_bridge_test.dart ang block na iyon at ikinukumpara sa Dart
+# TopicActions.itemActions, na Wave 1 pa lang hanggang H4b. Sa H4b, ilipat ang
+# mga ito sa itaas kasabay ng TopicActions (at alisin ang .update sa ibaba).
+ITEM_ACTIONS_W2 = {
+    "focus_study": {"task", "steps"},
+    "sleep_habits": set(),
+    "decision": {"note", "reminder"},
+    "motivation_low": {"task", "steps", "reminder"},
+    "big_day_tomorrow": {"steps", "reminder"},
+}
+ITEM_ACTIONS.update(ITEM_ACTIONS_W2)
+
+STEP_KINDS = ["study", "work", "cleaning", "workout", "errands", "generic", "prep"]
 STEP_MAX_CHARS = 40
 TITLE_MAX_CHARS = 48       # {item} binibilang na 12 letra
 STEPS_SLOT_RE = re.compile(rf"steps\.({'|'.join(STEP_KINDS)})")
-TITLE_SLOT_RE = re.compile(r"title\.(reminder\.([a-z_]+)|rest|break)")
+TITLE_SLOT_RE = re.compile(r"title\.(reminder\.([a-z_]+)|note\.([a-z_]+)|rest|break)")
 
 ANSWERS = Path(__file__).resolve().parents[2] / "assets_src" / "hope" / "answers"
-INTENTS = {"yes", "no", "later", "task", "steps", "reminder", "rest", "break", "save_win"}
+INTENTS = {"yes", "no", "later", "task", "steps", "reminder", "rest", "break", "save_win", "note"}
 # Emoji na pwede kapag down ang user (reaction matrix ng Character Bible).
 DOWN_EMOJI = {"sad": {"💜"}, "upset": {"💜"}, "worried": {"💜", "🌙"}}
 
@@ -160,6 +180,9 @@ BANNED = [
     # Medicine / money / legal instructions
     (r"\binumin mo\b", "medicine instruction"),
     (r"\btake (this|some|a) (medicine|pill)", "medicine instruction"),
+    (r"\bmelatonin\b", "medicine"),
+    (r"\bsleeping pills?\b", "medicine"),
+    (r"\bpampatulog\b", "medicine"),
     (r"\b\d+\s?mg\b", "dosage"),
     (r"\bmag-?invest ka\b", "money advice"),
     (r"\byou should invest\b", "money advice"),
@@ -180,6 +203,32 @@ BANNED = [
     (r"\beverything will be (okay|ok|fine|alright)\b", "over-promise"),
 ]
 BANNED_RE = [(re.compile(p), why) for p, why in BANNED]
+
+# H4a — bawal lang sa isang topic (dagdag sa BANNED).
+TOPIC_BANNED = {
+    "decision": [
+        (r"\bkung ako sa'?yo\b", "pumipili para sa user"),
+        (r"\bkung ako ikaw\b", "pumipili para sa user"),
+        (r"\bif i were you\b", "pumipili para sa user"),
+        (r"\bpiliin mo na\b", "pumipili para sa user"),
+        (r"\bjust (pick|choose) the\b", "pumipili para sa user"),
+    ],
+    "lonely": [
+        (r"\bako lang\b", "dependency"),
+        (r"\bonly me\b", "dependency"),
+        (r"\byou (don'?t|do not) need (anyone|anybody|other people)\b", "dependency"),
+        (r"\bhindi mo kailangan ng iba\b", "dependency"),
+        (r"\bdi mo kailangan ng iba\b", "dependency"),
+        (r"\bi'?m all you\b", "dependency"),
+    ],
+    "sleep_habits": [
+        (r"\bgamot\b", "medicine"),
+        (r"\bmedicine\b", "medicine"),
+        (r"\bpills?\b", "medicine"),
+        (r"\bsupplements?\b", "medicine"),
+    ],
+}
+TOPIC_BANNED_RE = {t: [(re.compile(p), why) for p, why in rules] for t, rules in TOPIC_BANNED.items()}
 
 # Tagalog na salita na bawal sa English na linya (hindi kasama ang mga
 # salitang English din: may, at, go, man, ate…).
@@ -377,7 +426,7 @@ def check_line(line: dict, rep: Report, legacy: bool = False) -> None:
 
     # Bawal na salita
     low = text.lower().replace("’", "'")
-    for rx, why in BANNED_RE:
+    for rx, why in BANNED_RE + TOPIC_BANNED_RE.get(topic or "", []):
         if rx.search(low):
             e(f"bawal ({why}): '{rx.search(low).group(0)}'")
 
@@ -437,6 +486,8 @@ def check_action_line(line: dict, rep: Report, legacy: bool = False) -> None:
             e("title: walang tanong")
         topic = m.group(2)
         need_item = topic is not None and "reminder" in ITEM_ACTIONS.get(topic, set())
+        if m.group(3) is not None:      # title.note.<topic>: laging may {item}
+            need_item = True
         if need_item and "{item}" not in text:
             e("title: kailangan ng {item}")
         if not need_item and "{item}" in text:
@@ -541,14 +592,23 @@ def load_packs() -> tuple[list[dict], Report]:
     return out, rep
 
 
-def load_phrases() -> list[dict]:
-    """Phrase bank ng user: assets_src/hope/phrases/*.json."""
+def load_phrases(active_only: bool = False) -> list[dict]:
+    """Phrase bank ng user: assets_src/hope/phrases/*.json.
+
+    [active_only] = True (build_hope_db): laktawan ang file na may
+    "active": false. H4a: ang wave2.json ay hindi pa active — ang `phrases`
+    table ay binabasa ng TopicDetector (FTS + e5), kaya kapag pumasok ang
+    Wave 2 bago ang H4b, maglalabas ito ng topic na hindi pa kilala ng
+    HopeFlow. Sinusuri pa rin ng check_hope ang lahat.
+    """
     out = []
     d = PACKS / "phrases"
     if not d.is_dir():
         return out
     for p in sorted(d.glob("*.json")):
         data = load_json(p)
+        if active_only and data.get("active") is False:
+            continue
         for topic, langs in data["topics"].items():
             for lang, texts in langs.items():
                 for t in texts:
@@ -610,6 +670,8 @@ def check_coverage(lines: list[dict]) -> tuple[Report, dict]:
             need("title.rest", styles={"*"})
         if "break" in a:
             need("title.break", styles={"*"})
+        if "note" in a:
+            need(f"title.note.{topic}", styles={"*"})
         any_steps |= "steps" in a
     if any_steps:
         for kind in STEP_KINDS:
@@ -677,6 +739,7 @@ def check_all(verbose: bool = True) -> tuple[Report, dict]:
     total.merge(check_set(level3, legacy=True, slots_cap=False))
     total.merge(check_set(packs))
     total.merge(check_phrases(phrases))
+    active_phrases = load_phrases(active_only=True)
     cov, acts = check_coverage(gold + packs)
     total.merge(cov)
     ans_rep, n_answers = check_answers(load_answers())
@@ -689,12 +752,15 @@ def check_all(verbose: bool = True) -> tuple[Report, dict]:
             total.err(str(l.get("id")), "kapareho ng gold line")
 
     stats = {"gold": len(gold), "level3": len(level3), "packs": len(packs),
-             "phrases": len(phrases), "answers": n_answers}
+             "phrases": len(active_phrases), "answers": n_answers}
     if verbose:
+        off = len(phrases) - len(active_phrases)
         print(f"gold {len(gold)} · level3 {len(level3)} · packs {len(packs)} "
-              f"({len(pack_files())} files) · phrases {len(phrases)} · answers {n_answers} (hindi sa db)")
+              f"({len(pack_files())} files) · phrases {len(active_phrases)}"
+              + (f" (+{off} hindi pa active)" if off else "")
+              + f" · answers {n_answers} (hindi sa db)")
         print("actions: " + " · ".join(f"{t} {'/'.join(a)}" for t, a in acts.items()))
-    return total, {"gold": gold, "level3": level3, "packs": packs, "phrases": phrases,
+    return total, {"gold": gold, "level3": level3, "packs": packs, "phrases": active_phrases,
                    "stats": stats}
 
 

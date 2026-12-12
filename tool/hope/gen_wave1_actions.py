@@ -136,7 +136,10 @@ def cells_for(kind: str, action: str | None, topic: str) -> dict:
     }
 
 
-def build_slot(topic: str, kind: str, action: str | None, mod, packs: dict) -> int:
+def build_slot(topic: str, kind: str, action: str | None, mod, packs: dict,
+               id_prefix: str = "w1a", reviewed: bool | None = None) -> int:
+    """[id_prefix] / [reviewed]: para sa gen_wave2_actions.py (w2a, sariling review)."""
+    reviewed = REVIEWED if reviewed is None else reviewed
     step = STEP_NAME[kind]
     slot = f"{topic}.{step}" + (f".{action}" if action else "")
     cells = cells_for(kind, action, topic)
@@ -160,7 +163,7 @@ def build_slot(topic: str, kind: str, action: str | None, mod, packs: dict) -> i
                 print(f"  ⚠ {key}: {len(items)} lang")
             for i, (_, text) in enumerate(items, 1):
                 packs[lang].append({
-                    "id": f"w1a.{slot}.{LANG_ID[lang]}.{style}.{i:02d}",
+                    "id": f"{id_prefix}.{slot}.{LANG_ID[lang]}.{style}.{i:02d}",
                     "section": "topic",
                     "slot": slot,
                     "topic": topic,
@@ -173,15 +176,16 @@ def build_slot(topic: str, kind: str, action: str | None, mod, packs: dict) -> i
                     "action": action,
                     "user": None,
                     "zoe": text,
-                    "reviewed": REVIEWED,
+                    "reviewed": reviewed,
                 })
                 n += 1
     return n
 
 
-def action_line(slot: str, lang: str, i: int, text: str) -> dict:
+def action_line(slot: str, lang: str, i: int, text: str, id_prefix: str = "w1a",
+                reviewed: bool | None = None) -> dict:
     return {
-        "id": f"w1a.{slot}.{LANG_ID[lang]}.{i:02d}",
+        "id": f"{id_prefix}.{slot}.{LANG_ID[lang]}.{i:02d}",
         "section": "action",
         "slot": slot,
         "topic": None,
@@ -194,7 +198,7 @@ def action_line(slot: str, lang: str, i: int, text: str) -> dict:
         "action": None,
         "user": None,
         "zoe": text,
-        "reviewed": REVIEWED,
+        "reviewed": REVIEWED if reviewed is None else reviewed,
     }
 
 
@@ -262,7 +266,8 @@ def build_answers() -> dict:
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    actions = topic_actions()
+    # Wave 1 lang (ang Wave 2 ay nasa gen_wave2_actions.py).
+    actions = {t: a for t, a in topic_actions().items() if t in TOPICS}
     packs = {lang: [] for lang in LANGS}
     by_kind = collections.Counter()
     for topic in TOPICS:

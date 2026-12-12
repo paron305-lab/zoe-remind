@@ -279,12 +279,17 @@ def add_hearts(items: list[tuple], tone: str, seed_key: str) -> list[tuple]:
     return out
 
 
-def load_topic(topic: str):
-    return importlib.import_module(f"wave1.{topic}")
+def load_topic(topic: str, package: str = "wave1"):
+    return importlib.import_module(f"{package}.{topic}")
 
 
-def build_topic(topic: str, gold: list[dict]) -> tuple[dict, dict]:
-    mod = load_topic(topic)
+def build_topic(topic: str, gold: list[dict], package: str = "wave1",
+                id_prefix: str = "w1", reviewed: bool | None = None) -> tuple[dict, dict]:
+    """[package] = folder ng topic modules (wave1 / wave2); [id_prefix] = simula
+    ng id (w1 / w2); [reviewed] = None → REVIEWED ng Wave 1. Ginagamit din ng
+    gen_wave2.py."""
+    reviewed = REVIEWED if reviewed is None else reviewed
+    mod = load_topic(topic, package)
     packs = {lang: [] for lang in LANGS}
     for step in STEPS:
         for lang in LANGS:
@@ -314,7 +319,7 @@ def build_topic(topic: str, gold: list[dict]) -> tuple[dict, dict]:
                 mood = mod.LIGHTEN_MOOD if step == "lighten" else mod.MOOD
                 for i, (tag, text) in enumerate(items, 1):
                     packs[lang].append({
-                        "id": f"w1.{topic}.{step}.{LANG_ID[lang]}.{style}.{i:02d}",
+                        "id": f"{id_prefix}.{topic}.{step}.{LANG_ID[lang]}.{style}.{i:02d}",
                         "section": "topic",
                         "slot": f"{topic}.{step}",
                         "topic": topic,
@@ -327,7 +332,7 @@ def build_topic(topic: str, gold: list[dict]) -> tuple[dict, dict]:
                         "action": tag if step == "action_offer" else None,
                         "user": None,
                         "zoe": text,
-                        "reviewed": REVIEWED,
+                        "reviewed": reviewed,
                     })
     return packs, mod.PHRASES
 

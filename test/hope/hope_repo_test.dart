@@ -282,10 +282,12 @@ void main() {
       expect(s.topics.keys, containsAll(_topics));
       // H1–H2 steps lang (hiwalay ang bilang ng action lines ng H3a sa ibaba).
       final db = await r.database;
+      // H4a: Wave 1 topics lang (may Wave 2 na rin sa db).
       final rows = await db.rawQuery(
           "SELECT COUNT(*) AS n FROM lines WHERE section = 'topic' "
-          'AND step IN (${_steps.map((_) => '?').join(', ')})',
-          _steps);
+          'AND step IN (${_steps.map((_) => '?').join(', ')}) '
+          'AND topic IN (${_topics.map((_) => '?').join(', ')})',
+          [..._steps, ..._topics]);
       final wave1 = rows.first['n'] as int;
       expect(wave1, inInclusiveRange(8000, 10500));
       expect(s.phrases, greaterThan(500));
@@ -429,6 +431,88 @@ void main() {
       }
       await r.close();
     }, skip: skip);
+
+    // ───────────── H4a-1 — Wave 2 batch 1 ─────────────
+    test('H4a-1: Wave 2 batch 1 — bawat topic × step × wika × style ay may ≥ 20 linya', () async {
+      final r = HopeRepo(dbPath: file.absolute.path, seen: MemoryHopeSeenStore());
+      final db = await r.database;
+      final rows = await db.rawQuery(
+          "SELECT slot, lang, style, COUNT(*) AS n FROM lines WHERE section = 'topic' "
+          'GROUP BY slot, lang, style');
+      final count = {
+        for (final row in rows) '${row['slot']}/${row['lang']}/${row['style']}': row['n'] as int,
+      };
+      final thin = [
+        for (final t in _wave2a)
+          for (final step in _steps)
+            for (final lang in ['english', 'tagalog', 'both'])
+              for (final style in ['default', 'diretso', 'malambing'])
+                if ((count['$t.$step/$lang/$style'] ?? 0) < 20)
+                  '$t.$step/$lang/$style=${count['$t.$step/$lang/$style'] ?? 0}',
+      ];
+      expect(thin, isEmpty);
+      // Wave 2 phrases: hindi pa sa `phrases` table hanggang H4b (TopicDetector).
+      final ph = await db.rawQuery(
+          'SELECT COUNT(*) AS n FROM phrases WHERE topic IN (${_wave2a.map((_) => '?').join(', ')})',
+          _wave2a);
+      expect(ph.first['n'], 0);
+      await r.close();
+    }, skip: skip);
+
+    test('H4a-1: Wave 2 action lines, note titles, steps.prep', () async {
+      final r = HopeRepo(dbPath: file.absolute.path, seen: MemoryHopeSeenStore(), random: Random(11));
+      final missing = <String>[];
+      for (final e in _actionsW2.entries) {
+        final t = e.key;
+        final slots = <String>[
+          for (final a in e.value) '$t.action_done.$a',
+          for (final a in _itemActionsW2[t]!) '$t.action_item.$a',
+          '$t.action_skip',
+          if (e.value.contains('task')) ...['$t.action_pick', '$t.action_focus'],
+        ];
+        for (final slot in slots) {
+          for (final lang in ZoeLanguage.values) {
+            for (final style in <TalkStyle?>[null, TalkStyle.diretso, TalkStyle.malambing]) {
+              final l = await r.pick(HopeQuery(
+                  section: 'topic', slot: slot, lang: lang, style: style,
+                  name: 'AC', item: 'math', remember: false));
+              if (l == null || l.style != (style?.value ?? 'default')) {
+                missing.add('$slot/${lang.name}/${style?.value ?? 'default'}');
+                continue;
+              }
+              final out = l.render(name: 'AC', item: 'math');
+              expect(out, isNot(contains('{')), reason: '$slot: $out');
+              if (slot.endsWith('.action_focus')) expect(out, contains('math'));
+            }
+          }
+        }
+      }
+      expect(missing, isEmpty);
+
+      final titles = [
+        for (final e in _actionsW2.entries) ...[
+          if (e.value.contains('reminder')) 'title.reminder.${e.key}',
+          if (e.value.contains('note')) 'title.note.${e.key}',
+        ],
+      ];
+      for (final slot in titles) {
+        for (final lang in ZoeLanguage.values) {
+          final l = await r.pick(HopeQuery(
+              section: 'action', slot: slot, lang: lang, item: 'job offer', remember: false));
+          expect(l, isNotNull, reason: '$slot/${lang.name}');
+          final out = l!.render(item: 'job offer');
+          expect(out, isNot(contains('{')));
+          expect(out.length, lessThanOrEqualTo(48), reason: out);
+        }
+      }
+      for (final lang in ZoeLanguage.values) {
+        final l = await r.pick(
+            HopeQuery(section: 'action', slot: 'steps.prep', lang: lang, remember: false));
+        expect(l, isNotNull, reason: 'steps.prep/${lang.name}');
+        expect(l!.render().split(' | '), hasLength(3));
+      }
+      await r.close();
+    }, skip: skip);
   });
 }
 
@@ -453,4 +537,23 @@ const _itemActions = {
   'comeback': ['task', 'steps', 'reminder'],
 };
 
-const _stepKinds = ['study', 'work', 'cleaning', 'workout', 'errands', 'generic'];
+const _stepKinds = ['study', 'work', 'cleaning', 'workout', 'errands', 'generic', 'prep'];
+
+/// H4a-1 — Wave 2 batch 1 (tugma sa tool/hope/check_hope.py ITEM_ACTIONS).
+const _wave2a = ['focus_study', 'sleep_habits', 'decision', 'motivation_low', 'big_day_tomorrow'];
+
+const _actionsW2 = {
+  'focus_study': ['task', 'steps', 'break'],
+  'sleep_habits': ['rest', 'reminder'],
+  'decision': ['note', 'reminder'],
+  'motivation_low': ['task', 'steps', 'reminder'],
+  'big_day_tomorrow': ['steps', 'reminder', 'rest'],
+};
+
+const _itemActionsW2 = {
+  'focus_study': ['task', 'steps'],
+  'sleep_habits': <String>[],
+  'decision': ['note', 'reminder'],
+  'motivation_low': ['task', 'steps', 'reminder'],
+  'big_day_tomorrow': ['steps', 'reminder'],
+};

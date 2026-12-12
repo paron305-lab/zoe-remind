@@ -1,0 +1,1100 @@
+{
+ "pack": "h4",
+ "version": 1,
+ "note": "ZoeHope H4a — sagot ng user sa 📝 note + mga item ng Wave 2. Bench/test data ng OfferReply + ItemGuess (H4b). Hindi pumapasok sa zoe_hope.db.",
+ "intents": {
+  "note": {
+   "english": [
+    "write it down",
+    "write it down please",
+    "let's write it down",
+    "let's write it down please",
+    "make a note",
+    "make a note please",
+    "note it",
+    "note it please",
+    "a note please",
+    "pros and cons",
+    "pros and cons please",
+    "let's list the pros and cons",
+    "let's list the pros and cons please",
+    "list them",
+    "list them please",
+    "put it in my notes",
+    "put it in my notes please",
+    "save it as a note",
+    "save it as a note please",
+    "write the options",
+    "write the options please",
+    "I want to see it written",
+    "I want to see it written please"
+   ],
+   "tagalog": [
+    "isulat natin",
+    "isulat natin na",
+    "isulat mo",
+    "isulat mo na",
+    "ilista natin",
+    "ilista natin na",
+    "gawan mo ng note",
+    "gawan mo ng note na",
+    "itala mo",
+    "itala mo na",
+    "ilista mo ang mabuti at hindi",
+    "ilista mo ang mabuti at hindi na",
+    "isulat ang mga pagpipilian",
+    "isulat ang mga pagpipilian na",
+    "ilagay sa notes",
+    "ilagay sa notes na",
+    "isulat na lang natin",
+    "sige isulat",
+    "sige isulat na"
+   ],
+   "both": [
+    "note na lang",
+    "i-note mo",
+    "i-note mo please",
+    "isulat na lang",
+    "pros and cons na lang",
+    "i-list natin",
+    "i-list natin please",
+    "gawin nating note",
+    "gawin nating note please",
+    "save as note",
+    "save as note please",
+    "sulat na lang natin",
+    "list na lang",
+    "i-write down mo",
+    "i-write down mo please"
+   ]
+  }
+ },
+ "items": [
+  {
+   "lang": "english",
+   "text": "math",
+   "item": "math"
+  },
+  {
+   "lang": "english",
+   "text": "biology",
+   "item": "biology"
+  },
+  {
+   "lang": "english",
+   "text": "history reading",
+   "item": "history reading"
+  },
+  {
+   "lang": "english",
+   "text": "chemistry review",
+   "item": "chemistry review"
+  },
+  {
+   "lang": "english",
+   "text": "job offer",
+   "item": "job offer"
+  },
+  {
+   "lang": "english",
+   "text": "moving out",
+   "item": "moving out"
+  },
+  {
+   "lang": "english",
+   "text": "which course to take",
+   "item": "which course to take"
+  },
+  {
+   "lang": "english",
+   "text": "interview",
+   "item": "interview"
+  },
+  {
+   "lang": "english",
+   "text": "exam",
+   "item": "exam"
+  },
+  {
+   "lang": "english",
+   "text": "presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "first day at work",
+   "item": "first day at work"
+  },
+  {
+   "lang": "english",
+   "text": "laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "replying to emails",
+   "item": "replying to emails"
+  },
+  {
+   "lang": "english",
+   "text": "workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "the math",
+   "item": "math"
+  },
+  {
+   "lang": "english",
+   "text": "the biology",
+   "item": "biology"
+  },
+  {
+   "lang": "english",
+   "text": "the history reading",
+   "item": "history reading"
+  },
+  {
+   "lang": "english",
+   "text": "the chemistry review",
+   "item": "chemistry review"
+  },
+  {
+   "lang": "english",
+   "text": "the job offer",
+   "item": "job offer"
+  },
+  {
+   "lang": "english",
+   "text": "the moving out",
+   "item": "moving out"
+  },
+  {
+   "lang": "english",
+   "text": "the which course to take",
+   "item": "which course to take"
+  },
+  {
+   "lang": "english",
+   "text": "the interview",
+   "item": "interview"
+  },
+  {
+   "lang": "english",
+   "text": "the exam",
+   "item": "exam"
+  },
+  {
+   "lang": "english",
+   "text": "the presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "the first day at work",
+   "item": "first day at work"
+  },
+  {
+   "lang": "english",
+   "text": "the laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "the replying to emails",
+   "item": "replying to emails"
+  },
+  {
+   "lang": "english",
+   "text": "the workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "my math",
+   "item": "math"
+  },
+  {
+   "lang": "english",
+   "text": "my biology",
+   "item": "biology"
+  },
+  {
+   "lang": "english",
+   "text": "my history reading",
+   "item": "history reading"
+  },
+  {
+   "lang": "english",
+   "text": "my chemistry review",
+   "item": "chemistry review"
+  },
+  {
+   "lang": "english",
+   "text": "my job offer",
+   "item": "job offer"
+  },
+  {
+   "lang": "english",
+   "text": "my moving out",
+   "item": "moving out"
+  },
+  {
+   "lang": "english",
+   "text": "my which course to take",
+   "item": "which course to take"
+  },
+  {
+   "lang": "english",
+   "text": "my interview",
+   "item": "interview"
+  },
+  {
+   "lang": "english",
+   "text": "my exam",
+   "item": "exam"
+  },
+  {
+   "lang": "english",
+   "text": "my presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "my first day at work",
+   "item": "first day at work"
+  },
+  {
+   "lang": "english",
+   "text": "my laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "my replying to emails",
+   "item": "replying to emails"
+  },
+  {
+   "lang": "english",
+   "text": "my workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "it's about math",
+   "item": "math"
+  },
+  {
+   "lang": "english",
+   "text": "it's about biology",
+   "item": "biology"
+  },
+  {
+   "lang": "english",
+   "text": "it's about history reading",
+   "item": "history reading"
+  },
+  {
+   "lang": "english",
+   "text": "it's about chemistry review",
+   "item": "chemistry review"
+  },
+  {
+   "lang": "english",
+   "text": "it's about job offer",
+   "item": "job offer"
+  },
+  {
+   "lang": "english",
+   "text": "it's about moving out",
+   "item": "moving out"
+  },
+  {
+   "lang": "english",
+   "text": "it's about which course to take",
+   "item": "which course to take"
+  },
+  {
+   "lang": "english",
+   "text": "it's about interview",
+   "item": "interview"
+  },
+  {
+   "lang": "english",
+   "text": "it's about exam",
+   "item": "exam"
+  },
+  {
+   "lang": "english",
+   "text": "it's about presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "it's about first day at work",
+   "item": "first day at work"
+  },
+  {
+   "lang": "english",
+   "text": "it's about laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "it's about replying to emails",
+   "item": "replying to emails"
+  },
+  {
+   "lang": "english",
+   "text": "it's about workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "probably math",
+   "item": "math"
+  },
+  {
+   "lang": "english",
+   "text": "probably biology",
+   "item": "biology"
+  },
+  {
+   "lang": "english",
+   "text": "probably history reading",
+   "item": "history reading"
+  },
+  {
+   "lang": "english",
+   "text": "probably chemistry review",
+   "item": "chemistry review"
+  },
+  {
+   "lang": "english",
+   "text": "probably job offer",
+   "item": "job offer"
+  },
+  {
+   "lang": "english",
+   "text": "probably moving out",
+   "item": "moving out"
+  },
+  {
+   "lang": "english",
+   "text": "probably which course to take",
+   "item": "which course to take"
+  },
+  {
+   "lang": "english",
+   "text": "probably interview",
+   "item": "interview"
+  },
+  {
+   "lang": "english",
+   "text": "probably exam",
+   "item": "exam"
+  },
+  {
+   "lang": "english",
+   "text": "probably presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "probably first day at work",
+   "item": "first day at work"
+  },
+  {
+   "lang": "english",
+   "text": "probably laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "probably replying to emails",
+   "item": "replying to emails"
+  },
+  {
+   "lang": "english",
+   "text": "probably workout",
+   "item": "workout"
+  },
+  {
+   "lang": "tagalog",
+   "text": "math",
+   "item": "math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "biology",
+   "item": "biology"
+  },
+  {
+   "lang": "tagalog",
+   "text": "pagbasa sa history",
+   "item": "pagbasa sa history"
+  },
+  {
+   "lang": "tagalog",
+   "text": "review sa chemistry",
+   "item": "review sa chemistry"
+  },
+  {
+   "lang": "tagalog",
+   "text": "lilipat ng bahay",
+   "item": "lilipat ng bahay"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kursong kukunin",
+   "item": "kursong kukunin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "interview",
+   "item": "interview"
+  },
+  {
+   "lang": "tagalog",
+   "text": "exam",
+   "item": "exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "tagalog",
+   "text": "unang araw sa trabaho",
+   "item": "unang araw sa trabaho"
+  },
+  {
+   "lang": "tagalog",
+   "text": "labahan",
+   "item": "labahan"
+  },
+  {
+   "lang": "tagalog",
+   "text": "pagsagot sa email",
+   "item": "pagsagot sa email"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ehersisyo",
+   "item": "ehersisyo"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung math",
+   "item": "math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung biology",
+   "item": "biology"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung pagbasa sa history",
+   "item": "pagbasa sa history"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung review sa chemistry",
+   "item": "review sa chemistry"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung lilipat ng bahay",
+   "item": "lilipat ng bahay"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung kursong kukunin",
+   "item": "kursong kukunin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung interview",
+   "item": "interview"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung exam",
+   "item": "exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung unang araw sa trabaho",
+   "item": "unang araw sa trabaho"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung labahan",
+   "item": "labahan"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung pagsagot sa email",
+   "item": "pagsagot sa email"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung ehersisyo",
+   "item": "ehersisyo"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung math",
+   "item": "math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung biology",
+   "item": "biology"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung pagbasa sa history",
+   "item": "pagbasa sa history"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung review sa chemistry",
+   "item": "review sa chemistry"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung lilipat ng bahay",
+   "item": "lilipat ng bahay"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung kursong kukunin",
+   "item": "kursong kukunin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung interview",
+   "item": "interview"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung exam",
+   "item": "exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung unang araw sa trabaho",
+   "item": "unang araw sa trabaho"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung labahan",
+   "item": "labahan"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung pagsagot sa email",
+   "item": "pagsagot sa email"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung ehersisyo",
+   "item": "ehersisyo"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa math",
+   "item": "math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa biology",
+   "item": "biology"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa pagbasa sa history",
+   "item": "pagbasa sa history"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa review sa chemistry",
+   "item": "review sa chemistry"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa lilipat ng bahay",
+   "item": "lilipat ng bahay"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa kursong kukunin",
+   "item": "kursong kukunin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa interview",
+   "item": "interview"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa exam",
+   "item": "exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa unang araw sa trabaho",
+   "item": "unang araw sa trabaho"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa labahan",
+   "item": "labahan"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa pagsagot sa email",
+   "item": "pagsagot sa email"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa ehersisyo",
+   "item": "ehersisyo"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung math",
+   "item": "math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung biology",
+   "item": "biology"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung pagbasa sa history",
+   "item": "pagbasa sa history"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung review sa chemistry",
+   "item": "review sa chemistry"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung lilipat ng bahay",
+   "item": "lilipat ng bahay"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung kursong kukunin",
+   "item": "kursong kukunin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung interview",
+   "item": "interview"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung exam",
+   "item": "exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung unang araw sa trabaho",
+   "item": "unang araw sa trabaho"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung labahan",
+   "item": "labahan"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung pagsagot sa email",
+   "item": "pagsagot sa email"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung ehersisyo",
+   "item": "ehersisyo"
+  },
+  {
+   "lang": "both",
+   "text": "math",
+   "item": "math"
+  },
+  {
+   "lang": "both",
+   "text": "bio",
+   "item": "bio"
+  },
+  {
+   "lang": "both",
+   "text": "history reading",
+   "item": "history reading"
+  },
+  {
+   "lang": "both",
+   "text": "chem review",
+   "item": "chem review"
+  },
+  {
+   "lang": "both",
+   "text": "job offer",
+   "item": "job offer"
+  },
+  {
+   "lang": "both",
+   "text": "paglipat ng apartment",
+   "item": "paglipat ng apartment"
+  },
+  {
+   "lang": "both",
+   "text": "course na kukunin",
+   "item": "course na kukunin"
+  },
+  {
+   "lang": "both",
+   "text": "interview",
+   "item": "interview"
+  },
+  {
+   "lang": "both",
+   "text": "exam",
+   "item": "exam"
+  },
+  {
+   "lang": "both",
+   "text": "presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "first day sa work",
+   "item": "first day sa work"
+  },
+  {
+   "lang": "both",
+   "text": "laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "pag-reply sa emails",
+   "item": "pag-reply sa emails"
+  },
+  {
+   "lang": "both",
+   "text": "workout",
+   "item": "workout"
+  },
+  {
+   "lang": "both",
+   "text": "yung math",
+   "item": "math"
+  },
+  {
+   "lang": "both",
+   "text": "yung bio",
+   "item": "bio"
+  },
+  {
+   "lang": "both",
+   "text": "yung history reading",
+   "item": "history reading"
+  },
+  {
+   "lang": "both",
+   "text": "yung chem review",
+   "item": "chem review"
+  },
+  {
+   "lang": "both",
+   "text": "yung job offer",
+   "item": "job offer"
+  },
+  {
+   "lang": "both",
+   "text": "yung paglipat ng apartment",
+   "item": "paglipat ng apartment"
+  },
+  {
+   "lang": "both",
+   "text": "yung course na kukunin",
+   "item": "course na kukunin"
+  },
+  {
+   "lang": "both",
+   "text": "yung interview",
+   "item": "interview"
+  },
+  {
+   "lang": "both",
+   "text": "yung exam",
+   "item": "exam"
+  },
+  {
+   "lang": "both",
+   "text": "yung presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "yung first day sa work",
+   "item": "first day sa work"
+  },
+  {
+   "lang": "both",
+   "text": "yung laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "yung pag-reply sa emails",
+   "item": "pag-reply sa emails"
+  },
+  {
+   "lang": "both",
+   "text": "yung workout",
+   "item": "workout"
+  },
+  {
+   "lang": "both",
+   "text": "'yung math",
+   "item": "math"
+  },
+  {
+   "lang": "both",
+   "text": "'yung bio",
+   "item": "bio"
+  },
+  {
+   "lang": "both",
+   "text": "'yung history reading",
+   "item": "history reading"
+  },
+  {
+   "lang": "both",
+   "text": "'yung chem review",
+   "item": "chem review"
+  },
+  {
+   "lang": "both",
+   "text": "'yung job offer",
+   "item": "job offer"
+  },
+  {
+   "lang": "both",
+   "text": "'yung paglipat ng apartment",
+   "item": "paglipat ng apartment"
+  },
+  {
+   "lang": "both",
+   "text": "'yung course na kukunin",
+   "item": "course na kukunin"
+  },
+  {
+   "lang": "both",
+   "text": "'yung interview",
+   "item": "interview"
+  },
+  {
+   "lang": "both",
+   "text": "'yung exam",
+   "item": "exam"
+  },
+  {
+   "lang": "both",
+   "text": "'yung presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "'yung first day sa work",
+   "item": "first day sa work"
+  },
+  {
+   "lang": "both",
+   "text": "'yung laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "'yung pag-reply sa emails",
+   "item": "pag-reply sa emails"
+  },
+  {
+   "lang": "both",
+   "text": "'yung workout",
+   "item": "workout"
+  },
+  {
+   "lang": "both",
+   "text": "about sa math",
+   "item": "math"
+  },
+  {
+   "lang": "both",
+   "text": "about sa bio",
+   "item": "bio"
+  },
+  {
+   "lang": "both",
+   "text": "about sa history reading",
+   "item": "history reading"
+  },
+  {
+   "lang": "both",
+   "text": "about sa chem review",
+   "item": "chem review"
+  },
+  {
+   "lang": "both",
+   "text": "about sa job offer",
+   "item": "job offer"
+  },
+  {
+   "lang": "both",
+   "text": "about sa paglipat ng apartment",
+   "item": "paglipat ng apartment"
+  },
+  {
+   "lang": "both",
+   "text": "about sa course na kukunin",
+   "item": "course na kukunin"
+  },
+  {
+   "lang": "both",
+   "text": "about sa interview",
+   "item": "interview"
+  },
+  {
+   "lang": "both",
+   "text": "about sa exam",
+   "item": "exam"
+  },
+  {
+   "lang": "both",
+   "text": "about sa presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "about sa first day sa work",
+   "item": "first day sa work"
+  },
+  {
+   "lang": "both",
+   "text": "about sa laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "about sa pag-reply sa emails",
+   "item": "pag-reply sa emails"
+  },
+  {
+   "lang": "both",
+   "text": "about sa workout",
+   "item": "workout"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung math",
+   "item": "math"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung bio",
+   "item": "bio"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung history reading",
+   "item": "history reading"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung chem review",
+   "item": "chem review"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung job offer",
+   "item": "job offer"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung paglipat ng apartment",
+   "item": "paglipat ng apartment"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung course na kukunin",
+   "item": "course na kukunin"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung interview",
+   "item": "interview"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung exam",
+   "item": "exam"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung first day sa work",
+   "item": "first day sa work"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung pag-reply sa emails",
+   "item": "pag-reply sa emails"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung workout",
+   "item": "workout"
+  }
+ ],
+ "picks": []
+}
