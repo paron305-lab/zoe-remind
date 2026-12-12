@@ -27,7 +27,11 @@
     "write the options",
     "write the options please",
     "I want to see it written",
-    "I want to see it written please"
+    "I want to see it written please",
+    "let me write it first",
+    "let me write it first please",
+    "I'll write it down before replying",
+    "I'll write it down before replying please"
    ],
    "tagalog": [
     "isulat natin",
@@ -48,7 +52,11 @@
     "ilagay sa notes na",
     "isulat na lang natin",
     "sige isulat",
-    "sige isulat na"
+    "sige isulat na",
+    "isusulat ko muna",
+    "isusulat ko muna na",
+    "isulat ko muna bago sumagot",
+    "isulat ko muna bago sumagot na"
    ],
    "both": [
     "note na lang",
@@ -65,7 +73,11 @@
     "sulat na lang natin",
     "list na lang",
     "i-write down mo",
-    "i-write down mo please"
+    "i-write down mo please",
+    "draft muna sa note",
+    "draft muna sa note please",
+    "isulat ko muna before mag-reply",
+    "isulat ko muna before mag-reply please"
    ]
   }
  },
@@ -142,6 +154,46 @@
   },
   {
    "lang": "english",
+   "text": "my best friend",
+   "item": "my best friend"
+  },
+  {
+   "lang": "english",
+   "text": "mom",
+   "item": "mom"
+  },
+  {
+   "lang": "english",
+   "text": "my old roommate",
+   "item": "my old roommate"
+  },
+  {
+   "lang": "english",
+   "text": "passing the board exam",
+   "item": "passing the board exam"
+  },
+  {
+   "lang": "english",
+   "text": "my first salary",
+   "item": "my first salary"
+  },
+  {
+   "lang": "english",
+   "text": "today's meeting",
+   "item": "today's meeting"
+  },
+  {
+   "lang": "english",
+   "text": "what my boss said",
+   "item": "what my boss said"
+  },
+  {
+   "lang": "english",
+   "text": "learning to code",
+   "item": "learning to code"
+  },
+  {
+   "lang": "english",
    "text": "the math",
    "item": "math"
   },
@@ -209,6 +261,46 @@
    "lang": "english",
    "text": "the workout",
    "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "the my best friend",
+   "item": "my best friend"
+  },
+  {
+   "lang": "english",
+   "text": "the mom",
+   "item": "mom"
+  },
+  {
+   "lang": "english",
+   "text": "the my old roommate",
+   "item": "my old roommate"
+  },
+  {
+   "lang": "english",
+   "text": "the passing the board exam",
+   "item": "passing the board exam"
+  },
+  {
+   "lang": "english",
+   "text": "the my first salary",
+   "item": "my first salary"
+  },
+  {
+   "lang": "english",
+   "text": "the today's meeting",
+   "item": "today's meeting"
+  },
+  {
+   "lang": "english",
+   "text": "the what my boss said",
+   "item": "what my boss said"
+  },
+  {
+   "lang": "english",
+   "text": "the learning to code",
+   "item": "learning to code"
   },
   {
    "lang": "english",
@@ -282,6 +374,46 @@
   },
   {
    "lang": "english",
+   "text": "my my best friend",
+   "item": "my best friend"
+  },
+  {
+   "lang": "english",
+   "text": "my mom",
+   "item": "mom"
+  },
+  {
+   "lang": "english",
+   "text": "my my old roommate",
+   "item": "my old roommate"
+  },
+  {
+   "lang": "english",
+   "text": "my passing the board exam",
+   "item": "passing the board exam"
+  },
+  {
+   "lang": "english",
+   "text": "my my first salary",
+   "item": "my first salary"
+  },
+  {
+   "lang": "english",
+   "text": "my today's meeting",
+   "item": "today's meeting"
+  },
+  {
+   "lang": "english",
+   "text": "my what my boss said",
+   "item": "what my boss said"
+  },
+  {
+   "lang": "english",
+   "text": "my learning to code",
+   "item": "learning to code"
+  },
+  {
+   "lang": "english",
    "text": "it's about math",
    "item": "math"
   },
@@ -349,6 +481,46 @@
    "lang": "english",
    "text": "it's about workout",
    "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "it's about my best friend",
+   "item": "my best friend"
+  },
+  {
+   "lang": "english",
+   "text": "it's about mom",
+   "item": "mom"
+  },
+  {
+   "lang": "english",
+   "text": "it's about my old roommate",
+   "item": "my old roommate"
+  },
+  {
+   "lang": "english",
+   "text": "it's about passing the board exam",
+   "item": "passing the board exam"
+  },
+  {
+   "lang": "english",
+   "text": "it's about my first salary",
+   "item": "my first salary"
+  },
+  {
+   "lang": "english",
+   "text": "it's about today's meeting",
+   "item": "today's meeting"
+  },
+  {
+   "lang": "english",
+   "text": "it's about what my boss said",
+   "item": "what my boss said"
+  },
+  {
+   "lang": "english",
+   "text": "it's about learning to code",
+   "item": "learning to code"
   },
   {
    "lang": "english",
@@ -421,6 +593,46 @@
    "item": "workout"
   },
   {
+   "lang": "english",
+   "text": "probably my best friend",
+   "item": "my best friend"
+  },
+  {
+   "lang": "english",
+   "text": "probably mom",
+   "item": "mom"
+  },
+  {
+   "lang": "english",
+   "text": "probably my old roommate",
+   "item": "my old roommate"
+  },
+  {
+   "lang": "english",
+   "text": "probably passing the board exam",
+   "item": "passing the board exam"
+  },
+  {
+   "lang": "english",
+   "text": "probably my first salary",
+   "item": "my first salary"
+  },
+  {
+   "lang": "english",
+   "text": "probably today's meeting",
+   "item": "today's meeting"
+  },
+  {
+   "lang": "english",
+   "text": "probably what my boss said",
+   "item": "what my boss said"
+  },
+  {
+   "lang": "english",
+   "text": "probably learning to code",
+   "item": "learning to code"
+  },
+  {
    "lang": "tagalog",
    "text": "math",
    "item": "math"
@@ -484,6 +696,46 @@
    "lang": "tagalog",
    "text": "ehersisyo",
    "item": "ehersisyo"
+  },
+  {
+   "lang": "tagalog",
+   "text": "mama",
+   "item": "mama"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kuya",
+   "item": "kuya"
+  },
+  {
+   "lang": "tagalog",
+   "text": "dating kaklase",
+   "item": "dating kaklase"
+  },
+  {
+   "lang": "tagalog",
+   "text": "pagpasa sa board exam",
+   "item": "pagpasa sa board exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "unang sahod",
+   "item": "unang sahod"
+  },
+  {
+   "lang": "tagalog",
+   "text": "meeting kanina",
+   "item": "meeting kanina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "sinabi ng boss ko",
+   "item": "sinabi ng boss ko"
+  },
+  {
+   "lang": "tagalog",
+   "text": "pag-aaral mag-code",
+   "item": "pag-aaral mag-code"
   },
   {
    "lang": "tagalog",
@@ -552,6 +804,46 @@
   },
   {
    "lang": "tagalog",
+   "text": "yung mama",
+   "item": "mama"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung kuya",
+   "item": "kuya"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung dating kaklase",
+   "item": "dating kaklase"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung pagpasa sa board exam",
+   "item": "pagpasa sa board exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung unang sahod",
+   "item": "unang sahod"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung meeting kanina",
+   "item": "meeting kanina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung sinabi ng boss ko",
+   "item": "sinabi ng boss ko"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung pag-aaral mag-code",
+   "item": "pag-aaral mag-code"
+  },
+  {
+   "lang": "tagalog",
    "text": "'yung math",
    "item": "math"
   },
@@ -614,6 +906,46 @@
    "lang": "tagalog",
    "text": "'yung ehersisyo",
    "item": "ehersisyo"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung mama",
+   "item": "mama"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung kuya",
+   "item": "kuya"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung dating kaklase",
+   "item": "dating kaklase"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung pagpasa sa board exam",
+   "item": "pagpasa sa board exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung unang sahod",
+   "item": "unang sahod"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung meeting kanina",
+   "item": "meeting kanina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung sinabi ng boss ko",
+   "item": "sinabi ng boss ko"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung pag-aaral mag-code",
+   "item": "pag-aaral mag-code"
   },
   {
    "lang": "tagalog",
@@ -682,6 +1014,46 @@
   },
   {
    "lang": "tagalog",
+   "text": "tungkol sa mama",
+   "item": "mama"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa kuya",
+   "item": "kuya"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa dating kaklase",
+   "item": "dating kaklase"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa pagpasa sa board exam",
+   "item": "pagpasa sa board exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa unang sahod",
+   "item": "unang sahod"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa meeting kanina",
+   "item": "meeting kanina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa sinabi ng boss ko",
+   "item": "sinabi ng boss ko"
+  },
+  {
+   "lang": "tagalog",
+   "text": "tungkol sa pag-aaral mag-code",
+   "item": "pag-aaral mag-code"
+  },
+  {
+   "lang": "tagalog",
    "text": "siguro yung math",
    "item": "math"
   },
@@ -744,6 +1116,46 @@
    "lang": "tagalog",
    "text": "siguro yung ehersisyo",
    "item": "ehersisyo"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung mama",
+   "item": "mama"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung kuya",
+   "item": "kuya"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung dating kaklase",
+   "item": "dating kaklase"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung pagpasa sa board exam",
+   "item": "pagpasa sa board exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung unang sahod",
+   "item": "unang sahod"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung meeting kanina",
+   "item": "meeting kanina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung sinabi ng boss ko",
+   "item": "sinabi ng boss ko"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung pag-aaral mag-code",
+   "item": "pag-aaral mag-code"
   },
   {
    "lang": "both",
@@ -817,6 +1229,46 @@
   },
   {
    "lang": "both",
+   "text": "best friend ko",
+   "item": "best friend ko"
+  },
+  {
+   "lang": "both",
+   "text": "mama",
+   "item": "mama"
+  },
+  {
+   "lang": "both",
+   "text": "old roommate ko",
+   "item": "old roommate ko"
+  },
+  {
+   "lang": "both",
+   "text": "pagpasa sa board exam",
+   "item": "pagpasa sa board exam"
+  },
+  {
+   "lang": "both",
+   "text": "first sahod",
+   "item": "first sahod"
+  },
+  {
+   "lang": "both",
+   "text": "meeting kanina",
+   "item": "meeting kanina"
+  },
+  {
+   "lang": "both",
+   "text": "sinabi ng boss ko",
+   "item": "sinabi ng boss ko"
+  },
+  {
+   "lang": "both",
+   "text": "pag-aaral mag-code",
+   "item": "pag-aaral mag-code"
+  },
+  {
+   "lang": "both",
    "text": "yung math",
    "item": "math"
   },
@@ -884,6 +1336,46 @@
    "lang": "both",
    "text": "yung workout",
    "item": "workout"
+  },
+  {
+   "lang": "both",
+   "text": "yung best friend ko",
+   "item": "best friend ko"
+  },
+  {
+   "lang": "both",
+   "text": "yung mama",
+   "item": "mama"
+  },
+  {
+   "lang": "both",
+   "text": "yung old roommate ko",
+   "item": "old roommate ko"
+  },
+  {
+   "lang": "both",
+   "text": "yung pagpasa sa board exam",
+   "item": "pagpasa sa board exam"
+  },
+  {
+   "lang": "both",
+   "text": "yung first sahod",
+   "item": "first sahod"
+  },
+  {
+   "lang": "both",
+   "text": "yung meeting kanina",
+   "item": "meeting kanina"
+  },
+  {
+   "lang": "both",
+   "text": "yung sinabi ng boss ko",
+   "item": "sinabi ng boss ko"
+  },
+  {
+   "lang": "both",
+   "text": "yung pag-aaral mag-code",
+   "item": "pag-aaral mag-code"
   },
   {
    "lang": "both",
@@ -957,6 +1449,46 @@
   },
   {
    "lang": "both",
+   "text": "'yung best friend ko",
+   "item": "best friend ko"
+  },
+  {
+   "lang": "both",
+   "text": "'yung mama",
+   "item": "mama"
+  },
+  {
+   "lang": "both",
+   "text": "'yung old roommate ko",
+   "item": "old roommate ko"
+  },
+  {
+   "lang": "both",
+   "text": "'yung pagpasa sa board exam",
+   "item": "pagpasa sa board exam"
+  },
+  {
+   "lang": "both",
+   "text": "'yung first sahod",
+   "item": "first sahod"
+  },
+  {
+   "lang": "both",
+   "text": "'yung meeting kanina",
+   "item": "meeting kanina"
+  },
+  {
+   "lang": "both",
+   "text": "'yung sinabi ng boss ko",
+   "item": "sinabi ng boss ko"
+  },
+  {
+   "lang": "both",
+   "text": "'yung pag-aaral mag-code",
+   "item": "pag-aaral mag-code"
+  },
+  {
+   "lang": "both",
    "text": "about sa math",
    "item": "math"
   },
@@ -1027,6 +1559,46 @@
   },
   {
    "lang": "both",
+   "text": "about sa best friend ko",
+   "item": "best friend ko"
+  },
+  {
+   "lang": "both",
+   "text": "about sa mama",
+   "item": "mama"
+  },
+  {
+   "lang": "both",
+   "text": "about sa old roommate ko",
+   "item": "old roommate ko"
+  },
+  {
+   "lang": "both",
+   "text": "about sa pagpasa sa board exam",
+   "item": "pagpasa sa board exam"
+  },
+  {
+   "lang": "both",
+   "text": "about sa first sahod",
+   "item": "first sahod"
+  },
+  {
+   "lang": "both",
+   "text": "about sa meeting kanina",
+   "item": "meeting kanina"
+  },
+  {
+   "lang": "both",
+   "text": "about sa sinabi ng boss ko",
+   "item": "sinabi ng boss ko"
+  },
+  {
+   "lang": "both",
+   "text": "about sa pag-aaral mag-code",
+   "item": "pag-aaral mag-code"
+  },
+  {
+   "lang": "both",
    "text": "siguro yung math",
    "item": "math"
   },
@@ -1094,6 +1666,46 @@
    "lang": "both",
    "text": "siguro yung workout",
    "item": "workout"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung best friend ko",
+   "item": "best friend ko"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung mama",
+   "item": "mama"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung old roommate ko",
+   "item": "old roommate ko"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung pagpasa sa board exam",
+   "item": "pagpasa sa board exam"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung first sahod",
+   "item": "first sahod"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung meeting kanina",
+   "item": "meeting kanina"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung sinabi ng boss ko",
+   "item": "sinabi ng boss ko"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung pag-aaral mag-code",
+   "item": "pag-aaral mag-code"
   }
  ],
  "picks": []

@@ -17,8 +17,12 @@ slot ay nagiging ~27 variants (core + simula). Ang id ay "w2.<topic>.…".
   H4a-2 (batch 2): comparison, lonely, boss_coworker, small_win
 
 REVIEWED (sa ibaba) = mga topic na aprubado na ni AC sa review Sheet ng
-batch (H4a-1: "ZoeHope H4a-1 — Wave 2 Review"). Ginagamit din ng
-gen_wave2_actions.py para sa action lines ng mga topic na iyon.
+batch (H4a-1: "ZoeHope H4a-1 — Wave 2 Review", H4a-2: "ZoeHope H4a-2 — Wave 2
+Review"). Ginagamit din ng gen_wave2_actions.py para sa action lines ng mga
+topic na iyon.
+
+small_win (H4a-2) ay may sariling STEPS: ack · ask · listen · action_offer ·
+close (positive flow, walang advice / lighten — desisyon ni AC sa H4 plan).
 
 Pagkatapos: python tool/hope/gen_wave2_actions.py
             python tool/hope/build_hope_db.py  (dadaan sa check_hope)
@@ -45,11 +49,15 @@ TOPICS = BATCH1 + BATCH2
 ACTIVE = False
 
 # Mga topic na aprubado na (reviewed = true sa packs at sa action lines nila).
-REVIEWED: set[str] = set()
+# H4a-1: aprubado ni AC ang buong batch 1 sa Sheet "ZoeHope H4a-1 — Wave 2
+# Review" ("ok nah", 2026-12-12). H4a-2: aprubado rin ang buong batch 2 sa
+# Sheet "ZoeHope H4a-2 — Wave 2 Review" (1,737 / 1,737 ✅, "okay natoh",
+# 2026-12-12). Kapag binago ang isang core, alisin ang topic hanggang ma-review.
+REVIEWED: set[str] = set(BATCH1 + BATCH2)
 
 
 def available() -> list[str]:
-    """Mga topic na may module na sa tool/hope/wave2/ (batch 2 ay H4a-2 pa)."""
+    """Mga topic na may module na sa tool/hope/wave2/."""
     return [t for t in TOPICS if (HERE / "wave2" / f"{t}.py").exists()]
 
 

@@ -459,7 +459,43 @@ void main() {
       await r.close();
     }, skip: skip);
 
-    test('H4a-1: Wave 2 action lines, note titles, steps.prep', () async {
+    // ───────────── H4a-2 — Wave 2 batch 2 ─────────────
+    test('H4a-2: Wave 2 batch 2 — ≥ 20 linya bawat slot; small_win walang advice / lighten', () async {
+      final r = HopeRepo(dbPath: file.absolute.path, seen: MemoryHopeSeenStore());
+      final db = await r.database;
+      final rows = await db.rawQuery(
+          "SELECT slot, lang, style, COUNT(*) AS n FROM lines WHERE section = 'topic' "
+          'GROUP BY slot, lang, style');
+      final count = {
+        for (final row in rows) '${row['slot']}/${row['lang']}/${row['style']}': row['n'] as int,
+      };
+      final thin = [
+        for (final t in _wave2b)
+          for (final step in _stepsW2[t] ?? _steps)
+            for (final lang in ['english', 'tagalog', 'both'])
+              for (final style in ['default', 'diretso', 'malambing'])
+                if ((count['$t.$step/$lang/$style'] ?? 0) < 20)
+                  '$t.$step/$lang/$style=${count['$t.$step/$lang/$style'] ?? 0}',
+      ];
+      expect(thin, isEmpty);
+      // small_win = positive flow (H4 plan §3): walang advice / lighten.
+      final extra = await db.rawQuery(
+          "SELECT COUNT(*) AS n FROM lines WHERE topic = 'small_win' AND step IN ('advice', 'lighten')");
+      expect(extra.first['n'], 0);
+      // Wave 2 phrases: hindi pa sa `phrases` table hanggang H4b.
+      final ph = await db.rawQuery(
+          'SELECT COUNT(*) AS n FROM phrases WHERE topic IN (${_wave2b.map((_) => '?').join(', ')})',
+          _wave2b);
+      expect(ph.first['n'], 0);
+      // lonely: walang dependency (check_hope TOPIC_BANNED), sa db mismo.
+      final dep = await db.rawQuery(
+          "SELECT text FROM lines WHERE topic = 'lonely' AND (LOWER(text) LIKE '%ako lang%' "
+          "OR LOWER(text) LIKE '%only me%')");
+      expect(dep, isEmpty);
+      await r.close();
+    }, skip: skip);
+
+    test('H4a: Wave 2 action lines, note titles, steps.prep', () async {
       final r = HopeRepo(dbPath: file.absolute.path, seen: MemoryHopeSeenStore(), random: Random(11));
       final missing = <String>[];
       for (final e in _actionsW2.entries) {
@@ -539,8 +575,16 @@ const _itemActions = {
 
 const _stepKinds = ['study', 'work', 'cleaning', 'workout', 'errands', 'generic', 'prep'];
 
-/// H4a-1 — Wave 2 batch 1 (tugma sa tool/hope/check_hope.py ITEM_ACTIONS).
+/// H4a-1 — Wave 2 batch 1 (tugma sa tool/hope/check_hope.py ITEM_ACTIONS_W2).
 const _wave2a = ['focus_study', 'sleep_habits', 'decision', 'motivation_low', 'big_day_tomorrow'];
+
+/// H4a-2 — Wave 2 batch 2.
+const _wave2b = ['comparison', 'lonely', 'boss_coworker', 'small_win'];
+
+/// Topic na may sariling steps (small_win: positive flow, walang advice / lighten).
+const _stepsW2 = {
+  'small_win': ['ack', 'ask', 'listen', 'action_offer', 'close'],
+};
 
 const _actionsW2 = {
   'focus_study': ['task', 'steps', 'break'],
@@ -548,6 +592,11 @@ const _actionsW2 = {
   'decision': ['note', 'reminder'],
   'motivation_low': ['task', 'steps', 'reminder'],
   'big_day_tomorrow': ['steps', 'reminder', 'rest'],
+  // H4a-2
+  'comparison': ['save_win', 'steps'],
+  'lonely': ['reminder'],
+  'boss_coworker': ['break', 'note', 'rest'],
+  'small_win': ['save_win'],
 };
 
 const _itemActionsW2 = {
@@ -556,4 +605,9 @@ const _itemActionsW2 = {
   'decision': ['note', 'reminder'],
   'motivation_low': ['task', 'steps', 'reminder'],
   'big_day_tomorrow': ['steps', 'reminder'],
+  // H4a-2
+  'comparison': ['save_win', 'steps'],
+  'lonely': ['reminder'],
+  'boss_coworker': ['note'],
+  'small_win': ['save_win'],
 };

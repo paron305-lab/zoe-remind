@@ -9,6 +9,7 @@ Isinusulat:
         section "topic":  <topic>.action_item.<action> · action_pick · action_focus ·
                           action_done.<action> · action_skip  (Wave 2 topics lang)
         section "action": steps.prep · title.reminder.<topic> · title.note.<topic>
+                          (H4a-2: title.reminder.lonely · title.note.boss_coworker)
     assets_src/hope/answers/h4.json   (sagot ng user sa 📝 note + Wave 2 items — HINDI sa db)
 
 Ginagamit ang parehong paraan ng gen_wave1_actions.py (build_slot), kasama ang
@@ -45,6 +46,7 @@ PREFIX = "w2a"
 L.ITEM.update(W.ITEM)
 L.DONE.update(W.DONE)
 L.EXTRA.update(W.EXTRA)
+L.REPLACE = set(W.REPLACE)  # H4a-2: extra lang, walang common (gen_wave1_actions.cells_for)
 
 # Nasa wave1_actions.json na — hindi ginagawa ulit dito.
 WAVE1_TITLES = {"title.rest", "title.break"}

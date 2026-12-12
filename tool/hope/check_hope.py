@@ -47,6 +47,10 @@ H4a (Wave 2):
   • TOPIC_BANNED: decision → walang "kung ako sa'yo / if I were you" (hindi
     pumipili si Zoe para sa user); lonely → walang dependency ("ako lang",
     "only me"); sleep_habits → walang gamot / pampatulog
+  • H4a-2: comparison → hindi pinapababa ang iba ("better than them",
+    "swerte lang sila"); boss_coworker → walang resign / legal / insulto /
+    ganti; small_win → hindi minamaliit ("no big deal"). small_win ay walang
+    advice / lighten (positive flow, may sariling STEPS ang module)
 """
 from __future__ import annotations
 
@@ -102,6 +106,11 @@ ITEM_ACTIONS_W2 = {
     "decision": {"note", "reminder"},
     "motivation_low": {"task", "steps", "reminder"},
     "big_day_tomorrow": {"steps", "reminder"},
+    # H4a-2 (batch 2)
+    "comparison": {"save_win", "steps"},
+    "lonely": {"reminder"},          # "Kumustahin si {item}" (item = tao)
+    "boss_coworker": {"note"},       # "Isulat muna: {item}"; break / rest walang item
+    "small_win": {"save_win"},       # "Paano ko isusulat ang panalo mo?"
 }
 ITEM_ACTIONS.update(ITEM_ACTIONS_W2)
 
@@ -220,6 +229,34 @@ TOPIC_BANNED = {
         (r"\bhindi mo kailangan ng iba\b", "dependency"),
         (r"\bdi mo kailangan ng iba\b", "dependency"),
         (r"\bi'?m all you\b", "dependency"),
+    ],
+    # H4a-2
+    "comparison": [
+        # Hindi pinapababa ni Zoe ang iba para gumaan ang user.
+        (r"\bbetter than (them|they|everyone|him|her)\b", "pinapababa ang iba"),
+        (r"\bmas magaling ka (sa kanila|kaysa)\b", "pinapababa ang iba"),
+        (r"\bswerte lang (sila|siya)\b", "pinapababa ang iba"),
+        (r"\bthey'?re just lucky\b", "pinapababa ang iba"),
+        (r"\binggit ka\b", "shaming"),
+        (r"\byou'?re (just )?jealous\b", "shaming"),
+    ],
+    "boss_coworker": [
+        # Walang "resign ka na", walang legal, walang pang-iinsulto sa kanila.
+        (r"\bmag-?resign\b", "resign advice"),
+        (r"\bresign\b", "resign advice"),
+        (r"\bquit (your|the) job\b", "resign advice"),
+        (r"\bumalis ka na sa trabaho\b", "resign advice"),
+        (r"\bdemanda\w*", "legal advice"),
+        (r"\b(lawyer|abogado)\b", "legal advice"),
+        (r"\b(stupid|idiot|tanga|bobo|engot|toxic)\b", "pang-iinsulto"),
+        (r"\bganti\w*|\brevenge\b|\bget back at\b", "paghihiganti"),
+    ],
+    "small_win": [
+        # Hindi minamaliit ang panalo.
+        (r"\bno big deal\b", "minamaliit"),
+        (r"\bmaliit lang (naman )?'?(yan|yun|'to)\b", "minamaliit"),
+        (r"\bdon'?t get (too )?(cocky|excited)\b", "minamaliit"),
+        (r"\b(wag|huwag) (kang )?(mayabang|magyabang)\b", "minamaliit"),
     ],
     "sleep_habits": [
         (r"\bgamot\b", "medicine"),

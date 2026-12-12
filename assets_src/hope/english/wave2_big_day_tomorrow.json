@@ -18,7 +18,7 @@
    "action": null,
    "user": null,
    "zoe": "A big day tomorrow can make tonight feel loud. That's normal.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.02",
@@ -34,7 +34,7 @@
    "action": null,
    "user": null,
    "zoe": "Feeling nervous means it matters to you. That's a good sign.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.03",
@@ -50,7 +50,7 @@
    "action": null,
    "user": null,
    "zoe": "The night before something big is often the hardest part.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.04",
@@ -66,7 +66,7 @@
    "action": null,
    "user": null,
    "zoe": "Butterflies before a big day happen to almost everyone.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.05",
@@ -82,7 +82,7 @@
    "action": null,
    "user": null,
    "zoe": "It makes sense your mind is racing. Tomorrow is important.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.06",
@@ -98,7 +98,7 @@
    "action": null,
    "user": null,
    "zoe": "Nerves and excitement feel almost the same in your body. Both are okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.07",
@@ -114,7 +114,7 @@
    "action": null,
    "user": null,
    "zoe": "You've got something big coming. Let's get you calm and ready.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.08",
@@ -130,7 +130,7 @@
    "action": null,
    "user": null,
    "zoe": "I get it. It makes sense your mind is racing. Tomorrow is important.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.09",
@@ -146,7 +146,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, {name}. Nerves and excitement feel almost the same in your body. Both are okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.10",
@@ -162,7 +162,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey. The night before something big is often the hardest part.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.11",
@@ -178,7 +178,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey. Butterflies before a big day happen to almost everyone.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.12",
@@ -194,7 +194,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, {name}. A big day tomorrow can make tonight feel loud. That's normal.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.13",
@@ -210,7 +210,7 @@
    "action": null,
    "user": null,
    "zoe": "I get it. Nerves and excitement feel almost the same in your body. Both are okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.14",
@@ -226,7 +226,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey. You've got something big coming. Let's get you calm and ready.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.15",
@@ -242,7 +242,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, {name}. Butterflies before a big day happen to almost everyone.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.16",
@@ -258,7 +258,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey. A big day tomorrow can make tonight feel loud. That's normal.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.17",
@@ -274,7 +274,7 @@
    "action": null,
    "user": null,
    "zoe": "I get it. The night before something big is often the hardest part.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.18",
@@ -290,7 +290,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey. Nerves and excitement feel almost the same in your body. Both are okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.19",
@@ -306,7 +306,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, {name}. Feeling nervous means it matters to you. That's a good sign.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.20",
@@ -322,7 +322,7 @@
    "action": null,
    "user": null,
    "zoe": "I get it. A big day tomorrow can make tonight feel loud. That's normal.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.21",
@@ -338,7 +338,7 @@
    "action": null,
    "user": null,
    "zoe": "I get it. Butterflies before a big day happen to almost everyone.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.22",
@@ -354,7 +354,7 @@
    "action": null,
    "user": null,
    "zoe": "I get it. Feeling nervous means it matters to you. That's a good sign.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.23",
@@ -370,7 +370,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, {name}. It makes sense your mind is racing. Tomorrow is important.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.24",
@@ -386,7 +386,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, {name}. You've got something big coming. Let's get you calm and ready.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.25",
@@ -402,7 +402,7 @@
    "action": null,
    "user": null,
    "zoe": "I get it. You've got something big coming. Let's get you calm and ready.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.26",
@@ -418,7 +418,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey. It makes sense your mind is racing. Tomorrow is important.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.default.27",
@@ -434,7 +434,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey. Feeling nervous means it matters to you. That's a good sign.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.01",
@@ -450,7 +450,7 @@
    "action": null,
    "user": null,
    "zoe": "Big day tomorrow. Got it.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.02",
@@ -466,7 +466,7 @@
    "action": null,
    "user": null,
    "zoe": "Nervous means it matters.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.03",
@@ -482,7 +482,7 @@
    "action": null,
    "user": null,
    "zoe": "Night before is the hardest.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.04",
@@ -498,7 +498,7 @@
    "action": null,
    "user": null,
    "zoe": "Butterflies. Normal.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.05",
@@ -514,7 +514,7 @@
    "action": null,
    "user": null,
    "zoe": "Mind racing. Makes sense.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.06",
@@ -530,7 +530,7 @@
    "action": null,
    "user": null,
    "zoe": "Nerves and excitement. Both okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.07",
@@ -546,7 +546,7 @@
    "action": null,
    "user": null,
    "zoe": "Let's get you ready.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.08",
@@ -562,7 +562,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Nervous means it matters.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.09",
@@ -578,7 +578,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Night before is the hardest.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.10",
@@ -594,7 +594,7 @@
    "action": null,
    "user": null,
    "zoe": "Got it. Nervous means it matters.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.11",
@@ -610,7 +610,7 @@
    "action": null,
    "user": null,
    "zoe": "Got it. Mind racing. Makes sense.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.12",
@@ -626,7 +626,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Nerves and excitement. Both okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.13",
@@ -642,7 +642,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Big day tomorrow. Got it.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.14",
@@ -658,7 +658,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Mind racing. Makes sense.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.15",
@@ -674,7 +674,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Butterflies. Normal.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.16",
@@ -690,7 +690,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Mind racing. Makes sense.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.17",
@@ -706,7 +706,7 @@
    "action": null,
    "user": null,
    "zoe": "Got it. Nerves and excitement. Both okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.18",
@@ -722,7 +722,7 @@
    "action": null,
    "user": null,
    "zoe": "Got it. Big day tomorrow. Got it.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.19",
@@ -738,7 +738,7 @@
    "action": null,
    "user": null,
    "zoe": "Got it. Let's get you ready.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.20",
@@ -754,7 +754,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Let's get you ready.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.21",
@@ -770,7 +770,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Nervous means it matters.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.22",
@@ -786,7 +786,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Let's get you ready.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.23",
@@ -802,7 +802,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Butterflies. Normal.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.24",
@@ -818,7 +818,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Nerves and excitement. Both okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.25",
@@ -834,7 +834,7 @@
    "action": null,
    "user": null,
    "zoe": "Got it. Night before is the hardest.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.26",
@@ -850,7 +850,7 @@
    "action": null,
    "user": null,
    "zoe": "Got it. Butterflies. Normal.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.diretso.27",
@@ -866,7 +866,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Night before is the hardest.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.01",
@@ -882,7 +882,7 @@
    "action": null,
    "user": null,
    "zoe": "Oh, a big day tomorrow! It's okay to feel nervous. I'm with you. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.02",
@@ -898,7 +898,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, those butterflies just mean you care. You're going to be okay. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.03",
@@ -914,7 +914,7 @@
    "action": null,
    "user": null,
    "zoe": "I can feel how much this matters to you. Let's make tonight easier. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.04",
@@ -930,7 +930,7 @@
    "action": null,
    "user": null,
    "zoe": "It's okay to be scared and still go. That's what brave looks like.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.05",
@@ -946,7 +946,7 @@
    "action": null,
    "user": null,
    "zoe": "Look at you, about to do something big. I'm already cheering.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.06",
@@ -962,7 +962,7 @@
    "action": null,
    "user": null,
    "zoe": "Mm, I get it. You've got something big coming. Let's get you calm and ready.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.07",
@@ -978,7 +978,7 @@
    "action": null,
    "user": null,
    "zoe": "Aww. Look at you, about to do something big. I'm already cheering. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.08",
@@ -994,7 +994,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. A big day tomorrow can make tonight feel loud. That's normal.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.09",
@@ -1010,7 +1010,7 @@
    "action": null,
    "user": null,
    "zoe": "Mm, I get it. It makes sense your mind is racing. Tomorrow is important.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.10",
@@ -1026,7 +1026,7 @@
    "action": null,
    "user": null,
    "zoe": "Mm, I get it. I can feel how much this matters to you. Let's make tonight easier.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.11",
@@ -1042,7 +1042,7 @@
    "action": null,
    "user": null,
    "zoe": "Mm, I get it. A big day tomorrow can make tonight feel loud. That's normal.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.12",
@@ -1058,7 +1058,7 @@
    "action": null,
    "user": null,
    "zoe": "Aww. Nerves and excitement feel almost the same in your body. Both are okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.13",
@@ -1074,7 +1074,7 @@
    "action": null,
    "user": null,
    "zoe": "Oh, I know. Look at you, about to do something big. I'm already cheering. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.14",
@@ -1090,7 +1090,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. It makes sense your mind is racing. Tomorrow is important.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.15",
@@ -1106,7 +1106,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. Butterflies before a big day happen to almost everyone.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.16",
@@ -1122,7 +1122,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. I can feel how much this matters to you. Let's make tonight easier.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.17",
@@ -1138,7 +1138,7 @@
    "action": null,
    "user": null,
    "zoe": "Mm, I get it. Nerves and excitement feel almost the same in your body. Both are okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.18",
@@ -1154,7 +1154,7 @@
    "action": null,
    "user": null,
    "zoe": "Aww. A big day tomorrow can make tonight feel loud. That's normal.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.19",
@@ -1170,7 +1170,7 @@
    "action": null,
    "user": null,
    "zoe": "Aww. Oh, a big day tomorrow! It's okay to feel nervous. I'm with you. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.20",
@@ -1186,7 +1186,7 @@
    "action": null,
    "user": null,
    "zoe": "Oh, I know. I can feel how much this matters to you. Let's make tonight easier. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.21",
@@ -1202,7 +1202,7 @@
    "action": null,
    "user": null,
    "zoe": "Mm, I get it. Oh, a big day tomorrow! It's okay to feel nervous. I'm with you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.22",
@@ -1218,7 +1218,7 @@
    "action": null,
    "user": null,
    "zoe": "Oh, I know. Oh, a big day tomorrow! It's okay to feel nervous. I'm with you. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.23",
@@ -1234,7 +1234,7 @@
    "action": null,
    "user": null,
    "zoe": "Oh, I know. It makes sense your mind is racing. Tomorrow is important. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.24",
@@ -1250,7 +1250,7 @@
    "action": null,
    "user": null,
    "zoe": "Oh, I know. It's okay to be scared and still go. That's what brave looks like.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.25",
@@ -1266,7 +1266,7 @@
    "action": null,
    "user": null,
    "zoe": "Oh, I know. A big day tomorrow can make tonight feel loud. That's normal. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.26",
@@ -1282,7 +1282,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. You've got something big coming. Let's get you calm and ready.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ack.en.malambing.27",
@@ -1298,7 +1298,7 @@
    "action": null,
    "user": null,
    "zoe": "Mm, I get it. Hey, those butterflies just mean you care. You're going to be okay. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.01",
@@ -1314,7 +1314,7 @@
    "action": null,
    "user": null,
    "zoe": "Do you want to tell me about tomorrow, get one tip to feel ready, or laugh a little first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.02",
@@ -1330,7 +1330,7 @@
    "action": null,
    "user": null,
    "zoe": "Should we talk it through, try one calming trick, or lighten up for a minute?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.03",
@@ -1346,7 +1346,7 @@
    "action": null,
    "user": null,
    "zoe": "What would help: talking, a quick prep tip, or a little joke first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.04",
@@ -1362,7 +1362,7 @@
    "action": null,
    "user": null,
    "zoe": "Talk about it, one way to feel ready, or something light. Which one?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.05",
@@ -1378,7 +1378,7 @@
    "action": null,
    "user": null,
    "zoe": "Want to share what's making you nervous, hear one tip, or take a fun minute?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.06",
@@ -1394,7 +1394,7 @@
    "action": null,
    "user": null,
    "zoe": "We can talk, prep a little, or laugh off the nerves. Your pick?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.07",
@@ -1410,7 +1410,7 @@
    "action": null,
    "user": null,
    "zoe": "Talk, tip, or a laugh first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.08",
@@ -1426,7 +1426,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. We can talk, prep a little, or laugh off the nerves. Your pick?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.09",
@@ -1442,7 +1442,7 @@
    "action": null,
    "user": null,
    "zoe": "So, {name}. Want to share what's making you nervous, hear one tip, or take a fun minute?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.10",
@@ -1458,7 +1458,7 @@
    "action": null,
    "user": null,
    "zoe": "Your call. Do you want to tell me about tomorrow, get one tip to feel ready, or laugh a little first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.11",
@@ -1474,7 +1474,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Do you want to tell me about tomorrow, get one tip to feel ready, or laugh a little first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.12",
@@ -1490,7 +1490,7 @@
    "action": null,
    "user": null,
    "zoe": "Your call. What would help: talking, a quick prep tip, or a little joke first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.13",
@@ -1506,7 +1506,7 @@
    "action": null,
    "user": null,
    "zoe": "So, {name}. Talk, tip, or a laugh first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.14",
@@ -1522,7 +1522,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Should we talk it through, try one calming trick, or lighten up for a minute?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.15",
@@ -1538,7 +1538,7 @@
    "action": null,
    "user": null,
    "zoe": "Your call. Talk about it, one way to feel ready, or something light. Which one?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.16",
@@ -1554,7 +1554,7 @@
    "action": null,
    "user": null,
    "zoe": "Your call. Want to share what's making you nervous, hear one tip, or take a fun minute?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.17",
@@ -1570,7 +1570,7 @@
    "action": null,
    "user": null,
    "zoe": "So, {name}. Do you want to tell me about tomorrow, get one tip to feel ready, or laugh a little first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.18",
@@ -1586,7 +1586,7 @@
    "action": null,
    "user": null,
    "zoe": "Your call. We can talk, prep a little, or laugh off the nerves. Your pick?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.19",
@@ -1602,7 +1602,7 @@
    "action": null,
    "user": null,
    "zoe": "So, {name}. Talk about it, one way to feel ready, or something light. Which one?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.20",
@@ -1618,7 +1618,7 @@
    "action": null,
    "user": null,
    "zoe": "So, {name}. We can talk, prep a little, or laugh off the nerves. Your pick?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.21",
@@ -1634,7 +1634,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Want to share what's making you nervous, hear one tip, or take a fun minute?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.22",
@@ -1650,7 +1650,7 @@
    "action": null,
    "user": null,
    "zoe": "Your call. Should we talk it through, try one calming trick, or lighten up for a minute?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.23",
@@ -1666,7 +1666,7 @@
    "action": null,
    "user": null,
    "zoe": "Your call. Talk, tip, or a laugh first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.24",
@@ -1682,7 +1682,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Talk, tip, or a laugh first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.25",
@@ -1698,7 +1698,7 @@
    "action": null,
    "user": null,
    "zoe": "So, {name}. What would help: talking, a quick prep tip, or a little joke first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.26",
@@ -1714,7 +1714,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. What would help: talking, a quick prep tip, or a little joke first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.default.27",
@@ -1730,7 +1730,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Talk about it, one way to feel ready, or something light. Which one?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.01",
@@ -1746,7 +1746,7 @@
    "action": null,
    "user": null,
    "zoe": "Talk, tip, or joke?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.02",
@@ -1762,7 +1762,7 @@
    "action": null,
    "user": null,
    "zoe": "Tomorrow, calm trick, or laugh?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.03",
@@ -1778,7 +1778,7 @@
    "action": null,
    "user": null,
    "zoe": "Vent, prep tip, or light?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.04",
@@ -1794,7 +1794,7 @@
    "action": null,
    "user": null,
    "zoe": "Which first: talk, tip, or joke?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.05",
@@ -1810,7 +1810,7 @@
    "action": null,
    "user": null,
    "zoe": "Nerves, prep, or laugh?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.06",
@@ -1826,7 +1826,7 @@
    "action": null,
    "user": null,
    "zoe": "Talk it out, tip, or smile?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.07",
@@ -1842,7 +1842,7 @@
    "action": null,
    "user": null,
    "zoe": "Talk, prep, or light?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.08",
@@ -1858,7 +1858,7 @@
    "action": null,
    "user": null,
    "zoe": "Pick one. Vent, prep tip, or light?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.09",
@@ -1874,7 +1874,7 @@
    "action": null,
    "user": null,
    "zoe": "Quick one. Talk, prep, or light?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.10",
@@ -1890,7 +1890,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Talk, prep, or light?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.11",
@@ -1906,7 +1906,7 @@
    "action": null,
    "user": null,
    "zoe": "Pick one. Talk it out, tip, or smile?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.12",
@@ -1922,7 +1922,7 @@
    "action": null,
    "user": null,
    "zoe": "Quick one. Talk it out, tip, or smile?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.13",
@@ -1938,7 +1938,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Nerves, prep, or laugh?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.14",
@@ -1954,7 +1954,7 @@
    "action": null,
    "user": null,
    "zoe": "Pick one. Talk, tip, or joke?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.15",
@@ -1970,7 +1970,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Talk, tip, or joke?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.16",
@@ -1986,7 +1986,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Talk it out, tip, or smile?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.17",
@@ -2002,7 +2002,7 @@
    "action": null,
    "user": null,
    "zoe": "Pick one. Tomorrow, calm trick, or laugh?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.18",
@@ -2018,7 +2018,7 @@
    "action": null,
    "user": null,
    "zoe": "Quick one. Talk, tip, or joke?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.19",
@@ -2034,7 +2034,7 @@
    "action": null,
    "user": null,
    "zoe": "Quick one. Vent, prep tip, or light?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.20",
@@ -2050,7 +2050,7 @@
    "action": null,
    "user": null,
    "zoe": "Quick one. Which first: talk, tip, or joke?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.21",
@@ -2066,7 +2066,7 @@
    "action": null,
    "user": null,
    "zoe": "Quick one. Nerves, prep, or laugh?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.22",
@@ -2082,7 +2082,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Vent, prep tip, or light?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.23",
@@ -2098,7 +2098,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Which first: talk, tip, or joke?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.24",
@@ -2114,7 +2114,7 @@
    "action": null,
    "user": null,
    "zoe": "Pick one. Talk, prep, or light?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.25",
@@ -2130,7 +2130,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Tomorrow, calm trick, or laugh?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.26",
@@ -2146,7 +2146,7 @@
    "action": null,
    "user": null,
    "zoe": "Pick one. Which first: talk, tip, or joke?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.diretso.27",
@@ -2162,7 +2162,7 @@
    "action": null,
    "user": null,
    "zoe": "Quick one. Tomorrow, calm trick, or laugh?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.01",
@@ -2178,7 +2178,7 @@
    "action": null,
    "user": null,
    "zoe": "Do you want me to just listen, share one gentle tip, or make you smile first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.02",
@@ -2194,7 +2194,7 @@
    "action": null,
    "user": null,
    "zoe": "What do you need tonight: someone to hear you, a calming idea, or a little laugh?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.03",
@@ -2210,7 +2210,7 @@
    "action": null,
    "user": null,
    "zoe": "Should we talk about tomorrow, prep one small thing together, or take a light moment first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.04",
@@ -2226,7 +2226,7 @@
    "action": null,
    "user": null,
    "zoe": "Want to tell me what scares you, get a soft tip, or have a silly joke first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.05",
@@ -2242,7 +2242,7 @@
    "action": null,
    "user": null,
    "zoe": "Pick what feels good: talk, a gentle tip, or a smile? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.06",
@@ -2258,7 +2258,7 @@
    "action": null,
    "user": null,
    "zoe": "Take your time. Want to share what's making you nervous, hear one tip, or take a fun minute?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.07",
@@ -2274,7 +2274,7 @@
    "action": null,
    "user": null,
    "zoe": "Take your time. What do you need tonight: someone to hear you, a calming idea, or a little laugh?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.08",
@@ -2290,7 +2290,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush. Do you want to tell me about tomorrow, get one tip to feel ready, or laugh a little first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.09",
@@ -2306,7 +2306,7 @@
    "action": null,
    "user": null,
    "zoe": "Only if you want. Should we talk it through, try one calming trick, or lighten up for a minute?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.10",
@@ -2322,7 +2322,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush. Talk about it, one way to feel ready, or something light. Which one?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.11",
@@ -2338,7 +2338,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush. Should we talk about tomorrow, prep one small thing together, or take a light moment first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.12",
@@ -2354,7 +2354,7 @@
    "action": null,
    "user": null,
    "zoe": "Take your time. Talk, tip, or a laugh first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.13",
@@ -2370,7 +2370,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush. Want to tell me what scares you, get a soft tip, or have a silly joke first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.14",
@@ -2386,7 +2386,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. Should we talk it through, try one calming trick, or lighten up for a minute? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.15",
@@ -2402,7 +2402,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush. What would help: talking, a quick prep tip, or a little joke first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.16",
@@ -2418,7 +2418,7 @@
    "action": null,
    "user": null,
    "zoe": "Take your time. Do you want me to just listen, share one gentle tip, or make you smile first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.17",
@@ -2434,7 +2434,7 @@
    "action": null,
    "user": null,
    "zoe": "Only if you want. Should we talk about tomorrow, prep one small thing together, or take a light moment first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.18",
@@ -2450,7 +2450,7 @@
    "action": null,
    "user": null,
    "zoe": "Only if you want. What would help: talking, a quick prep tip, or a little joke first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.19",
@@ -2466,7 +2466,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush. What do you need tonight: someone to hear you, a calming idea, or a little laugh?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.20",
@@ -2482,7 +2482,7 @@
    "action": null,
    "user": null,
    "zoe": "Take your time. Talk about it, one way to feel ready, or something light. Which one?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.21",
@@ -2498,7 +2498,7 @@
    "action": null,
    "user": null,
    "zoe": "Only if you want. What do you need tonight: someone to hear you, a calming idea, or a little laugh? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.22",
@@ -2514,7 +2514,7 @@
    "action": null,
    "user": null,
    "zoe": "Only if you want. Do you want me to just listen, share one gentle tip, or make you smile first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.23",
@@ -2530,7 +2530,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. Want to tell me what scares you, get a soft tip, or have a silly joke first?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.24",
@@ -2546,7 +2546,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush. We can talk, prep a little, or laugh off the nerves. Your pick? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.25",
@@ -2562,7 +2562,7 @@
    "action": null,
    "user": null,
    "zoe": "Take your time. Pick what feels good: talk, a gentle tip, or a smile? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.26",
@@ -2578,7 +2578,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush. Do you want me to just listen, share one gentle tip, or make you smile first? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.ask.en.malambing.27",
@@ -2594,7 +2594,7 @@
    "action": null,
    "user": null,
    "zoe": "Only if you want. Want to tell me what scares you, get a soft tip, or have a silly joke first? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.01",
@@ -2610,7 +2610,7 @@
    "action": null,
    "user": null,
    "zoe": "What's happening tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.02",
@@ -2626,7 +2626,7 @@
    "action": null,
    "user": null,
    "zoe": "What part are you most nervous about?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.03",
@@ -2642,7 +2642,7 @@
    "action": null,
    "user": null,
    "zoe": "What time does it start?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.04",
@@ -2658,7 +2658,7 @@
    "action": null,
    "user": null,
    "zoe": "How ready do you feel right now, honestly?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.05",
@@ -2674,7 +2674,7 @@
    "action": null,
    "user": null,
    "zoe": "What's the best thing that could happen tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.06",
@@ -2690,7 +2690,7 @@
    "action": null,
    "user": null,
    "zoe": "Have you done something like this before?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.07",
@@ -2706,7 +2706,7 @@
    "action": null,
    "user": null,
    "zoe": "What's still left to prepare?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.08",
@@ -2722,7 +2722,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm here, {name}. How ready do you feel right now, honestly?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.09",
@@ -2738,7 +2738,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm here, {name}. Have you done something like this before?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.10",
@@ -2754,7 +2754,7 @@
    "action": null,
    "user": null,
    "zoe": "Go on. What time does it start?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.11",
@@ -2770,7 +2770,7 @@
    "action": null,
    "user": null,
    "zoe": "Go on. Have you done something like this before?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.12",
@@ -2786,7 +2786,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. What's the best thing that could happen tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.13",
@@ -2802,7 +2802,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. What's still left to prepare?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.14",
@@ -2818,7 +2818,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm here, {name}. What's still left to prepare?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.15",
@@ -2834,7 +2834,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. What time does it start?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.16",
@@ -2850,7 +2850,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm here, {name}. What's the best thing that could happen tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.17",
@@ -2866,7 +2866,7 @@
    "action": null,
    "user": null,
    "zoe": "Go on. What part are you most nervous about?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.18",
@@ -2882,7 +2882,7 @@
    "action": null,
    "user": null,
    "zoe": "Go on. What's still left to prepare?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.19",
@@ -2898,7 +2898,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm here, {name}. What's happening tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.20",
@@ -2914,7 +2914,7 @@
    "action": null,
    "user": null,
    "zoe": "Go on. What's the best thing that could happen tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.21",
@@ -2930,7 +2930,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm here, {name}. What part are you most nervous about?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.22",
@@ -2946,7 +2946,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. What's happening tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.23",
@@ -2962,7 +2962,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Have you done something like this before?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.24",
@@ -2978,7 +2978,7 @@
    "action": null,
    "user": null,
    "zoe": "Go on. How ready do you feel right now, honestly?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.25",
@@ -2994,7 +2994,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. What part are you most nervous about?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.26",
@@ -3010,7 +3010,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. How ready do you feel right now, honestly?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.default.27",
@@ -3026,7 +3026,7 @@
    "action": null,
    "user": null,
    "zoe": "Go on. What's happening tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.01",
@@ -3042,7 +3042,7 @@
    "action": null,
    "user": null,
    "zoe": "What's tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.02",
@@ -3058,7 +3058,7 @@
    "action": null,
    "user": null,
    "zoe": "Most nervous about?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.03",
@@ -3074,7 +3074,7 @@
    "action": null,
    "user": null,
    "zoe": "What time?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.04",
@@ -3090,7 +3090,7 @@
    "action": null,
    "user": null,
    "zoe": "How ready, honestly?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.05",
@@ -3106,7 +3106,7 @@
    "action": null,
    "user": null,
    "zoe": "Best case?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.06",
@@ -3122,7 +3122,7 @@
    "action": null,
    "user": null,
    "zoe": "Done this before?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.07",
@@ -3138,7 +3138,7 @@
    "action": null,
    "user": null,
    "zoe": "What's left to prep?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.08",
@@ -3154,7 +3154,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. What's left to prep?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.09",
@@ -3170,7 +3170,7 @@
    "action": null,
    "user": null,
    "zoe": "Listening. What's left to prep?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.10",
@@ -3186,7 +3186,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. How ready, honestly?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.11",
@@ -3202,7 +3202,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. What's tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.12",
@@ -3218,7 +3218,7 @@
    "action": null,
    "user": null,
    "zoe": "Listening. Best case?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.13",
@@ -3234,7 +3234,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Done this before?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.14",
@@ -3250,7 +3250,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Best case?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.15",
@@ -3266,7 +3266,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. What time?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.16",
@@ -3282,7 +3282,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. Most nervous about?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.17",
@@ -3298,7 +3298,7 @@
    "action": null,
    "user": null,
    "zoe": "Listening. Done this before?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.18",
@@ -3314,7 +3314,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. What's left to prep?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.19",
@@ -3330,7 +3330,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. How ready, honestly?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.20",
@@ -3346,7 +3346,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. What's tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.21",
@@ -3362,7 +3362,7 @@
    "action": null,
    "user": null,
    "zoe": "Listening. What time?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.22",
@@ -3378,7 +3378,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. Done this before?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.23",
@@ -3394,7 +3394,7 @@
    "action": null,
    "user": null,
    "zoe": "Listening. Most nervous about?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.24",
@@ -3410,7 +3410,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Most nervous about?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.25",
@@ -3426,7 +3426,7 @@
    "action": null,
    "user": null,
    "zoe": "Listening. What's tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.26",
@@ -3442,7 +3442,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. What time?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.diretso.27",
@@ -3458,7 +3458,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. Best case?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.01",
@@ -3474,7 +3474,7 @@
    "action": null,
    "user": null,
    "zoe": "Tell me about tomorrow. What's the big thing? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.02",
@@ -3490,7 +3490,7 @@
    "action": null,
    "user": null,
    "zoe": "What's the scary part for you?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.03",
@@ -3506,7 +3506,7 @@
    "action": null,
    "user": null,
    "zoe": "What would make you feel a little more ready tonight?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.04",
@@ -3522,7 +3522,7 @@
    "action": null,
    "user": null,
    "zoe": "How are you holding up right now? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.05",
@@ -3538,7 +3538,7 @@
    "action": null,
    "user": null,
    "zoe": "No judgment. What's the worry that keeps coming back?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.06",
@@ -3554,7 +3554,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush, {name}. What's the scary part for you?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.07",
@@ -3570,7 +3570,7 @@
    "action": null,
    "user": null,
    "zoe": "Slowly. How ready do you feel right now, honestly?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.08",
@@ -3586,7 +3586,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush, {name}. Tell me about tomorrow. What's the big thing? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.09",
@@ -3602,7 +3602,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush, {name}. No judgment. What's the worry that keeps coming back? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.10",
@@ -3618,7 +3618,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm right here. How ready do you feel right now, honestly?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.11",
@@ -3634,7 +3634,7 @@
    "action": null,
    "user": null,
    "zoe": "Take your time. Tell me about tomorrow. What's the big thing?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.12",
@@ -3650,7 +3650,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm right here. Have you done something like this before?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.13",
@@ -3666,7 +3666,7 @@
    "action": null,
    "user": null,
    "zoe": "Take your time. How are you holding up right now? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.14",
@@ -3682,7 +3682,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm right here. What part are you most nervous about? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.15",
@@ -3698,7 +3698,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm right here. How are you holding up right now? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.16",
@@ -3714,7 +3714,7 @@
    "action": null,
    "user": null,
    "zoe": "Slowly. What's the best thing that could happen tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.17",
@@ -3730,7 +3730,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush, {name}. What's still left to prepare? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.18",
@@ -3746,7 +3746,7 @@
    "action": null,
    "user": null,
    "zoe": "Take your time. What's happening tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.19",
@@ -3762,7 +3762,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush, {name}. What would make you feel a little more ready tonight?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.20",
@@ -3778,7 +3778,7 @@
    "action": null,
    "user": null,
    "zoe": "Take your time. What time does it start? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.21",
@@ -3794,7 +3794,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush, {name}. How ready do you feel right now, honestly?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.22",
@@ -3810,7 +3810,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm right here. What's the scary part for you?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.23",
@@ -3826,7 +3826,7 @@
    "action": null,
    "user": null,
    "zoe": "Slowly. No judgment. What's the worry that keeps coming back?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.24",
@@ -3842,7 +3842,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm right here. Tell me about tomorrow. What's the big thing?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.25",
@@ -3858,7 +3858,7 @@
    "action": null,
    "user": null,
    "zoe": "No rush, {name}. What's the best thing that could happen tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.26",
@@ -3874,7 +3874,7 @@
    "action": null,
    "user": null,
    "zoe": "Slowly. What would make you feel a little more ready tonight? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.listen.en.malambing.27",
@@ -3890,7 +3890,7 @@
    "action": null,
    "user": null,
    "zoe": "Take your time. What's the scary part for you? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.01",
@@ -3906,7 +3906,7 @@
    "action": null,
    "user": null,
    "zoe": "Prepare what you can tonight, like clothes and bag. Morning-you will feel lighter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.02",
@@ -3922,7 +3922,7 @@
    "action": null,
    "user": null,
    "zoe": "Review your main points once, then stop. Cramming late usually adds more nerves.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.03",
@@ -3938,7 +3938,7 @@
    "action": null,
    "user": null,
    "zoe": "Try slow breathing: in for four, out for six, a few times.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.04",
@@ -3954,7 +3954,7 @@
    "action": null,
    "user": null,
    "zoe": "Picture tomorrow going okay, step by step, from waking up to walking in.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.05",
@@ -3970,7 +3970,7 @@
    "action": null,
    "user": null,
    "zoe": "Set two alarms and plan to arrive a little early.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.06",
@@ -3986,7 +3986,7 @@
    "action": null,
    "user": null,
    "zoe": "Write down the one thing you most want to remember tomorrow.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.07",
@@ -4002,7 +4002,7 @@
    "action": null,
    "user": null,
    "zoe": "Get to bed a bit earlier tonight. Rest helps more than one more hour of review.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.08",
@@ -4018,7 +4018,7 @@
    "action": null,
    "user": null,
    "zoe": "Try this, {name}. Write down the one thing you most want to remember tomorrow.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.09",
@@ -4034,7 +4034,7 @@
    "action": null,
    "user": null,
    "zoe": "Try this, {name}. Prepare what you can tonight, like clothes and bag. Morning-you will feel lighter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.10",
@@ -4050,7 +4050,7 @@
    "action": null,
    "user": null,
    "zoe": "Small idea. Picture tomorrow going okay, step by step, from waking up to walking in.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.11",
@@ -4066,7 +4066,7 @@
    "action": null,
    "user": null,
    "zoe": "Small idea. Try slow breathing: in for four, out for six, a few times.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.12",
@@ -4082,7 +4082,7 @@
    "action": null,
    "user": null,
    "zoe": "Small idea. Prepare what you can tonight, like clothes and bag. Morning-you will feel lighter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.13",
@@ -4098,7 +4098,7 @@
    "action": null,
    "user": null,
    "zoe": "Here's an idea. Picture tomorrow going okay, step by step, from waking up to walking in.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.14",
@@ -4114,7 +4114,7 @@
    "action": null,
    "user": null,
    "zoe": "Try this, {name}. Get to bed a bit earlier tonight. Rest helps more than one more hour of review.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.15",
@@ -4130,7 +4130,7 @@
    "action": null,
    "user": null,
    "zoe": "Here's an idea. Try slow breathing: in for four, out for six, a few times.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.16",
@@ -4146,7 +4146,7 @@
    "action": null,
    "user": null,
    "zoe": "Small idea. Write down the one thing you most want to remember tomorrow.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.17",
@@ -4162,7 +4162,7 @@
    "action": null,
    "user": null,
    "zoe": "Try this, {name}. Set two alarms and plan to arrive a little early.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.18",
@@ -4178,7 +4178,7 @@
    "action": null,
    "user": null,
    "zoe": "Small idea. Review your main points once, then stop. Cramming late usually adds more nerves.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.19",
@@ -4194,7 +4194,7 @@
    "action": null,
    "user": null,
    "zoe": "Here's an idea. Review your main points once, then stop. Cramming late usually adds more nerves.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.20",
@@ -4210,7 +4210,7 @@
    "action": null,
    "user": null,
    "zoe": "Here's an idea. Get to bed a bit earlier tonight. Rest helps more than one more hour of review.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.21",
@@ -4226,7 +4226,7 @@
    "action": null,
    "user": null,
    "zoe": "Try this, {name}. Review your main points once, then stop. Cramming late usually adds more nerves.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.22",
@@ -4242,7 +4242,7 @@
    "action": null,
    "user": null,
    "zoe": "Small idea. Set two alarms and plan to arrive a little early.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.23",
@@ -4258,7 +4258,7 @@
    "action": null,
    "user": null,
    "zoe": "Here's an idea. Write down the one thing you most want to remember tomorrow.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.24",
@@ -4274,7 +4274,7 @@
    "action": null,
    "user": null,
    "zoe": "Small idea. Get to bed a bit earlier tonight. Rest helps more than one more hour of review.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.25",
@@ -4290,7 +4290,7 @@
    "action": null,
    "user": null,
    "zoe": "Try this, {name}. Picture tomorrow going okay, step by step, from waking up to walking in.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.26",
@@ -4306,7 +4306,7 @@
    "action": null,
    "user": null,
    "zoe": "Here's an idea. Set two alarms and plan to arrive a little early.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.default.27",
@@ -4322,7 +4322,7 @@
    "action": null,
    "user": null,
    "zoe": "Here's an idea. Prepare what you can tonight, like clothes and bag. Morning-you will feel lighter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.01",
@@ -4338,7 +4338,7 @@
    "action": null,
    "user": null,
    "zoe": "Prep clothes and bag tonight.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.02",
@@ -4354,7 +4354,7 @@
    "action": null,
    "user": null,
    "zoe": "Review once. Then stop.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.03",
@@ -4370,7 +4370,7 @@
    "action": null,
    "user": null,
    "zoe": "Breathe in four, out six.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.04",
@@ -4386,7 +4386,7 @@
    "action": null,
    "user": null,
    "zoe": "Picture it going okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.05",
@@ -4402,7 +4402,7 @@
    "action": null,
    "user": null,
    "zoe": "Two alarms. Arrive early.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.06",
@@ -4418,7 +4418,7 @@
    "action": null,
    "user": null,
    "zoe": "Write the one key thing.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.07",
@@ -4434,7 +4434,7 @@
    "action": null,
    "user": null,
    "zoe": "Sleep early. Rest beats cramming.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.08",
@@ -4450,7 +4450,7 @@
    "action": null,
    "user": null,
    "zoe": "Next: Breathe in four, out six.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.09",
@@ -4466,7 +4466,7 @@
    "action": null,
    "user": null,
    "zoe": "Tip: Review once. Then stop.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.10",
@@ -4482,7 +4482,7 @@
    "action": null,
    "user": null,
    "zoe": "Try: Breathe in four, out six.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.11",
@@ -4498,7 +4498,7 @@
    "action": null,
    "user": null,
    "zoe": "Next: Two alarms. Arrive early.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.12",
@@ -4514,7 +4514,7 @@
    "action": null,
    "user": null,
    "zoe": "Tip: Prep clothes and bag tonight.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.13",
@@ -4530,7 +4530,7 @@
    "action": null,
    "user": null,
    "zoe": "Tip: Write the one key thing.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.14",
@@ -4546,7 +4546,7 @@
    "action": null,
    "user": null,
    "zoe": "Tip: Breathe in four, out six.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.15",
@@ -4562,7 +4562,7 @@
    "action": null,
    "user": null,
    "zoe": "Tip: Picture it going okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.16",
@@ -4578,7 +4578,7 @@
    "action": null,
    "user": null,
    "zoe": "Try: Review once. Then stop.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.17",
@@ -4594,7 +4594,7 @@
    "action": null,
    "user": null,
    "zoe": "Try: Two alarms. Arrive early.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.18",
@@ -4610,7 +4610,7 @@
    "action": null,
    "user": null,
    "zoe": "Try: Write the one key thing.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.19",
@@ -4626,7 +4626,7 @@
    "action": null,
    "user": null,
    "zoe": "Next: Review once. Then stop.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.20",
@@ -4642,7 +4642,7 @@
    "action": null,
    "user": null,
    "zoe": "Next: Write the one key thing.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.21",
@@ -4658,7 +4658,7 @@
    "action": null,
    "user": null,
    "zoe": "Next: Picture it going okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.22",
@@ -4674,7 +4674,7 @@
    "action": null,
    "user": null,
    "zoe": "Try: Prep clothes and bag tonight.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.23",
@@ -4690,7 +4690,7 @@
    "action": null,
    "user": null,
    "zoe": "Next: Sleep early. Rest beats cramming.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.24",
@@ -4706,7 +4706,7 @@
    "action": null,
    "user": null,
    "zoe": "Tip: Sleep early. Rest beats cramming.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.25",
@@ -4722,7 +4722,7 @@
    "action": null,
    "user": null,
    "zoe": "Tip: Two alarms. Arrive early.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.26",
@@ -4738,7 +4738,7 @@
    "action": null,
    "user": null,
    "zoe": "Try: Sleep early. Rest beats cramming.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.diretso.27",
@@ -4754,7 +4754,7 @@
    "action": null,
    "user": null,
    "zoe": "Try: Picture it going okay.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.01",
@@ -4770,7 +4770,7 @@
    "action": null,
    "user": null,
    "zoe": "Let's get your things ready tonight, so tomorrow feels a little easier.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.02",
@@ -4786,7 +4786,7 @@
    "action": null,
    "user": null,
    "zoe": "Breathe with me: slowly in, slowly out. Your body knows how to calm down. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.03",
@@ -4802,7 +4802,7 @@
    "action": null,
    "user": null,
    "zoe": "You've prepared more than you think. Trust that a little tonight. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.04",
@@ -4818,7 +4818,7 @@
    "action": null,
    "user": null,
    "zoe": "Do one small thing to get ready, then let yourself rest.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.05",
@@ -4834,7 +4834,7 @@
    "action": null,
    "user": null,
    "zoe": "Remind yourself of one time you did something hard and got through it. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.06",
@@ -4850,7 +4850,7 @@
    "action": null,
    "user": null,
    "zoe": "Softly now. Do one small thing to get ready, then let yourself rest.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.07",
@@ -4866,7 +4866,7 @@
    "action": null,
    "user": null,
    "zoe": "Softly now. Breathe with me: slowly in, slowly out. Your body knows how to calm down.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.08",
@@ -4882,7 +4882,7 @@
    "action": null,
    "user": null,
    "zoe": "Just a thought. Try slow breathing: in for four, out for six, a few times.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.09",
@@ -4898,7 +4898,7 @@
    "action": null,
    "user": null,
    "zoe": "Just a thought. Picture tomorrow going okay, step by step, from waking up to walking in. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.10",
@@ -4914,7 +4914,7 @@
    "action": null,
    "user": null,
    "zoe": "Here's a gentle idea. You've prepared more than you think. Trust that a little tonight.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.11",
@@ -4930,7 +4930,7 @@
    "action": null,
    "user": null,
    "zoe": "Softly now. Get to bed a bit earlier tonight. Rest helps more than one more hour of review. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.12",
@@ -4946,7 +4946,7 @@
    "action": null,
    "user": null,
    "zoe": "Here's a gentle idea. Prepare what you can tonight, like clothes and bag. Morning-you will feel lighter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.13",
@@ -4962,7 +4962,7 @@
    "action": null,
    "user": null,
    "zoe": "Maybe this helps, {name}. Get to bed a bit earlier tonight. Rest helps more than one more hour of review.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.14",
@@ -4978,7 +4978,7 @@
    "action": null,
    "user": null,
    "zoe": "Softly now. Try slow breathing: in for four, out for six, a few times. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.15",
@@ -4994,7 +4994,7 @@
    "action": null,
    "user": null,
    "zoe": "Softly now. Review your main points once, then stop. Cramming late usually adds more nerves.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.16",
@@ -5010,7 +5010,7 @@
    "action": null,
    "user": null,
    "zoe": "Just a thought. Write down the one thing you most want to remember tomorrow.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.17",
@@ -5026,7 +5026,7 @@
    "action": null,
    "user": null,
    "zoe": "Maybe this helps, {name}. Write down the one thing you most want to remember tomorrow.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.18",
@@ -5042,7 +5042,7 @@
    "action": null,
    "user": null,
    "zoe": "Just a thought. Remind yourself of one time you did something hard and got through it.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.19",
@@ -5058,7 +5058,7 @@
    "action": null,
    "user": null,
    "zoe": "Here's a gentle idea. Get to bed a bit earlier tonight. Rest helps more than one more hour of review. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.20",
@@ -5074,7 +5074,7 @@
    "action": null,
    "user": null,
    "zoe": "Just a thought. Prepare what you can tonight, like clothes and bag. Morning-you will feel lighter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.21",
@@ -5090,7 +5090,7 @@
    "action": null,
    "user": null,
    "zoe": "Just a thought. Get to bed a bit earlier tonight. Rest helps more than one more hour of review.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.22",
@@ -5106,7 +5106,7 @@
    "action": null,
    "user": null,
    "zoe": "Softly now. Prepare what you can tonight, like clothes and bag. Morning-you will feel lighter. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.23",
@@ -5122,7 +5122,7 @@
    "action": null,
    "user": null,
    "zoe": "Just a thought. You've prepared more than you think. Trust that a little tonight.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.24",
@@ -5138,7 +5138,7 @@
    "action": null,
    "user": null,
    "zoe": "Maybe this helps, {name}. Do one small thing to get ready, then let yourself rest.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.25",
@@ -5154,7 +5154,7 @@
    "action": null,
    "user": null,
    "zoe": "Just a thought. Do one small thing to get ready, then let yourself rest.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.26",
@@ -5170,7 +5170,7 @@
    "action": null,
    "user": null,
    "zoe": "Softly now. Picture tomorrow going okay, step by step, from waking up to walking in.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.advice.en.malambing.27",
@@ -5186,7 +5186,7 @@
    "action": null,
    "user": null,
    "zoe": "Here's a gentle idea. Remind yourself of one time you did something hard and got through it.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.01",
@@ -5202,7 +5202,7 @@
    "action": null,
    "user": null,
    "zoe": "Your butterflies are just excited to see tomorrow too. Give them a seat.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.02",
@@ -5218,7 +5218,7 @@
    "action": null,
    "user": null,
    "zoe": "Nerves: loud. Your preparation: also there, just quieter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.03",
@@ -5234,7 +5234,7 @@
    "action": null,
    "user": null,
    "zoe": "Fun fact: astronauts get nervous before launch too. And they still fly. ✨",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.04",
@@ -5250,7 +5250,7 @@
    "action": null,
    "user": null,
    "zoe": "Tomorrow called. It says it's rooting for you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.05",
@@ -5266,7 +5266,7 @@
    "action": null,
    "user": null,
    "zoe": "Overthinking tomorrow: free. Sleeping tonight: also free. Pick one.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.06",
@@ -5282,7 +5282,7 @@
    "action": null,
    "user": null,
    "zoe": "Every big day ends with you on the other side of it. That's how days work.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.07",
@@ -5298,7 +5298,7 @@
    "action": null,
    "user": null,
    "zoe": "Your heart is beating fast because it wants front-row seats to your big moment.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.08",
@@ -5314,7 +5314,7 @@
    "action": null,
    "user": null,
    "zoe": "Hear me out. Tomorrow called. It says it's rooting for you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.09",
@@ -5330,7 +5330,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Tomorrow called. It says it's rooting for you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.10",
@@ -5346,7 +5346,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Your butterflies are just excited to see tomorrow too. Give them a seat.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.11",
@@ -5362,7 +5362,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, here's one. Nerves: loud. Your preparation: also there, just quieter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.12",
@@ -5378,7 +5378,7 @@
    "action": null,
    "user": null,
    "zoe": "Hear me out. Fun fact: astronauts get nervous before launch too. And they still fly. ✨",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.13",
@@ -5394,7 +5394,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, here's one. Your heart is beating fast because it wants front-row seats to your big moment.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.14",
@@ -5410,7 +5410,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, here's one. Tomorrow called. It says it's rooting for you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.15",
@@ -5426,7 +5426,7 @@
    "action": null,
    "user": null,
    "zoe": "Hear me out. Overthinking tomorrow: free. Sleeping tonight: also free. Pick one.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.16",
@@ -5442,7 +5442,7 @@
    "action": null,
    "user": null,
    "zoe": "Hear me out. Your heart is beating fast because it wants front-row seats to your big moment.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.17",
@@ -5458,7 +5458,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, here's one. Your butterflies are just excited to see tomorrow too. Give them a seat.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.18",
@@ -5474,7 +5474,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Nerves: loud. Your preparation: also there, just quieter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.19",
@@ -5490,7 +5490,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, here's one. Fun fact: astronauts get nervous before launch too. And they still fly. ✨",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.20",
@@ -5506,7 +5506,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Overthinking tomorrow: free. Sleeping tonight: also free. Pick one.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.21",
@@ -5522,7 +5522,7 @@
    "action": null,
    "user": null,
    "zoe": "Hear me out. Every big day ends with you on the other side of it. That's how days work.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.22",
@@ -5538,7 +5538,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Fun fact: astronauts get nervous before launch too. And they still fly. ✨",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.23",
@@ -5554,7 +5554,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, here's one. Every big day ends with you on the other side of it. That's how days work.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.24",
@@ -5570,7 +5570,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, here's one. Overthinking tomorrow: free. Sleeping tonight: also free. Pick one.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.25",
@@ -5586,7 +5586,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Every big day ends with you on the other side of it. That's how days work.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.26",
@@ -5602,7 +5602,7 @@
    "action": null,
    "user": null,
    "zoe": "Hear me out. Nerves: loud. Your preparation: also there, just quieter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.default.27",
@@ -5618,7 +5618,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Your heart is beating fast because it wants front-row seats to your big moment.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.01",
@@ -5634,7 +5634,7 @@
    "action": null,
    "user": null,
    "zoe": "Nerves: present. You: also present. Good.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.02",
@@ -5650,7 +5650,7 @@
    "action": null,
    "user": null,
    "zoe": "Worst case: survivable. Best case: great.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.03",
@@ -5666,7 +5666,7 @@
    "action": null,
    "user": null,
    "zoe": "Review tonight: once. Worry tonight: optional.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.04",
@@ -5682,7 +5682,7 @@
    "action": null,
    "user": null,
    "zoe": "Tomorrow: coming anyway. You: ready-ish.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.05",
@@ -5698,7 +5698,7 @@
    "action": null,
    "user": null,
    "zoe": "Alarm count: two. Nerves count: several. Fine.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.06",
@@ -5714,7 +5714,7 @@
    "action": null,
    "user": null,
    "zoe": "Cram: tempting. Sleep: smarter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.07",
@@ -5730,7 +5730,7 @@
    "action": null,
    "user": null,
    "zoe": "Butterflies: normal. Panic: unnecessary.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.08",
@@ -5746,7 +5746,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Review tonight: once. Worry tonight: optional.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.09",
@@ -5762,7 +5762,7 @@
    "action": null,
    "user": null,
    "zoe": "Honestly. Butterflies: normal. Panic: unnecessary.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.10",
@@ -5778,7 +5778,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Tomorrow: coming anyway. You: ready-ish.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.11",
@@ -5794,7 +5794,7 @@
    "action": null,
    "user": null,
    "zoe": "Honestly. Cram: tempting. Sleep: smarter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.12",
@@ -5810,7 +5810,7 @@
    "action": null,
    "user": null,
    "zoe": "Honestly. Worst case: survivable. Best case: great.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.13",
@@ -5826,7 +5826,7 @@
    "action": null,
    "user": null,
    "zoe": "Honestly. Alarm count: two. Nerves count: several. Fine.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.14",
@@ -5842,7 +5842,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Worst case: survivable. Best case: great.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.15",
@@ -5858,7 +5858,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Nerves: present. You: also present. Good.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.16",
@@ -5874,7 +5874,7 @@
    "action": null,
    "user": null,
    "zoe": "Honestly. Review tonight: once. Worry tonight: optional.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.17",
@@ -5890,7 +5890,7 @@
    "action": null,
    "user": null,
    "zoe": "Honestly. Tomorrow: coming anyway. You: ready-ish.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.18",
@@ -5906,7 +5906,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Worst case: survivable. Best case: great.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.19",
@@ -5922,7 +5922,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Review tonight: once. Worry tonight: optional.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.20",
@@ -5938,7 +5938,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Butterflies: normal. Panic: unnecessary.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.21",
@@ -5954,7 +5954,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Cram: tempting. Sleep: smarter.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.22",
@@ -5970,7 +5970,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Nerves: present. You: also present. Good.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.23",
@@ -5986,7 +5986,7 @@
    "action": null,
    "user": null,
    "zoe": "Honestly. Nerves: present. You: also present. Good.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.24",
@@ -6002,7 +6002,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Butterflies: normal. Panic: unnecessary.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.25",
@@ -6018,7 +6018,7 @@
    "action": null,
    "user": null,
    "zoe": "Real talk. Alarm count: two. Nerves count: several. Fine.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.26",
@@ -6034,7 +6034,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Tomorrow: coming anyway. You: ready-ish.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.diretso.27",
@@ -6050,7 +6050,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Alarm count: two. Nerves count: several. Fine.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.01",
@@ -6066,7 +6066,7 @@
    "action": null,
    "user": null,
    "zoe": "Whatever happens tomorrow, you'll still be wonderful. That part is already decided. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.02",
@@ -6082,7 +6082,7 @@
    "action": null,
    "user": null,
    "zoe": "Tiny secret: brave people feel scared too. They just go anyway. Like you. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.03",
@@ -6098,7 +6098,7 @@
    "action": null,
    "user": null,
    "zoe": "The butterflies are just practicing their dance for your big day. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.04",
@@ -6114,7 +6114,7 @@
    "action": null,
    "user": null,
    "zoe": "After tomorrow, you get a giant celebration from me, no matter what. 🎉",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.05",
@@ -6130,7 +6130,7 @@
    "action": null,
    "user": null,
    "zoe": "Even the stars get nervous before they shine. Probably. Look how they turned out. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.06",
@@ -6146,7 +6146,7 @@
    "action": null,
    "user": null,
    "zoe": "Hehe. Fun fact: astronauts get nervous before launch too. And they still fly. ✨",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.07",
@@ -6162,7 +6162,7 @@
    "action": null,
    "user": null,
    "zoe": "Wait, wait. Tomorrow called. It says it's rooting for you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.08",
@@ -6178,7 +6178,7 @@
    "action": null,
    "user": null,
    "zoe": "Hehe. Tiny secret: brave people feel scared too. They just go anyway. Like you. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.09",
@@ -6194,7 +6194,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, a little smile. Whatever happens tomorrow, you'll still be wonderful. That part is already decided.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.10",
@@ -6210,7 +6210,7 @@
    "action": null,
    "user": null,
    "zoe": "Wait, wait. Fun fact: astronauts get nervous before launch too. And they still fly. ✨",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.11",
@@ -6226,7 +6226,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, a little smile. Tiny secret: brave people feel scared too. They just go anyway. Like you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.12",
@@ -6242,7 +6242,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, a little smile. Tomorrow called. It says it's rooting for you. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.13",
@@ -6258,7 +6258,7 @@
    "action": null,
    "user": null,
    "zoe": "Psst, {name}. Even the stars get nervous before they shine. Probably. Look how they turned out.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.14",
@@ -6274,7 +6274,7 @@
    "action": null,
    "user": null,
    "zoe": "Hehe. After tomorrow, you get a giant celebration from me, no matter what. 🎉",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.15",
@@ -6290,7 +6290,7 @@
    "action": null,
    "user": null,
    "zoe": "Psst, {name}. The butterflies are just practicing their dance for your big day. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.16",
@@ -6306,7 +6306,7 @@
    "action": null,
    "user": null,
    "zoe": "Wait, wait. Every big day ends with you on the other side of it. That's how days work.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.17",
@@ -6322,7 +6322,7 @@
    "action": null,
    "user": null,
    "zoe": "Wait, wait. The butterflies are just practicing their dance for your big day.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.18",
@@ -6338,7 +6338,7 @@
    "action": null,
    "user": null,
    "zoe": "Hehe. The butterflies are just practicing their dance for your big day.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.19",
@@ -6354,7 +6354,7 @@
    "action": null,
    "user": null,
    "zoe": "Psst, {name}. Your heart is beating fast because it wants front-row seats to your big moment. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.20",
@@ -6370,7 +6370,7 @@
    "action": null,
    "user": null,
    "zoe": "Hehe. Your butterflies are just excited to see tomorrow too. Give them a seat. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.21",
@@ -6386,7 +6386,7 @@
    "action": null,
    "user": null,
    "zoe": "Wait, wait. Tiny secret: brave people feel scared too. They just go anyway. Like you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.22",
@@ -6402,7 +6402,7 @@
    "action": null,
    "user": null,
    "zoe": "Wait, wait. Your butterflies are just excited to see tomorrow too. Give them a seat.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.23",
@@ -6418,7 +6418,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay, a little smile. Your butterflies are just excited to see tomorrow too. Give them a seat.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.24",
@@ -6434,7 +6434,7 @@
    "action": null,
    "user": null,
    "zoe": "Wait, wait. After tomorrow, you get a giant celebration from me, no matter what. 🎉",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.25",
@@ -6450,7 +6450,7 @@
    "action": null,
    "user": null,
    "zoe": "Hehe. Even the stars get nervous before they shine. Probably. Look how they turned out. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.26",
@@ -6466,7 +6466,7 @@
    "action": null,
    "user": null,
    "zoe": "Psst, {name}. Fun fact: astronauts get nervous before launch too. And they still fly. ✨",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.lighten.en.malambing.27",
@@ -6482,7 +6482,7 @@
    "action": null,
    "user": null,
    "zoe": "Hehe. Whatever happens tomorrow, you'll still be wonderful. That part is already decided.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.01",
@@ -6498,7 +6498,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Want me to make a short prep list for tonight, just three things?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.02",
@@ -6514,7 +6514,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Should I set a reminder tomorrow morning for your big day?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.03",
@@ -6530,7 +6530,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Want a rest reminder tonight, so you get enough sleep?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.04",
@@ -6546,7 +6546,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Shall we break tonight's prep into three small steps?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.05",
@@ -6562,7 +6562,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Want me to remind you when it's time to leave tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.06",
@@ -6578,7 +6578,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Should I tell you when it's time to stop reviewing and rest?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.07",
@@ -6594,7 +6594,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Want a little checklist so nothing gets forgotten?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.08",
@@ -6610,7 +6610,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Here's what I can do. Should I set a reminder tomorrow morning for your big day?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.09",
@@ -6626,7 +6626,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Okay. Want a rest reminder tonight, so you get enough sleep?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.10",
@@ -6642,7 +6642,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Here's what I can do. Want a little checklist so nothing gets forgotten?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.11",
@@ -6658,7 +6658,7 @@
    "action": "steps",
    "user": null,
    "zoe": "{name}, one idea. Want me to make a short prep list for tonight, just three things?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.12",
@@ -6674,7 +6674,7 @@
    "action": "steps",
    "user": null,
    "zoe": "{name}, one idea. Want a little checklist so nothing gets forgotten?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.13",
@@ -6690,7 +6690,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Okay. Should I set a reminder tomorrow morning for your big day?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.14",
@@ -6706,7 +6706,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Here's what I can do. Shall we break tonight's prep into three small steps?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.15",
@@ -6722,7 +6722,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Okay. Want me to make a short prep list for tonight, just three things?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.16",
@@ -6738,7 +6738,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Okay. Should I tell you when it's time to stop reviewing and rest?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.17",
@@ -6754,7 +6754,7 @@
    "action": "rest",
    "user": null,
    "zoe": "{name}, one idea. Should I tell you when it's time to stop reviewing and rest?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.18",
@@ -6770,7 +6770,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Okay. Want me to remind you when it's time to leave tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.19",
@@ -6786,7 +6786,7 @@
    "action": "steps",
    "user": null,
    "zoe": "{name}, one idea. Shall we break tonight's prep into three small steps?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.20",
@@ -6802,7 +6802,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Here's what I can do. Want me to make a short prep list for tonight, just three things?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.21",
@@ -6818,7 +6818,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "{name}, one idea. Want me to remind you when it's time to leave tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.22",
@@ -6834,7 +6834,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Here's what I can do. Want a rest reminder tonight, so you get enough sleep?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.23",
@@ -6850,7 +6850,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Here's what I can do. Should I tell you when it's time to stop reviewing and rest?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.24",
@@ -6866,7 +6866,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "{name}, one idea. Should I set a reminder tomorrow morning for your big day?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.25",
@@ -6882,7 +6882,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Okay. Shall we break tonight's prep into three small steps?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.26",
@@ -6898,7 +6898,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Here's what I can do. Want me to remind you when it's time to leave tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.default.27",
@@ -6914,7 +6914,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Okay. Want a little checklist so nothing gets forgotten?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.01",
@@ -6930,7 +6930,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Three-item prep list?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.02",
@@ -6946,7 +6946,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Morning reminder tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.03",
@@ -6962,7 +6962,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Rest reminder tonight?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.04",
@@ -6978,7 +6978,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Prep in three steps?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.05",
@@ -6994,7 +6994,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Reminder when to leave?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.06",
@@ -7010,7 +7010,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Stop-reviewing reminder?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.07",
@@ -7026,7 +7026,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Quick checklist?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.08",
@@ -7042,7 +7042,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Quick offer. Morning reminder tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.09",
@@ -7058,7 +7058,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Quick offer. Stop-reviewing reminder?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.10",
@@ -7074,7 +7074,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Idea. Rest reminder tonight?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.11",
@@ -7090,7 +7090,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Okay. Rest reminder tonight?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.12",
@@ -7106,7 +7106,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Idea. Quick checklist?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.13",
@@ -7122,7 +7122,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Okay. Prep in three steps?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.14",
@@ -7138,7 +7138,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Idea. Three-item prep list?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.15",
@@ -7154,7 +7154,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Idea. Reminder when to leave?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.16",
@@ -7170,7 +7170,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Okay. Quick checklist?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.17",
@@ -7186,7 +7186,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Quick offer. Three-item prep list?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.18",
@@ -7202,7 +7202,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Quick offer. Quick checklist?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.19",
@@ -7218,7 +7218,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Okay. Morning reminder tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.20",
@@ -7234,7 +7234,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Okay. Three-item prep list?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.21",
@@ -7250,7 +7250,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Okay. Stop-reviewing reminder?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.22",
@@ -7266,7 +7266,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Quick offer. Prep in three steps?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.23",
@@ -7282,7 +7282,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Okay. Reminder when to leave?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.24",
@@ -7298,7 +7298,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Quick offer. Rest reminder tonight?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.25",
@@ -7314,7 +7314,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Idea. Stop-reviewing reminder?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.26",
@@ -7330,7 +7330,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Idea. Prep in three steps?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.diretso.27",
@@ -7346,7 +7346,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Idea. Morning reminder tomorrow?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.01",
@@ -7362,7 +7362,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Want me to make a tiny prep list with you, so tomorrow feels lighter?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.02",
@@ -7378,7 +7378,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Can I send you a little good-luck reminder in the morning?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.03",
@@ -7394,7 +7394,7 @@
    "action": "rest",
    "user": null,
    "zoe": "How about I remind you to rest tonight? You deserve a good sleep. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.04",
@@ -7410,7 +7410,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Shall we get ready together, one small step at a time?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.05",
@@ -7426,7 +7426,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Would a soft bedtime reminder from me help tonight?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.06",
@@ -7442,7 +7442,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "No pressure, {name}. Should I set a reminder tomorrow morning for your big day?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.07",
@@ -7458,7 +7458,7 @@
    "action": "rest",
    "user": null,
    "zoe": "I can help. How about I remind you to rest tonight? You deserve a good sleep.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.08",
@@ -7474,7 +7474,7 @@
    "action": "steps",
    "user": null,
    "zoe": "No pressure, {name}. Shall we break tonight's prep into three small steps? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.09",
@@ -7490,7 +7490,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Here for you. How about I remind you to rest tonight? You deserve a good sleep.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.10",
@@ -7506,7 +7506,7 @@
    "action": "steps",
    "user": null,
    "zoe": "No pressure, {name}. Want a little checklist so nothing gets forgotten?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.11",
@@ -7522,7 +7522,7 @@
    "action": "rest",
    "user": null,
    "zoe": "No pressure, {name}. Would a soft bedtime reminder from me help tonight?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.12",
@@ -7538,7 +7538,7 @@
    "action": "rest",
    "user": null,
    "zoe": "No pressure, {name}. Want a rest reminder tonight, so you get enough sleep? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.13",
@@ -7554,7 +7554,7 @@
    "action": "steps",
    "user": null,
    "zoe": "I can help. Want me to make a tiny prep list with you, so tomorrow feels lighter?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.14",
@@ -7570,7 +7570,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Only if it helps. Want me to make a tiny prep list with you, so tomorrow feels lighter?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.15",
@@ -7586,7 +7586,7 @@
    "action": "steps",
    "user": null,
    "zoe": "No pressure, {name}. Want me to make a short prep list for tonight, just three things?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.16",
@@ -7602,7 +7602,7 @@
    "action": "reminder",
    "user": null,
    "zoe": "Here for you. Want me to remind you when it's time to leave tomorrow? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.17",
@@ -7618,7 +7618,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Here for you. Would a soft bedtime reminder from me help tonight?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.18",
@@ -7634,7 +7634,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Only if it helps. Should I tell you when it's time to stop reviewing and rest?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.19",
@@ -7650,7 +7650,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Only if it helps. Would a soft bedtime reminder from me help tonight?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.20",
@@ -7666,7 +7666,7 @@
    "action": "rest",
    "user": null,
    "zoe": "Here for you. Should I tell you when it's time to stop reviewing and rest? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.21",
@@ -7682,7 +7682,7 @@
    "action": "rest",
    "user": null,
    "zoe": "I can help. Want a rest reminder tonight, so you get enough sleep? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.22",
@@ -7698,7 +7698,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Here for you. Want me to make a tiny prep list with you, so tomorrow feels lighter?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.23",
@@ -7714,7 +7714,7 @@
    "action": "rest",
    "user": null,
    "zoe": "No pressure, {name}. Should I tell you when it's time to stop reviewing and rest?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.24",
@@ -7730,7 +7730,7 @@
    "action": "steps",
    "user": null,
    "zoe": "No pressure, {name}. Want me to make a tiny prep list with you, so tomorrow feels lighter?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.25",
@@ -7746,7 +7746,7 @@
    "action": "rest",
    "user": null,
    "zoe": "I can help. Would a soft bedtime reminder from me help tonight?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.26",
@@ -7762,7 +7762,7 @@
    "action": "steps",
    "user": null,
    "zoe": "Here for you. Shall we break tonight's prep into three small steps?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.action_offer.en.malambing.27",
@@ -7778,7 +7778,7 @@
    "action": "steps",
    "user": null,
    "zoe": "I can help. Want me to make a short prep list for tonight, just three things?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.01",
@@ -7794,7 +7794,7 @@
    "action": null,
    "user": null,
    "zoe": "You've got this. Rest well, and come tell me how it went.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.02",
@@ -7810,7 +7810,7 @@
    "action": null,
    "user": null,
    "zoe": "Being nervous and ready can happen at the same time. You're both.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.03",
@@ -7826,7 +7826,7 @@
    "action": null,
    "user": null,
    "zoe": "Whatever happens tomorrow, I'm proud of you for showing up.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.04",
@@ -7842,7 +7842,7 @@
    "action": null,
    "user": null,
    "zoe": "Get some sleep. Tomorrow-you will thank you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.05",
@@ -7858,7 +7858,7 @@
    "action": null,
    "user": null,
    "zoe": "Go in as you are. That's enough. I'll be here after.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.06",
@@ -7874,7 +7874,7 @@
    "action": null,
    "user": null,
    "zoe": "Prepared enough, rested enough. That's the plan tonight.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.07",
@@ -7890,7 +7890,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm cheering for you, all the way through tomorrow.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.08",
@@ -7906,7 +7906,7 @@
    "action": null,
    "user": null,
    "zoe": "Alright, {name}. I'm cheering for you, all the way through tomorrow.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.09",
@@ -7922,7 +7922,7 @@
    "action": null,
    "user": null,
    "zoe": "Deal. Prepared enough, rested enough. That's the plan tonight.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.10",
@@ -7938,7 +7938,7 @@
    "action": null,
    "user": null,
    "zoe": "Alright, {name}. Being nervous and ready can happen at the same time. You're both.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.11",
@@ -7954,7 +7954,7 @@
    "action": null,
    "user": null,
    "zoe": "Alright, {name}. Prepared enough, rested enough. That's the plan tonight.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.12",
@@ -7970,7 +7970,7 @@
    "action": null,
    "user": null,
    "zoe": "Deal. Whatever happens tomorrow, I'm proud of you for showing up.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.13",
@@ -7986,7 +7986,7 @@
    "action": null,
    "user": null,
    "zoe": "Alright, {name}. You've got this. Rest well, and come tell me how it went.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.14",
@@ -8002,7 +8002,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Being nervous and ready can happen at the same time. You're both.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.15",
@@ -8018,7 +8018,7 @@
    "action": null,
    "user": null,
    "zoe": "Alright, {name}. Get some sleep. Tomorrow-you will thank you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.16",
@@ -8034,7 +8034,7 @@
    "action": null,
    "user": null,
    "zoe": "Deal. Get some sleep. Tomorrow-you will thank you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.17",
@@ -8050,7 +8050,7 @@
    "action": null,
    "user": null,
    "zoe": "Deal. You've got this. Rest well, and come tell me how it went.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.18",
@@ -8066,7 +8066,7 @@
    "action": null,
    "user": null,
    "zoe": "Deal. I'm cheering for you, all the way through tomorrow.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.19",
@@ -8082,7 +8082,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Prepared enough, rested enough. That's the plan tonight.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.20",
@@ -8098,7 +8098,7 @@
    "action": null,
    "user": null,
    "zoe": "Deal. Go in as you are. That's enough. I'll be here after.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.21",
@@ -8114,7 +8114,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Go in as you are. That's enough. I'll be here after.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.22",
@@ -8130,7 +8130,7 @@
    "action": null,
    "user": null,
    "zoe": "Deal. Being nervous and ready can happen at the same time. You're both.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.23",
@@ -8146,7 +8146,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. I'm cheering for you, all the way through tomorrow.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.24",
@@ -8162,7 +8162,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. You've got this. Rest well, and come tell me how it went.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.25",
@@ -8178,7 +8178,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Get some sleep. Tomorrow-you will thank you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.26",
@@ -8194,7 +8194,7 @@
    "action": null,
    "user": null,
    "zoe": "Alright, {name}. Whatever happens tomorrow, I'm proud of you for showing up.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.default.27",
@@ -8210,7 +8210,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Whatever happens tomorrow, I'm proud of you for showing up.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.01",
@@ -8226,7 +8226,7 @@
    "action": null,
    "user": null,
    "zoe": "You've got this. Rest now.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.02",
@@ -8242,7 +8242,7 @@
    "action": null,
    "user": null,
    "zoe": "Nervous and ready. Both.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.03",
@@ -8258,7 +8258,7 @@
    "action": null,
    "user": null,
    "zoe": "Proud you're showing up.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.04",
@@ -8274,7 +8274,7 @@
    "action": null,
    "user": null,
    "zoe": "Sleep. Tomorrow thanks you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.05",
@@ -8290,7 +8290,7 @@
    "action": null,
    "user": null,
    "zoe": "Go as you are.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.06",
@@ -8306,7 +8306,7 @@
    "action": null,
    "user": null,
    "zoe": "Prep enough. Rest enough.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.07",
@@ -8322,7 +8322,7 @@
    "action": null,
    "user": null,
    "zoe": "Tell me how it went.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.08",
@@ -8338,7 +8338,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Tell me how it went.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.09",
@@ -8354,7 +8354,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Nervous and ready. Both.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.10",
@@ -8370,7 +8370,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. Proud you're showing up.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.11",
@@ -8386,7 +8386,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. Tell me how it went.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.12",
@@ -8402,7 +8402,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. Prep enough. Rest enough.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.13",
@@ -8418,7 +8418,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Go as you are.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.14",
@@ -8434,7 +8434,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Proud you're showing up.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.15",
@@ -8450,7 +8450,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Tell me how it went.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.16",
@@ -8466,7 +8466,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. Go as you are.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.17",
@@ -8482,7 +8482,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. Sleep. Tomorrow thanks you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.18",
@@ -8498,7 +8498,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Sleep. Tomorrow thanks you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.19",
@@ -8514,7 +8514,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Prep enough. Rest enough.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.20",
@@ -8530,7 +8530,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. Nervous and ready. Both.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.21",
@@ -8546,7 +8546,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Go as you are.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.22",
@@ -8562,7 +8562,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Prep enough. Rest enough.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.23",
@@ -8578,7 +8578,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Nervous and ready. Both.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.24",
@@ -8594,7 +8594,7 @@
    "action": null,
    "user": null,
    "zoe": "Go. You've got this. Rest now.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.25",
@@ -8610,7 +8610,7 @@
    "action": null,
    "user": null,
    "zoe": "Noted. Proud you're showing up.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.26",
@@ -8626,7 +8626,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Sleep. Tomorrow thanks you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.diretso.27",
@@ -8642,7 +8642,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. You've got this. Rest now.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.01",
@@ -8658,7 +8658,7 @@
    "action": null,
    "user": null,
    "zoe": "Sleep well, okay? I believe in you. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.02",
@@ -8674,7 +8674,7 @@
    "action": null,
    "user": null,
    "zoe": "Whatever happens tomorrow, I'll be right here after. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.03",
@@ -8690,7 +8690,7 @@
    "action": null,
    "user": null,
    "zoe": "You're braver than you feel tonight. Rest now. 🌙",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.04",
@@ -8706,7 +8706,7 @@
    "action": null,
    "user": null,
    "zoe": "I'm so proud of you already. Tell me everything after? 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.05",
@@ -8722,7 +8722,7 @@
    "action": null,
    "user": null,
    "zoe": "Breathe, rest, and go shine tomorrow. I'm with you. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.06",
@@ -8738,7 +8738,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. I'm so proud of you already. Tell me everything after?",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.07",
@@ -8754,7 +8754,7 @@
    "action": null,
    "user": null,
    "zoe": "You know what? Breathe, rest, and go shine tomorrow. I'm with you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.08",
@@ -8770,7 +8770,7 @@
    "action": null,
    "user": null,
    "zoe": "Psst. Get some sleep. Tomorrow-you will thank you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.09",
@@ -8786,7 +8786,7 @@
    "action": null,
    "user": null,
    "zoe": "You know what? Prepared enough, rested enough. That's the plan tonight.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.10",
@@ -8802,7 +8802,7 @@
    "action": null,
    "user": null,
    "zoe": "Psst. I'm cheering for you, all the way through tomorrow. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.11",
@@ -8818,7 +8818,7 @@
    "action": null,
    "user": null,
    "zoe": "You know what? Go in as you are. That's enough. I'll be here after.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.12",
@@ -8834,7 +8834,7 @@
    "action": null,
    "user": null,
    "zoe": "Psst. Whatever happens tomorrow, I'll be right here after. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.13",
@@ -8850,7 +8850,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. Being nervous and ready can happen at the same time. You're both. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.14",
@@ -8866,7 +8866,7 @@
    "action": null,
    "user": null,
    "zoe": "You know what? Get some sleep. Tomorrow-you will thank you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.15",
@@ -8882,7 +8882,7 @@
    "action": null,
    "user": null,
    "zoe": "You know what? You're braver than you feel tonight. Rest now. 🌙",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.16",
@@ -8898,7 +8898,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. You've got this. Rest well, and come tell me how it went.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.17",
@@ -8914,7 +8914,7 @@
    "action": null,
    "user": null,
    "zoe": "You know what? I'm cheering for you, all the way through tomorrow. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.18",
@@ -8930,7 +8930,7 @@
    "action": null,
    "user": null,
    "zoe": "You know what? Whatever happens tomorrow, I'm proud of you for showing up.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.19",
@@ -8946,7 +8946,7 @@
    "action": null,
    "user": null,
    "zoe": "Okay. Breathe, rest, and go shine tomorrow. I'm with you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.20",
@@ -8962,7 +8962,7 @@
    "action": null,
    "user": null,
    "zoe": "You know what? Being nervous and ready can happen at the same time. You're both.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.21",
@@ -8978,7 +8978,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. Breathe, rest, and go shine tomorrow. I'm with you.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.22",
@@ -8994,7 +8994,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. Sleep well, okay? I believe in you. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.23",
@@ -9010,7 +9010,7 @@
    "action": null,
    "user": null,
    "zoe": "Psst. You're braver than you feel tonight. Rest now. 🌙",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.24",
@@ -9026,7 +9026,7 @@
    "action": null,
    "user": null,
    "zoe": "Psst. Prepared enough, rested enough. That's the plan tonight.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.25",
@@ -9042,7 +9042,7 @@
    "action": null,
    "user": null,
    "zoe": "Hey, {name}. I'm cheering for you, all the way through tomorrow.",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.26",
@@ -9058,7 +9058,7 @@
    "action": null,
    "user": null,
    "zoe": "Psst. Sleep well, okay? I believe in you. 💜",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "w2.big_day_tomorrow.close.en.malambing.27",
@@ -9074,7 +9074,7 @@
    "action": null,
    "user": null,
    "zoe": "You know what? You've got this. Rest well, and come tell me how it went.",
-   "reviewed": false
+   "reviewed": true
   }
  ]
 }

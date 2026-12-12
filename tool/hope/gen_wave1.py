@@ -291,7 +291,9 @@ def build_topic(topic: str, gold: list[dict], package: str = "wave1",
     reviewed = REVIEWED if reviewed is None else reviewed
     mod = load_topic(topic, package)
     packs = {lang: [] for lang in LANGS}
-    for step in STEPS:
+    # H4a-2: pwedeng may sariling STEPS ang module (hal. small_win: walang
+    # advice / lighten). Wala → lahat ng STEPS (pareho ang labas ng Wave 1).
+    for step in getattr(mod, "STEPS", STEPS):
         for lang in LANGS:
             taken = {check_hope.norm(g["zoe"]) for g in gold
                      if g["slot"] == f"{topic}.{step}" and g["lang"] == lang}

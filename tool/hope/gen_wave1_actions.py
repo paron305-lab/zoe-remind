@@ -98,6 +98,17 @@ def ok_action_line(text: str, style: str, tone: str, step: str) -> bool:
     return not (len(words) > 1 and words[0] in words[1:])
 
 
+def emoji_ok(text: str, tone: str) -> bool:
+    """H4a-2: laktawan ang common core na may emoji na bawal sa tono ng topic
+    (hal. ☕ / 🌙 sa done.break / done.rest kapag upset ang user —
+    boss_coworker). Walang epekto sa Wave 1 / batch 1: pumapasa na sila sa
+    check_hope, kaya walang natatanggal (pareho ang labas)."""
+    allowed = check_hope.DOWN_EMOJI.get(tone)
+    if allowed is None:
+        return True
+    return all(e in allowed for e in check_hope.emojis(text))
+
+
 def topic_actions() -> dict[str, set[str]]:
     """topic → mga action ng action_offer (packs + gold)."""
     out: dict[str, set[str]] = collections.defaultdict(set)
@@ -129,6 +140,11 @@ def cells_for(kind: str, action: str | None, topic: str) -> dict:
     else:
         base = L.SKIP
     extra = L.EXTRA.get((topic, kind, action), {})
+    # H4a-2: (topic, kind, action) sa L.REPLACE → extra lang, walang common
+    # (hal. lonely: "Sino'ng kukumustahin mo?" sa halip na "Which task…?").
+    # Wala ang L.REPLACE sa Wave 1, kaya pareho ang labas nito.
+    if (topic, kind, action) in getattr(L, "REPLACE", set()):
+        base = {lang: {style: [] for style in STYLES} for lang in LANGS}
     return {
         lang: {style: list(extra.get(lang, {}).get(style, [])) + list(base[lang][style])
                for style in STYLES}
@@ -150,8 +166,9 @@ def build_slot(topic: str, kind: str, action: str | None, mod, packs: dict,
     for lang in LANGS:
         taken: set[str] = set()
         for style in STYLES:
-            cores = [(None, c) for c in cells[lang][style]]
-            borrowed = [(None, c) for c in cells[lang]["default"]] if style == "malambing" else []
+            cores = [(None, c) for c in cells[lang][style] if emoji_ok(c, mod.TONE)]
+            borrowed = ([(None, c) for c in cells[lang]["default"] if emoji_ok(c, mod.TONE)]
+                        if style == "malambing" else [])
             key = f"{slot}.{lang}.{style}"
             openers = (OPEN_ACTION.get(kind, {}).get(lang, {}).get(style)
                        or gen_wave1.OPEN[lang][style][fam])
