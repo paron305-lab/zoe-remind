@@ -1,0 +1,2697 @@
+{
+ "pack": "h3",
+ "version": 1,
+ "note": "ZoeHope H3a — sagot ng user sa alok ni Zoe. Bench/test data ng OfferReply + ItemGuess (H3b). Hindi pumapasok sa zoe_hope.db.",
+ "intents": {
+  "yes": {
+   "english": [
+    "yes",
+    "yes please",
+    "yes thanks",
+    "yeah",
+    "yeah please",
+    "yeah thanks",
+    "yep",
+    "yep please",
+    "yep thanks",
+    "sure",
+    "sure please",
+    "sure thanks",
+    "okay",
+    "okay please",
+    "okay thanks",
+    "ok",
+    "ok please",
+    "ok thanks",
+    "ok sure",
+    "ok sure please",
+    "ok sure thanks",
+    "go ahead",
+    "go ahead please",
+    "go ahead thanks",
+    "do it",
+    "do it please",
+    "do it thanks",
+    "sounds good",
+    "sounds good please",
+    "sounds good thanks",
+    "let's do it",
+    "let's do it please",
+    "let's do it thanks",
+    "why not",
+    "why not please",
+    "why not thanks",
+    "alright",
+    "alright please",
+    "alright thanks",
+    "sure thing",
+    "sure thing please",
+    "sure thing thanks",
+    "that would help",
+    "that would help please",
+    "that would help thanks",
+    "yes that helps",
+    "yes that helps please",
+    "yes that helps thanks",
+    "definitely",
+    "definitely please",
+    "definitely thanks",
+    "okay let's go",
+    "okay let's go please",
+    "okay let's go thanks",
+    "go for it",
+    "go for it please",
+    "go for it thanks"
+   ],
+   "tagalog": [
+    "oo",
+    "oo po",
+    "oo salamat",
+    "sige",
+    "sige po",
+    "sige salamat",
+    "sige na",
+    "sige na po",
+    "sige na salamat",
+    "oo sige",
+    "oo sige po",
+    "oo sige salamat",
+    "oo naman",
+    "oo naman po",
+    "oo naman salamat",
+    "game",
+    "game po",
+    "game salamat",
+    "g",
+    "g po",
+    "g salamat",
+    "tara",
+    "tara po",
+    "tara salamat",
+    "gawin mo",
+    "gawin mo po",
+    "gawin mo salamat",
+    "gawin natin",
+    "gawin natin po",
+    "gawin natin salamat",
+    "pwede",
+    "pwede po",
+    "pwede salamat",
+    "pwede 'yan",
+    "pwede 'yan po",
+    "pwede 'yan salamat",
+    "ayos",
+    "ayos po",
+    "ayos salamat",
+    "ayos 'yan",
+    "ayos 'yan po",
+    "ayos 'yan salamat",
+    "sige nga",
+    "sige nga po",
+    "sige nga salamat",
+    "oo nga",
+    "oo nga po",
+    "oo nga salamat",
+    "sige ba",
+    "sige ba po",
+    "sige ba salamat",
+    "oo, sige na",
+    "oo, sige na po",
+    "oo, sige na salamat",
+    "tara na",
+    "tara na po",
+    "tara na salamat",
+    "gusto ko 'yan",
+    "gusto ko 'yan po",
+    "gusto ko 'yan salamat"
+   ],
+   "both": [
+    "sige go",
+    "sige go please",
+    "sige go po",
+    "oo sure",
+    "oo sure please",
+    "oo sure po",
+    "yes sige",
+    "yes sige please",
+    "yes sige po",
+    "go lang",
+    "go lang please",
+    "go lang po",
+    "okay sige",
+    "okay sige please",
+    "okay sige po",
+    "sure sige",
+    "sure sige please",
+    "sure sige po",
+    "game ako",
+    "game ako please",
+    "game ako po",
+    "g na",
+    "g na please",
+    "g na po",
+    "sige, do it",
+    "sige, do it please",
+    "sige, do it po",
+    "oo, gawin mo",
+    "oo, gawin mo please",
+    "oo, gawin mo po",
+    "go na",
+    "go na please",
+    "go na po",
+    "tara go",
+    "tara go please",
+    "tara go po",
+    "sure, sige na",
+    "sure, sige na please",
+    "sure, sige na po",
+    "okay lang, go",
+    "okay lang, go please",
+    "okay lang, go po",
+    "yes go",
+    "yes go please",
+    "yes go po",
+    "oo go",
+    "oo go please",
+    "oo go po",
+    "sige game",
+    "sige game please",
+    "sige game po",
+    "yes, gawin natin",
+    "yes, gawin natin please",
+    "yes, gawin natin po"
+   ]
+  },
+  "no": {
+   "english": [
+    "no",
+    "no please",
+    "no thanks",
+    "nope",
+    "nope please",
+    "nope thanks",
+    "not now",
+    "not now please",
+    "not now thanks",
+    "no need",
+    "no need please",
+    "no need thanks",
+    "I'm okay",
+    "I'm okay please",
+    "I'm okay thanks",
+    "it's fine",
+    "it's fine please",
+    "it's fine thanks",
+    "never mind",
+    "never mind please",
+    "never mind thanks",
+    "skip",
+    "skip please",
+    "skip thanks",
+    "no thank you",
+    "no thank you please",
+    "no thank you thanks",
+    "I'll pass",
+    "I'll pass please",
+    "I'll pass thanks",
+    "not really",
+    "not really please",
+    "not really thanks",
+    "nah",
+    "nah please",
+    "nah thanks",
+    "I'm good",
+    "I'm good please",
+    "I'm good thanks",
+    "maybe not",
+    "maybe not please",
+    "maybe not thanks",
+    "no, just listen",
+    "no, just listen please",
+    "no, just listen thanks",
+    "I just want to talk",
+    "I just want to talk please",
+    "I just want to talk thanks"
+   ],
+   "tagalog": [
+    "hindi",
+    "hindi po",
+    "hindi salamat",
+    "hindi na",
+    "hindi na po",
+    "hindi na salamat",
+    "wag na",
+    "wag na po",
+    "wag na salamat",
+    "huwag na",
+    "huwag na po",
+    "huwag na salamat",
+    "ayaw ko",
+    "ayaw ko po",
+    "ayaw ko salamat",
+    "ayoko",
+    "ayoko po",
+    "ayoko salamat",
+    "okay lang",
+    "okay lang po",
+    "okay lang salamat",
+    "okay lang ako",
+    "okay lang ako po",
+    "okay lang ako salamat",
+    "di na",
+    "di na po",
+    "di na salamat",
+    "hindi muna",
+    "hindi muna po",
+    "hindi muna salamat",
+    "wag muna",
+    "wag muna po",
+    "wag muna salamat",
+    "huwag muna",
+    "huwag muna po",
+    "huwag muna salamat",
+    "salamat pero hindi na",
+    "kwento lang",
+    "kwento lang po",
+    "kwento lang salamat",
+    "ayos lang",
+    "ayos lang po",
+    "ayos lang salamat",
+    "di na kailangan",
+    "di na kailangan po",
+    "di na kailangan salamat",
+    "hindi na kailangan",
+    "hindi na kailangan po",
+    "hindi na kailangan salamat"
+   ],
+   "both": [
+    "no na",
+    "no na please",
+    "no na po",
+    "wag na, okay lang",
+    "wag na, okay lang please",
+    "wag na, okay lang po",
+    "no thanks, okay lang ako",
+    "no thanks, okay lang ako please",
+    "no thanks, okay lang ako po",
+    "skip na",
+    "skip na please",
+    "skip na po",
+    "pass muna",
+    "pass muna please",
+    "pass muna po",
+    "di na need",
+    "di na need please",
+    "di na need po",
+    "no need na",
+    "no need na please",
+    "no need na po",
+    "okay lang, salamat",
+    "hindi na, thanks",
+    "nah, okay lang",
+    "nah, okay lang please",
+    "nah, okay lang po",
+    "wag na lang",
+    "wag na lang please",
+    "wag na lang po",
+    "chill lang, wag na",
+    "chill lang, wag na please",
+    "chill lang, wag na po"
+   ]
+  },
+  "later": {
+   "english": [
+    "later",
+    "later please",
+    "later thanks",
+    "maybe later",
+    "maybe later please",
+    "maybe later thanks",
+    "not right now",
+    "not right now please",
+    "not right now thanks",
+    "ask me later",
+    "ask me later please",
+    "ask me later thanks",
+    "tomorrow maybe",
+    "tomorrow maybe please",
+    "tomorrow maybe thanks",
+    "let me think",
+    "let me think please",
+    "let me think thanks",
+    "in a bit",
+    "in a bit please",
+    "in a bit thanks",
+    "not yet",
+    "not yet please",
+    "not yet thanks",
+    "some other time",
+    "some other time please",
+    "some other time thanks",
+    "later today",
+    "later today please",
+    "later today thanks"
+   ],
+   "tagalog": [
+    "mamaya na",
+    "mamaya na po",
+    "mamaya na salamat",
+    "mamaya na lang",
+    "mamaya na lang po",
+    "mamaya na lang salamat",
+    "bukas na lang",
+    "bukas na lang po",
+    "bukas na lang salamat",
+    "saka na",
+    "saka na po",
+    "saka na salamat",
+    "saka na lang",
+    "saka na lang po",
+    "saka na lang salamat",
+    "pag-iisipan ko",
+    "pag-iisipan ko po",
+    "pag-iisipan ko salamat",
+    "mamaya pa",
+    "mamaya pa po",
+    "mamaya pa salamat",
+    "hindi pa ngayon",
+    "hindi pa ngayon po",
+    "hindi pa ngayon salamat",
+    "sa susunod na lang",
+    "sa susunod na lang po",
+    "sa susunod na lang salamat",
+    "teka lang muna",
+    "teka lang muna po",
+    "teka lang muna salamat"
+   ],
+   "both": [
+    "later na lang",
+    "later na lang please",
+    "later na lang po",
+    "mamaya na, later",
+    "mamaya na, later please",
+    "mamaya na, later po",
+    "next time na lang",
+    "next time na lang please",
+    "next time na lang po",
+    "bukas na lang siguro",
+    "bukas na lang siguro please",
+    "bukas na lang siguro po",
+    "saka na, not now",
+    "saka na, not now please",
+    "saka na, not now po",
+    "maybe mamaya",
+    "maybe mamaya please",
+    "maybe mamaya po",
+    "later muna",
+    "later muna please",
+    "later muna po",
+    "not yet, mamaya",
+    "not yet, mamaya please",
+    "not yet, mamaya po"
+   ]
+  },
+  "task": {
+   "english": [
+    "make it a task",
+    "make it a task please",
+    "make it a task thanks",
+    "just a task",
+    "just a task please",
+    "just a task thanks",
+    "task please",
+    "add it as a task",
+    "add it as a task please",
+    "add it as a task thanks",
+    "save it as a task",
+    "save it as a task please",
+    "save it as a task thanks",
+    "put it on my list",
+    "put it on my list please",
+    "put it on my list thanks",
+    "add to my tasks",
+    "add to my tasks please",
+    "add to my tasks thanks",
+    "a task is fine",
+    "a task is fine please",
+    "a task is fine thanks",
+    "just save it",
+    "just save it please",
+    "just save it thanks",
+    "task is better",
+    "task is better please",
+    "task is better thanks"
+   ],
+   "tagalog": [
+    "task na lang",
+    "task na lang po",
+    "task na lang salamat",
+    "gawain na lang",
+    "gawain na lang po",
+    "gawain na lang salamat",
+    "ilagay mo sa gawain",
+    "ilagay mo sa gawain po",
+    "ilagay mo sa gawain salamat",
+    "i-save mo na lang",
+    "i-save mo na lang po",
+    "i-save mo na lang salamat",
+    "isulat mo na lang",
+    "isulat mo na lang po",
+    "isulat mo na lang salamat",
+    "ilista mo na lang",
+    "ilista mo na lang po",
+    "ilista mo na lang salamat",
+    "gawin mong gawain",
+    "gawin mong gawain po",
+    "gawin mong gawain salamat",
+    "sa listahan na lang",
+    "sa listahan na lang po",
+    "sa listahan na lang salamat"
+   ],
+   "both": [
+    "i-task mo na lang",
+    "i-task mo na lang please",
+    "i-task mo na lang po",
+    "add mo sa tasks",
+    "add mo sa tasks please",
+    "add mo sa tasks po",
+    "save mo as task",
+    "save mo as task please",
+    "save mo as task po",
+    "lagay mo sa list ko",
+    "lagay mo sa list ko please",
+    "lagay mo sa list ko po",
+    "task lang, okay na",
+    "task lang, okay na please",
+    "task lang, okay na po",
+    "gawing task",
+    "gawing task please",
+    "gawing task po",
+    "i-add sa tasks ko",
+    "i-add sa tasks ko please",
+    "i-add sa tasks ko po",
+    "task na lang, please"
+   ]
+  },
+  "steps": {
+   "english": [
+    "break it down",
+    "break it down please",
+    "break it down thanks",
+    "split it",
+    "split it please",
+    "split it thanks",
+    "steps please",
+    "small steps",
+    "small steps please",
+    "small steps thanks",
+    "break it into steps",
+    "break it into steps please",
+    "break it into steps thanks",
+    "smaller steps",
+    "smaller steps please",
+    "smaller steps thanks",
+    "help me split it",
+    "help me split it please",
+    "help me split it thanks",
+    "let's split it up",
+    "let's split it up please",
+    "let's split it up thanks",
+    "tiny steps",
+    "tiny steps please",
+    "tiny steps thanks",
+    "make it smaller",
+    "make it smaller please",
+    "make it smaller thanks"
+   ],
+   "tagalog": [
+    "hatiin natin",
+    "hatiin natin po",
+    "hatiin natin salamat",
+    "hati-hatiin natin",
+    "hati-hatiin natin po",
+    "hati-hatiin natin salamat",
+    "hakbang-hakbang",
+    "hakbang-hakbang po",
+    "hakbang-hakbang salamat",
+    "paliitin natin",
+    "paliitin natin po",
+    "paliitin natin salamat",
+    "hatiin mo",
+    "hatiin mo po",
+    "hatiin mo salamat",
+    "maliliit na hakbang",
+    "maliliit na hakbang po",
+    "maliliit na hakbang salamat",
+    "pira-piraso",
+    "pira-piraso po",
+    "pira-piraso salamat",
+    "isa-isang hakbang",
+    "isa-isang hakbang po",
+    "isa-isang hakbang salamat"
+   ],
+   "both": [
+    "i-break down natin",
+    "i-break down natin please",
+    "i-break down natin po",
+    "steps na lang",
+    "steps na lang please",
+    "steps na lang po",
+    "hatiin natin into steps",
+    "hatiin natin into steps please",
+    "hatiin natin into steps po",
+    "small steps lang",
+    "small steps lang please",
+    "small steps lang po",
+    "i-split natin",
+    "i-split natin please",
+    "i-split natin po",
+    "break down mo",
+    "break down mo please",
+    "break down mo po",
+    "paliitin natin, steps",
+    "paliitin natin, steps please",
+    "paliitin natin, steps po",
+    "steps please, hatiin natin",
+    "steps please, hatiin natin please",
+    "steps please, hatiin natin po"
+   ]
+  },
+  "reminder": {
+   "english": [
+    "remind me",
+    "remind me please",
+    "remind me thanks",
+    "set a reminder",
+    "set a reminder please",
+    "set a reminder thanks",
+    "reminder please",
+    "remind me later",
+    "remind me later please",
+    "remind me later thanks",
+    "a reminder is fine",
+    "a reminder is fine please",
+    "a reminder is fine thanks",
+    "just remind me",
+    "just remind me please",
+    "just remind me thanks",
+    "nudge me",
+    "nudge me please",
+    "nudge me thanks",
+    "ping me later",
+    "ping me later please",
+    "ping me later thanks"
+   ],
+   "tagalog": [
+    "paalalahanan mo ako",
+    "paalalahanan mo ako po",
+    "paalalahanan mo ako salamat",
+    "ipaalala mo",
+    "ipaalala mo po",
+    "ipaalala mo salamat",
+    "paalala na lang",
+    "paalala na lang po",
+    "paalala na lang salamat",
+    "ipaalala mo mamaya",
+    "ipaalala mo mamaya po",
+    "ipaalala mo mamaya salamat",
+    "paalalahanan mo na lang ako",
+    "paalalahanan mo na lang ako po",
+    "paalalahanan mo na lang ako salamat",
+    "pakipaalala",
+    "pakipaalala po",
+    "pakipaalala salamat"
+   ],
+   "both": [
+    "remind mo ako",
+    "remind mo ako please",
+    "remind mo ako po",
+    "i-remind mo na lang ako",
+    "i-remind mo na lang ako please",
+    "i-remind mo na lang ako po",
+    "reminder na lang",
+    "reminder na lang please",
+    "reminder na lang po",
+    "set ka ng reminder",
+    "set ka ng reminder please",
+    "set ka ng reminder po",
+    "remind mo ako mamaya",
+    "remind mo ako mamaya please",
+    "remind mo ako mamaya po",
+    "pa-remind",
+    "pa-remind please",
+    "pa-remind po"
+   ]
+  },
+  "rest": {
+   "english": [
+    "rest reminder",
+    "rest reminder please",
+    "rest reminder thanks",
+    "remind me to rest",
+    "remind me to rest please",
+    "remind me to rest thanks",
+    "tell me to sleep",
+    "tell me to sleep please",
+    "tell me to sleep thanks",
+    "bedtime reminder",
+    "bedtime reminder please",
+    "bedtime reminder thanks",
+    "remind me to stop working",
+    "remind me to stop working please",
+    "remind me to stop working thanks"
+   ],
+   "tagalog": [
+    "paalala magpahinga",
+    "paalala magpahinga po",
+    "paalala magpahinga salamat",
+    "ipaalala mong magpahinga ako",
+    "ipaalala mong magpahinga ako po",
+    "ipaalala mong magpahinga ako salamat",
+    "sabihan mo akong matulog",
+    "sabihan mo akong matulog po",
+    "sabihan mo akong matulog salamat",
+    "paalala matulog",
+    "paalala matulog po",
+    "paalala matulog salamat",
+    "paalalahanan mo akong huminto",
+    "paalalahanan mo akong huminto po",
+    "paalalahanan mo akong huminto salamat"
+   ],
+   "both": [
+    "rest reminder na lang",
+    "rest reminder na lang please",
+    "rest reminder na lang po",
+    "remind mo ako mag-rest",
+    "remind mo ako mag-rest please",
+    "remind mo ako mag-rest po",
+    "sabihan mo akong mag-sleep",
+    "sabihan mo akong mag-sleep please",
+    "sabihan mo akong mag-sleep po",
+    "bedtime reminder please",
+    "remind mo akong mag-stop",
+    "remind mo akong mag-stop please",
+    "remind mo akong mag-stop po"
+   ]
+  },
+  "break": {
+   "english": [
+    "break reminder",
+    "break reminder please",
+    "break reminder thanks",
+    "remind me to take a break",
+    "remind me to take a break please",
+    "remind me to take a break thanks",
+    "coffee break reminder",
+    "coffee break reminder please",
+    "coffee break reminder thanks",
+    "remind me to stretch",
+    "remind me to stretch please",
+    "remind me to stretch thanks",
+    "a break please"
+   ],
+   "tagalog": [
+    "paalala mag-break",
+    "paalala mag-break po",
+    "paalala mag-break salamat",
+    "ipaalala mong mag-break ako",
+    "ipaalala mong mag-break ako po",
+    "ipaalala mong mag-break ako salamat",
+    "paalala mag-unat",
+    "paalala mag-unat po",
+    "paalala mag-unat salamat",
+    "pahinga sandali mamaya",
+    "pahinga sandali mamaya po",
+    "pahinga sandali mamaya salamat",
+    "sabihan mo akong tumayo",
+    "sabihan mo akong tumayo po",
+    "sabihan mo akong tumayo salamat"
+   ],
+   "both": [
+    "break reminder na lang",
+    "break reminder na lang please",
+    "break reminder na lang po",
+    "remind mo ako mag-break",
+    "remind mo ako mag-break please",
+    "remind mo ako mag-break po",
+    "remind mo ako mag-stretch",
+    "remind mo ako mag-stretch please",
+    "remind mo ako mag-stretch po",
+    "coffee break reminder po",
+    "break muna mamaya",
+    "break muna mamaya please",
+    "break muna mamaya po"
+   ]
+  },
+  "save_win": {
+   "english": [
+    "save a win",
+    "save a win please",
+    "save a win thanks",
+    "save my win",
+    "save my win please",
+    "save my win thanks",
+    "yes, keep my win",
+    "yes, keep my win please",
+    "yes, keep my win thanks",
+    "I have a win",
+    "I have a win please",
+    "I have a win thanks",
+    "keep it for me",
+    "keep it for me please",
+    "keep it for me thanks",
+    "save it as a win",
+    "save it as a win please",
+    "save it as a win thanks"
+   ],
+   "tagalog": [
+    "itabi ang panalo",
+    "itabi ang panalo po",
+    "itabi ang panalo salamat",
+    "itabi mo",
+    "itabi mo po",
+    "itabi mo salamat",
+    "may panalo ako",
+    "may panalo ako po",
+    "may panalo ako salamat",
+    "itabi mo para sa akin",
+    "itabi mo para sa akin po",
+    "itabi mo para sa akin salamat",
+    "i-save mo ang panalo ko",
+    "i-save mo ang panalo ko po",
+    "i-save mo ang panalo ko salamat"
+   ],
+   "both": [
+    "save mo ang win ko",
+    "save mo ang win ko please",
+    "save mo ang win ko po",
+    "itabi mo 'yung win",
+    "itabi mo 'yung win please",
+    "itabi mo 'yung win po",
+    "may win ako",
+    "may win ako please",
+    "may win ako po",
+    "keep mo for me",
+    "keep mo for me please",
+    "keep mo for me po",
+    "save as win",
+    "save as win please",
+    "save as win po"
+   ]
+  }
+ },
+ "items": [
+  {
+   "lang": "english",
+   "text": "report",
+   "item": "report"
+  },
+  {
+   "lang": "english",
+   "text": "thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "english",
+   "text": "presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "email to my boss",
+   "item": "email to my boss"
+  },
+  {
+   "lang": "english",
+   "text": "math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "english",
+   "text": "room",
+   "item": "room"
+  },
+  {
+   "lang": "english",
+   "text": "budget sheet",
+   "item": "budget sheet"
+  },
+  {
+   "lang": "english",
+   "text": "grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "english",
+   "text": "workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "resume",
+   "item": "resume"
+  },
+  {
+   "lang": "english",
+   "text": "slides",
+   "item": "slides"
+  },
+  {
+   "lang": "english",
+   "text": "the report",
+   "item": "report"
+  },
+  {
+   "lang": "english",
+   "text": "the thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "english",
+   "text": "the presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "the laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "the email to my boss",
+   "item": "email to my boss"
+  },
+  {
+   "lang": "english",
+   "text": "the math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "english",
+   "text": "the room",
+   "item": "room"
+  },
+  {
+   "lang": "english",
+   "text": "the budget sheet",
+   "item": "budget sheet"
+  },
+  {
+   "lang": "english",
+   "text": "the grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "english",
+   "text": "the workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "the resume",
+   "item": "resume"
+  },
+  {
+   "lang": "english",
+   "text": "the slides",
+   "item": "slides"
+  },
+  {
+   "lang": "english",
+   "text": "my report",
+   "item": "report"
+  },
+  {
+   "lang": "english",
+   "text": "my thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "english",
+   "text": "my presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "my laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "my email to my boss",
+   "item": "email to my boss"
+  },
+  {
+   "lang": "english",
+   "text": "my math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "english",
+   "text": "my room",
+   "item": "room"
+  },
+  {
+   "lang": "english",
+   "text": "my budget sheet",
+   "item": "budget sheet"
+  },
+  {
+   "lang": "english",
+   "text": "my grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "english",
+   "text": "my workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "my resume",
+   "item": "resume"
+  },
+  {
+   "lang": "english",
+   "text": "my slides",
+   "item": "slides"
+  },
+  {
+   "lang": "english",
+   "text": "probably the report",
+   "item": "report"
+  },
+  {
+   "lang": "english",
+   "text": "probably the thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "english",
+   "text": "probably the presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "probably the laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "probably the email to my boss",
+   "item": "email to my boss"
+  },
+  {
+   "lang": "english",
+   "text": "probably the math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "english",
+   "text": "probably the room",
+   "item": "room"
+  },
+  {
+   "lang": "english",
+   "text": "probably the budget sheet",
+   "item": "budget sheet"
+  },
+  {
+   "lang": "english",
+   "text": "probably the grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "english",
+   "text": "probably the workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "probably the resume",
+   "item": "resume"
+  },
+  {
+   "lang": "english",
+   "text": "probably the slides",
+   "item": "slides"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the report",
+   "item": "report"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the email to my boss",
+   "item": "email to my boss"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the room",
+   "item": "room"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the budget sheet",
+   "item": "budget sheet"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the resume",
+   "item": "resume"
+  },
+  {
+   "lang": "english",
+   "text": "I guess the slides",
+   "item": "slides"
+  },
+  {
+   "lang": "english",
+   "text": "start with the report",
+   "item": "report"
+  },
+  {
+   "lang": "english",
+   "text": "start with the thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "english",
+   "text": "start with the presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "start with the laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "start with the email to my boss",
+   "item": "email to my boss"
+  },
+  {
+   "lang": "english",
+   "text": "start with the math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "english",
+   "text": "start with the room",
+   "item": "room"
+  },
+  {
+   "lang": "english",
+   "text": "start with the budget sheet",
+   "item": "budget sheet"
+  },
+  {
+   "lang": "english",
+   "text": "start with the grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "english",
+   "text": "start with the workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "start with the resume",
+   "item": "resume"
+  },
+  {
+   "lang": "english",
+   "text": "start with the slides",
+   "item": "slides"
+  },
+  {
+   "lang": "english",
+   "text": "the report first",
+   "item": "report"
+  },
+  {
+   "lang": "english",
+   "text": "the thesis first",
+   "item": "thesis"
+  },
+  {
+   "lang": "english",
+   "text": "the presentation first",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "the laundry first",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "the email to my boss first",
+   "item": "email to my boss"
+  },
+  {
+   "lang": "english",
+   "text": "the math homework first",
+   "item": "math homework"
+  },
+  {
+   "lang": "english",
+   "text": "the room first",
+   "item": "room"
+  },
+  {
+   "lang": "english",
+   "text": "the budget sheet first",
+   "item": "budget sheet"
+  },
+  {
+   "lang": "english",
+   "text": "the grocery list first",
+   "item": "grocery list"
+  },
+  {
+   "lang": "english",
+   "text": "the workout first",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "the resume first",
+   "item": "resume"
+  },
+  {
+   "lang": "english",
+   "text": "the slides first",
+   "item": "slides"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my report",
+   "item": "report"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my email to my boss",
+   "item": "email to my boss"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my room",
+   "item": "room"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my budget sheet",
+   "item": "budget sheet"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my resume",
+   "item": "resume"
+  },
+  {
+   "lang": "english",
+   "text": "maybe my slides",
+   "item": "slides"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the report",
+   "item": "report"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the email to my boss",
+   "item": "email to my boss"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the room",
+   "item": "room"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the budget sheet",
+   "item": "budget sheet"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the resume",
+   "item": "resume"
+  },
+  {
+   "lang": "english",
+   "text": "I haven't started the slides",
+   "item": "slides"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my report",
+   "item": "report"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my email to my boss",
+   "item": "email to my boss"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my room",
+   "item": "room"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my budget sheet",
+   "item": "budget sheet"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my workout",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my resume",
+   "item": "resume"
+  },
+  {
+   "lang": "english",
+   "text": "I need to finish my slides",
+   "item": "slides"
+  },
+  {
+   "lang": "english",
+   "text": "the report I keep putting off",
+   "item": "report"
+  },
+  {
+   "lang": "english",
+   "text": "the thesis I keep putting off",
+   "item": "thesis"
+  },
+  {
+   "lang": "english",
+   "text": "the presentation I keep putting off",
+   "item": "presentation"
+  },
+  {
+   "lang": "english",
+   "text": "the laundry I keep putting off",
+   "item": "laundry"
+  },
+  {
+   "lang": "english",
+   "text": "the email to my boss I keep putting off",
+   "item": "email to my boss"
+  },
+  {
+   "lang": "english",
+   "text": "the math homework I keep putting off",
+   "item": "math homework"
+  },
+  {
+   "lang": "english",
+   "text": "the room I keep putting off",
+   "item": "room"
+  },
+  {
+   "lang": "english",
+   "text": "the budget sheet I keep putting off",
+   "item": "budget sheet"
+  },
+  {
+   "lang": "english",
+   "text": "the grocery list I keep putting off",
+   "item": "grocery list"
+  },
+  {
+   "lang": "english",
+   "text": "the workout I keep putting off",
+   "item": "workout"
+  },
+  {
+   "lang": "english",
+   "text": "the resume I keep putting off",
+   "item": "resume"
+  },
+  {
+   "lang": "english",
+   "text": "the slides I keep putting off",
+   "item": "slides"
+  },
+  {
+   "lang": "tagalog",
+   "text": "report",
+   "item": "report"
+  },
+  {
+   "lang": "tagalog",
+   "text": "thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "tagalog",
+   "text": "labada",
+   "item": "labada"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "tagalog",
+   "text": "assignment sa math",
+   "item": "assignment sa math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "presentasyon",
+   "item": "presentasyon"
+  },
+  {
+   "lang": "tagalog",
+   "text": "listahan ng bibilhin",
+   "item": "listahan ng bibilhin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "resume",
+   "item": "resume"
+  },
+  {
+   "lang": "tagalog",
+   "text": "paglilinis ng kusina",
+   "item": "paglilinis ng kusina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "tagalog",
+   "text": "pag-aaral para sa exam",
+   "item": "pag-aaral para sa exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "budget",
+   "item": "budget"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung report",
+   "item": "report"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung labada",
+   "item": "labada"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung assignment sa math",
+   "item": "assignment sa math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung presentasyon",
+   "item": "presentasyon"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung listahan ng bibilhin",
+   "item": "listahan ng bibilhin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung resume",
+   "item": "resume"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung paglilinis ng kusina",
+   "item": "paglilinis ng kusina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung pag-aaral para sa exam",
+   "item": "pag-aaral para sa exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung budget",
+   "item": "budget"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung report",
+   "item": "report"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung labada",
+   "item": "labada"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung assignment sa math",
+   "item": "assignment sa math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung presentasyon",
+   "item": "presentasyon"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung listahan ng bibilhin",
+   "item": "listahan ng bibilhin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung resume",
+   "item": "resume"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung paglilinis ng kusina",
+   "item": "paglilinis ng kusina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung pag-aaral para sa exam",
+   "item": "pag-aaral para sa exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung budget",
+   "item": "budget"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang report",
+   "item": "report"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang labada",
+   "item": "labada"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang assignment sa math",
+   "item": "assignment sa math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang presentasyon",
+   "item": "presentasyon"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang listahan ng bibilhin",
+   "item": "listahan ng bibilhin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang resume",
+   "item": "resume"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang paglilinis ng kusina",
+   "item": "paglilinis ng kusina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang pag-aaral para sa exam",
+   "item": "pag-aaral para sa exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "ang budget",
+   "item": "budget"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung report muna",
+   "item": "report"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung thesis muna",
+   "item": "thesis"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung labada muna",
+   "item": "labada"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung kwarto muna",
+   "item": "kwarto"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung assignment sa math muna",
+   "item": "assignment sa math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung presentasyon muna",
+   "item": "presentasyon"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung listahan ng bibilhin muna",
+   "item": "listahan ng bibilhin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung resume muna",
+   "item": "resume"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung paglilinis ng kusina muna",
+   "item": "paglilinis ng kusina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung email kay boss muna",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung pag-aaral para sa exam muna",
+   "item": "pag-aaral para sa exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung budget muna",
+   "item": "budget"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung report",
+   "item": "report"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung labada",
+   "item": "labada"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung assignment sa math",
+   "item": "assignment sa math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung presentasyon",
+   "item": "presentasyon"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung listahan ng bibilhin",
+   "item": "listahan ng bibilhin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung resume",
+   "item": "resume"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung paglilinis ng kusina",
+   "item": "paglilinis ng kusina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung pag-aaral para sa exam",
+   "item": "pag-aaral para sa exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "siguro yung budget",
+   "item": "budget"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung report",
+   "item": "report"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung labada",
+   "item": "labada"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung assignment sa math",
+   "item": "assignment sa math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung presentasyon",
+   "item": "presentasyon"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung listahan ng bibilhin",
+   "item": "listahan ng bibilhin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung resume",
+   "item": "resume"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung paglilinis ng kusina",
+   "item": "paglilinis ng kusina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung pag-aaral para sa exam",
+   "item": "pag-aaral para sa exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "di ko pa nasisimulan yung budget",
+   "item": "budget"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang report",
+   "item": "report"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang labada",
+   "item": "labada"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang assignment sa math",
+   "item": "assignment sa math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang presentasyon",
+   "item": "presentasyon"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang listahan ng bibilhin",
+   "item": "listahan ng bibilhin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang resume",
+   "item": "resume"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang paglilinis ng kusina",
+   "item": "paglilinis ng kusina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang pag-aaral para sa exam",
+   "item": "pag-aaral para sa exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "kailangan kong tapusin ang budget",
+   "item": "budget"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung report na lang",
+   "item": "report"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung thesis na lang",
+   "item": "thesis"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung labada na lang",
+   "item": "labada"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung kwarto na lang",
+   "item": "kwarto"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung assignment sa math na lang",
+   "item": "assignment sa math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung presentasyon na lang",
+   "item": "presentasyon"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung listahan ng bibilhin na lang",
+   "item": "listahan ng bibilhin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung resume na lang",
+   "item": "resume"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung paglilinis ng kusina na lang",
+   "item": "paglilinis ng kusina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung email kay boss na lang",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung pag-aaral para sa exam na lang",
+   "item": "pag-aaral para sa exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung budget na lang",
+   "item": "budget"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang report",
+   "item": "report"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang labada",
+   "item": "labada"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang assignment sa math",
+   "item": "assignment sa math"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang presentasyon",
+   "item": "presentasyon"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang listahan ng bibilhin",
+   "item": "listahan ng bibilhin"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang resume",
+   "item": "resume"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang paglilinis ng kusina",
+   "item": "paglilinis ng kusina"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang pag-aaral para sa exam",
+   "item": "pag-aaral para sa exam"
+  },
+  {
+   "lang": "tagalog",
+   "text": "uunahin ko ang budget",
+   "item": "budget"
+  },
+  {
+   "lang": "both",
+   "text": "yung report",
+   "item": "report"
+  },
+  {
+   "lang": "both",
+   "text": "yung thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "both",
+   "text": "yung presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "yung laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "yung math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "both",
+   "text": "yung kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "both",
+   "text": "yung slides",
+   "item": "slides"
+  },
+  {
+   "lang": "both",
+   "text": "yung resume",
+   "item": "resume"
+  },
+  {
+   "lang": "both",
+   "text": "yung grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "both",
+   "text": "yung email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "both",
+   "text": "yung review para sa exam",
+   "item": "review para sa exam"
+  },
+  {
+   "lang": "both",
+   "text": "yung budget",
+   "item": "budget"
+  },
+  {
+   "lang": "both",
+   "text": "'yung report first",
+   "item": "report"
+  },
+  {
+   "lang": "both",
+   "text": "'yung thesis first",
+   "item": "thesis"
+  },
+  {
+   "lang": "both",
+   "text": "'yung presentation first",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "'yung laundry first",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "'yung math homework first",
+   "item": "math homework"
+  },
+  {
+   "lang": "both",
+   "text": "'yung kwarto first",
+   "item": "kwarto"
+  },
+  {
+   "lang": "both",
+   "text": "'yung slides first",
+   "item": "slides"
+  },
+  {
+   "lang": "both",
+   "text": "'yung resume first",
+   "item": "resume"
+  },
+  {
+   "lang": "both",
+   "text": "'yung grocery list first",
+   "item": "grocery list"
+  },
+  {
+   "lang": "both",
+   "text": "'yung email kay boss first",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "both",
+   "text": "'yung review para sa exam first",
+   "item": "review para sa exam"
+  },
+  {
+   "lang": "both",
+   "text": "'yung budget first",
+   "item": "budget"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung report",
+   "item": "report"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung slides",
+   "item": "slides"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung resume",
+   "item": "resume"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung review para sa exam",
+   "item": "review para sa exam"
+  },
+  {
+   "lang": "both",
+   "text": "siguro yung budget",
+   "item": "budget"
+  },
+  {
+   "lang": "both",
+   "text": "yung report muna",
+   "item": "report"
+  },
+  {
+   "lang": "both",
+   "text": "yung thesis muna",
+   "item": "thesis"
+  },
+  {
+   "lang": "both",
+   "text": "yung presentation muna",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "yung laundry muna",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "yung math homework muna",
+   "item": "math homework"
+  },
+  {
+   "lang": "both",
+   "text": "yung kwarto muna",
+   "item": "kwarto"
+  },
+  {
+   "lang": "both",
+   "text": "yung slides muna",
+   "item": "slides"
+  },
+  {
+   "lang": "both",
+   "text": "yung resume muna",
+   "item": "resume"
+  },
+  {
+   "lang": "both",
+   "text": "yung grocery list muna",
+   "item": "grocery list"
+  },
+  {
+   "lang": "both",
+   "text": "yung email kay boss muna",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "both",
+   "text": "yung review para sa exam muna",
+   "item": "review para sa exam"
+  },
+  {
+   "lang": "both",
+   "text": "yung budget muna",
+   "item": "budget"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung report",
+   "item": "report"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung slides",
+   "item": "slides"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung resume",
+   "item": "resume"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung review para sa exam",
+   "item": "review para sa exam"
+  },
+  {
+   "lang": "both",
+   "text": "di ko pa na-start yung budget",
+   "item": "budget"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung report",
+   "item": "report"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung slides",
+   "item": "slides"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung resume",
+   "item": "resume"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung review para sa exam",
+   "item": "review para sa exam"
+  },
+  {
+   "lang": "both",
+   "text": "need ko tapusin yung budget",
+   "item": "budget"
+  },
+  {
+   "lang": "both",
+   "text": "the report muna",
+   "item": "report"
+  },
+  {
+   "lang": "both",
+   "text": "the thesis muna",
+   "item": "thesis"
+  },
+  {
+   "lang": "both",
+   "text": "the presentation muna",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "the laundry muna",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "the math homework muna",
+   "item": "math homework"
+  },
+  {
+   "lang": "both",
+   "text": "the kwarto muna",
+   "item": "kwarto"
+  },
+  {
+   "lang": "both",
+   "text": "the slides muna",
+   "item": "slides"
+  },
+  {
+   "lang": "both",
+   "text": "the resume muna",
+   "item": "resume"
+  },
+  {
+   "lang": "both",
+   "text": "the grocery list muna",
+   "item": "grocery list"
+  },
+  {
+   "lang": "both",
+   "text": "the email kay boss muna",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "both",
+   "text": "the review para sa exam muna",
+   "item": "review para sa exam"
+  },
+  {
+   "lang": "both",
+   "text": "the budget muna",
+   "item": "budget"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa report",
+   "item": "report"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa thesis",
+   "item": "thesis"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa presentation",
+   "item": "presentation"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa laundry",
+   "item": "laundry"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa math homework",
+   "item": "math homework"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa kwarto",
+   "item": "kwarto"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa slides",
+   "item": "slides"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa resume",
+   "item": "resume"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa grocery list",
+   "item": "grocery list"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa email kay boss",
+   "item": "email kay boss"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa review para sa exam",
+   "item": "review para sa exam"
+  },
+  {
+   "lang": "both",
+   "text": "start tayo sa budget",
+   "item": "budget"
+  }
+ ],
+ "picks": [
+  {
+   "lang": "english",
+   "text": "the first one",
+   "index": 1
+  },
+  {
+   "lang": "english",
+   "text": "first",
+   "index": 1
+  },
+  {
+   "lang": "english",
+   "text": "the first",
+   "index": 1
+  },
+  {
+   "lang": "english",
+   "text": "the second one",
+   "index": 2
+  },
+  {
+   "lang": "english",
+   "text": "number two",
+   "index": 2
+  },
+  {
+   "lang": "english",
+   "text": "second",
+   "index": 2
+  },
+  {
+   "lang": "english",
+   "text": "the third one",
+   "index": 3
+  },
+  {
+   "lang": "english",
+   "text": "third",
+   "index": 3
+  },
+  {
+   "lang": "english",
+   "text": "the last one",
+   "index": -1
+  },
+  {
+   "lang": "english",
+   "text": "last",
+   "index": -1
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung una",
+   "index": 1
+  },
+  {
+   "lang": "tagalog",
+   "text": "una",
+   "index": 1
+  },
+  {
+   "lang": "tagalog",
+   "text": "'yung una",
+   "index": 1
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung pangalawa",
+   "index": 2
+  },
+  {
+   "lang": "tagalog",
+   "text": "pangalawa",
+   "index": 2
+  },
+  {
+   "lang": "tagalog",
+   "text": "ikalawa",
+   "index": 2
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung pangatlo",
+   "index": 3
+  },
+  {
+   "lang": "tagalog",
+   "text": "ikatlo",
+   "index": 3
+  },
+  {
+   "lang": "tagalog",
+   "text": "yung huli",
+   "index": -1
+  },
+  {
+   "lang": "tagalog",
+   "text": "huli",
+   "index": -1
+  },
+  {
+   "lang": "both",
+   "text": "yung first",
+   "index": 1
+  },
+  {
+   "lang": "both",
+   "text": "first one",
+   "index": 1
+  },
+  {
+   "lang": "both",
+   "text": "yung una na lang",
+   "index": 1
+  },
+  {
+   "lang": "both",
+   "text": "yung second",
+   "index": 2
+  },
+  {
+   "lang": "both",
+   "text": "second one",
+   "index": 2
+  },
+  {
+   "lang": "both",
+   "text": "number 2",
+   "index": 2
+  },
+  {
+   "lang": "both",
+   "text": "yung third",
+   "index": 3
+  },
+  {
+   "lang": "both",
+   "text": "number 3",
+   "index": 3
+  },
+  {
+   "lang": "both",
+   "text": "yung last",
+   "index": -1
+  },
+  {
+   "lang": "both",
+   "text": "yung huli na lang",
+   "index": -1
+  }
+ ]
+}

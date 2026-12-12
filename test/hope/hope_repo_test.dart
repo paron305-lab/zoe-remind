@@ -21,6 +21,8 @@ import 'package:zoe_remind/memory/companion_facts.dart';
 ///   • maliit na test db (gawa rito) → pick, fallback, walang ulit, {name}, biro, wika
 ///   • hope_seen sa totoong zoe.db (sqflite_common_ffi sa PC)
 ///   • ang totoong assets/zoe_hope.db (kapag na-build na) → kumpleto ang Wave 1
+///   • H3a: action lines (item / pick / focus / done / skip), steps templates,
+///     mga pamagat ng paalala, at may action tag ang bawat action_offer
 void main() {
   late String smallPath;
 
@@ -278,7 +280,13 @@ void main() {
       final s = await r.status();
       expect(s.counts['level3']!.values.reduce((a, b) => a + b), greaterThan(7000));
       expect(s.topics.keys, containsAll(_topics));
-      final wave1 = _topics.map((t) => s.topics[t]!).reduce((a, b) => a + b);
+      // H1–H2 steps lang (hiwalay ang bilang ng action lines ng H3a sa ibaba).
+      final db = await r.database;
+      final rows = await db.rawQuery(
+          "SELECT COUNT(*) AS n FROM lines WHERE section = 'topic' "
+          'AND step IN (${_steps.map((_) => '?').join(', ')})',
+          _steps);
+      final wave1 = rows.first['n'] as int;
       expect(wave1, inInclusiveRange(8000, 10500));
       expect(s.phrases, greaterThan(500));
       await r.close();
@@ -330,8 +338,119 @@ void main() {
       expect(mood, isNotNull);
       await r.close();
     }, skip: skip);
+
+    // ───────────── H3a — action bridge ─────────────
+    test('H3a: may action tag ang bawat action_offer; walang {item} sa slot na walang item', () async {
+      final r = HopeRepo(dbPath: file.absolute.path, seen: MemoryHopeSeenStore());
+      final db = await r.database;
+      Future<int> count(String where) async =>
+          (await db.rawQuery('SELECT COUNT(*) AS n FROM lines WHERE $where')).first['n'] as int;
+      expect(await count("step = 'action_offer' AND action IS NULL"), 0);
+      expect(await count("source = 'gold' AND step = 'action_offer' AND action IS NOT NULL"), 15);
+      expect(
+          await count("step IN ('action_offer', 'action_item', 'action_pick', 'action_skip') "
+              "AND vars LIKE '%item%'"),
+          0);
+      expect(await count("step = 'action_focus' AND vars NOT LIKE '%item%'"), 0);
+      expect(await count("section = 'topic' AND step LIKE 'action_%' AND step != 'action_offer'"),
+          greaterThan(2000));
+      await r.close();
+    }, skip: skip);
+
+    test('H3a: action lines — bawat action ng topic × wika × style', () async {
+      final r = HopeRepo(dbPath: file.absolute.path, seen: MemoryHopeSeenStore(), random: Random(7));
+      final missing = <String>[];
+      for (final e in _actions.entries) {
+        final t = e.key;
+        final slots = <String>[
+          for (final a in e.value) '$t.action_done.$a',
+          for (final a in _itemActions[t]!) '$t.action_item.$a',
+          '$t.action_skip',
+          if (e.value.contains('task')) ...['$t.action_pick', '$t.action_focus'],
+        ];
+        for (final slot in slots) {
+          for (final lang in ZoeLanguage.values) {
+            for (final style in <TalkStyle?>[null, TalkStyle.diretso, TalkStyle.malambing]) {
+              final l = await r.pick(HopeQuery(
+                  section: 'topic',
+                  slot: slot,
+                  lang: lang,
+                  style: style,
+                  name: 'AC',
+                  item: 'report',
+                  remember: false));
+              if (l == null ||
+                  l.lang != HopeQuery.langKeyOf(lang) ||
+                  l.style != (style?.value ?? 'default')) {
+                missing.add('$slot/${lang.name}/${style?.value ?? 'default'}');
+                continue;
+              }
+              final out = l.render(name: 'AC', item: 'report');
+              expect(out, isNot(contains('{')), reason: '$slot: $out');
+              if (slot.endsWith('.action_focus')) expect(out, contains('report'));
+            }
+          }
+        }
+      }
+      expect(missing, isEmpty);
+      await r.close();
+    }, skip: skip);
+
+    test('H3a: steps templates (3 hakbang, ≤ 40 letra) at mga pamagat ng paalala', () async {
+      final r = HopeRepo(dbPath: file.absolute.path, seen: MemoryHopeSeenStore(), random: Random(3));
+      for (final kind in _stepKinds) {
+        for (final lang in ZoeLanguage.values) {
+          final l = await r.pick(
+              HopeQuery(section: 'action', slot: 'steps.$kind', lang: lang, remember: false));
+          expect(l, isNotNull, reason: 'steps.$kind/${lang.name}');
+          expect(l!.lang, HopeQuery.langKeyOf(lang));
+          final parts = l.render().split(' | ');
+          expect(parts, hasLength(3), reason: l.text);
+          for (final p in parts) {
+            expect(p.trim().length, inInclusiveRange(1, 40), reason: p);
+          }
+        }
+      }
+      final titles = [
+        for (final e in _actions.entries)
+          if (e.value.contains('reminder')) 'title.reminder.${e.key}',
+        'title.rest',
+        'title.break',
+      ];
+      for (final slot in titles) {
+        for (final lang in ZoeLanguage.values) {
+          final l = await r.pick(HopeQuery(
+              section: 'action', slot: slot, lang: lang, item: 'report', remember: false));
+          expect(l, isNotNull, reason: '$slot/${lang.name}');
+          final out = l!.render(item: 'report');
+          expect(out, isNot(contains('{')));
+          expect(out.length, lessThanOrEqualTo(48), reason: out);
+        }
+      }
+      await r.close();
+    }, skip: skip);
   });
 }
 
 const _topics = ['overwhelmed', 'procrastination', 'work_tired', 'self_doubt', 'comeback'];
 const _steps = ['ack', 'ask', 'listen', 'advice', 'lighten', 'action_offer', 'close'];
+
+/// H3a — mga action ng action_offer bawat topic (tugma sa tool/hope/check_hope.py).
+const _actions = {
+  'overwhelmed': ['task', 'steps', 'reminder', 'break'],
+  'procrastination': ['task', 'steps', 'reminder'],
+  'work_tired': ['task', 'reminder', 'rest', 'break'],
+  'self_doubt': ['task', 'steps', 'reminder', 'save_win'],
+  'comeback': ['task', 'steps', 'reminder'],
+};
+
+/// Mga action na nagtatanong ng item (check_hope.ITEM_ACTIONS).
+const _itemActions = {
+  'overwhelmed': ['task', 'steps', 'reminder'],
+  'procrastination': ['task', 'steps', 'reminder'],
+  'work_tired': ['task'],
+  'self_doubt': ['task', 'steps', 'save_win'],
+  'comeback': ['task', 'steps', 'reminder'],
+};
+
+const _stepKinds = ['study', 'work', 'cleaning', 'workout', 'errands', 'generic'];

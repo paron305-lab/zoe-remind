@@ -4695,6 +4695,7 @@
    "style": "default",
    "lang": "english",
    "humor": null,
+   "action": "task|steps",
    "user": null,
    "zoe": "Want me to turn the first one into a task, or break the big one into small steps?",
    "reviewed": true
@@ -4710,6 +4711,7 @@
    "style": "default",
    "lang": "tagalog",
    "humor": null,
+   "action": "task|steps",
    "user": null,
    "zoe": "Gusto mo, gawin nating gawain 'yung una, o hatiin natin sa maliliit na hakbang?",
    "reviewed": true
@@ -4725,6 +4727,7 @@
    "style": "malambing",
    "lang": "both",
    "humor": null,
+   "action": "task|steps",
    "user": null,
    "zoe": "Gusto mo, gawin nating task 'yung pinakauna, o i-break down natin sa small steps?",
    "reviewed": true
@@ -5010,6 +5013,7 @@
    "style": "diretso",
    "lang": "english",
    "humor": null,
+   "action": "reminder",
    "user": null,
    "zoe": "Set a reminder to start for just 5 minutes?",
    "reviewed": true
@@ -5025,6 +5029,7 @@
    "style": "malambing",
    "lang": "tagalog",
    "humor": null,
+   "action": "reminder",
    "user": null,
    "zoe": "Gusto mo, maglagay tayo ng paalala para simulan mo nang 5 minuto lang?",
    "reviewed": true
@@ -5040,6 +5045,7 @@
    "style": "default",
    "lang": "both",
    "humor": null,
+   "action": "reminder",
    "user": null,
    "zoe": "Gusto mo, mag-set tayo ng reminder in 10 minutes para mag-start ka?",
    "reviewed": true
@@ -5325,6 +5331,7 @@
    "style": "default",
    "lang": "english",
    "humor": null,
+   "action": "rest",
    "user": null,
    "zoe": "Want a reminder to stop working at a set time tomorrow?",
    "reviewed": true
@@ -5340,6 +5347,7 @@
    "style": "diretso",
    "lang": "tagalog",
    "humor": null,
+   "action": "rest",
    "user": null,
    "zoe": "Paalala bukas para huminto ka sa oras?",
    "reviewed": true
@@ -5355,6 +5363,7 @@
    "style": "malambing",
    "lang": "both",
    "humor": null,
+   "action": "rest",
    "user": null,
    "zoe": "Gusto mo, mag-set tayo ng \"time to rest\" reminder for tonight?",
    "reviewed": true
@@ -5640,6 +5649,7 @@
    "style": "default",
    "lang": "english",
    "humor": null,
+   "action": "save_win",
    "user": null,
    "zoe": "Want to save a win you're proud of, so I can remind you of it on days like this?",
    "reviewed": true
@@ -5655,6 +5665,7 @@
    "style": "malambing",
    "lang": "tagalog",
    "humor": null,
+   "action": "save_win",
    "user": null,
    "zoe": "Gusto mo, itabi natin ang isang panalo mo, para maipaalala ko sa'yo sa mga ganitong araw?",
    "reviewed": true
@@ -5670,6 +5681,7 @@
    "style": "default",
    "lang": "both",
    "humor": null,
+   "action": "steps",
    "user": null,
    "zoe": "Gusto mo, hatiin natin sa small steps 'yung kinakatakutan mong gawin?",
    "reviewed": true
@@ -5955,6 +5967,7 @@
    "style": "malambing",
    "lang": "english",
    "humor": null,
+   "action": "reminder",
    "user": null,
    "zoe": "Want me to set one easy reminder for tomorrow to get you rolling again?",
    "reviewed": true
@@ -5970,6 +5983,7 @@
    "style": "default",
    "lang": "tagalog",
    "humor": null,
+   "action": "reminder",
    "user": null,
    "zoe": "Gusto mo, maglagay tayo ng isang madaling paalala bukas para makapagsimula ulit?",
    "reviewed": true
@@ -5985,6 +5999,7 @@
    "style": "diretso",
    "lang": "both",
    "humor": null,
+   "action": "reminder",
    "user": null,
    "zoe": "One easy reminder bukas? Para tuloy-tuloy.",
    "reviewed": true

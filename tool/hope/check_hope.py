@@ -27,6 +27,19 @@ Patakaran (claude/zoe-character-bible.md):
   • walang Tagalog sa English na linya
   • catchphrase: advice / close lang, hindi diretso, hindi kapag malungkot
   • walang doble; max 30 variants bawat slot (section/slot/lang/style)
+
+H3a (action bridge):
+  • bawat action_offer ay may action tag (gold din)
+  • action_item / action_done: slot == "<topic>.<step>.<action>", isang action
+  • {item}: bawal sa action_offer / action_item / action_pick / action_skip,
+    kailangan sa action_focus
+  • section "action": steps.<kind> = eksaktong 3 hakbang ("a | b | c"),
+    ≤ 40 letra bawat isa, walang numero / tanong / emoji; title.<…> ≤ 48 letra
+  • coverage: bawat action tag ng isang topic ay may done (+ item kapag nasa
+    ITEM_ACTIONS) sa 3 wika × 3 style; skip bawat topic; pick + focus kapag
+    may task; title ng reminder / rest / break; steps ng lahat ng kind
+  • answers/*.json (sagot ng user, hindi sa db): kilalang intent, walang
+    parehong sagot sa dalawang intent, ang item ay nasa text
 """
 from __future__ import annotations
 
@@ -41,7 +54,8 @@ GOLD = ROOT / "assets_src" / "hope" / "gold" / "gold.json"
 LEVEL3 = ROOT / "assets" / "prompts" / "companion_lines.json"
 PACKS = ROOT / "assets_src" / "hope"
 
-SECTIONS = {"mood", "topic", "reaction", "smalltalk", "humor", "daily", "boundary", "level3"}
+SECTIONS = {"mood", "topic", "reaction", "smalltalk", "humor", "daily", "boundary", "level3",
+            "action"}
 LANGS = {"english", "tagalog", "both"}
 STYLES = {"default", "diretso", "malambing"}
 MOODS = {"content", "sleepy", "happy", "proud", "focused", "gentle", "sorry"}
@@ -50,6 +64,35 @@ HUMORS = {"corny_hugot", "teasing", "wholesome", "dry"}
 STEPS = ["ack", "ask", "listen", "advice", "lighten", "action_offer", "close"]
 DOWN = {"sad", "upset", "worried"}
 ACTIONS = {"task", "reminder", "steps", "save_win", "rest", "break"}
+
+# H3a — mga step ng action bridge (hiwalay sa STEPS para hindi magbago ang
+# gen_wave1.py, na umiikot sa STEPS).
+ACTION_STEPS = ["action_item", "action_pick", "action_focus", "action_done", "action_skip"]
+ALL_STEPS = STEPS + ACTION_STEPS
+# Slot na may .<action> sa dulo (hal. overwhelmed.action_done.task).
+ACTION_SLOT_STEPS = {"action_item", "action_done"}
+# Bawal ang {item} dito; kailangan sa action_focus.
+NO_ITEM_STEPS = {"action_offer", "action_item", "action_pick", "action_skip"}
+
+# Aling action ang nagtatanong ng item ("Ano 'yung uunahin mo?"). Ang wala
+# rito (rest, break; reminder ng work_tired / self_doubt) ay walang item —
+# pamagat lang mula sa title.<…>. Dapat tugma sa H3b (ActionBridge).
+ITEM_ACTIONS = {
+    "overwhelmed": {"task", "steps", "reminder"},
+    "procrastination": {"task", "steps", "reminder"},
+    "work_tired": {"task"},
+    "self_doubt": {"task", "steps", "save_win"},
+    "comeback": {"task", "steps", "reminder"},
+}
+
+STEP_KINDS = ["study", "work", "cleaning", "workout", "errands", "generic"]
+STEP_MAX_CHARS = 40
+TITLE_MAX_CHARS = 48       # {item} binibilang na 12 letra
+STEPS_SLOT_RE = re.compile(rf"steps\.({'|'.join(STEP_KINDS)})")
+TITLE_SLOT_RE = re.compile(r"title\.(reminder\.([a-z_]+)|rest|break)")
+
+ANSWERS = Path(__file__).resolve().parents[2] / "assets_src" / "hope" / "answers"
+INTENTS = {"yes", "no", "later", "task", "steps", "reminder", "rest", "break", "save_win"}
 # Emoji na pwede kapag down ang user (reaction matrix ng Character Bible).
 DOWN_EMOJI = {"sad": {"💜"}, "upset": {"💜"}, "worried": {"💜", "🌙"}}
 
@@ -257,26 +300,40 @@ def check_line(line: dict, rep: Report, legacy: bool = False) -> None:
     if text != text.strip() or "  " in text:
         e("may sobrang espasyo")
 
+    action = line.get("action")
     if sec == "topic":
-        if step not in STEPS:
+        if step not in ALL_STEPS:
             e(f"hindi kilalang step '{step}'")
         if not topic or not re.fullmatch(r"[a-z][a-z0-9_]*", topic):
             e(f"masamang topic '{topic}'")
+        elif step in ACTION_SLOT_STEPS:
+            if not action or "|" in str(action):
+                e(f"{step}: kailangan ng isang action")
+            elif line["slot"] != f"{topic}.{step}.{action}":
+                e(f"slot dapat '{topic}.{step}.{action}', hindi '{line['slot']}'")
         elif line["slot"] != f"{topic}.{step}":
             e(f"slot dapat '{topic}.{step}', hindi '{line['slot']}'")
     elif step is not None:
         e("may step pero hindi topic")
 
-    # action (action_offer lang, para sa H3)
-    action = line.get("action")
+    # action: action_offer (pwedeng "task|steps"), action_item / action_done (isa)
     if action is not None:
-        if step != "action_offer":
-            e("may action pero hindi action_offer")
+        if step != "action_offer" and step not in ACTION_SLOT_STEPS:
+            e(f"may action pero {step}")
         for a in str(action).split("|"):
             if a not in ACTIONS:
                 e(f"hindi kilalang action '{a}'")
-    elif step == "action_offer" and "_pack" in line:
-        rep.warn(lid, "action_offer na walang action")
+    elif step == "action_offer":
+        e("action_offer na walang action")
+
+    # {item} ayon sa step (H3a)
+    if isinstance(text, str):
+        if step in NO_ITEM_STEPS and "{item}" in text:
+            e(f"{{item}} sa {step} (walang item dito)")
+        if step == "action_focus" and "{item}" not in text:
+            e("action_focus na walang {item}")
+    if sec == "action":
+        check_action_line(line, rep, legacy)
 
     # Emoji
     em = emojis(text)
@@ -343,6 +400,49 @@ def check_line(line: dict, rep: Report, legacy: bool = False) -> None:
         ok_place = (step in {"advice", "close"} or sec in {"smalltalk", "mood", "level3"})
         if not ok_place:
             e("catchphrase sa advice / close lang")
+
+
+def check_action_line(line: dict, rep: Report, legacy: bool = False) -> None:
+    """Section "action": steps.<kind> at title.<…>."""
+    lid = str(line.get("id") or "?")
+    e = lambda m: rep.err(lid, m, legacy)  # noqa: E731
+    slot, text = line["slot"], line["zoe"]
+    if any(line.get(k) is not None for k in ("topic", "step", "user_tone", "zoe_mood", "humor")):
+        e("action section: walang topic / step / tone / mood / humor")
+    if line.get("style") != "default":
+        e("action section: default style lang")
+    if STEPS_SLOT_RE.fullmatch(slot):
+        parts = text.split(" | ")
+        if len(parts) != 3:
+            e(f"steps: {len(parts)} hakbang (dapat 3, hinati ng ' | ')")
+        for p in parts:
+            if not p.strip() or p != p.strip():
+                e("steps: walang laman / may sobrang espasyo")
+            elif len(p) > STEP_MAX_CHARS:
+                e(f"steps: '{p}' {len(p)} letra (max {STEP_MAX_CHARS})")
+        if "|" in " ".join(parts):
+            e("steps: sirang ' | '")
+        if re.search(r"\d", text):
+            e("steps: may numero")
+        if "?" in text or emojis(text):
+            e("steps: walang tanong / emoji")
+        if "{" in text:
+            e("steps: walang variable")
+        return
+    m = TITLE_SLOT_RE.fullmatch(slot)
+    if m:
+        if len(text.replace("{item}", "x" * 12)) > TITLE_MAX_CHARS:
+            e(f"title: lagpas {TITLE_MAX_CHARS} letra")
+        if "?" in text:
+            e("title: walang tanong")
+        topic = m.group(2)
+        need_item = topic is not None and "reminder" in ITEM_ACTIONS.get(topic, set())
+        if need_item and "{item}" not in text:
+            e("title: kailangan ng {item}")
+        if not need_item and "{item}" in text:
+            e("title: walang {item} dito")
+        return
+    e(f"hindi kilalang action slot '{slot}'")
 
 
 def check_set(lines: list[dict], legacy: bool = False, slots_cap: bool = True) -> Report:
@@ -469,6 +569,100 @@ def check_phrases(phrases: list[dict]) -> Report:
     return rep
 
 
+def check_coverage(lines: list[dict]) -> tuple[Report, dict]:
+    """H3a: kumpleto ba ang action lines para sa bawat action tag ng topic."""
+    rep = Report()
+    acts: dict[str, set[str]] = collections.defaultdict(set)
+    have: set[tuple] = set()
+    for l in lines:
+        if l.get("section") == "topic":
+            have.add((l.get("slot"), l.get("lang"), l.get("style")))
+            if l.get("step") == "action_offer" and l.get("action"):
+                acts[l["topic"]].update(str(l["action"]).split("|"))
+        elif l.get("section") == "action":
+            have.add((l.get("slot"), l.get("lang"), "*"))
+
+    missing: list[str] = []
+
+    def need(slot: str, styles=STYLES) -> None:
+        for lang in sorted(LANGS):
+            for style in sorted(styles):
+                if (slot, lang, style) not in have:
+                    missing.append(f"{slot}/{lang}/{style}")
+
+    any_steps = False
+    for topic in sorted(acts):
+        a = acts[topic]
+        extra = ITEM_ACTIONS.get(topic, set()) - a
+        if extra:
+            rep.err(topic, f"ITEM_ACTIONS {sorted(extra)} pero walang ganitong action_offer")
+        for action in sorted(a):
+            need(f"{topic}.action_done.{action}")
+        for action in sorted(ITEM_ACTIONS.get(topic, set()) & a):
+            need(f"{topic}.action_item.{action}")
+        need(f"{topic}.action_skip")
+        if "task" in a:
+            need(f"{topic}.action_pick")
+            need(f"{topic}.action_focus")
+        if "reminder" in a:
+            need(f"title.reminder.{topic}", styles={"*"})
+        if "rest" in a:
+            need("title.rest", styles={"*"})
+        if "break" in a:
+            need("title.break", styles={"*"})
+        any_steps |= "steps" in a
+    if any_steps:
+        for kind in STEP_KINDS:
+            need(f"steps.{kind}", styles={"*"})
+
+    for m in sorted(set(missing))[:40]:
+        rep.err(m, "kulang na action lines (python tool/hope/gen_wave1_actions.py)")
+    if len(set(missing)) > 40:
+        rep.err("coverage", f"… +{len(set(missing)) - 40} pang kulang")
+    return rep, {t: sorted(a) for t, a in acts.items()}
+
+
+def load_answers() -> list[tuple[str, dict]]:
+    """assets_src/hope/answers/*.json (sagot ng user sa alok; hindi sa db)."""
+    if not ANSWERS.is_dir():
+        return []
+    return [(p.relative_to(ROOT).as_posix(), load_json(p)) for p in sorted(ANSWERS.glob("*.json"))]
+
+
+def check_answers(files: list[tuple[str, dict]]) -> tuple[Report, int]:
+    rep = Report()
+    n = 0
+    for rel, data in files:
+        owner: dict[tuple, str] = {}
+        for intent, by_lang in data.get("intents", {}).items():
+            if intent not in INTENTS:
+                rep.err(rel, f"hindi kilalang intent '{intent}'")
+            for lang, texts in by_lang.items():
+                if lang not in LANGS:
+                    rep.err(rel, f"{intent}: hindi kilalang lang '{lang}'")
+                for t in texts:
+                    n += 1
+                    k = (lang, norm(t))
+                    if not k[1]:
+                        rep.err(rel, f"{intent}: walang laman")
+                    elif k in owner and owner[k] != intent:
+                        rep.err(rel, f"'{t}' ({lang}) nasa {owner[k]} at {intent}")
+                    elif k in owner:
+                        rep.warn(rel, f"doble: '{t}' ({lang})")
+                    owner.setdefault(k, intent)
+        for it in data.get("items", []):
+            n += 1
+            if it.get("lang") not in LANGS:
+                rep.err(rel, f"item: hindi kilalang lang '{it.get('lang')}'")
+            if str(it.get("item", "")).lower() not in str(it.get("text", "")).lower():
+                rep.err(rel, f"item '{it.get('item')}' wala sa '{it.get('text')}'")
+        for pk in data.get("picks", []):
+            n += 1
+            if pk.get("index") not in (1, 2, 3, -1):
+                rep.err(rel, f"pick '{pk.get('text')}': index {pk.get('index')} (1, 2, 3 o -1)")
+    return rep, n
+
+
 # ───────────────────────── Main ─────────────────────────
 
 def check_all(verbose: bool = True) -> tuple[Report, dict]:
@@ -483,6 +677,10 @@ def check_all(verbose: bool = True) -> tuple[Report, dict]:
     total.merge(check_set(level3, legacy=True, slots_cap=False))
     total.merge(check_set(packs))
     total.merge(check_phrases(phrases))
+    cov, acts = check_coverage(gold + packs)
+    total.merge(cov)
+    ans_rep, n_answers = check_answers(load_answers())
+    total.merge(ans_rep)
 
     # Pareho sa gold = doble (dapat bago ang bawat linya sa pack).
     gold_keys = {(g["slot"], g["lang"], norm(g["zoe"])) for g in gold}
@@ -491,10 +689,11 @@ def check_all(verbose: bool = True) -> tuple[Report, dict]:
             total.err(str(l.get("id")), "kapareho ng gold line")
 
     stats = {"gold": len(gold), "level3": len(level3), "packs": len(packs),
-             "phrases": len(phrases)}
+             "phrases": len(phrases), "answers": n_answers}
     if verbose:
         print(f"gold {len(gold)} · level3 {len(level3)} · packs {len(packs)} "
-              f"({len(pack_files())} files) · phrases {len(phrases)}")
+              f"({len(pack_files())} files) · phrases {len(phrases)} · answers {n_answers} (hindi sa db)")
+        print("actions: " + " · ".join(f"{t} {'/'.join(a)}" for t, a in acts.items()))
     return total, {"gold": gold, "level3": level3, "packs": packs, "phrases": phrases,
                    "stats": stats}
 
