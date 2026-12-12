@@ -81,23 +81,56 @@ class InfoEntry extends ChatEntry {
 /// Tatlong tuldok habang "nag-iisip" si Zoe.
 class TypingEntry extends ChatEntry {}
 
-enum DraftKind { reminder, task, note, memory }
+/// H3b: [steps] = "Hatiin sa 3 steps" card (3 task pagka-Accept).
+enum DraftKind { reminder, task, note, memory, steps }
 
 enum DraftStatus { pending, saving, saved, cancelled }
+
+/// H3b: card na galing sa alok ng ZoeHope (para sa `action_done.<action>` /
+/// `action_skip` pagkatapos ng Accept / Cancel).
+class HopeCard {
+  const HopeCard({required this.topic, required this.action, this.item});
+
+  /// Topic ng usapan ('overwhelmed'…).
+  final String topic;
+
+  /// Tag ng action: 'task', 'steps', 'reminder', 'rest', 'break', 'save_win'.
+  final String action;
+
+  /// Ang item ("report") — para sa `{item}` ng done line.
+  final String? item;
+
+  @override
+  String toString() => 'HopeCard($topic · $action${item == null ? '' : ' · "$item"'})';
+}
 
 /// "Create this reminder?" card — [Edit] [Cancel] [Accept].
 /// Walang nase-save hangga't hindi pinipindot ng user ang Accept
 /// (o Save sa Edit screen).
+/// H3b: [hope] != null → galing sa alok ni Zoe (ZoeHope) → pagkatapos ng
+/// Accept / Cancel, linya ng ZoeHope (done / skip) sa halip na karaniwang linya.
 class ConfirmEntry extends ChatEntry {
-  ConfirmEntry.reminder(ReminderDraft this.reminder) : task = null, note = null, memory = null;
-  ConfirmEntry.task(TaskDraft this.task) : reminder = null, note = null, memory = null;
-  ConfirmEntry.note(NoteDraft this.note) : reminder = null, task = null, memory = null;
-  ConfirmEntry.memory(MemoryDraft this.memory) : reminder = null, task = null, note = null;
+  ConfirmEntry.reminder(ReminderDraft this.reminder, {this.hope})
+      : task = null, note = null, memory = null, steps = null;
+  ConfirmEntry.task(TaskDraft this.task, {this.hope})
+      : reminder = null, note = null, memory = null, steps = null;
+  ConfirmEntry.note(NoteDraft this.note, {this.hope})
+      : reminder = null, task = null, memory = null, steps = null;
+  ConfirmEntry.memory(MemoryDraft this.memory, {this.hope})
+      : reminder = null, task = null, note = null, steps = null;
+
+  /// H3b: "Hatiin sa 3 steps" — Accept → 3 hiwalay na task ngayong araw.
+  ConfirmEntry.steps(StepsDraft this.steps, {this.hope})
+      : reminder = null, task = null, note = null, memory = null;
 
   ReminderDraft? reminder;
   TaskDraft? task;
   NoteDraft? note;
   MemoryDraft? memory;
+  StepsDraft? steps;
+
+  /// H3b: galing sa alok ng ZoeHope (null = karaniwang card).
+  final HopeCard? hope;
 
   DraftStatus status = DraftStatus.pending;
 
@@ -113,7 +146,9 @@ class ConfirmEntry extends ChatEntry {
           ? DraftKind.task
           : note != null
               ? DraftKind.note
-              : DraftKind.memory;
+              : steps != null
+                  ? DraftKind.steps
+                  : DraftKind.memory;
 
   bool get isPending => status == DraftStatus.pending;
 }
@@ -123,6 +158,8 @@ class ConfirmEntry extends ChatEntry {
 ///   Uri:   [⏰ Reminder] [✅ Task] [📝 Note] [💜 Tandaan] — [kind].
 ///   Tulong (Level 3): [🎧 Makinig] [💡 Payo] [😄 Pampagaan] — [help].
 ///   ZoeHope (H2c): [🎧 Kwento] [💡 Plano] [😄 Pampagaan] · [topic X] [Iba pa] — [hope].
+///   ZoeHope (H3b): [✅ Gawing task] [🪜 Hatiin] [⏰ …] [✖ Hindi na] · [task A] [➕ Bago]
+///                  · [⏰ Simulan in 10 min] · [⏱ 10 min] [Mamayang 8 PM] [🕒 Iba] — [hope].
 ///   Wala:  [✖ Wala] — [skip] = true (walang gagawin).
 class ClarifyChip {
   const ClarifyChip(this.label, this.time)
@@ -169,7 +206,13 @@ class ClarifyChip {
 /// H2c: anong tanong ng HopeFlow ang [ClarifyEntry].
 ///   choice → "Ano'ng mas kailangan mo…?" [🎧 Kwento] [💡 Plano] [😄 Pampagaan]
 ///   topic  → "Tungkol ba 'to sa [X] o sa [Y]?" [X] [Y] [Iba pa]
-enum HopeAsk { choice, topic }
+/// H3b:
+///   offer  → alok pagkatapos ng advice [✅ Gawing task] [🪜 Hatiin] … [✖ Hindi na]
+///   pick   → "Alin ang uunahin natin?" [task A] [task B] [task C] [➕ Bago]
+///   item   → "Ano 'yung uunahin mo?" (type) [✖ Hindi na]
+///   focus  → "{item} muna. Isa lang." [⏰ Simulan in 10 min]
+///   time   → "⏰ “…” — anong oras?" [⏱ 10 min] [Mamayang 8 PM] [Bukas 8 AM] [🕒 Iba]
+enum HopeAsk { choice, topic, offer, pick, item, focus, time }
 
 /// Tanong ni Zoe kapag kulang ang detalye.
 /// - May [chips] → "Anong oras?" [8 AM] [12 PM] [Iba pa]
@@ -191,6 +234,8 @@ class ClarifyEntry extends ChatEntry {
     this.hope,
     this.hopeTopic,
     this.hopeSource,
+    this.hopeAction,
+    this.hopeItem,
   });
 
   final String question;
@@ -228,6 +273,13 @@ class ClarifyEntry extends ChatEntry {
 
   /// H2c: ang unang mensahe ng user (para sa tono at sa "Iba pa").
   final String? hopeSource;
+
+  /// H3b: tag ng action ng tanong ('task', 'reminder'…) — para gumana ang chip
+  /// kahit nag-expire na ang usapan.
+  final String? hopeAction;
+
+  /// H3b: item ("report") / pamagat ng paalala para sa chip.
+  final String? hopeItem;
 
   /// H2c: tanong ng HopeFlow?
   bool get asksHope => hope != null;

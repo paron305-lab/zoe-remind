@@ -138,6 +138,9 @@ import 'package:zoe_remind/rag/snippet.dart';
 /// (bago ang Qwen label), tungkol sa user mismo, sa 5 topic ng Wave 1:
 ///   "ang dami kong gagawin, di ko alam uunahin" → ack + "Ano'ng mas kailangan mo…?"
 ///   [🎧 Kwento] [💡 Plano] [😄 Pampagaan] → listen / advice / lighten → close.
+///   H3b: pagkatapos ng 💡 Plano → alok [✅ Gawing task] [🪜 Hatiin] [⏰ …] [✖] →
+///   tanong ng item / pili ng task / oras → card (Accept sa controller) →
+///   [hopeCardDone] (done / skip line).
 ///   May stressHelp na → ack + iyon agad. Hindi sigurado → "Tungkol ba 'to sa
 ///   [X] o sa [Y]?" [X] [Y] [Iba pa]; Iba pa / walang kandidato → lumang script.
 ///   Utos sa gitna → card (naka-pause ang usapan). Crisis / HarmGuard → reset.
@@ -617,7 +620,41 @@ class ChatPreviewBrain {
         HopeStep.listen => _sayFor(CompanionLines.downFor(StressHelp.listen)),
         HopeStep.advice => _sayFor(CompanionLines.downFor(StressHelp.advice)),
         HopeStep.lighten => _sayFor(CompanionLines.downFor(StressHelp.lighten)),
+        // H3b: mga linya ng action (alok, item, pili, done, skip…) → code.
+        HopeStep.actionOffer ||
+        HopeStep.actionPick ||
+        HopeStep.actionFocus ||
+        HopeStep.actionItem ||
+        HopeStep.actionDone ||
+        HopeStep.actionSkip ||
+        HopeStep.actionTime ||
+        HopeStep.card =>
+          HopeChat.codeLine(step, _lang),
       };
+
+  /// H3b: tapos ang card ng alok ni Zoe ([ConfirmEntry.hope]) — Accept
+  /// ([saved]) → `action_done.<action>`; Cancel → `action_skip`. Tinatapos ang
+  /// ZoeHope na usapan. Hindi nagta-throw.
+  Future<List<ChatEntry>> hopeCardDone(ConfirmEntry card, {required bool saved, required ZoeLanguage lang}) async {
+    final tag = card.hope;
+    _lang = lang;
+    _mood = _moodOf();
+    final plain = [
+      TextEntry(
+        fromZoe: true,
+        text: saved ? _t('Done — saved! ✓', 'Ayan, na-save na! ✓') : _t("Okay, I won't save it.", 'Sige, hindi ko na ise-save. 👍'),
+      ),
+    ];
+    final hope = _hope;
+    if (tag == null || hope == null) return plain;
+    try {
+      _profile = await _profileSafe();
+      return await hope.cardDone(tag, saved: saved, lang: lang, profile: _profile, mood: _mood);
+    } catch (e) {
+      debugPrint('HopeFlow card done failed: $e');
+      return plain;
+    }
+  }
 
   /// Linya tungkol sa linggo (mood log), o null kung wala / nasabi na ngayong araw.
   /// Kapag pumalya ang database, null lang — hindi naaapektuhan ang sagot.
@@ -877,6 +914,8 @@ class ChatPreviewBrain {
       DraftKind.task => [_task(text, lower)],
       DraftKind.note => [_note(text)],
       DraftKind.memory => await _memory(text),
+      // H3b: walang chip na "steps" sa tanong ng uri → task na lang.
+      DraftKind.steps => [_task(text, lower)],
     };
   }
 
@@ -2019,5 +2058,6 @@ String draftEmoji(String title, DraftKind kind) {
     DraftKind.task => '✅',
     DraftKind.note => '📝',
     DraftKind.memory => '💜',
+    DraftKind.steps => '🪜',
   };
 }

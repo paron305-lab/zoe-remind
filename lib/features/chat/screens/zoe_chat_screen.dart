@@ -17,6 +17,7 @@ import 'package:zoe_remind/features/chat/widgets/chat_states.dart';
 import 'package:zoe_remind/features/chat/widgets/chat_styles.dart';
 import 'package:zoe_remind/features/chat/widgets/confirm_card.dart';
 import 'package:zoe_remind/features/chat/widgets/report_sheet.dart';
+import 'package:zoe_remind/features/chat/widgets/steps_sheet.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart';
 import 'package:zoe_remind/features/reminders/widgets/new_reminder_widgets.dart';
@@ -106,7 +107,14 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
           NoteDraft(content: e.memory!.content),
           memory: true,
         );
-        if (draft != null) _chat.updateMemory(e, MemoryDraft(content: draft.content));
+        if (draft != null) {
+          // H3b: panatilihin ang kind (🏆 panalo).
+          _chat.updateMemory(e, MemoryDraft(content: draft.content, kind: e.memory!.kind));
+        }
+      case DraftKind.steps:
+        // H3b: 3 hakbang (bottom sheet) — pending pa rin, Accept pa rin.
+        final draft = await showStepsDraftSheet(context, e.steps!);
+        if (draft != null) _chat.updateSteps(e, draft);
     }
   }
 
@@ -134,6 +142,8 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
         if (e.savedId != null) context.push('/notes/edit/${e.savedId}');
       case DraftKind.memory:
         break; // auto-save na ang memory (walang card / listahan)
+      case DraftKind.steps:
+        context.go('/tasks'); // H3b: 3 task ngayong araw
     }
   }
 

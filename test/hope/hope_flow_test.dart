@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zoe_remind/ai/hope/action_bridge.dart';
+import 'package:zoe_remind/ai/hope/hope_action.dart';
 import 'package:zoe_remind/ai/hope/hope_flow.dart';
 import 'package:zoe_remind/ai/hope/topic_detector.dart';
 import 'package:zoe_remind/ai/parser/intent_classifier.dart';
@@ -17,6 +19,10 @@ import 'package:zoe_remind/memory/companion_profile.dart';
 ///   • type sa ask → helpChoice / salita ng chip / listen
 ///   • hindi sigurado → "Tungkol ba 'to sa [X] o sa [Y]?" → chip / type / Iba pa
 ///   • utos sa gitna → pass (pause) · 10 min → tapos · reset
+/// H3b — advice → alok → sagot (OfferReply) → item / pili / focus / oras / card:
+///   • listen / lighten → walang alok · isang alok bawat usapan
+///   • "wag na" / ✖ / Cancel → skip + walang alok sa loob ng 10 min
+///   • utos na may oras → pass (pause) · chip pagkatapos mag-expire → gumagana
 void main() {
   var now = DateTime(2026, 12, 10, 20, 0);
   late HopeFlow flow;
@@ -82,11 +88,11 @@ void main() {
       expect(flow.session!.lang, ZoeLanguage.tagalog);
     });
 
-    test('may stressHelp (advice) → ack + advice, walang ask', () {
+    test('may stressHelp (advice) → ack + advice + alok (H3b), walang ask', () {
       final t = start('pagod na pagod ako galing trabaho', 'work_tired',
           p: const CompanionProfile(stressHelp: StressHelp.advice, style: TalkStyle.malambing));
-      expect(t.steps, [HopeStep.ack, HopeStep.advice]);
-      expect(flow.session!.step, HopeStep.advice);
+      expect(t.steps, [HopeStep.ack, HopeStep.advice, HopeStep.actionOffer]);
+      expect(flow.session!.step, HopeStep.actionOffer);
       expect(flow.session!.choice, StressHelp.advice);
       expect(flow.session!.style, TalkStyle.malambing);
     });
@@ -106,8 +112,9 @@ void main() {
         start('ang dami kong gagawin', 'overwhelmed');
         final t = flow.onMessage(text, unknown);
         expect(t.move, HopeMove.choose);
-        expect(t.steps, [step]);
-        expect(flow.session!.step, step);
+        // H3b: advice → may alok pagkatapos.
+        expect(t.steps, step == HopeStep.advice ? [step, HopeStep.actionOffer] : [step]);
+        expect(flow.session!.step, step == HopeStep.advice ? HopeStep.actionOffer : step);
       });
     });
 
@@ -167,7 +174,7 @@ void main() {
       expect(t.passes, isTrue);
       expect(flow.session!.step, HopeStep.ask);
       // Pagbalik: sagot pa rin sa ask.
-      expect(flow.onMessage('plano na lang', unknown).steps, [HopeStep.advice]);
+      expect(flow.onMessage('plano na lang', unknown).steps, [HopeStep.advice, HopeStep.actionOffer]);
     });
 
     test('10 min na walang galaw → tapos', () {
@@ -291,7 +298,7 @@ void main() {
       start('ang dami kong gagawin', 'overwhelmed');
       final t = flow.onChip('advice', topic: 'overwhelmed', source: 'ang dami kong gagawin');
       expect(t.move, HopeMove.choose);
-      expect(t.steps, [HopeStep.advice]);
+      expect(t.steps, [HopeStep.advice, HopeStep.actionOffer]);
     });
 
     test('chip pagkatapos mag-expire → gumagana pa rin (galing sa tanong)', () {
@@ -307,6 +314,271 @@ void main() {
       expect(flow.onChip('listen').passes, isTrue); // walang usapan, walang topic
       expect(flow.onChip('topic:bogus').passes, isTrue);
       expect(flow.onChip('xyz', topic: 'overwhelmed').passes, isTrue);
+    });
+  });
+
+  // ───────────────────────── H3b ─────────────────────────
+
+  /// Hanggang sa alok (gaya ng HopeChat: itinatala ang inalok).
+  HopeTurn toOffer({
+    String topic = 'overwhelmed',
+    String text = 'ang dami kong gagawin',
+    List<HopeAction> actions = const [HopeAction.task, HopeAction.steps],
+    bool memoryOn = true,
+  }) {
+    start(text, topic);
+    final t = flow.onMessage('plano na lang', unknown);
+    flow.offered(actions, TopicActions.of(topic, memoryOn: memoryOn).toSet());
+    return t;
+  }
+
+  group('H3b — alok pagkatapos ng advice', () {
+    test('advice → [advice, actionOffer]; listen / lighten → walang alok', () {
+      final t = toOffer();
+      expect(t.steps, [HopeStep.advice, HopeStep.actionOffer]);
+      expect(flow.session!.step, HopeStep.actionOffer);
+      expect(flow.session!.offered, isTrue);
+      expect(flow.session!.actions, [HopeAction.task, HopeAction.steps]);
+      for (final c in ['makinig ka lang', 'patawanin mo ako']) {
+        flow.reset();
+        start('ang dami kong gagawin', 'overwhelmed');
+        expect(flow.onMessage(c, unknown).steps, hasLength(1), reason: c);
+      }
+    });
+
+    test('"sige" → unang alok (task) + hula ng item mula sa kuwento', () {
+      toOffer(topic: 'procrastination', text: 'di ko pa nasisimulan yung report');
+      final t = flow.onMessage('sige', unknown);
+      expect(t.move, HopeMove.act);
+      expect(t.act!.action, HopeAction.task);
+      expect(t.act!.stage, ActStage.begin);
+      expect(t.act!.item, 'report');
+      expect(flow.session!.action, HopeAction.task);
+    });
+
+    test('"hatiin natin" → steps · "remind me" → reminder (kahit hindi inalok, pwede sa topic)', () {
+      toOffer();
+      expect(flow.onMessage('hatiin natin', unknown).act!.action, HopeAction.steps);
+      flow.reset();
+      toOffer();
+      final r = flow.onMessage('remind me na lang', unknown);
+      expect(r.act!.action, HopeAction.reminder);
+      expect(r.act!.item, isNull); // "ang dami kong gagawin" → walang bagay
+    });
+
+    test('"wag na" → skip; wala nang alok hanggang 10 min', () {
+      toOffer();
+      final t = flow.onMessage('wag na', unknown);
+      expect(t.move, HopeMove.skip);
+      expect(t.steps, [HopeStep.actionSkip]);
+      expect(flow.active, isFalse);
+      start('ang dami kong gagawin', 'overwhelmed');
+      expect(flow.onMessage('plano na lang', unknown).steps, [HopeStep.advice]);
+      now = now.add(HopeFlow.idle);
+      start('ang dami kong gagawin', 'overwhelmed');
+      expect(flow.onMessage('plano na lang', unknown).steps, [HopeStep.advice, HopeStep.actionOffer]);
+    });
+
+    test('"mamaya na" / "salamat" → skip din', () {
+      toOffer();
+      expect(flow.onMessage('mamaya na lang', unknown).move, HopeMove.skip);
+      now = now.add(HopeFlow.idle);
+      toOffer();
+      expect(flow.onMessage('salamat zoe', route(ZoeRoute.thanks)).move, HopeMove.skip);
+    });
+
+    test('utos na may oras → pass (pause); pagbalik, sagot pa rin sa alok', () {
+      toOffer();
+      final p = flow.onMessage('remind me 8pm mag-review', route(ZoeRoute.reminder));
+      expect(p.passes, isTrue);
+      expect(flow.session!.step, HopeStep.actionOffer);
+      expect(flow.onMessage('sige', unknown).move, HopeMove.act);
+    });
+
+    test('nagkuwento pa (hindi sagot) → close, walang bagong alok', () {
+      toOffer();
+      final t = flow.onMessage('kasi ang dami talaga eh', feeling, topic: sure('overwhelmed'));
+      expect(t.move, HopeMove.close);
+      start('ang dami kong gagawin', 'overwhelmed');
+      expect(flow.onMessage('plano na lang', unknown).steps, [HopeStep.advice]);
+    });
+
+    test('ibang sigurado na topic habang may alok → bagong usapan', () {
+      toOffer();
+      final t = flow.onMessage('pagod na pagod ako galing trabaho', feeling, topic: sure('work_tired'));
+      expect(t.move, HopeMove.start);
+      expect(t.session!.topic, 'work_tired');
+    });
+
+    test('save_win kapag OFF ang memory → hindi pwede (hindi act)', () {
+      toOffer(topic: 'self_doubt', text: 'nahihirapan ako', memoryOn: false);
+      final t = flow.onMessage('itabi ang panalo', unknown);
+      expect(t.move, isNot(HopeMove.act));
+    });
+
+    test('noOffer (walang linya) → advice, gaya ng H2', () {
+      toOffer();
+      flow.noOffer();
+      expect(flow.session!.step, HopeStep.advice);
+      expect(flow.onMessage('salamat', route(ZoeRoute.thanks)).move, HopeMove.close);
+    });
+
+    test('needsTopic: "sige" sa alok → hindi; bagong kuwento → oo', () {
+      toOffer();
+      expect(flow.needsTopic('sige', unknown), isFalse);
+      expect(flow.needsTopic('pagod na pagod ako galing trabaho', feeling), isTrue);
+    });
+  });
+
+  group('H3b — item / pili / focus / oras / card', () {
+    void toAct({String topic = 'overwhelmed'}) {
+      toOffer(topic: topic);
+      flow.onMessage('sige', unknown);
+    }
+
+    test('item: "yung thesis" → act (item)', () {
+      toAct();
+      flow.wait(HopeStep.actionItem, action: HopeAction.task);
+      final t = flow.onMessage('yung thesis', unknown);
+      expect(t.move, HopeMove.act);
+      expect(t.act!.stage, ActStage.item);
+      expect(t.act!.item, 'thesis');
+    });
+
+    test('item: "wag na" → skip · utos → pass · mahabang kuwento → bagong mensahe', () {
+      toAct();
+      flow.wait(HopeStep.actionItem, action: HopeAction.task);
+      expect(flow.onMessage('wag na', unknown).move, HopeMove.skip);
+
+      now = now.add(HopeFlow.idle);
+      toAct();
+      flow.wait(HopeStep.actionItem, action: HopeAction.task);
+      expect(flow.onMessage('remind me 8pm mag-review', route(ZoeRoute.reminder)).passes, isTrue);
+      expect(flow.session!.step, HopeStep.actionItem);
+
+      const long = 'hindi ko alam kung saan magsisimula kasi sobrang dami talaga ng kailangan kong tapusin';
+      final t = flow.onMessage(long, feeling, topic: sure('overwhelmed'));
+      expect(t.move, HopeMove.start);
+    });
+
+    test('item ng save_win → ang buong sinabi', () {
+      toAct(topic: 'self_doubt');
+      flow.wait(HopeStep.actionItem, action: HopeAction.saveWin);
+      final t = flow.onMessage('na-submit ko na yung report kahapon', unknown);
+      expect(t.act!.action, HopeAction.saveWin);
+      expect(t.act!.item, 'na-submit ko na yung report kahapon');
+    });
+
+    test('panalo na mukhang "done" ("natapos ko kahapon…") → sagot pa rin; utos → pass', () {
+      toAct(topic: 'self_doubt');
+      flow.wait(HopeStep.actionItem, action: HopeAction.saveWin);
+      final t = flow.onMessage('natapos ko kahapon yung report', route(ZoeRoute.done));
+      expect(t.move, HopeMove.act);
+      expect(t.act!.item, 'natapos ko kahapon yung report');
+
+      flow.wait(HopeStep.actionItem, action: HopeAction.saveWin);
+      expect(flow.onMessage('remind me 8pm mag-review', route(ZoeRoute.reminder)).passes, isTrue);
+      // Hindi panalo ang tanong ("ano natapos ko kahapon?") → utos (pass).
+      expect(flow.onMessage('ano natapos ko kahapon?', route(ZoeRoute.done)).passes, isTrue);
+    });
+
+    test('pili: "yung pangalawa" → picked · "bago" → item (hula) · "wag na" → skip', () {
+      toAct();
+      flow.wait(HopeStep.actionPick, action: HopeAction.task, item: 'report', picks: ['Labada', 'Email kay boss']);
+      final t = flow.onMessage('yung pangalawa', unknown);
+      expect(t.act!.stage, ActStage.picked);
+      expect(t.act!.item, 'Email kay boss');
+
+      flow.wait(HopeStep.actionPick, action: HopeAction.task, item: 'report', picks: ['Labada', 'Email kay boss']);
+      final n = flow.onMessage('bago', unknown);
+      expect(n.act!.stage, ActStage.item);
+      expect(n.act!.item, 'report');
+
+      flow.wait(HopeStep.actionPick, action: HopeAction.task, picks: ['Labada']);
+      expect(flow.onMessage('labada', unknown).act!.stage, ActStage.picked);
+
+      flow.wait(HopeStep.actionPick, action: HopeAction.task, picks: ['Labada']);
+      expect(flow.onMessage('wag na', unknown).move, HopeMove.skip);
+    });
+
+    test('focus: "sige" → focusRemind · oras: "9pm" → on:… (pamagat dala)', () {
+      toAct();
+      flow.wait(HopeStep.actionFocus, action: HopeAction.task, item: 'Labada');
+      final t = flow.onMessage('sige', unknown);
+      expect(t.act!.stage, ActStage.focusRemind);
+      expect(t.act!.item, 'Labada');
+
+      flow.wait(HopeStep.actionTime, action: HopeAction.reminder, item: 'Unahin: report');
+      final r = flow.onMessage('9pm', unknown);
+      expect(r.act!.stage, ActStage.time);
+      expect(r.act!.action, HopeAction.reminder);
+      expect(r.act!.time, 'on:2026-12-10@21:00');
+      expect(r.act!.item, 'Unahin: report');
+    });
+
+    test('card: ibang kuwento → tapos ang usapan; "oo" ay sa controller', () {
+      toAct();
+      flow.wait(HopeStep.card, action: HopeAction.task, item: 'report');
+      expect(flow.onMessage('remind me 8pm', route(ZoeRoute.reminder)).passes, isTrue);
+      expect(flow.session!.step, HopeStep.card);
+      final t = flow.onMessage('ewan ko', unknown, topic: unsure(const []));
+      expect(t.passes, isTrue);
+      expect(flow.active, isFalse);
+    });
+
+    test('cardDone: saved → tapos; cancelled → walang alok sa 10 min', () {
+      toAct();
+      flow.wait(HopeStep.card, action: HopeAction.task, item: 'report');
+      flow.cardDone(saved: true, topic: 'overwhelmed');
+      expect(flow.active, isFalse);
+      start('ang dami kong gagawin', 'overwhelmed');
+      expect(flow.onMessage('plano na lang', unknown).steps, [HopeStep.advice, HopeStep.actionOffer]);
+
+      flow.onMessage('sige', unknown);
+      flow.wait(HopeStep.card, action: HopeAction.task, item: 'report');
+      flow.cardDone(saved: false, topic: 'overwhelmed');
+      start('ang dami kong gagawin', 'overwhelmed');
+      expect(flow.onMessage('plano na lang', unknown).steps, [HopeStep.advice]);
+    });
+
+    test('chips: act / act:no / pick / pick:new / focus / time', () {
+      toOffer();
+      final a = flow.onChip('act:steps', topic: 'overwhelmed');
+      expect(a.move, HopeMove.act);
+      expect(a.act!.action, HopeAction.steps);
+
+      flow.wait(HopeStep.actionPick, action: HopeAction.task, item: 'report', picks: ['Labada']);
+      expect(flow.onChip('pick:Labada', topic: 'overwhelmed').act!.stage, ActStage.picked);
+      flow.wait(HopeStep.actionPick, action: HopeAction.task, item: 'report', picks: ['Labada']);
+      final n = flow.onChip(HopeFlow.pickNew, topic: 'overwhelmed', item: 'report');
+      expect(n.act!.stage, ActStage.item);
+      expect(n.act!.item, 'report');
+
+      flow.wait(HopeStep.actionFocus, action: HopeAction.task, item: 'Labada');
+      expect(flow.onChip(HopeFlow.focusRemind, topic: 'overwhelmed', item: 'Labada').act!.stage,
+          ActStage.focusRemind);
+
+      flow.wait(HopeStep.actionTime, action: HopeAction.takeBreak, item: 'Break muna ☕');
+      final tm = flow.onChip('time:in:25', topic: 'overwhelmed', action: 'break', item: 'Break muna ☕');
+      expect(tm.act!.action, HopeAction.takeBreak);
+      expect(tm.act!.time, 'in:25');
+
+      expect(flow.onChip(HopeFlow.actNo, topic: 'overwhelmed').move, HopeMove.skip);
+      expect(flow.active, isFalse);
+    });
+
+    test('chip pagkatapos mag-expire → gumagana pa rin (topic + item galing sa tanong)', () {
+      toOffer();
+      now = now.add(const Duration(minutes: 30));
+      final t = flow.onChip('time:in:10',
+          topic: 'overwhelmed', source: 'ang dami kong gagawin', action: 'reminder', item: 'Unahin: report');
+      expect(t.move, HopeMove.act);
+      expect(t.act!.action, HopeAction.reminder);
+      expect(t.act!.time, 'in:10');
+      expect(t.act!.item, 'Unahin: report');
+      expect(flow.onChip('act:task').passes, isFalse); // may usapan na ulit
+      flow.reset();
+      expect(flow.onChip('act:task').passes, isTrue); // walang usapan, walang topic
     });
   });
 }

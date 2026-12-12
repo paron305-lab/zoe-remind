@@ -179,14 +179,16 @@ class EmotionRead {
       step == 'lighten' && zoeMood == MoodState.gentle ? MoodState.content : zoeMood;
 
   /// HopeQuery para sa [step] ng topic na ito (slot = `topic.step`, hal.
-  /// `comeback.ack`). null kapag walang topic. [lighten] = pinili ng user ang
-  /// 😄 Pampagaan (mas maluwag ang biro, Character Bible §3).
+  /// `comeback.ack`, H3b: `overwhelmed.action_done.task`). null kapag walang
+  /// topic. [lighten] = pinili ng user ang 😄 Pampagaan (mas maluwag ang biro,
+  /// Character Bible §3). [blockedActions] = H3b, mga alok na hindi pwede.
   HopeQuery? query(
     String step, {
     required ZoeLanguage lang,
     bool lighten = false,
     String? item,
     bool remember = true,
+    Set<String> blockedActions = const {},
   }) {
     final t = topic;
     if (t == null) return null;
@@ -201,6 +203,7 @@ class EmotionRead {
       item: item,
       humor: HopeQuery.humorFor(userTone, userAsked: lighten || step == 'lighten'),
       remember: remember,
+      blockedActions: blockedActions,
     );
   }
 

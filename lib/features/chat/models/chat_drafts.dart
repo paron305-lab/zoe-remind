@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:zoe_remind/database/models/reminder.dart';
 import 'package:zoe_remind/database/models/task.dart';
+import 'package:zoe_remind/memory/companion_facts.dart';
 
 /// Mga "draft" galing sa Zoe chat — HINDI pa naka-save.
 /// Ang user ang magde-decide (Accept / Edit / Cancel),
@@ -75,7 +76,7 @@ class TaskDraft {
 /// "tandaan mo na mas gusto ko ng morning reminders" → long-term memory.
 /// Sine-save lang pagkatapos ng Accept, at kapag ON ang long-term memory.
 class MemoryDraft {
-  const MemoryDraft({required this.content, this.habit, this.quiet = false});
+  const MemoryDraft({required this.content, this.habit, this.quiet = false, this.kind});
 
   final String content;
 
@@ -88,10 +89,41 @@ class MemoryDraft {
   /// "tandaan mo") → maikling "Noted 💜" lang pagka-save.
   final bool quiet;
 
+  /// H3b: alam na ang uri (hal. [FactKind.win] mula sa 🏆 Itabi ang panalo —
+  /// "na-submit ko yung report" ay panalo kahit hindi tumama sa win pattern).
+  /// null = basahin ng CompanionFacts.read.
+  final FactKind? kind;
+
   bool get isSuggestion => habit != null;
 
   MemoryDraft copyWith({String? content}) =>
-      MemoryDraft(content: content ?? this.content, habit: habit, quiet: quiet);
+      MemoryDraft(content: content ?? this.content, habit: habit, quiet: quiet, kind: kind);
+}
+
+/// H3b: "Hatiin sa 3 steps" (ZoeHope) — Accept → 3 hiwalay na task ngayong
+/// araw: "Report (1/3) · Buksan ang file", "(2/3)…", "(3/3)…".
+/// Walang DB change (walang sub-steps ang task).
+class StepsDraft {
+  const StepsDraft({required this.item, required this.steps, this.kind = 'generic', this.edited = false});
+
+  /// Ang hinahati ("report").
+  final String item;
+
+  /// Eksaktong 3 hakbang (≤ 40 letra bawat isa).
+  final List<String> steps;
+
+  /// Aling template (`steps.<kind>`): study, work, cleaning, workout, errands, generic.
+  final String kind;
+
+  /// Binago ng user sa [Edit] (H3c: hindi na papalitan ng hakbang ni Qwen).
+  final bool edited;
+
+  StepsDraft copyWith({String? item, List<String>? steps, bool? edited}) => StepsDraft(
+        item: item ?? this.item,
+        steps: steps ?? this.steps,
+        kind: kind,
+        edited: edited ?? this.edited,
+      );
 }
 
 class NoteDraft {

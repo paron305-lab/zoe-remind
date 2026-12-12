@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/ai/hope/item_guess.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
 import 'package:zoe_remind/database/models/note.dart';
 import 'package:zoe_remind/database/models/reminder.dart';
@@ -10,6 +11,7 @@ import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 
 /// "Create this reminder?" — [Edit] [Cancel] [Accept].
 /// Pagkatapos: "Saved ✓ · View"  o  "Cancelled".
+/// H3b: "Break into 3 steps?" — 3 hakbang (Accept → 3 task ngayong araw).
 class ConfirmCard extends StatelessWidget {
   final ConfirmEntry entry;
   final VoidCallback onEdit;
@@ -31,6 +33,7 @@ class ConfirmCard extends StatelessWidget {
         DraftKind.task => 'Add this task?',
         DraftKind.note => 'Save this note?',
         DraftKind.memory => 'Remember this?',
+        DraftKind.steps => 'Break into 3 steps?',
       };
 
   String get _savedLabel => switch (entry.kind) {
@@ -38,6 +41,7 @@ class ConfirmCard extends StatelessWidget {
         DraftKind.task => 'Task added',
         DraftKind.note => 'Note saved',
         DraftKind.memory => 'Zoe will remember',
+        DraftKind.steps => '3 tasks added',
       };
 
   String get _title => switch (entry.kind) {
@@ -45,6 +49,7 @@ class ConfirmCard extends StatelessWidget {
         DraftKind.task => entry.task!.title,
         DraftKind.note => Note.titleFrom(entry.note!.title, entry.note!.content),
         DraftKind.memory => Note.titleFrom('', entry.memory!.content),
+        DraftKind.steps => ItemGuess.cap(entry.steps!.item),
       };
 
   @override
@@ -140,6 +145,7 @@ class ConfirmCard extends StatelessWidget {
         DraftKind.task => 'View in Tasks',
         DraftKind.note => 'View note',
         DraftKind.memory => "View Zoe's memories",
+        DraftKind.steps => 'View in Tasks',
       };
 
   Widget _details() {
@@ -194,6 +200,43 @@ class ConfirmCard extends StatelessWidget {
                 child: Text(entry.memory!.content, style: ChatText.cardMeta),
               ),
             _Meta(Icons.auto_awesome_outlined, "Settings › Ano'ng alam ni Zoe"),
+          ],
+        );
+      case DraftKind.steps:
+        final d = entry.steps!;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              decoration: BoxDecoration(
+                color: ChatColors.detailFill,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < d.steps.length; i++)
+                    Padding(
+                      padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: 24,
+                            child: Text('${i + 1}.',
+                                style: ChatText.cardMeta.copyWith(color: HomeColors.lavender)),
+                          ),
+                          Expanded(child: Text(d.steps[i], style: ChatText.cardMeta)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            _Meta(Icons.calendar_today_outlined, 'Today · 3 tasks'),
           ],
         );
     }

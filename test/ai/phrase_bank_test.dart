@@ -43,6 +43,7 @@ void main() {
         DraftKind.task => 'kindTask',
         DraftKind.note => 'kindNote',
         DraftKind.memory => 'kindMemory',
+        DraftKind.steps => 'kindSteps', // H3b: hindi ibinabalik ng kindFromText
         null => 'none',
       };
     }

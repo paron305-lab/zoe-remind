@@ -143,6 +143,7 @@ class HopeQuery {
     this.item,
     this.humor,
     this.remember = true,
+    this.blockedActions = const {},
   });
 
   final String section;
@@ -170,6 +171,10 @@ class HopeQuery {
 
   /// true = itatala sa hope_seen (para hindi maulit). false = silip lang.
   final bool remember;
+
+  /// H3b (action_offer): hindi pipili ng linyang may alinman sa mga tag na ito
+  /// (hal. {'save_win'} kapag OFF ang long-term memory).
+  final Set<String> blockedActions;
 
   String get langKey => langKeyOf(lang);
   String get styleKey => style?.value ?? 'default';

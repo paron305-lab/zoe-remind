@@ -195,7 +195,10 @@ class HopeRepo implements PhraseSource {
     }
   }
 
-  /// Pumapasa ba sa variables at biro.
+  /// Pumapasa ba sa variables, biro, at (H3b) mga bawal na alok.
+  @visibleForTesting
+  static bool fits(HopeLine l, HopeQuery q) => _fits(l, q);
+
   static bool _fits(HopeLine l, HopeQuery q) {
     final hasName = (q.name ?? '').trim().isNotEmpty;
     final hasItem = (q.item ?? '').trim().isNotEmpty;
@@ -203,6 +206,12 @@ class HopeRepo implements PhraseSource {
     if (l.needsItem && !hasItem) return false;
     final humor = q.humor;
     if (humor != null && l.humor != null && !humor.contains(l.humor)) return false;
+    // H3b: alok na hindi pwede ngayon (hal. save_win kapag OFF ang memory).
+    if (q.blockedActions.isNotEmpty && l.action != null) {
+      for (final a in l.action!.split('|')) {
+        if (q.blockedActions.contains(a.trim())) return false;
+      }
+    }
     return true;
   }
 

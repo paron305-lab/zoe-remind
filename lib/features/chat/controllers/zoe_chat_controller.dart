@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/ai/hope/action_bridge.dart';
 import 'package:zoe_remind/ai/inference/qwen_engine.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/ai/safety/harm_guard.dart';
@@ -70,6 +71,10 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// H2c: ZoeHope HopeFlow — chips [🎧 Kwento] [💡 Plano] [😄 Pampagaan] /
 /// [topic] [Iba pa] → [pickHope]. Ang type na sagot ay sa brain (HopeFlow
 /// session). HarmGuard / bagong chat → tapos ang usapan ([ChatPreviewBrain.resetHope]).
+/// H3b: card galing sa alok ni Zoe ([ConfirmEntry.hope]) — Accept / "oo" /
+/// Edit → done line ng ZoeHope; Cancel / "wag na" → skip line ([_hopeDone]).
+/// "Hatiin sa 3 steps" card → 3 hiwalay na task ngayong araw ([updateSteps]).
+/// Ang 🏆 panalo ay card din (hindi auto-save) — kind = win.
 class ZoeChatController extends ChangeNotifier {
   ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits, ExampleBank? bank})
       : _brain = brain ?? ChatPreviewBrain(scriptFirst: true),
@@ -332,7 +337,8 @@ class ZoeChatController extends ChangeNotifier {
     if (ContextReplies.isYes(text)) {
       final saved = await accept(card);
       // Memory: may sariling linya na si Zoe pagkatapos ng accept (Level 3).
-      if (saved && card.kind != DraftKind.memory) {
+      // H3b: card ng ZoeHope → done line ng ZoeHope (sa accept).
+      if (saved && card.kind != DraftKind.memory && card.hope == null) {
         entries.add(TextEntry(fromZoe: true, text: t('Done — saved! ✓', 'Ayan, na-save na! ✓')));
         _notify();
       }
@@ -643,7 +649,8 @@ class ZoeChatController extends ChangeNotifier {
     return out;
   }
 
-  static bool _isMemoryCard(ChatEntry e) => e is ConfirmEntry && e.kind == DraftKind.memory;
+  /// H3b: ang 🏆 panalo ng ZoeHope ay card pa rin (pinili ng user, may Accept).
+  static bool _isMemoryCard(ChatEntry e) => e is ConfirmEntry && e.kind == DraftKind.memory && e.hope == null;
 
   /// I-save ang isang memory + ang linya ni Zoe pagkatapos.
   /// Habit (B6): sinabi na ng habit line na "tatandaan ko" → walang dagdag na linya.
@@ -995,6 +1002,12 @@ class ZoeChatController extends ChangeNotifier {
         if (h.name == habit) unawaited(_declineHabit(h));
       }
     }
+    // H3b: card ng ZoeHope → skip line ng ZoeHope ("Okay lang, nandito lang ako").
+    if (e.hope != null) {
+      _notify();
+      unawaited(_hopeDone(e, saved: false));
+      return;
+    }
     entries.add(TextEntry(
       fromZoe: true,
       text: t("Okay, I won't save it.", 'Sige, hindi ko na ise-save. 👍'),
@@ -1054,7 +1067,10 @@ class ZoeChatController extends ChangeNotifier {
           // 'user' = sinabi mo mismo. 'chat' = mungkahi ni Zoe na in-Accept mo (B6).
           // null = OFF ang long-term memory.
           // Level 3: anong klase (nickname / style / stress help / win / routine).
-          final fact = CompanionFacts.read(e.memory!.content);
+          // H3b: 🏆 panalo → alam na ang kind (win).
+          final fact = e.memory!.kind != null
+              ? FactRead(e.memory!.kind!)
+              : CompanionFacts.read(e.memory!.content);
           final id = await _memories.add(
             e.memory!.content,
             source: e.memory!.isSuggestion ? 'chat' : 'user',
@@ -1072,12 +1088,32 @@ class ZoeChatController extends ChangeNotifier {
             return false;
           }
           e.savedId = id;
+        case DraftKind.steps:
+          // H3b: 3 hiwalay na task ngayong araw — "Report (1/3) · Buksan ang file".
+          final d = e.steps!;
+          final day = ZoeDate.key(ZoeDate.dayOnly(DateTime.now()));
+          int? first;
+          for (final title in ActionBridge.stepTitles(d.item, d.steps)) {
+            final id = await _tasks.add(Task(
+              title: title,
+              date: day,
+              category: Task.defaultCategory,
+              createdAt: now,
+            ));
+            first ??= id;
+          }
+          e.savedId = first;
       }
       e.status = DraftStatus.saved;
       _notify();
       await _save('zoe', _savedLine(e));
       // B6: bagong reminder → may napansing ugali ba? (mungkahi lang, may card)
       if (e.kind == DraftKind.reminder) unawaited(_offerHabit());
+      // H3b: card ng ZoeHope → done line ng ZoeHope (wala nang ibang linya).
+      if (e.hope != null) {
+        unawaited(_hopeDone(e, saved: true));
+        return true;
+      }
       // Level 3: "AC na ang itatawag ko sa'yo." / "Short and direct from now on."
       if (e.kind == DraftKind.memory) unawaited(_afterMemory(e.memory!.content));
       return true;
@@ -1091,6 +1127,17 @@ class ZoeChatController extends ChangeNotifier {
       ));
       _notify();
       return false;
+    }
+  }
+
+  /// H3b: linya ng ZoeHope pagkatapos ng card ng alok (done / skip).
+  Future<void> _hopeDone(ConfirmEntry e, {required bool saved}) async {
+    try {
+      final lines = await _brain.hopeCardDone(e, saved: saved, lang: language);
+      if (_disposed) return;
+      await _zoeSays(lines);
+    } catch (err) {
+      debugPrint('Zoe chat: ZoeHope card line failed: $err');
     }
   }
 
@@ -1162,6 +1209,12 @@ class ZoeChatController extends ChangeNotifier {
           return t('There is nothing to remember — tap Edit.',
               'Walang laman — pindutin ang Edit.');
         }
+      case DraftKind.steps:
+        final d = e.steps!;
+        if (d.item.trim().isEmpty || d.steps.length != 3 || d.steps.any((x) => x.trim().isEmpty)) {
+          return t('Each step needs a few words — tap Edit.',
+              'May walang laman na step — pindutin ang Edit.');
+        }
     }
     return null;
   }
@@ -1194,6 +1247,7 @@ class ZoeChatController extends ChangeNotifier {
           }
         case DraftKind.note:
         case DraftKind.memory:
+        case DraftKind.steps:
           break;
       }
     } catch (err) {
@@ -1205,6 +1259,8 @@ class ZoeChatController extends ChangeNotifier {
       ..status = DraftStatus.saved;
     _notify();
     await _save('zoe', _savedLine(e));
+    // H3b: card ng ZoeHope na na-save sa Edit screen → done line din.
+    if (e.hope != null) unawaited(_hopeDone(e, saved: true));
   }
 
   /// Note card [Edit] (bottom sheet) → palitan ang draft, pending pa rin.
@@ -1218,6 +1274,13 @@ class ZoeChatController extends ChangeNotifier {
   void updateMemory(ConfirmEntry e, MemoryDraft draft) {
     if (!e.isPending) return;
     e.memory = draft;
+    _notify();
+  }
+
+  /// H3b: Steps card [Edit] (bottom sheet) → palitan ang 3 hakbang, pending pa rin.
+  void updateSteps(ConfirmEntry e, StepsDraft draft) {
+    if (!e.isPending || e.steps == null) return;
+    e.steps = draft.copyWith(edited: true);
     _notify();
   }
 
@@ -1282,6 +1345,7 @@ class ZoeChatController extends ChangeNotifier {
         DraftKind.task => 'Add this task? ${e.task!.title}',
         DraftKind.note => 'Save this note? ${Note.titleFrom(e.note!.title, e.note!.content)}',
         DraftKind.memory => 'Remember this? ${e.memory!.content}',
+        DraftKind.steps => 'Break into steps? ${e.steps!.item}: ${e.steps!.steps.join(' · ')}',
       };
 
   String _savedLine(ConfirmEntry e) => switch (e.kind) {
@@ -1289,6 +1353,7 @@ class ZoeChatController extends ChangeNotifier {
         DraftKind.task => '✓ Task saved: ${e.task!.title}',
         DraftKind.note => '✓ Note saved: ${Note.titleFrom(e.note!.title, e.note!.content)}',
         DraftKind.memory => '✓ Zoe will remember: ${e.memory!.content}',
+        DraftKind.steps => '✓ 3 tasks saved: ${e.steps!.item}',
       };
 }
 

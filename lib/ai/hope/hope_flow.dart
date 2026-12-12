@@ -1,26 +1,66 @@
+import 'package:zoe_remind/ai/hope/action_bridge.dart';
 import 'package:zoe_remind/ai/hope/emotion_fusion.dart';
+import 'package:zoe_remind/ai/hope/hope_action.dart';
+import 'package:zoe_remind/ai/hope/item_guess.dart';
+import 'package:zoe_remind/ai/hope/offer_reply.dart';
 import 'package:zoe_remind/ai/hope/topic_detector.dart';
 import 'package:zoe_remind/ai/hope/topic_rules.dart';
 import 'package:zoe_remind/ai/parser/intent_rules.dart';
+import 'package:zoe_remind/ai/parser/when_parser.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/features/chat/controllers/chat_router.dart';
 import 'package:zoe_remind/features/chat/controllers/context_replies.dart';
 import 'package:zoe_remind/features/companion/models/user_tone.dart';
 import 'package:zoe_remind/memory/companion_facts.dart';
 import 'package:zoe_remind/memory/companion_profile.dart';
+import 'package:zoe_remind/memory/memory_rules.dart';
 
-/// Mga step ng HopeFlow sa H2. Ang [name] ang dulo ng slot sa zoe_hope.db
-/// (`overwhelmed.ack`, `overwhelmed.listen`…). Ang `action_offer` ay H3 pa.
+/// Mga step ng HopeFlow. Ang [slot] ang dulo ng slot sa zoe_hope.db
+/// (`overwhelmed.ack`, `overwhelmed.action_offer`…).
+///
+/// H3b: pagkatapos ng advice → [actionOffer] (alok) → [actionPick] /
+/// [actionItem] / [actionFocus] / [actionTime] → [card] → [actionDone] o
+/// [actionSkip]. Ang [actionTime] at [card] ay paghihintay lang (walang linya
+/// sa DB).
 enum HopeStep {
   ack,
   ask,
   listen,
   advice,
   lighten,
+  actionOffer,
+  actionPick,
+  actionFocus,
+  actionItem,
+  actionDone,
+  actionSkip,
+  actionTime,
+  card,
   close;
 
   /// listen / advice / lighten — ang pinili ng user.
   bool get isChoice => this == listen || this == advice || this == lighten;
+
+  /// Naghihintay ng sagot sa action (alok, pili, item, focus, oras, card).
+  bool get isActionWait =>
+      this == actionOffer ||
+      this == actionPick ||
+      this == actionItem ||
+      this == actionFocus ||
+      this == actionTime ||
+      this == card;
+
+  /// Dulo ng slot sa zoe_hope.db.
+  String get slot => switch (this) {
+        actionOffer => 'action_offer',
+        actionPick => 'action_pick',
+        actionFocus => 'action_focus',
+        actionItem => 'action_item',
+        actionDone => 'action_done',
+        actionSkip => 'action_skip',
+        actionTime => 'action_time',
+        _ => name,
+      };
 
   static HopeStep of(StressHelp help) => switch (help) {
         StressHelp.listen => listen,
@@ -45,6 +85,13 @@ class HopeSession {
     this.tone = ToneResult.neutral,
     this.source = '',
     this.candidates = const [],
+    this.offered = false,
+    this.actions = const [],
+    this.allowed = const {},
+    this.action,
+    this.item,
+    this.picks = const [],
+    this.texts = const [],
   });
 
   final String? topic;
@@ -67,9 +114,34 @@ class HopeSession {
   final String source;
   final List<String> candidates;
 
+  /// H3b: nakapag-alok na sa usapang ito (isang alok lang bawat usapan).
+  final bool offered;
+
+  /// H3b: ang mga inalok (galing sa tag ng linya ng action_offer), ayon sa ayos.
+  final List<HopeAction> actions;
+
+  /// H3b: mga pwedeng piliin (topic + long-term memory para sa save_win).
+  final Set<HopeAction> allowed;
+
+  /// H3b: ang napiling action.
+  final HopeAction? action;
+
+  /// H3b: ang item ("report"), ang hula para sa [➕], o ang pamagat ng paalala
+  /// habang [HopeStep.actionTime].
+  final String? item;
+
+  /// H3b: mga bukas na task na pinagpipilian ([HopeStep.actionPick]).
+  final List<String> picks;
+
+  /// H3b: mga mensahe ng user sa usapang ito, pinakabago muna (≤ 5) — para sa
+  /// ItemGuess.
+  final List<String> texts;
+
   bool get askingTopic => topic == null;
 
   bool expired(DateTime now) => now.difference(lastAt) >= HopeFlow.idle;
+
+  static const _keep = Object();
 
   HopeSession copyWith({
     String? topic,
@@ -77,6 +149,13 @@ class HopeSession {
     StressHelp? choice,
     ZoeLanguage? lang,
     DateTime? lastAt,
+    bool? offered,
+    List<HopeAction>? actions,
+    Set<HopeAction>? allowed,
+    Object? action = _keep,
+    Object? item = _keep,
+    List<String>? picks,
+    List<String>? texts,
   }) =>
       HopeSession(
         topic: topic ?? this.topic,
@@ -89,11 +168,19 @@ class HopeSession {
         tone: tone,
         source: source,
         candidates: candidates,
+        offered: offered ?? this.offered,
+        actions: actions ?? this.actions,
+        allowed: allowed ?? this.allowed,
+        action: identical(action, _keep) ? this.action : action as HopeAction?,
+        item: identical(item, _keep) ? this.item : item as String?,
+        picks: picks ?? this.picks,
+        texts: texts ?? this.texts,
       );
 
   @override
   String toString() => 'HopeSession(${topic ?? '?${candidates.join('/')}'} · ${step.name}'
-      '${choice == null ? '' : ' · ${choice!.value}'} · ${lang.name})';
+      '${choice == null ? '' : ' · ${choice!.value}'}'
+      '${action == null ? '' : ' · ${action!.tag}'}${item == null ? '' : ' · "$item"'} · ${lang.name})';
 }
 
 /// Ano ang gagawin sa mensahe / chip.
@@ -115,11 +202,17 @@ enum HopeMove {
 
   /// "Iba pa" → lumang feeling script para sa [HopeTurn.source].
   other,
+
+  /// H3b: may napiling action (o item / task / oras) → ActionBridge ([HopeTurn.act]).
+  act,
+
+  /// H3b: "wag na" sa alok / tanong ng action → action_skip, tapos ang usapan.
+  skip,
 }
 
 /// Desisyon ng [HopeFlow] para sa isang mensahe / chip.
 class HopeTurn {
-  const HopeTurn(this.move, {this.steps = const [], this.session, this.source});
+  const HopeTurn(this.move, {this.steps = const [], this.session, this.source, this.act});
 
   static const pass = HopeTurn(HopeMove.pass);
 
@@ -135,25 +228,35 @@ class HopeTurn {
   /// [HopeMove.other]: ang orihinal na mensahe.
   final String? source;
 
+  /// [HopeMove.act]: ano ang gagawin ng ActionBridge.
+  final HopeAct? act;
+
   bool get passes => move == HopeMove.pass;
 
   @override
   String toString() => 'HopeTurn(${move.name}${steps.isEmpty ? '' : ' ${steps.map((s) => s.name).join('+')}'}'
-      '${session == null ? '' : ' · $session'})';
+      '${act == null ? '' : ' · $act'}${session == null ? '' : ' · $session'})';
 }
 
-/// ZoeHope H2c — HopeFlow: PURE na state machine (walang database, walang
-/// Qwen, walang widgets). Ang [HopeChat] ang gumagawa ng mga bubble.
+/// ZoeHope H2c + H3b — HopeFlow: PURE na state machine (walang database,
+/// walang Qwen, walang widgets). Ang [HopeChat] ang gumagawa ng mga bubble.
 ///
 ///   ack → ask → (listen | advice | lighten) → close
+///   H3b: advice → action_offer → [item?] → card → done | skip
 ///
 ///  • ask = [🎧 Kwento] [💡 Plano] [😄 Pampagaan]; may naka-save na stressHelp →
 ///    laktaw ang ask (ack + iyon agad).
 ///  • Type sa ask → [CompanionFacts.helpChoice] (+ mga salita ng chip:
 ///    kwento / plano / pampagaan); walang tumama → listen. "wag na" / "salamat" → close.
-///  • Pagkatapos ng listen / advice / lighten: susunod na mensahe → close
-///    (ibang sigurado na topic → bagong usapan; tanong na walang kinalaman →
-///    tapos ang usapan, dating daan ang sasagot).
+///  • Pagkatapos ng listen / lighten (o advice na walang alok): susunod na
+///    mensahe → close (ibang sigurado na topic → bagong usapan; tanong na walang
+///    kinalaman → tapos ang usapan, dating daan ang sasagot).
+///  • H3b: pagkatapos ng **advice** lang → alok (isang beses bawat usapan; ✖ /
+///    "wag na" → wala nang alok hanggang 10 min). Sagot sa alok ([OfferReply]):
+///    "sige" → unang alok · "wag na" / "mamaya na" → skip · "task na lang" /
+///    "hatiin natin" → iyon · utos → card (pause) · bagong topic → bagong usapan.
+///    Ang [HopeChat] + [ActionBridge] ang nagpapasya ng susunod (item, pili,
+///    oras, card) at nagtatala nito dito ([wait]).
 ///  • Hindi sigurado ang topic + may kandidato → "Tungkol ba 'to sa [X] o sa [Y]?"
 ///    [X] [Y] [Iba pa]. Iba pa / walang kandidato → lumang feeling script.
 ///    Hindi magtatanong kapag e5 lang ang pahiwatig at walang nararamdaman.
@@ -168,7 +271,7 @@ class HopeFlow {
 
   final DateTime Function() _clock;
 
-  /// Walang galaw nang ganito katagal → tapos ang usapan.
+  /// Walang galaw nang ganito katagal → tapos.
   static const idle = Duration(minutes: 10);
 
   /// Saan pwedeng magsimula ang usapan.
@@ -177,7 +280,41 @@ class HopeFlow {
   /// Saan nagpapatuloy ang usapan (iba pa = utos → pause).
   static const continueRoutes = {ZoeRoute.feeling, ZoeRoute.unknown, ZoeRoute.thanks};
 
+  /// H3b: malinaw na utos habang naghihintay ng item / pili / oras → pause.
+  /// (Ang askKind — "mag-review ng notes" — ay pwedeng item pa rin.)
+  static const commandRoutes = {
+    ZoeRoute.reminder,
+    ZoeRoute.task,
+    ZoeRoute.note,
+    ZoeRoute.search,
+    ZoeRoute.today,
+    ZoeRoute.done,
+    ZoeRoute.missed,
+    ZoeRoute.stopAlarm,
+    ZoeRoute.plan,
+  };
+
+  /// H3b: sa tanong ng panalo — utos pa rin ang mga ito, pero ang `done`
+  /// ("natapos ko kahapon yung report") ay sagot (panalo).
+  static const winCommandRoutes = {
+    ZoeRoute.reminder,
+    ZoeRoute.task,
+    ZoeRoute.note,
+    ZoeRoute.search,
+    ZoeRoute.today,
+    ZoeRoute.missed,
+    ZoeRoute.stopAlarm,
+    ZoeRoute.plan,
+  };
+
   HopeSession? _session;
+
+  /// H3b: kailan huling tumanggi sa alok (✖, "wag na", Cancel ng card) —
+  /// walang bagong alok hanggang lumipas ang [idle].
+  DateTime? _declinedAt;
+
+  /// Ngayon (para sa ActionBridge sa [HopeChat]).
+  DateTime get now => _clock();
 
   /// Ang kasalukuyang usapan (null kapag wala o lampas na sa [idle]).
   HopeSession? get session {
@@ -188,7 +325,10 @@ class HopeFlow {
 
   bool get active => session != null;
 
-  void reset() => _session = null;
+  void reset() {
+    _session = null;
+    _declinedAt = null;
+  }
 
   // ───────────────────────── Gate ─────────────────────────
 
@@ -210,12 +350,27 @@ class HopeFlow {
   bool needsTopic(String text, ChatRoute route) {
     final s = session;
     if (s == null) return canStart(text, route);
+    // H3b: sagot sa alok / tanong ng action → hindi na kailangan.
+    if (s.step.isActionWait) return canStart(text, route) && !_answersAction(s, text);
     if (!continueRoutes.contains(route.route)) return false; // utos → pause
     // Sagot sa "Tungkol ba 'to sa…?" → hindi na kailangan; hindi sagot → bagong mensahe.
     if (s.askingTopic) return topicAnswer(text, s.candidates) == null && canStart(text, route);
     if (s.step == HopeStep.ask) return false; // sagot sa ask
     return s.step.isChoice && canStart(text, route); // baka bagong topic
   }
+
+  /// Mukhang sagot ba ang [text] sa hinihintay na action?
+  bool _answersAction(HopeSession s, String text) => switch (s.step) {
+        HopeStep.actionOffer => offerAnswer(text) != null,
+        HopeStep.actionPick => OfferReply.pickFrom(text, s.picks) != null ||
+            OfferReply.isNew(text) ||
+            ItemGuess.answer(text) != null,
+        HopeStep.actionItem => ContextReplies.isCancel(text) ||
+            (s.action == HopeAction.saveWin ? winText(text) != null : ItemGuess.answer(text) != null),
+        HopeStep.actionFocus => OfferReply.of(text) != null,
+        HopeStep.actionTime => ActionBridge.typedTime(text, _clock()) != null,
+        _ => false,
+      };
 
   // ───────────────────────── Mensahe ─────────────────────────
 
@@ -228,40 +383,51 @@ class HopeFlow {
     ZoeLanguage lang = ZoeLanguage.both,
   }) {
     final now = _clock();
-    final s = session;
+    var s = session;
 
     if (s != null) {
-      // Utos sa gitna ng usapan → dating daan; naka-pause (walang binabago).
-      if (!continueRoutes.contains(route.route)) return HopeTurn.pass;
+      // Itala ang mensahe (para sa ItemGuess) — hindi binabago ang lastAt.
+      s = s.copyWith(texts: _push(s.texts, text));
+      _session = s;
 
-      if (s.askingTopic) {
-        final ans = topicAnswer(text, s.candidates);
-        if (ans == otherValue) {
-          _session = null;
-          return HopeTurn(HopeMove.other, source: s.source, session: s);
-        }
-        if (ans != null) {
-          return _start(ans, s.source, s.tone, profile, lang, now);
-        }
-        _session = null; // hindi sagot → bagong mensahe (tingnan sa baba)
-      } else if (s.step == HopeStep.ask) {
-        if (route.route == ZoeRoute.thanks || ContextReplies.isCancel(text)) {
-          return _close(s, lang);
-        }
-        return _choose(s, typedChoice(text) ?? StressHelp.listen, lang, now);
-      } else if (s.step.isChoice) {
-        final t = topic;
-        final switched = t != null && t.sure && t.topic != s.topic && canStart(text, route);
-        // Ibang tanong na walang kinalaman ("ano capital ng france?") → tapos ang
-        // usapan, dating daan ang sasagot (hindi close line).
-        if (t != null && offTopicQuestion(text, t)) {
-          _session = null;
-          return HopeTurn.pass;
-        }
-        if (!switched) return _close(s, lang);
-        _session = null; // bagong topic → bagong usapan
+      if (s.step.isActionWait) {
+        // H3b: sagot sa alok / tanong ng action. null = tapos na ang usapan →
+        // ituring na bagong mensahe (tingnan sa baba).
+        final r = _onActionWait(s, text, route, topic, lang, now);
+        if (r != null) return r;
       } else {
-        _session = null; // ack / close na naiwan (hindi dapat) → simula ulit
+        // Utos sa gitna ng usapan → dating daan; naka-pause (walang binabago).
+        if (!continueRoutes.contains(route.route)) return HopeTurn.pass;
+
+        if (s.askingTopic) {
+          final ans = topicAnswer(text, s.candidates);
+          if (ans == otherValue) {
+            _session = null;
+            return HopeTurn(HopeMove.other, source: s.source, session: s);
+          }
+          if (ans != null) {
+            return _start(ans, s.source, s.tone, profile, lang, now);
+          }
+          _session = null; // hindi sagot → bagong mensahe (tingnan sa baba)
+        } else if (s.step == HopeStep.ask) {
+          if (route.route == ZoeRoute.thanks || ContextReplies.isCancel(text)) {
+            return _close(s, lang);
+          }
+          return _choose(s, typedChoice(text) ?? StressHelp.listen, lang, now);
+        } else if (s.step.isChoice) {
+          final t = topic;
+          final switched = t != null && t.sure && t.topic != s.topic && canStart(text, route);
+          // Ibang tanong na walang kinalaman ("ano capital ng france?") → tapos ang
+          // usapan, dating daan ang sasagot (hindi close line).
+          if (t != null && offTopicQuestion(text, t)) {
+            _session = null;
+            return HopeTurn.pass;
+          }
+          if (!switched) return _close(s, lang);
+          _session = null; // bagong topic → bagong usapan
+        } else {
+          _session = null; // ack / close na naiwan (hindi dapat) → simula ulit
+        }
       }
     }
 
@@ -292,9 +458,120 @@ class HopeFlow {
       tone: tone,
       source: text,
       candidates: List.unmodifiable(t.candidates.take(2)),
+      texts: [text],
     );
     _session = ask;
     return HopeTurn(HopeMove.askTopic, session: ask);
+  }
+
+  /// H3b — habang naghihintay ng sagot sa alok / item / pili / focus / oras / card.
+  /// Ibinabalik: ang galaw; [HopeTurn.pass] (utos → naka-pause); o null
+  /// (tapos ang usapan → ituring na bagong mensahe).
+  HopeTurn? _onActionWait(
+      HopeSession s, String text, ChatRoute route, TopicResult? topic, ZoeLanguage lang, DateTime now) {
+    switch (s.step) {
+      case HopeStep.actionOffer:
+        final ans = offerAnswer(text);
+        if (ans != null) {
+          if (ans.skips) return _skip(s, lang);
+          final a = ans.kind == OfferKind.yes ? (s.actions.isEmpty ? null : s.actions.first) : ans.action;
+          if (a != null && s.allowed.contains(a)) return _act(s, HopeAct(a, item: guessFor(a, s)), now);
+          // action na hindi pwede dito → hindi sagot (tuloy sa baba).
+        }
+        if (!continueRoutes.contains(route.route)) return HopeTurn.pass; // utos → pause
+        if (route.route == ZoeRoute.thanks || ContextReplies.isCancel(text)) return _skip(s, lang);
+        final t = topic;
+        if (t != null && offTopicQuestion(text, t)) {
+          _declinedAt = now;
+          _session = null;
+          return HopeTurn.pass;
+        }
+        if (t != null && t.sure && t.topic != s.topic && canStart(text, route)) {
+          _declinedAt = now;
+          _session = null;
+          return null; // bagong topic → bagong usapan (walang alok)
+        }
+        // Nagkuwento pa (hindi sumagot sa alok) → close; hindi na mag-aalok.
+        _declinedAt = now;
+        return _close(s, lang);
+
+      case HopeStep.actionPick:
+        if (ContextReplies.isCancel(text)) return _skip(s, lang);
+        final picked = OfferReply.pickFrom(text, s.picks);
+        if (picked != null) {
+          return _act(s, HopeAct(HopeAction.task, stage: ActStage.picked, item: picked), now);
+        }
+        if (OfferReply.isNew(text)) {
+          return _act(s, HopeAct(HopeAction.task, stage: ActStage.item, item: s.item), now);
+        }
+        final ans = OfferReply.of(text);
+        if (ans != null && ans.skips) return _skip(s, lang);
+        if (ans != null && ans.kind == OfferKind.yes && s.picks.length == 1) {
+          return _act(s, HopeAct(HopeAction.task, stage: ActStage.picked, item: s.picks.first), now);
+        }
+        if (commandRoutes.contains(route.route)) return HopeTurn.pass;
+        final item = ItemGuess.answer(text);
+        if (item != null) return _act(s, HopeAct(HopeAction.task, stage: ActStage.item, item: item), now);
+        _session = null;
+        return null;
+
+      case HopeStep.actionItem:
+        final a = s.action;
+        if (a == null) {
+          _session = null;
+          return null;
+        }
+        if (ContextReplies.isCancel(text)) return _skip(s, lang);
+        // Panalo: kadalasang "natapos ko kahapon yung report" — route `done` iyon
+        // (parang "ano natapos ko kahapon"), pero sagot ito sa tanong ni Zoe.
+        final win = a == HopeAction.saveWin;
+        final item = win ? winText(text) : ItemGuess.answer(text);
+        final command = (win ? winCommandRoutes : commandRoutes).contains(route.route);
+        if (item != null && !command) return _act(s, HopeAct(a, stage: ActStage.item, item: item), now);
+        if (commandRoutes.contains(route.route)) return HopeTurn.pass;
+        if (OfferReply.of(text)?.skips ?? false) return _skip(s, lang); // "hindi ko alam"
+        _session = null;
+        return null;
+
+      case HopeStep.actionFocus:
+        final ans = OfferReply.of(text);
+        if (ans != null &&
+            (ans.kind == OfferKind.yes || (ans.kind == OfferKind.action && ans.action == HopeAction.reminder))) {
+          return _act(s, HopeAct(HopeAction.task, stage: ActStage.focusRemind, item: s.item), now);
+        }
+        if ((ans?.skips ?? false) || ContextReplies.isCancel(text)) return _skip(s, lang);
+        _session = null; // walang sinagot sa [⏰ 10 min] → tapos na ang usapan
+        return null;
+
+      case HopeStep.actionTime:
+        final a = s.action;
+        if (a == null) {
+          _session = null;
+          return null;
+        }
+        if (ContextReplies.isCancel(text)) return _skip(s, lang);
+        final spec = ActionBridge.typedTime(text, now);
+        // Oras lang ("9pm", "bukas 9am", "in 15 mins") → sagot, kahit ano ang route.
+        // Mahabang utos na may oras ("remind me 8pm mag-review") → sariling card.
+        final short = text.trim().split(RegExp(r'\s+')).length <= 3;
+        if (spec != null && (short || !commandRoutes.contains(route.route))) {
+          return _act(s, HopeAct(a, stage: ActStage.time, item: s.item, time: spec), now);
+        }
+        if (commandRoutes.contains(route.route)) return HopeTurn.pass;
+        if (OfferReply.of(text)?.skips ?? false) return _skip(s, lang);
+        _session = null;
+        return null;
+
+      case HopeStep.card:
+        // Ang "oo" / "wag na" sa card ay sa controller (Accept / Cancel).
+        if (!continueRoutes.contains(route.route)) return HopeTurn.pass;
+        _session = null; // ibang usapan na; ang card ay may sariling tag (done / skip)
+        return null;
+
+      default:
+        _session = null;
+        return null;
+    }
   }
 
   /// May sapat bang pahiwatig para itanong ang "Tungkol ba 'to sa…?": keyword /
@@ -323,11 +600,29 @@ class HopeFlow {
   /// Prefix ng chip ng topic ("topic:overwhelmed").
   static const topicPrefix = 'topic:';
 
-  
+  /// H3b: chip ng alok ("act:task", "act:steps"…, "act:no" = ✖).
+  static const actPrefix = 'act:';
+  static const actNo = 'act:no';
+
+  /// H3b: chip ng bukas na task ("pick:Report") at [➕ Bago] ("pick:new").
+  static const pickPrefix = 'pick:';
+  static const pickNew = 'pick:new';
+
+  /// H3b: [⏰ Simulan in 10 min] pagkatapos ng "{item} muna".
+  static const focusRemind = 'focus:remind';
+
+  /// H3b: chip ng oras ("time:in:10", "time:at:20:00", "time:other").
+  static const timePrefix = 'time:';
+
+  /// Pinindot ang chip. [topic] / [source] / [action] / [item] = galing sa
+  /// tanong (ClarifyEntry) para gumana pa rin ang chip kahit nag-expire na
+  /// ang usapan.
   HopeTurn onChip(
     String value, {
     String? topic,
     String source = '',
+    String? action,
+    String? item,
     CompanionProfile profile = CompanionProfile.empty,
     ZoeLanguage lang = ZoeLanguage.both,
   }) {
@@ -345,6 +640,13 @@ class HopeFlow {
       final tone = s != null && s.askingTopic ? s.tone : EmotionFusion.toneOf(from);
       return _start(picked, from, tone, profile, lang, now);
     }
+    if (value.startsWith(actPrefix) ||
+        value.startsWith(pickPrefix) ||
+        value == focusRemind ||
+        value.startsWith(timePrefix)) {
+      return _actionChip(value, topic: topic, source: source, action: action, item: item,
+          profile: profile, lang: lang, now: now);
+    }
     final help = StressHelp.fromValue(value);
     if (help == null) return HopeTurn.pass;
     // Ang tamang usapan ba ito? Kung wala / iba (luma na ang chip) → bago mula sa tanong.
@@ -360,9 +662,116 @@ class HopeFlow {
         lastAt: now,
         tone: EmotionFusion.toneOf(source),
         source: source,
+        texts: source.isEmpty ? const [] : [source],
       );
     }
     return _choose(base, help, lang, now);
+  }
+
+  /// H3b: chip ng alok / pili / focus / oras.
+  HopeTurn _actionChip(
+    String value, {
+    String? topic,
+    required String source,
+    String? action,
+    String? item,
+    required CompanionProfile profile,
+    required ZoeLanguage lang,
+    required DateTime now,
+  }) {
+    var base = session;
+    if (base == null || base.askingTopic || (topic != null && base.topic != topic)) {
+      // Nag-expire / ibang usapan → bago mula sa tanong (kailangan ng topic).
+      if (topic == null || !TopicRules.topics.contains(topic)) return HopeTurn.pass;
+      base = HopeSession(
+        topic: topic,
+        step: HopeStep.actionOffer,
+        lang: lang,
+        style: profile.style,
+        startedAt: now,
+        lastAt: now,
+        tone: EmotionFusion.toneOf(source),
+        source: source,
+        offered: true,
+        allowed: TopicActions.of(topic).toSet(),
+        action: HopeAction.fromTag(action),
+        item: item,
+        texts: source.isEmpty ? const [] : [source],
+      );
+      _session = base;
+    }
+    if (value == actNo) return _skip(base, lang);
+    if (value.startsWith(actPrefix)) {
+      final a = HopeAction.fromTag(value.substring(actPrefix.length));
+      if (a == null) return HopeTurn.pass;
+      if (base.allowed.isNotEmpty && !base.allowed.contains(a)) return HopeTurn.pass;
+      return _act(base, HopeAct(a, item: guessFor(a, base)), now);
+    }
+    if (value == pickNew) {
+      return _act(base, HopeAct(HopeAction.task, stage: ActStage.item, item: item ?? base.item), now);
+    }
+    if (value.startsWith(pickPrefix)) {
+      final title = value.substring(pickPrefix.length).trim();
+      if (title.isEmpty) return HopeTurn.pass;
+      return _act(base, HopeAct(HopeAction.task, stage: ActStage.picked, item: title), now);
+    }
+    if (value == focusRemind) {
+      final focus = item ?? base.item;
+      if (focus == null) return HopeTurn.pass;
+      return _act(base, HopeAct(HopeAction.task, stage: ActStage.focusRemind, item: focus), now);
+    }
+    // time:<spec>
+    final a = HopeAction.fromTag(action) ?? base.action;
+    if (a == null) return HopeTurn.pass;
+    final spec = value.substring(timePrefix.length);
+    return _act(base, HopeAct(a, stage: ActStage.time, item: item ?? base.item, time: spec), now);
+  }
+
+  // ───────────────────────── H3b: tala mula sa HopeChat ─────────────────────────
+
+  /// Ipinakita na ang alok: [actions] (galing sa tag ng linya), [allowed]
+  /// (topic + memory).
+  void offered(List<HopeAction> actions, Set<HopeAction> allowed) {
+    final s = session;
+    if (s == null) return;
+    _session = s.copyWith(actions: List.unmodifiable(actions), allowed: Set.unmodifiable(allowed));
+  }
+
+  /// Walang linya ng alok (pumalya ang DB) → gaya ng H2 (advice lang).
+  void noOffer() {
+    final s = session;
+    if (s == null || s.step != HopeStep.actionOffer) return;
+    _session = s.copyWith(step: HopeStep.advice);
+  }
+
+  /// Ano na ang hinihintay pagkatapos ng ActionBridge: item / pili / focus /
+  /// oras / card.
+  void wait(HopeStep step, {HopeAction? action, String? item, List<String>? picks}) {
+    final s = session;
+    if (s == null) return;
+    _session = s.copyWith(
+      step: step,
+      action: action ?? s.action,
+      item: item,
+      picks: picks ?? const [],
+      lastAt: _clock(),
+    );
+  }
+
+  /// Tapos ang card (Accept / Cancel). [saved] = false → tinanggihan (walang
+  /// bagong alok hanggang [idle]). Natatapos ang usapan kapag ito pa ang card.
+  void cardDone({required bool saved, String? topic}) {
+    final s = session;
+    if (s != null && (topic == null || s.topic == topic) && s.step == HopeStep.card) _session = null;
+    if (!saved) _declinedAt = _clock();
+  }
+
+  /// Pwede bang mag-alok ngayon? (isang beses bawat usapan; hindi pagkatapos
+  /// tumanggi sa loob ng [idle]; may alok ang topic.)
+  bool canOffer(HopeSession s, DateTime now) {
+    if (s.offered || TopicActions.of(s.topic).isEmpty) return false;
+    final d = _declinedAt;
+    return d == null || now.difference(d) >= idle;
   }
 
   // ───────────────────────── Mga galaw ─────────────────────────
@@ -371,7 +780,7 @@ class HopeFlow {
       String topic, String source, ToneResult tone, CompanionProfile p, ZoeLanguage lang, DateTime now) {
     final help = p.stressHelp;
     final next = help == null ? HopeStep.ask : HopeStep.of(help);
-    final s = HopeSession(
+    var s = HopeSession(
       topic: topic,
       step: next,
       choice: help,
@@ -381,22 +790,82 @@ class HopeFlow {
       lastAt: now,
       tone: tone,
       source: source,
+      texts: source.isEmpty ? const [] : [source],
     );
+    final steps = [HopeStep.ack, next];
+    // H3b: naka-save na "advice" → ack + advice + alok agad.
+    if (next == HopeStep.advice && canOffer(s, now)) {
+      s = s.copyWith(step: HopeStep.actionOffer, offered: true);
+      steps.add(HopeStep.actionOffer);
+    }
     _session = s;
-    return HopeTurn(HopeMove.start, steps: [HopeStep.ack, next], session: s);
+    return HopeTurn(HopeMove.start, steps: steps, session: s);
   }
 
   HopeTurn _choose(HopeSession s, StressHelp help, ZoeLanguage lang, DateTime now) {
     final step = HopeStep.of(help);
-    final next = s.copyWith(step: step, choice: help, lang: lang, lastAt: now);
+    var next = s.copyWith(step: step, choice: help, lang: lang, lastAt: now);
+    final steps = [step];
+    // H3b: advice → alok (listen / lighten → wala, AC decision 1).
+    if (step == HopeStep.advice && canOffer(next, now)) {
+      next = next.copyWith(step: HopeStep.actionOffer, offered: true);
+      steps.add(HopeStep.actionOffer);
+    }
     _session = next;
-    return HopeTurn(HopeMove.choose, steps: [step], session: next);
+    return HopeTurn(HopeMove.choose, steps: steps, session: next);
   }
 
   HopeTurn _close(HopeSession s, ZoeLanguage lang) {
     _session = null;
     return HopeTurn(HopeMove.close,
         steps: const [HopeStep.close], session: s.copyWith(step: HopeStep.close, lang: lang));
+  }
+
+  /// H3b: may napili → ang [HopeChat] ang tatawag sa ActionBridge at sa [wait].
+  HopeTurn _act(HopeSession s, HopeAct act, DateTime now) {
+    final next = s.copyWith(action: act.action, lastAt: now);
+    _session = next;
+    return HopeTurn(HopeMove.act, act: act, session: next);
+  }
+
+  /// H3b: "wag na" / ✖ → action_skip, tapos ang usapan, walang bagong alok.
+  HopeTurn _skip(HopeSession s, ZoeLanguage lang) {
+    _session = null;
+    _declinedAt = _clock();
+    return HopeTurn(HopeMove.skip,
+        steps: const [HopeStep.actionSkip], session: s.copyWith(step: HopeStep.actionSkip, lang: lang));
+  }
+
+  static List<String> _push(List<String> texts, String text) {
+    final t = text.trim();
+    if (t.isEmpty) return texts;
+    return List.unmodifiable([t, ...texts].take(5));
+  }
+
+  // ───────────────────────── H3b: item ─────────────────────────
+
+  /// Hula ng item para sa [a] mula sa usapan (task / steps / reminder na may
+  /// item lang). Ang panalo (save_win) ay laging itinatanong.
+  static String? guessFor(HopeAction a, HopeSession s) {
+    final topic = s.topic;
+    if (topic == null || a == HopeAction.saveWin || !TopicActions.needsItem(topic, a)) return null;
+    return ItemGuess.fromTexts([...s.texts, if (!s.texts.contains(s.source)) s.source]);
+  }
+
+  /// Sagot sa alok — pero ang may oras ("remind me 8pm mag-review") ay sariling
+  /// utos (card, naka-pause ang usapan), hindi pagpili ng ⏰ sa alok.
+  static OfferAnswer? offerAnswer(String text) {
+    if (WhenParser.time(text.toLowerCase()) != null) return null;
+    return OfferReply.of(text);
+  }
+
+  /// Sagot sa "Ano 'yung panalo mo?" → ang buong sinabi (≤ 300 letra), o null
+  /// (tanong / walang laman / "wala").
+  static String? winText(String text) {
+    final t = text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (t.length < 2 || t.endsWith('?')) return null;
+    if (ContextReplies.isCancel(t)) return null;
+    return t.length <= MemoryRules.maxLength ? t : t.substring(0, MemoryRules.maxLength).trim();
   }
 
   // ───────────────────────── Pagbasa ng type ─────────────────────────
