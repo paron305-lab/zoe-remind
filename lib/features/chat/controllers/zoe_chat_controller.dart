@@ -75,6 +75,10 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// Edit → done line ng ZoeHope; Cancel / "wag na" → skip line ([_hopeDone]).
 /// "Hatiin sa 3 steps" card → 3 hiwalay na task ngayong araw ([updateSteps]).
 /// Ang 🏆 panalo ay card din (hindi auto-save) — kind = win.
+/// H3c (Plus): ang choice / close line ng ZoeHope ay may `upgrade` (remix ni
+/// Qwen) — pareho ng [_upgrade]. Steps card na may [ConfirmEntry.stepsUpgrade]
+/// → papalitan ang mga row kapag dumating ang hakbang ni Qwen, pending pa ang
+/// card at hindi pa binago ng user ([_upgradeSteps]).
 class ZoeChatController extends ChangeNotifier {
   ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits, ExampleBank? bank})
       : _brain = brain ?? ChatPreviewBrain(scriptFirst: true),
@@ -585,6 +589,8 @@ class ZoeChatController extends ChangeNotifier {
         // Dec 5: script muna → hintayin ang sagot ni Qwen sa background.
         if (r is TextEntry && r.upgrade != null) unawaited(_upgrade(r, id));
       }
+      // H3c: hakbang ni Qwen para sa steps card (Plus).
+      if (r is ConfirmEntry && r.stepsUpgrade != null) unawaited(_upgradeSteps(r));
     }
     // Z4c: bagong idle pagkatapos ng bawat sinabi ni Zoe (pagkatapos ng
     // sagot ni Qwen kung may hinihintay pa — tingnan ang [_upgrade]).
@@ -613,6 +619,26 @@ class ZoeChatController extends ChangeNotifier {
       }
     } catch (err) {
       debugPrint('Zoe chat: Qwen upgrade failed: $err');
+    } finally {
+      _upgrading--;
+      if (_upgrading == 0 && !_disposed && !thinking) _armIdle();
+    }
+  }
+
+  /// H3c: hintayin ang 3 hakbang ni Qwen para sa steps card [e]. Papalitan
+  /// lang kapag pending pa ang card, hindi pa binago ng user (Edit), at nasa
+  /// chat pa. Bagsak / timeout / na-stop → template ang naiiwan. Hindi nagta-throw.
+  Future<void> _upgradeSteps(ConfirmEntry e) async {
+    _upgrading++;
+    try {
+      final steps = await e.stepsUpgrade!;
+      final d = e.steps;
+      if (steps == null || steps.length != 3 || _disposed || d == null) return;
+      if (!e.isPending || d.edited || !entries.contains(e)) return;
+      e.steps = d.copyWith(steps: steps, fromZoe: true);
+      _notify();
+    } catch (err) {
+      debugPrint('Zoe chat: Qwen steps failed: $err');
     } finally {
       _upgrading--;
       if (_upgrading == 0 && !_disposed && !thinking) _armIdle();

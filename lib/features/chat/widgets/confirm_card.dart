@@ -12,6 +12,7 @@ import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 /// "Create this reminder?" — [Edit] [Cancel] [Accept].
 /// Pagkatapos: "Saved ✓ · View"  o  "Cancelled".
 /// H3b: "Break into 3 steps?" — 3 hakbang (Accept → 3 task ngayong araw).
+/// H3c: "✨ inayos ni Zoe" kapag ang mga hakbang ay galing kay Qwen (Plus).
 class ConfirmCard extends StatelessWidget {
   final ConfirmEntry entry;
   final VoidCallback onEdit;
@@ -237,6 +238,11 @@ class ConfirmCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _Meta(Icons.calendar_today_outlined, 'Today · 3 tasks'),
+            // H3c: mga hakbang ni Qwen (Plus) na pumasa sa Sandbox.
+            if (d.fromZoe && !d.edited) ...[
+              const SizedBox(height: 6),
+              Text('✨ inayos ni Zoe', style: ChatText.pill.copyWith(color: HomeColors.lavender)),
+            ],
           ],
         );
     }

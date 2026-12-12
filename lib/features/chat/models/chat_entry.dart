@@ -132,6 +132,13 @@ class ConfirmEntry extends ChatEntry {
   /// H3b: galing sa alok ng ZoeHope (null = karaniwang card).
   final HopeCard? hope;
 
+  /// H3c: steps card — 3 hakbang ni Qwen (Plus) na ginagawa sa background.
+  /// Kapag dumating (hindi null) at pending pa ang card at hindi pa binago ng
+  /// user ([StepsDraft.edited]) → papalitan ng controller ang mga row
+  /// ([StepsDraft.fromZoe]). Ang Future ay hindi nagta-throw (null = template
+  /// na lang). null = walang hinihintay.
+  Future<List<String>?>? stepsUpgrade;
+
   DraftStatus status = DraftStatus.pending;
 
   /// Database id kapag na-save na (para sa "View" link).

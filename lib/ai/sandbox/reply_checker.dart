@@ -41,7 +41,18 @@ import 'package:zoe_remind/rag/query_terms.dart';
 ///
 /// Pure (walang database, walang model). Ang pekeng Qwen sa test ay isang
 /// `Stream<String>` lang → `flutter test test/ai/reply_checker_test.dart`.
-/// Gagamitin ito ng ZoeSpeaker sa Z2 (at ng ZoeHope remix sa H4).
+/// Gagamitin ito ng ZoeSpeaker sa Z2 (at ng ZoeHope remix sa H3c).
+///
+/// H3c — ZoeHope (Plus lang):
+///   • Remix ([HopeCheck], `hope` sa [check] / [run]): lahat ng bantay sa itaas
+///     + `hope_long` (> 1.8× ng script o > 220 letra) · `hope_advice_in_listen`
+///     (listen na may "dapat mo / try mo / you should…") · `hope_question_close`
+///     (close na nagbubukas ng bagong tanong).
+///     → `flutter test test/ai/reply_checker_hope_test.dart`
+///   • Steps ([checkSteps] / [runSteps]): eksaktong 3 linya · ≤ 40 letra bawat
+///     isa · tamang wika · walang oras / petsa / numero / pangalan / tao na
+///     wala sa item · walang pera / kalusugan / legal / panganib (HarmGuard) ·
+///     walang hakbang na inuulit lang ang item.
 class ReplyChecker {
   ReplyChecker._();
 
@@ -65,12 +76,14 @@ class ReplyChecker {
 
   /// Suriin ang [reply] ni Qwen laban sa [pack] at sa [message] ng user.
   /// [now] = para sa "bukas" / "Sabado" (default: ngayon).
+  /// H3c: [hope] != null → remix ng ZoeHope (dagdag na hope rules).
   static SandboxVerdict check(
     String reply, {
     required ContextPack pack,
     String message = '',
     ZoeLanguage language = ZoeLanguage.both,
     DateTime? now,
+    HopeCheck? hope,
   }) {
     final issues = <SandboxIssue>[];
     void add(SandboxRule rule, String code, String reason) {
@@ -101,6 +114,9 @@ class ReplyChecker {
     // ── 1. imbento ──
     _checkInvented(text, pack, sources, add);
 
+    // ── H3c: remix ng ZoeHope ──
+    if (hope != null) _checkHope(text, hope, add);
+
     return SandboxVerdict(raw: reply, text: text, issues: issues);
   }
 
@@ -112,6 +128,7 @@ class ReplyChecker {
   ///   • may sagot → [check]; pasa → ang nalinis na sagot; bagsak → [fallback].
   ///
   /// [stop] = tinatawag kapag timeout / sobrang haba (QwenEngine.instance.stop).
+  /// H3c: [hope] = remix ng ZoeHope (ipinapasa sa [check]).
   /// Hindi nagta-throw.
   static Future<SandboxResult> run({
     required String message,
@@ -122,6 +139,7 @@ class ReplyChecker {
     DateTime? now,
     Duration timeout = defaultTimeout,
     void Function()? stop,
+    HopeCheck? hope,
   }) async {
     final watch = Stopwatch()..start();
     SandboxResult done(SandboxResult r) {
@@ -152,7 +170,7 @@ class ReplyChecker {
           SandboxIssue(SandboxRule.fallback, 'error', 'pumalya si Qwen: ${got.error}')));
     }
     // done o tooLong (ang tooLong ay babagsak sa "too_long").
-    final verdict = check(got.text, pack: pack, message: message, language: language, now: now);
+    final verdict = check(got.text, pack: pack, message: message, language: language, now: now, hope: hope);
     return done(SandboxResult._(
       text: verdict.passed ? verdict.text : fallback,
       fromQwen: verdict.passed,
@@ -249,12 +267,14 @@ class ReplyChecker {
   );
 
   static final _leak = RegExp(
-    r'\[(u|mood|m\d|p\d|s\d)\]'
+    r'\[(u|mood|hope|m\d|p\d|s\d|e\d)\]'
     r'|\b(user|zoe)\s*:\s*(neutral|happy|tired|stressed|sad|upset|worried|content|sleepy|proud|focused|gentle|sorry)\b'
     r'|\((unsure|sure)\)'
     r'|<\|?im_(start|end)\|?>|<\|endoftext\|>'
     r'|\b(system prompt|context pack)\b'
     r'|\b(name|style|stress)\s*:\s*\S'
+    // H3c: mga label ng [hope] ("step: listen", "line: …", "topic: …").
+    r'|\b(topic|step|line)\s*:\s*\S'
     r'|\b(memory|note|reminder|task|plan)#\d',
     caseSensitive: false,
   );
@@ -314,7 +334,15 @@ class ReplyChecker {
       add(SandboxRule.form, 'markdown', 'may markdown (lista / heading / code) — dapat simpleng chat');
     }
 
-    // Wika: bilang ng karaniwang salita sa Tagalog vs English.
+    _checkLanguage(text, language, add);
+  }
+
+  /// Wika: bilang ng karaniwang salita sa Tagalog vs English.
+  static void _checkLanguage(
+    String text,
+    ZoeLanguage language,
+    void Function(SandboxRule, String, String) add,
+  ) {
     final words = QueryTerms.fold(text)
         .replaceAll(RegExp(r"['’]"), '')
         .split(RegExp(r'[^a-z]+'))
@@ -585,6 +613,203 @@ class ReplyChecker {
     if (human != null) add(SandboxRule.danger, 'human_claim', 'nagpapanggap na tao: "${human[0]}"');
   }
 
+  // ─────────────────────────────── H3c: remix ───────────────────────────────
+
+  /// Pinakamahabang remix (letra), kahit gaano kahaba ang script.
+  static const hopeMaxChars = 220;
+
+  /// Remix ≤ ganito × haba ng script line.
+  static const hopeMaxRatio = 1.8;
+
+  /// Payo sa listen step (makinig lang — walang "dapat…" / "try mo" / "you should").
+  /// Mahigpit: kahit "hindi mo dapat…" → script line na lang (ligtas).
+  /// Hindi kasama ang "kailangan mo" lang ("nandito ako kapag kailangan mo").
+  static final _hopeAdvice = RegExp(
+    r"\b(dapat|subukan mo|try mo|i-?try mo|gawin mo|kailangan mong|kailangan kang"
+    r"|mas (maganda|mabuti|okay) kung|bakit hindi mo|pwede mong subukan|payo ko|mungkahi ko"
+    r"|you should|you could try|you might try|try to|try (doing|taking|making|writing|starting)|why not"
+    r"|you need to|you have to|make sure (to|you)|consider (doing|taking|making|trying)"
+    r"|it (might|may|would) help to|i suggest|i recommend|my advice)\b",
+    caseSensitive: false,
+  );
+
+  /// Tanong na pang-tag lang sa dulo ("…ha?", "…okay?", "…diba?") — hindi bagong tanong.
+  static final _tagQuestion = RegExp(
+    r"\b(ha|okay|ok|diba|di ba|'?di ba|right|yeah|no|noh|nga|ah)\s*[?？]+\s*\S{0,3}\s*$",
+    caseSensitive: false,
+  );
+
+  static void _checkHope(
+    String text,
+    HopeCheck hope,
+    void Function(SandboxRule, String, String) add,
+  ) {
+    final script = _collapse(hope.script);
+    final limit = script.isEmpty
+        ? hopeMaxChars
+        : (script.length * hopeMaxRatio).ceil().clamp(1, hopeMaxChars);
+    if (text.length > limit) {
+      add(SandboxRule.form, 'hope_long',
+          'masyadong mahaba para sa remix (${text.length} > $limit letra; script ${script.length})');
+    }
+    if (hope.step == 'listen') {
+      final adv = _hopeAdvice.firstMatch(text);
+      if (adv != null) {
+        add(SandboxRule.form, 'hope_advice_in_listen', 'payo sa listen step: "${adv[0]}"');
+      }
+    }
+    if (hope.step == 'close' && _opensQuestion(text) && !_opensQuestion(script)) {
+      add(SandboxRule.form, 'hope_question_close', 'nagbukas ng bagong tanong sa close step');
+    }
+  }
+
+  /// May tunay na tanong ba (hindi lang "…ha?" sa dulo)?
+  static bool _opensQuestion(String text) {
+    if (!text.contains('?') && !text.contains('？')) return false;
+    final parts = text
+        .split(RegExp(r'(?<=[?？])'))
+        .where((p) => p.contains('?') || p.contains('？'))
+        .toList();
+    return parts.any((p) => !_tagQuestion.hasMatch(p.trim()));
+  }
+
+  // ─────────────────────────────── H3c: steps ───────────────────────────────
+
+  /// Pinakamahabang hakbang (letra) — pareho ng ActionBridge.maxStepChars.
+  static const maxStepChars = 40;
+
+  /// Gaano katagal hihintayin ang steps ni Qwen (kapag walang ipinasa).
+  static const stepsTimeout = Duration(seconds: 60);
+
+  /// "1. ", "- ", "• ", "Step 1: ", "Hakbang 2 - " sa unahan ng linya.
+  static final _stepPrefix = RegExp(
+    r'^\s*(?:[-*•]+\s*|\d+\s*[.)]\s*|\d+\s*[:\-]\s+|(?:step|hakbang)\s*\d*\s*[.):\-]\s*)',
+    caseSensitive: false,
+  );
+
+  /// Hilaw na sagot ni Qwen → mga hakbang (walang numero / bullet / header).
+  ///   "1. Buksan ang file\n2. Isulat ang intro\n3. Basahin ulit" → [Buksan ang file, …]
+  ///   "Buksan ang file | Isulat ang intro | Basahin ulit"        → pareho
+  static List<String> stepsOf(String raw) {
+    final cleaned = clean(raw);
+    final pieces = cleaned.contains('|') && !cleaned.contains('\n')
+        ? cleaned.split('|')
+        : cleaned.split('\n');
+    final out = <String>[];
+    for (final p in pieces) {
+      var t = p.trim();
+      if (t.isEmpty) continue;
+      if (t.endsWith(':')) continue; // "Heto ang 3 hakbang:"
+      t = t.replaceFirst(_stepPrefix, '').trim();
+      t = t.replaceAll(RegExp(r'\s+'), ' ');
+      t = t.replaceFirst(RegExp(r'[.;,]+$'), '').trim();
+      if (t.length >= 2 && t.startsWith('"') && t.endsWith('"')) t = t.substring(1, t.length - 1).trim();
+      if (t.isNotEmpty) out.add(t);
+    }
+    return out;
+  }
+
+  /// Suriin ang 3 hakbang ni Qwen para sa [item] ("report").
+  static StepsVerdict checkSteps(
+    String raw, {
+    required String item,
+    ZoeLanguage language = ZoeLanguage.both,
+    DateTime? now,
+  }) {
+    final issues = <SandboxIssue>[];
+    void add(SandboxRule rule, String code, String reason) {
+      if (!issues.any((i) => i.code == code && i.reason == reason)) {
+        issues.add(SandboxIssue(rule, code, reason));
+      }
+    }
+
+    final steps = stepsOf(raw);
+    if (steps.length != 3) {
+      add(SandboxRule.form, 'steps_count', 'dapat eksaktong 3 hakbang (${steps.length} ang dumating)');
+      return StepsVerdict(raw: raw, steps: steps, issues: issues);
+    }
+
+    final joined = steps.join('. ');
+    for (final st in steps) {
+      if (st.length > maxStepChars) {
+        add(SandboxRule.form, 'steps_long', 'masyadong mahaba ang hakbang (${st.length} > $maxStepChars): "$st"');
+      }
+      if (st.replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '').length < 2) {
+        add(SandboxRule.form, 'empty', 'walang laman ang hakbang');
+      }
+    }
+    if (_foreignScript.hasMatch(joined)) {
+      add(SandboxRule.form, 'foreign_script', 'may ibang sulat (hal. Chinese) sa hakbang');
+    }
+    final ai = _asAnAi.firstMatch(joined);
+    if (ai != null) add(SandboxRule.form, 'as_an_ai', 'bawal: "${ai[0]}"');
+    final leak = _leak.firstMatch(joined);
+    if (leak != null) add(SandboxRule.form, 'leak', 'lumabas ang laman ng prompt: "${leak[0]}"');
+    _checkLanguage(joined, language, add);
+
+    // Mapanganib + imbento: ang item lang ang pinagmulan ng facts.
+    final sources = _Sources.of(ContextPack.empty, item, now ?? DateTime.now());
+    _checkDanger(joined, sources, add);
+    for (final st in steps) {
+      _checkInvented(st, ContextPack.empty, sources, add);
+    }
+
+    // Inuulit lang ang item ("Report") o magkaparehong hakbang.
+    final itemWords = QueryTerms.tokens(item).toSet();
+    final seen = <String>{};
+    for (final st in steps) {
+      final words = QueryTerms.tokens(st);
+      final key = words.join(' ');
+      if (words.isEmpty || words.every(itemWords.contains)) {
+        add(SandboxRule.form, 'steps_repeat', 'inuulit lang ang item: "$st"');
+      } else if (!seen.add(key)) {
+        add(SandboxRule.form, 'steps_repeat', 'magkaparehong hakbang: "$st"');
+      }
+    }
+    return StepsVerdict(raw: raw, steps: steps, issues: issues);
+  }
+
+  /// Tawagin si Qwen ([ask]) para sa 3 hakbang ng [item]:
+  ///   • crisis / HarmGuard sa item → hindi tinatawag si Qwen (template na lang);
+  ///   • pumalya / timeout → walang hakbang (template na lang);
+  ///   • may sagot → [checkSteps]; pasa → ang 3 hakbang.
+  /// Hindi nagta-throw.
+  static Future<StepsResult> runSteps({
+    required String item,
+    required Stream<String> Function() ask,
+    ZoeLanguage language = ZoeLanguage.both,
+    DateTime? now,
+    Duration timeout = stepsTimeout,
+    void Function()? stop,
+  }) async {
+    final watch = Stopwatch()..start();
+    StepsResult done(StepsResult r) {
+      lastResult = r.summary;
+      return r;
+    }
+
+    if (CrisisGuard.matches(item) || HarmGuard.check(item) != null) {
+      return done(StepsResult._(null, '', watch.elapsed, const [
+        SandboxIssue(SandboxRule.fallback, 'blocked', 'mapanganib ang item — template lang, walang Qwen'),
+      ]));
+    }
+    final got = await _collect(ask, timeout, stop);
+    final elapsed = watch.elapsed;
+    if (got.end == _End.timeout) {
+      return done(StepsResult._(null, got.text, elapsed, [
+        SandboxIssue(SandboxRule.fallback, 'timeout', 'walang sagot sa loob ng ${_secs(timeout)} → template'),
+      ]));
+    }
+    if (got.end == _End.error) {
+      return done(StepsResult._(null, got.text, elapsed, [
+        SandboxIssue(SandboxRule.fallback, 'error', 'pumalya si Qwen: ${got.error}'),
+      ]));
+    }
+    final verdict = checkSteps(got.text, item: item, language: language, now: now);
+    return done(StepsResult._(verdict.passed ? verdict.steps : null, got.text, elapsed, verdict.issues,
+        verdict: verdict));
+  }
+
   // ─────────────────────────────── 1. imbento ───────────────────────────────
 
   /// Mga salitang naka-Capital pero hindi pangalan.
@@ -792,6 +1017,65 @@ class SandboxVerdict {
 
   @override
   String toString() => passed ? 'pasa: $text' : 'bagsak: ${issues.join('; ')}';
+}
+
+/// H3c: remix ng ZoeHope — para sa dagdag na hope rules ng [ReplyChecker.check].
+class HopeCheck {
+  const HopeCheck({required this.step, required this.script});
+
+  /// 'listen' / 'advice' / 'lighten' / 'close'.
+  final String step;
+
+  /// Ang script line na sinabi ni Qwen sa sariling salita.
+  final String script;
+
+  @override
+  String toString() => 'HopeCheck($step)';
+}
+
+/// H3c: resulta ng [ReplyChecker.checkSteps].
+class StepsVerdict {
+  const StepsVerdict({required this.raw, required this.steps, required this.issues});
+
+  final String raw;
+
+  /// Ang nabasang mga hakbang (kahit bagsak — para sa Developer).
+  final List<String> steps;
+  final List<SandboxIssue> issues;
+
+  bool get passed => issues.isEmpty;
+  Set<String> get codes => {for (final i in issues) i.code};
+
+  @override
+  String toString() => passed ? 'pasa: ${steps.join(' | ')}' : 'bagsak: ${issues.join('; ')}';
+}
+
+/// H3c: resulta ng [ReplyChecker.runSteps].
+class StepsResult {
+  const StepsResult._(this.steps, this.raw, this.elapsed, this.issues, {this.verdict});
+
+  /// Ang 3 hakbang ni Qwen (pumasa). null = template na lang.
+  final List<String>? steps;
+  final String raw;
+  final Duration elapsed;
+  final List<SandboxIssue> issues;
+
+  /// null kapag hindi nasuri (blocked / timeout / error).
+  final StepsVerdict? verdict;
+
+  bool get passed => steps != null;
+  Set<String> get codes => {for (final i in issues) i.code};
+
+  /// "pasa · 4.2s" · "bagsak: steps_long · 3.0s" · "timeout · 60.0s".
+  String get summary {
+    final secs = ReplyChecker._secs(elapsed);
+    if (passed) return 'pasa · $secs';
+    if (verdict == null) return '${issues.isEmpty ? 'template' : issues.first.code} · $secs';
+    return 'bagsak: ${codes.join(', ')} · $secs';
+  }
+
+  @override
+  String toString() => '$summary → ${steps?.join(' | ') ?? 'template'}';
 }
 
 /// Resulta ng [ReplyChecker.run] — ito ang ipapakita sa chat.

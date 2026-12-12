@@ -104,7 +104,13 @@ class MemoryDraft {
 /// araw: "Report (1/3) · Buksan ang file", "(2/3)…", "(3/3)…".
 /// Walang DB change (walang sub-steps ang task).
 class StepsDraft {
-  const StepsDraft({required this.item, required this.steps, this.kind = 'generic', this.edited = false});
+  const StepsDraft({
+    required this.item,
+    required this.steps,
+    this.kind = 'generic',
+    this.edited = false,
+    this.fromZoe = false,
+  });
 
   /// Ang hinahati ("report").
   final String item;
@@ -118,11 +124,16 @@ class StepsDraft {
   /// Binago ng user sa [Edit] (H3c: hindi na papalitan ng hakbang ni Qwen).
   final bool edited;
 
-  StepsDraft copyWith({String? item, List<String>? steps, bool? edited}) => StepsDraft(
+  /// H3c: ang mga hakbang ay galing kay Qwen (Plus, pumasa sa Sandbox) —
+  /// "✨ inayos ni Zoe" sa card. false = template.
+  final bool fromZoe;
+
+  StepsDraft copyWith({String? item, List<String>? steps, bool? edited, bool? fromZoe}) => StepsDraft(
         item: item ?? this.item,
         steps: steps ?? this.steps,
         kind: kind,
         edited: edited ?? this.edited,
+        fromZoe: fromZoe ?? this.fromZoe,
       );
 }
 

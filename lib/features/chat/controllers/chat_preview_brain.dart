@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:zoe_remind/ai/hope/hope_chat.dart';
 import 'package:zoe_remind/ai/hope/hope_flow.dart';
+import 'package:zoe_remind/ai/hope/hope_remix.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/ai/parser/intent_classifier.dart';
 import 'package:zoe_remind/ai/parser/intent_rules.dart';
 import 'package:zoe_remind/ai/parser/text_normalizer.dart';
 import 'package:zoe_remind/ai/parser/when_parser.dart';
+import 'package:zoe_remind/ai/sandbox/reply_checker.dart' show HopeCheck;
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
@@ -144,6 +146,11 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///   May stressHelp na → ack + iyon agad. Hindi sigurado → "Tungkol ba 'to sa
 ///   [X] o sa [Y]?" [X] [Y] [Iba pa]; Iba pa / walang kandidato → lumang script.
 ///   Utos sa gitna → card (naka-pause ang usapan). Crisis / HarmGuard → reset.
+///   H3c (Zoe Plus lang — [_hopeQwen]): ang choice line (listen / advice /
+///   lighten) o close line → script agad, saka ang remix ni Qwen sa background
+///   ([TextEntry.upgrade], [ZoeSpeaker.remix], pack = [ContextPack.forHope]).
+///   Steps card → template agad, saka ang 3 hakbang ni Qwen
+///   ([ConfirmEntry.stepsUpgrade], [ZoeSpeaker.steps]). Lite → script lang.
 ///
 /// Small talk (buong mensahe lang): "wassup" → bati; "kumusta ka?" → "Okay naman
 /// ako! Ikaw?"; "sino ka?" / "tao ka ba?" → tapat na AI si Zoe; "good night",
@@ -575,12 +582,14 @@ class ChatPreviewBrain {
         _mood = MoodState.gentle;
       }
     }
+    // H3c: Plus → remix ni Qwen / hakbang ni Qwen.
+    final entries = await _hopeQwen(r);
     // Level 2: "Mukhang busy ang linggo mo…" (isang beses kada araw) bago ang ack.
     if (r.started && tone.isDown) {
       final week = await _weekLine(tone);
-      if (week != null) return [week, ...r.entries];
+      if (week != null) return [week, ...entries];
     }
-    return r.entries;
+    return entries;
   }
 
   /// Pinindot ang chip ng HopeFlow ([🎧 Kwento] [💡 Plano] [😄 Pampagaan] /
@@ -603,7 +612,7 @@ class ChatPreviewBrain {
         r = null;
       }
     }
-    if (r != null && r.classic == null && r.entries.isNotEmpty) return r.entries;
+    if (r != null && r.classic == null && r.entries.isNotEmpty) return _hopeQwen(r);
     final classic = r?.classic ?? '';
     final src = classic.isNotEmpty ? classic : (ask.hopeSource ?? '');
     if (src.trim().isEmpty) return [TextEntry(fromZoe: true, text: _say(ZoeSituation.comfort))];
@@ -612,6 +621,107 @@ class ChatPreviewBrain {
 
   /// H2c: tapusin ang ZoeHope na usapan (crisis, HarmGuard, bagong chat).
   void resetHope() => _hope?.reset();
+
+  // ───────────────────────── H3c: Qwen sa ZoeHope (Plus) ─────────────────────────
+
+  /// Ang mga bubble ng [r], pero sa Zoe Plus:
+  ///   • [HopeReply.remix] → ang script line ay may `upgrade` (remix ni Qwen sa
+  ///     background, [TextEntry.upgrade]); sa test na walang script muna →
+  ///     hinihintay ang remix (pasa → kapalit, bagsak → script).
+  ///   • [HopeReply.stepsAsk] → ang steps card ay may `stepsUpgrade`.
+  /// Lite / walang model / pumalya → ang mga bubble mismo. Hindi nagta-throw.
+  Future<List<ChatEntry>> _hopeQwen(HopeReply r) async {
+    final remix = r.remix;
+    final ask = r.stepsAsk;
+    if (remix == null && ask == null) return r.entries;
+    try {
+      if (!await _speaker.canSpeak()) return r.entries;
+    } catch (_) {
+      return r.entries;
+    }
+    var out = r.entries;
+    if (remix != null) {
+      final i = out.indexOf(remix.entry);
+      if (i >= 0) {
+        TextEntry? swap;
+        if (_scriptFirst) {
+          swap = TextEntry(
+            fromZoe: true,
+            text: remix.entry.text,
+            footnote: remix.entry.footnote,
+            upgrade: _hopeRemix(remix, timeout: InferenceConfig.speakBackgroundTimeout),
+          );
+        } else {
+          swap = await _hopeRemix(remix);
+        }
+        if (swap != null) out = [...out]..[i] = swap;
+      }
+    }
+    if (ask != null) {
+      ask.card.stepsUpgrade =
+          _hopeSteps(ask, timeout: _scriptFirst ? InferenceConfig.speakBackgroundTimeout : null);
+    }
+    return out;
+  }
+
+  /// Remix ni Qwen ng isang ZoeHope line. Pasa → bubble na may ⋯ / 👍 👎
+  /// (fallback = script line); bagsak / timeout / pumalya → null.
+  /// Memory na nabanggit → +1 use_count. Hindi nagta-throw.
+  Future<TextEntry?> _hopeRemix(HopeRemix x, {Duration? timeout}) async {
+    final lang = _lang;
+    try {
+      final base = await _packOf(x.userText);
+      final pack = base.forHope(
+        topic: x.topic,
+        step: x.step.slot,
+        userTone: x.userTone,
+        zoeMood: x.zoeMood,
+        line: x.script,
+      );
+      final spoken = await _speaker.remix(
+        x.userText,
+        pack: pack,
+        hope: HopeCheck(step: x.step.slot, script: x.script),
+        fallback: x.script,
+        language: lang,
+        timeout: timeout,
+      );
+      if (!spoken.fromQwen) return null;
+      for (final ref in spoken.usedRefs) {
+        final id = int.tryParse(ref.split('#').last);
+        if (id != null) unawaited(_learning.memoryUsed(id: id));
+      }
+      return TextEntry(
+        fromZoe: true,
+        text: spoken.text,
+        ai: AiReply(
+          userMessage: x.userText,
+          fallback: x.script,
+          model: spoken.model,
+          lang: langCode(lang),
+          // Z3: facts para sa example bank — walang [hope] na linya (hindi ito
+          // nakikita ng karaniwang Z2 prompt).
+          facts: [
+            for (final f in pack.facts)
+              if (f.kind != PackFactKind.hope) f.line,
+          ].join('\n'),
+        ),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 3 hakbang ni Qwen para sa steps card; null = template na lang.
+  /// Hindi nagta-throw.
+  Future<List<String>?> _hopeSteps(StepsAsk a, {Duration? timeout}) async {
+    try {
+      final r = await _speaker.steps(a.item, language: _lang, timeout: timeout);
+      return r.steps;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Linya kapag walang nakuha sa zoe_hope.db — ang lumang script.
   String _hopeFallback(HopeStep step, StressHelp? choice) => switch (step) {

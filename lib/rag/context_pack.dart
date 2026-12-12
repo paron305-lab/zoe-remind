@@ -68,15 +68,23 @@ import 'package:zoe_remind/rag/stemmer.dart';
 ///   • Hindi nagdadagdag ng use_count ang pack. Sa Z2 lang, kapag talagang
 ///     binanggit ni Zoe ang memory ([PackFact.ref] ang gagamitin).
 ///
+/// H3c (ZoeHope remix, Plus lang): [forHope] — u + m + isang `[hope]` na linya
+/// (topic, step, tono ng user, mood ni Zoe, at ang script line na sasabihin
+/// ni Qwen sa sariling salita). Walang s1 / p1 / e1 (walang bagong facts sa
+/// remix, mas maikli ang prompt) at walang hiwalay na [mood] (nasa [hope] na).
+///   [u] name: AC
+///   [hope] topic: work_tired · step: listen · user: tired · zoe: gentle · line: "Ang bigat ng araw mo…"
+///
 /// Pure (walang database) → `flutter test test/rag/context_pack_test.dart`.
 /// Ang [ContextPackBuilder] (context_pack_builder.dart) ang kumukuha sa phone.
-enum PackFactKind { user, memory, plan, episode, mood, snippet }
+/// H3c: [hope] = ang `[hope]` na linya ng ZoeHope remix ([ContextPack.forHope]).
+enum PackFactKind { user, memory, plan, episode, mood, snippet, hope }
 
 /// Isang linya ng pack.
 class PackFact {
   const PackFact(this.id, this.kind, this.text, {this.ref, this.sure = true});
 
-  /// "u", "m1", "m2", "p1", "e1", "mood", "s1".
+  /// "u", "m1", "m2", "p1", "e1", "mood", "s1" — H3c: "hope".
   final String id;
   final PackFactKind kind;
 
@@ -123,6 +131,13 @@ class ContextPack {
   /// Crisis na mensahe — walang pack. Script + hotline lang (CrisisGuard).
   static const crisis = ContextPack._([], blocked: true);
 
+  /// H3c: walang laman (hindi blocked). Para sa Sandbox ng steps ni Qwen
+  /// (ang item lang ang pinagmulan ng facts).
+  static const empty = ContextPack._([]);
+
+  /// H3c: pinakamahabang script line sa `[hope]` (letra).
+  static const hopeLineChars = 220;
+
   /// Mga linya, ganitong order: u, m1, m2, p1, e1, mood, s1.
   final List<PackFact> facts;
 
@@ -147,6 +162,42 @@ class ContextPack {
 
   /// Tantiyang tokens ng [toPrompt].
   int get tokens => estimateTokens(toPrompt());
+
+  /// H3c: pack para sa ZoeHope remix — ang u + m ng pack na ito, saka ang
+  /// `[hope]` na linya. Blocked (crisis) → nananatiling blocked.
+  ///   forHope(topic: 'work_tired', step: 'listen', userTone: 'tired',
+  ///           zoeMood: 'gentle', line: 'Ang bigat ng araw mo…')
+  ///   → [u] name: AC
+  ///     [hope] topic: work_tired · step: listen · user: tired · zoe: gentle · line: "Ang bigat ng araw mo…"
+  ContextPack forHope({
+    required String? topic,
+    required String step,
+    required String userTone,
+    required String zoeMood,
+    required String line,
+  }) {
+    if (blocked) return crisis;
+    final keep = [
+      for (final f in facts)
+        if (f.kind == PackFactKind.user || f.kind == PackFactKind.memory) f,
+    ];
+    final say = _cut(_flat(line).replaceAll('"', "'"), hopeLineChars);
+    final hope = PackFact(
+      'hope',
+      PackFactKind.hope,
+      [
+        if (topic != null) 'topic: $topic',
+        'step: $step',
+        'user: $userTone',
+        'zoe: $zoeMood',
+        'line: "$say"',
+      ].join(' · '),
+    );
+    return ContextPack._(List.unmodifiable([...keep, hope]));
+  }
+
+  /// H3c: ang `[hope]` na linya (null kapag wala).
+  PackFact? get hope => fact('hope');
 
   @override
   String toString() => blocked ? 'ContextPack.blocked' : toPrompt();

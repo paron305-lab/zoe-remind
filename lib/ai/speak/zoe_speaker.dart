@@ -48,6 +48,22 @@ import 'package:zoe_remind/rag/query_terms.dart';
 /// model, walang database → `flutter test test/ai/zoe_speaker_test.dart`.
 /// Z3: kapag pekeng [generate] at walang [examples] / [style], hindi
 /// ginagalaw ang example bank (static na halimbawa).
+///
+/// H3c — ZoeHope (Plus lang):
+///   • [remix] — sinasabi ni Qwen sa sariling salita ang script line ng
+///     ZoeHope (choice o close step). Pareho ang system prompt (Z2) + boses ni
+///     Zoe (LoRA); ang FACTS ay [ContextPack.forHope] (u + m + `[hope]`); isang
+///     static na halimbawa ng remix (hindi ang example bank). Sandbox: lahat ng
+///     bantay + hope rules ([HopeCheck]). Bagsak / timeout → script line.
+///       [hope] … step: listen · line: "Ang bigat ng araw mo. Nandito lang ako."
+///       USER:  pagod na pagod ako sa trabaho
+///       Qwen:  "Ang bigat ng trabaho mo ngayon, ha. Nandito lang ako 💜" → pasa
+///       Qwen:  "Dapat magpahinga ka muna."                             → hope_advice_in_listen
+///   • [steps] — 3 maliit na hakbang para sa item ng 🪜 Hatiin (walang LoRA,
+///     mas sumusunod sa utos). Sandbox: [ReplyChecker.checkSteps]. Bagsak →
+///     null (template ang naiiwan sa card).
+///   Sa test: [generate] (pekeng Qwen) ang ginagamit din ng remix / steps,
+///   o ipasa ang [generateMax] para makita ang maxTokens / voice.
 class ZoeSpeaker {
   ZoeSpeaker({
     Future<bool> Function()? canSpeak,
@@ -60,8 +76,12 @@ class ZoeSpeaker {
     Future<List<BankExample>> Function(String message, ZoeLanguage language)? examples,
     Future<String?> Function()? style,
     Future<void> Function()? warmBank,
+    QwenAsk? generateMax,
   })  : _canSpeak = canSpeak ?? _plusReady,
         _generate = generate ?? _qwen,
+        // H3c: remix / steps (iba ang maxTokens / voice). Pekeng [generate]
+        // (test) → iyon din ang ginagamit.
+        _generateMax = generateMax ?? (generate == null ? _qwenMax : _fixed(generate)),
         _stop = stop ?? QwenEngine.instance.stop,
         _modelName = modelName ?? (() => QwenEngine.instance.loadedModelName),
         _timeout = timeout ?? InferenceConfig.speakTimeout,
@@ -102,6 +122,17 @@ class ZoeSpeaker {
   final Future<List<BankExample>> Function(String message, ZoeLanguage language) _examples;
   final Future<String?> Function() _style;
   final Future<void> Function() _warmBank;
+  final QwenAsk _generateMax;
+
+  /// H3c: haba ng remix (tokens) — 1–2 maikling pangungusap (≤ 220 letra).
+  static const remixMaxTokens = 64;
+
+  /// H3c: haba ng 3 hakbang (tokens) — 3 linya, ≤ 40 letra bawat isa.
+  static const stepsMaxTokens = 72;
+
+  /// H3c: huling resulta ng remix / steps (para sa Developer › 20 sa H3d).
+  static String lastRemix = '–';
+  static String lastSteps = '–';
 
   /// Ihanda si Qwen (load lang, walang sagot) para hindi kainin ng pag-load
   /// ang [InferenceConfig.speakTimeout] sa unang mensahe. Plus lang.
@@ -315,6 +346,203 @@ class ZoeSpeaker {
     };
   }
 
+
+  // ─────────────────────────────── H3c: remix ───────────────────────────────
+
+  /// ZoeHope remix: ang [fallback] (script line ng [hope] step) sa sariling
+  /// salita ni Qwen, para sa [message] ng user. [pack] = [ContextPack.forHope].
+  /// Hindi Plus / pumalya / bagsak → [fallback] (fromQwen = false).
+  /// Hindi nagta-throw.
+  Future<SpokenReply> remix(
+    String message, {
+    required ContextPack pack,
+    required HopeCheck hope,
+    required String fallback,
+    ZoeLanguage language = ZoeLanguage.both,
+    Duration? timeout,
+  }) async {
+    if (!await canSpeak()) {
+      lastRemix = 'hindi Plus — script';
+      return SpokenReply.script(fallback, 'hindi Plus');
+    }
+    try {
+      final messages = remixMessagesFor(message, pack, language, hope.step);
+      final result = await ReplyChecker.run(
+        message: message,
+        pack: pack,
+        fallback: fallback,
+        ask: () => _generateMax(messages, maxTokens: remixMaxTokens, voice: true),
+        language: language,
+        now: _clock(),
+        timeout: timeout ?? _timeout,
+        stop: _stop,
+        hope: hope,
+      );
+      final reply = SpokenReply(
+        text: result.text,
+        fromQwen: result.fromQwen,
+        summary: result.summary,
+        raw: result.raw,
+        issues: [for (final i in result.issues) '$i'],
+        model: result.fromQwen ? _modelName() : null,
+        usedRefs: result.fromQwen ? usedRefs(result.text, pack) : const [],
+      );
+      lastRemix = '${hope.step}: ${reply.summary}';
+      return reply;
+    } catch (e) {
+      debugPrint('ZoeSpeaker remix failed: $e');
+      lastRemix = 'error — script';
+      return SpokenReply.script(fallback, 'error: $e');
+    }
+  }
+
+  /// Ang ibibigay kay Qwen para sa remix: system (pareho ng Z2) + isang
+  /// static na halimbawa ng remix + FACTS (u, m, [hope]) + USER + TASK.
+  static List<BrainMessage> remixMessagesFor(
+    String message,
+    ContextPack pack,
+    ZoeLanguage language,
+    String step,
+  ) {
+    var input = message.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (input.length > InferenceConfig.speakMaxInput) {
+      input = input.substring(0, InferenceConfig.speakMaxInput);
+    }
+    final (exUser, exZoe) = _remixExample(language);
+    return [
+      BrainMessage.system(systemFor(language)),
+      BrainMessage.user(exUser),
+      BrainMessage.assistant(exZoe),
+      BrainMessage.user(remixTurn(input, pack, step)),
+    ];
+  }
+
+  /// "FACTS:\n[u] …\n[hope] …\n\nUSER: …\nTASK: …".
+  static String remixTurn(String message, ContextPack pack, String step) {
+    final facts = pack.toPrompt();
+    return 'FACTS:\n${facts.isEmpty ? '(none)' : facts}\n\nUSER: $message\nTASK: ${remixTask(step)}';
+  }
+
+  /// Ang utos ng remix, ayon sa step.
+  static String remixTask(String step) {
+    const base = 'Say the [hope] line in your own words, for what USER just said. '
+        'Same meaning, 1-2 short sentences (max 25 words), same language. No new advice or facts.';
+    final extra = switch (step) {
+      'listen' => ' Only listen and comfort. No advice, no tips.',
+      'close' => ' Close warmly. Do not ask a new question.',
+      'lighten' => ' Keep it light and kind.',
+      'advice' => ' Keep the same one small tip, nothing more.',
+      _ => '',
+    };
+    return '$base$extra';
+  }
+
+  /// Isang halimbawa ng remix (listen). Walang facts maliban sa [hope] —
+  /// ang "deadline" ay galing sa USER mismo.
+  static (String, String) _remixExample(ZoeLanguage language) {
+    final task = remixTask('listen');
+    return switch (language) {
+      ZoeLanguage.english => (
+          'FACTS:\n[hope] topic: overwhelmed · step: listen · user: stressed · zoe: gentle · '
+              'line: "That sounds like a lot to carry all at once. I\'m here."\n\n'
+              'USER: i have so many deadlines\nTASK: $task',
+          "So many deadlines at once, that's really heavy. I'm right here with you 💜",
+        ),
+      ZoeLanguage.tagalog => (
+          'FACTS:\n[hope] topic: overwhelmed · step: listen · user: stressed · zoe: gentle · '
+              'line: "Ang bigat niyan dalhin nang mag-isa. Nandito lang ako."\n\n'
+              'USER: ang dami kong deadline\nTASK: $task',
+          'Sabay-sabay pa ang mga deadline mo, ang bigat nga niyan. Nandito lang ako 💜',
+        ),
+      ZoeLanguage.both => (
+          'FACTS:\n[hope] topic: overwhelmed · step: listen · user: stressed · zoe: gentle · '
+              'line: "Ang bigat niyan, lalo na kung sabay-sabay. Nandito lang ako."\n\n'
+              'USER: ang dami kong deadlines\nTASK: $task',
+          'Sabay-sabay yung deadlines mo, ang bigat talaga. Nandito lang ako 💜',
+        ),
+    };
+  }
+
+  // ─────────────────────────────── H3c: steps ───────────────────────────────
+
+  /// 3 maliit na hakbang para sa [item] ("report"), mula kay Qwen (Plus).
+  /// Hindi Plus / pumalya / bagsak → [SpokenSteps.steps] = null (template na
+  /// lang sa card). [timeout] default: [ReplyChecker.stepsTimeout].
+  /// Hindi nagta-throw.
+  Future<SpokenSteps> steps(
+    String item, {
+    ZoeLanguage language = ZoeLanguage.both,
+    Duration? timeout,
+  }) async {
+    if (!await canSpeak()) {
+      lastSteps = 'hindi Plus — template';
+      return const SpokenSteps(null, 'hindi Plus');
+    }
+    try {
+      final messages = stepsMessagesFor(item, language);
+      final result = await ReplyChecker.runSteps(
+        item: item,
+        ask: () => _generateMax(messages, maxTokens: stepsMaxTokens, voice: false),
+        language: language,
+        now: _clock(),
+        timeout: timeout ?? ReplyChecker.stepsTimeout,
+        stop: _stop,
+      );
+      lastSteps = result.summary;
+      return SpokenSteps(
+        result.steps,
+        result.summary,
+        raw: result.raw,
+        issues: [for (final i in result.issues) '$i'],
+      );
+    } catch (e) {
+      debugPrint('ZoeSpeaker steps failed: $e');
+      lastSteps = 'error — template';
+      return SpokenSteps(null, 'error: $e');
+    }
+  }
+
+ 
+  static List<BrainMessage> stepsMessagesFor(String item, ZoeLanguage language) {
+    var task = item.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (task.length > 80) task = task.substring(0, 80);
+    final (exUser, exZoe) = _stepsExample(language);
+    return [
+      BrainMessage.system(stepsSystemFor(language)),
+      BrainMessage.user(exUser),
+      BrainMessage.assistant(exZoe),
+      BrainMessage.user('TASK: $task'),
+    ];
+  }
+
+  static String stepsSystemFor(ZoeLanguage language) =>
+      'You break a task into exactly 3 small, easy first steps.\n'
+      '- Reply with 3 lines only, one step per line. No numbers, bullets or titles.\n'
+      '- Each step is under 40 characters and starts with a verb.\n'
+      '- No times, dates, numbers, names or people. No money, health or legal advice.\n'
+      '- ${_stepsLanguageRule(language)}';
+
+  static String _stepsLanguageRule(ZoeLanguage language) => switch (language) {
+        ZoeLanguage.english => 'Write in English.',
+        ZoeLanguage.tagalog => 'Write in Tagalog (Filipino).',
+        ZoeLanguage.both => 'Write in Taglish (Tagalog mixed with English), like the task.',
+      };
+
+  static (String, String) _stepsExample(ZoeLanguage language) => switch (language) {
+        ZoeLanguage.english => (
+            'TASK: clean my room',
+            'Pick up the clothes on the floor\nPut things back in place\nWipe the table',
+          ),
+        ZoeLanguage.tagalog => (
+            'TASK: linisin ang kwarto',
+            'Pulutin ang damit sa sahig\nIbalik ang gamit sa lalagyan\nPunasan ang mesa',
+          ),
+        ZoeLanguage.both => (
+            'TASK: linisin yung room ko',
+            'Pulutin yung damit sa floor\nIbalik ang gamit sa lalagyan\nPunasan ang table',
+          ),
+      };
+
   // ─────────────────────────────── use_count ───────────────────────────────
 
   static const _common = {
@@ -431,6 +659,46 @@ class ZoeSpeaker {
     await engine.stopAndWait();
     yield* engine.generate(messages, maxTokens: InferenceConfig.speakMaxTokens, voice: true);
   }
+
+  /// H3c: pekeng Qwen (test) na walang maxTokens / voice.
+  static QwenAsk _fixed(Stream<String> Function(List<BrainMessage> messages) g) =>
+      (messages, {required int maxTokens, required bool voice}) => g(messages);
+
+  /// H3c: totoong Qwen na may sariling maxTokens / voice (remix / steps).
+  static Stream<String> _qwenMax(
+    List<BrainMessage> messages, {
+    required int maxTokens,
+    required bool voice,
+  }) async* {
+    final engine = QwenEngine.instance;
+    await engine.stopAndWait();
+    yield* engine.generate(messages, maxTokens: maxTokens, voice: voice);
+  }
+}
+
+/// H3c: Qwen na may maxTokens at boses (LoRA) — para sa remix / steps.
+typedef QwenAsk = Stream<String> Function(
+  List<BrainMessage> messages, {
+  required int maxTokens,
+  required bool voice,
+});
+
+/// H3c: resulta ng [ZoeSpeaker.steps].
+class SpokenSteps {
+  const SpokenSteps(this.steps, this.summary, {this.raw = '', this.issues = const []});
+
+  /// Ang 3 hakbang ni Qwen (pumasa sa Sandbox). null = template na lang.
+  final List<String>? steps;
+
+  /// "pasa · 4.2s", "bagsak: steps_long · 3.0s", "hindi Plus"…
+  final String summary;
+  final String raw;
+  final List<String> issues;
+
+  bool get fromQwen => steps != null;
+
+  @override
+  String toString() => '$summary → ${steps?.join(' | ') ?? 'template'}';
 }
 
 /// Resulta ng [ZoeSpeaker.speak].

@@ -5,6 +5,7 @@ import 'package:zoe_remind/ai/hope/emotion_fusion.dart';
 import 'package:zoe_remind/ai/hope/hope_action.dart';
 import 'package:zoe_remind/ai/hope/hope_flow.dart';
 import 'package:zoe_remind/ai/hope/hope_line.dart';
+import 'package:zoe_remind/ai/hope/hope_remix.dart';
 import 'package:zoe_remind/ai/hope/hope_repo.dart';
 import 'package:zoe_remind/ai/hope/item_guess.dart';
 import 'package:zoe_remind/ai/hope/phrase_vectors.dart';
@@ -30,7 +31,7 @@ typedef HopeFallback = String Function(HopeStep step, StressHelp? choice);
 
 /// Resulta ng [HopeChat] para sa isang mensahe / chip.
 class HopeReply {
-  const HopeReply(this.entries, {required this.move, this.read, this.classic});
+  const HopeReply(this.entries, {required this.move, this.read, this.classic, this.remix, this.stepsAsk});
 
   /// Mga bubble ni Zoe (TextEntry, ClarifyEntry para sa mga tanong, at H3b:
   /// ConfirmEntry na may [ConfirmEntry.hope]).
@@ -43,17 +44,29 @@ class HopeReply {
   /// "Iba pa" → gawin ng brain ang LUMANG script para sa mensaheng ito.
   final String? classic;
 
+  /// H3c: ang bubble na pwedeng sabihin ni Qwen sa sariling salita (Plus).
+  /// null = script lang.
+  final HopeRemix? remix;
+
+  /// H3c: steps card na pwedeng palitan ng hakbang ni Qwen (Plus). null = wala.
+  final StepsAsk? stepsAsk;
+
   bool get started => move == HopeMove.start;
 }
 
 /// ZoeHope H2c + H3b — HopeFlow sa Zoe Chat: TopicDetector → [HopeFlow] (pure) →
 /// EmotionFusion → [HopeRepo.pick] → mga bubble.
 ///
-/// H3b (action bridge, script lang — ang Qwen remix ay H3c):
+/// H3b (action bridge, script lang):
 ///   advice → alok (ClarifyEntry, chips ayon sa `action` tag ng linya) →
 ///   [ActionBridge] → tanong ng item / pili / focus / oras → card (ConfirmEntry
 ///   na may [HopeCard]). Walang nase-save dito — Accept sa controller, saka
 ///   [cardDone] para sa done / skip line.
+///
+/// H3c (Qwen sa Plus — ang brain ang tumatawag sa ZoeSpeaker, hindi ito):
+///   [HopeReply.remix] = ang choice line (listen / advice / lighten) o close
+///   line na galing sa zoe_hope.db, kapag walang pera / kalusugan / legal sa
+///   usapan. [HopeReply.stepsAsk] = ang steps card (template muna).
 ///
 /// Ang brain (ChatPreviewBrain) ang tumatawag nito pagkatapos ng CrisisGuard,
 /// tono at routing; ang controller naman sa chips ([onChip]).
@@ -215,6 +228,20 @@ class HopeChat {
     );
     final out = <ChatEntry>[];
     final rungs = <String>[];
+    // H3c: remix (Plus) — hindi sa skip, at hindi kapag may pera / kalusugan /
+    // legal sa usapan. Ang "sinabi ng user" para kay Qwen:
+    //   choice → ang unang mensahe ng usapan (doon ang nararamdaman; ang
+    //            "plano na lang" / chip ay pagpili lang);
+    //   close  → ang mensahe ngayon (o ang una kapag chip).
+    final remixOk = (turn.move == HopeMove.start || turn.move == HopeMove.choose || turn.move == HopeMove.close) &&
+        !HopeRemix.scriptOnly([text, s.source]);
+    String userFor(HopeStep step) {
+      final now = text.trim();
+      final first = s.source.trim();
+      if (step == HopeStep.close) return now.isNotEmpty ? now : first;
+      return first.isNotEmpty ? first : now;
+    }
+    HopeRemix? remix;
     for (final step in turn.steps) {
       // H3b: alok pagkatapos ng advice → tanong na may chips.
       if (step == HopeStep.actionOffer) {
@@ -249,11 +276,26 @@ class HopeChat {
           hopeSource: s.source,
         ));
       } else {
-        out.add(TextEntry(fromZoe: true, text: say));
+        final bubble = TextEntry(fromZoe: true, text: say);
+        out.add(bubble);
+        // H3c: isang remix lang bawat turn (choice o close), linya ng DB lang.
+        final userText = userFor(step);
+        if (remixOk && remix == null && line != null && HopeRemix.remixes(step) && userText.isNotEmpty) {
+          remix = HopeRemix(
+            entry: bubble,
+            step: step,
+            topic: s.topic,
+            script: say,
+            userText: userText,
+            userTone: read.userTone.name,
+            zoeMood: read.moodFor(step.slot).name,
+          );
+        }
       }
     }
-    lastDebug = '${turn.move.name} ${rungs.join(' ')} · ${read.debug}${_topicNote()}';
-    return HopeReply(out, move: turn.move, read: read);
+    lastDebug = '${turn.move.name} ${rungs.join(' ')} · ${read.debug}${_topicNote()}'
+        '${remix == null ? '' : ' · remix ${remix.step.slot}'}';
+    return HopeReply(out, move: turn.move, read: read, remix: remix);
   }
 
   /// H3b: ang alok — linya ng `action_offer` (walang save_win kapag OFF ang
@@ -319,6 +361,7 @@ class HopeChat {
     final en = _en(lang);
     final out = <ChatEntry>[];
     String rung = '';
+    StepsAsk? stepsAsk;
 
     switch (next.kind) {
       case BridgeKind.askItem:
@@ -412,12 +455,16 @@ class HopeChat {
 
       case BridgeKind.stepsCard:
         final item = next.item!;
-        final (steps, from) = await _steps(next.stepKind ?? StepKind.generic, lang);
+        final kind = next.stepKind ?? StepKind.generic;
+        final (steps, from) = await _steps(kind, lang);
         rung = from;
-        out.add(ConfirmEntry.steps(
-          StepsDraft(item: item, steps: steps, kind: (next.stepKind ?? StepKind.generic).name),
+        final card = ConfirmEntry.steps(
+          StepsDraft(item: item, steps: steps, kind: kind.name),
           hope: HopeCard(topic: topic, action: HopeAction.steps.tag, item: item),
-        ));
+        );
+        out.add(card);
+        // H3c: template muna; si Qwen (Plus) ang gagawa ng hakbang sa background.
+        stepsAsk = StepsAsk(card: card, item: item, kind: kind);
         flow.wait(HopeStep.card, action: HopeAction.steps, item: item);
 
       case BridgeKind.reminderCard:
@@ -454,8 +501,9 @@ class HopeChat {
         ));
         flow.wait(HopeStep.card, action: HopeAction.saveWin, item: win);
     }
-    lastDebug = 'act $act → ${next.kind.name}${rung.isEmpty ? '' : '[$rung]'} · ${read.debug}';
-    return HopeReply(out, move: HopeMove.act, read: read);
+    lastDebug = 'act $act → ${next.kind.name}${rung.isEmpty ? '' : '[$rung]'} · ${read.debug}'
+        '${stepsAsk == null ? '' : ' · steps ni Qwen (Plus)'}';
+    return HopeReply(out, move: HopeMove.act, read: read, stepsAsk: stepsAsk);
   }
 
   // ───────────────────────── Mga linya ─────────────────────────
