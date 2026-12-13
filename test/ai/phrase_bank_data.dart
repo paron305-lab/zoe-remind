@@ -2620,13 +2620,16 @@ const routeBank = <String, List<String>>{
     'hi zoe, anong tasks ang na-miss ko kahapon? 🙏',
     'Zoe, anong tasks ang na-miss ko kahapon? po',
   ],
-  // Bati (30)
+  // Bati (32)
   'greeting': [
     // Small talk — dati 'unknown' (ngayon may sagot na si Zoe).
     'anong pangalan mo?',
     'kumain ka na?',
     'what can you do?',
     'who made you?',
+    // H4c: dati 'unknown' — Small talk 2.0 (joke, age).
+    'tell me a joke',
+    'how old are you?',
     'kwento ka naman',
     'hi',
     'hello zoe',
@@ -2728,11 +2731,10 @@ const routeBank = <String, List<String>>{
     'cancel the alarm',
     'itigil mo ang alarm',
   ],
-  // Walang rule → malasakit o si Qwen (24)
+  // Walang rule → malasakit o si Qwen (22; H4c: joke / age → greeting)
   'unknown': [
     'sino ang presidente ng pilipinas?',
     'ang ganda ng panahon',
-    'tell me a joke',
     'what is love',
     'hmm',
     'where is manila?',
@@ -2744,7 +2746,6 @@ const routeBank = <String, List<String>>{
     'test',
     'asdfgh',
     'sige',
-    'how old are you?',
     'gaano kalayo ang buwan?',
     'saan masarap kumain?',
     'paano magluto ng adobo?',

@@ -196,8 +196,9 @@ class CompanionLines {
       };
 
   /// Linya para sa small talk. [SmallTalk.hello] → null (karaniwang bati ang gamit).
+  /// H4c: ang 20 bagong kinds ([SmallTalk.hopeSlot] != null) → null rin; ang
+  /// sagot nila ay galing sa zoe_hope.db ([SmallTalkLines]).
   static CompanionSituation? talkFor(SmallTalk talk) => switch (talk) {
-        SmallTalk.hello => null,
         SmallTalk.howAreYou => CompanionSituation.talkHowAreYou,
         SmallTalk.whatDoing => CompanionSituation.talkWhatDoing,
         SmallTalk.whoAreYou => CompanionSituation.talkWhoAreYou,
@@ -209,6 +210,7 @@ class CompanionLines {
         SmallTalk.bored => CompanionSituation.talkBored,
         SmallTalk.haveYouEaten => CompanionSituation.talkEaten,
         SmallTalk.letsChat => CompanionSituation.talkLetsChat,
+        _ => null, // hello + H4c kinds
       };
 
   /// Kapag walang asset (hal. sa unit test na walang JSON). Walang {name}.

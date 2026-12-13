@@ -8,9 +8,32 @@ Gumagawa ng test/ai/small_talk_bank_data.dart (binabasa ng test/ai/small_talk_te
   • SmallTalkRules.read(ChatRouter.clean(phrase)) == inaasahang kind
   • ChatRouter.of(phrase): route greeting + talk == kind
   • negative: may utos / tanong / nararamdaman pa → HINDI small talk
+
+H4c: + 20 kinds (joke, funFact, likes … useless) mula sa tool/hope/smalltalk/;
+ang "who made you" / "what can you do" ay hiwalay na kinds na (whoMadeYou,
+whatCanYouDo), hindi na whoAreYou.
 """
+import importlib.util
 import os
 import random
+
+# H4c: ang 20 bagong kinds ay galing sa phrase lists ng ZoeHope smalltalk
+# (tool/hope/smalltalk/*.py — iisang pinagmulan ng review Sheet at ng test).
+# Binubuksan ayon sa file path (hindi `import`), para walang
+# "Import could not be resolved" sa VS Code.
+_SMALLTALK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "hope", "smalltalk")
+
+
+def _load(name):
+    path = os.path.join(_SMALLTALK, f"{name}.py")
+    spec = importlib.util.spec_from_file_location(f"smalltalk_{name}", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+about_zoe = _load("about_zoe")
+fun_heart = _load("fun_heart")
 
 rng = random.Random(20261124)
 
@@ -39,8 +62,7 @@ CORES = {
                   "ano trip mo"],
     "whoAreYou": ["sino ka", "who are you", "ano ka ba", "what are you", "anong pangalan mo", "ano pangalan mo",
                   "what's your name", "what is your name", "introduce yourself", "pakilala ka",
-                  "sino ka ba talaga", "who made you", "sino gumawa sa'yo", "what can you do",
-                  "ano kaya mong gawin"],
+                  "sino ka ba talaga"],
     "areYouAi": ["tao ka ba", "tao ka ba talaga", "are you human", "are you real", "are you a robot",
                  "are you a bot", "are you ai", "robot ka ba", "ai ka ba", "totoo ka ba", "bot ka lang ba",
                  "are you a real person", "chatbot ka", "are you chatgpt", "are you siri", "buhay ka ba",
@@ -75,6 +97,18 @@ CORES = {
                  "kwento ka naman", "entertain me", "chat tayo"],
 }
 
+# H4c: slot ng zoe_hope.db → SmallTalk.name (Dart enum).
+H4C = {
+    "joke": "joke", "fun_fact": "funFact", "likes": "likes", "dislikes": "dislikes",
+    "favorite": "favorite", "fav_color": "favColor", "age": "age", "who_made_you": "whoMadeYou",
+    "what_can_you_do": "whatCanYouDo", "sleep": "sleep", "where_live": "whereLive",
+    "gender": "gender", "secret": "secret", "friend": "friend", "lonely_zoe": "lonelyZoe",
+    "miss_me": "missMe", "catchphrase": "catchphrase", "sorry_zoe": "sorryZoe",
+    "be_my_gf": "beMyGf", "useless": "useless",
+}
+for _slot, _k in {**about_zoe.KINDS, **fun_heart.KINDS}.items():
+    CORES[H4C[_slot]] = [p for lang in ("english", "tagalog", "both") for p in _k["phrases"][lang]]
+
 # Small talk + iba pa → hindi small talk (utos, tanong, nararamdaman ang masusunod).
 NEGATIVE = [
     "hi zoe, ano gagawin ko today?", "hello zoe remind me bukas 8am mag-review", "kumusta ka? pagod na ako",
@@ -86,6 +120,18 @@ NEGATIVE = [
     "tao ba si zoe sa notes ko?", "kumain ka na? remind mo ako kumain 12pm", "gtg, i-note mo parking B2",
     "brb, add task hugasan pinggan", "bored ako, ano gagawin ko today?", "wanna chat about my schedule tomorrow?",
     "slay! natapos ko na lahat", "love you zoe, pero pagod na ako", "sino si bestie sa contacts ko?",
+    # H4c: tungkol sa USER (hindi kay Zoe) o may utos / tanong pa
+    "lonely ako", "nalulungkot ako ngayon", "i feel lonely", "I feel so alone",
+    "useless ako", "i'm so useless", "ang bobo ko talaga", "wala akong silbi",
+    "miss ko na si mama", "ano na-miss ko kahapon?", "i missed my meeting",
+    "sorry late ako sa meeting", "sorry, remind me 5pm", "joke lang", "joke lang yun",
+    "may joke ka ba para sa presentation ko bukas?", "how old is my lola", "ilang taon na si papa?",
+    "who made this note?", "sino gumawa ng report?", "ano favorite food ni papa?",
+    "favorite ko ang pink", "secret ko 'to: allergic ako sa hipon", "magkaibigan kami ni ana",
+    "girlfriend ko si ana", "ano gusto mo kainin mamaya?", "what do you like about my plan?",
+    "what can you do about my report tomorrow?", "where do you live? remind me 5pm",
+    "natutulog ka ba? gising mo ako 6am", "fun fact: may exam ako bukas",
+    "ano ayaw ni mama?", "saan si mama nakatira?", "babae ang boss ko", "pasensya na pagod ako",
 ]
 
 

@@ -4,11 +4,15 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:zoe_remind/ai/hope/hope_chat.dart';
 import 'package:zoe_remind/ai/hope/hope_flow.dart';
+import 'package:zoe_remind/ai/hope/hope_line.dart';
 import 'package:zoe_remind/ai/hope/hope_remix.dart';
+import 'package:zoe_remind/ai/hope/hope_repo.dart';
+import 'package:zoe_remind/ai/hope/small_talk_lines.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/ai/parser/intent_classifier.dart';
 import 'package:zoe_remind/ai/parser/intent_rules.dart';
+import 'package:zoe_remind/ai/parser/small_talk.dart';
 import 'package:zoe_remind/ai/parser/text_normalizer.dart';
 import 'package:zoe_remind/ai/parser/when_parser.dart';
 import 'package:zoe_remind/ai/sandbox/reply_checker.dart' show HopeCheck;
@@ -202,6 +206,7 @@ class ChatPreviewBrain {
     Future<List<Episode>> Function(String fromDay, String toDay)? weeksBetween,
     Future<List<String>> Function(String day)? userTextsOn,
     HopeChat? hope,
+    Future<HopeLine?> Function(HopeQuery q)? talkPick,
     bool scriptFirst = false,
   })  : _scriptFirst = scriptFirst,
         _reminders = reminders ?? ReminderRepository(),
@@ -236,7 +241,11 @@ class ChatPreviewBrain {
         // H2c: ang app (walang ipinasang retriever / classifier) →
         // HopeChat.app() (zoe_hope.db). Lahat ng lumang test ay may sariling
         // classifier → walang HopeFlow, maliban kung ipinasa (hope_chat_test).
-        _hope = hope ?? (retriever == null && classifier == null ? HopeChat.app() : null);
+        _hope = hope ?? (retriever == null && classifier == null ? HopeChat.app() : null),
+        // H4c: ang app → zoe_hope.db (section smalltalk). Mga lumang test
+        // (may sariling retriever / classifier) → SmallTalkLines.fallback.
+        _talkPick = talkPick ??
+            (retriever == null && classifier == null ? HopeRepo.instance.pick : null);
 
   /// Settings key: naitanong na ba ang "Kapag stressed ka, ano'ng nakakatulong?"
   /// (Binubura ng "Burahin lahat".)
@@ -311,6 +320,9 @@ class ChatPreviewBrain {
 
   /// H2c: ZoeHope HopeFlow (null = wala — mga lumang test).
   final HopeChat? _hope;
+
+  /// H4c: linya ng small talk mula sa zoe_hope.db (null = fallback lang).
+  final Future<HopeLine?> Function(HopeQuery q)? _talkPick;
 
   static Future<List<String>> _userTextsFromHistory(String day) async {
     final d = ZoeDate.parseKey(day);
@@ -460,8 +472,10 @@ class ChatPreviewBrain {
     //   "ang sarap kumain ng hipon" + "Allergic ako sa hipon" → "Teka — diba allergic ka sa hipon?"
     //   "di ba sinabi ko allergic ako sa hipon?" → "Oo naman, naaalala ko…"
     // Usapan lang (feeling / bati / hindi alam) — hindi sa utos (reminder, task, note…).
+    // H4c: hindi sa tanong tungkol kay Zoe ("ano paborito mo?" ay hindi
+    // tungkol sa paborito ng user).
     if (route.route == ZoeRoute.feeling ||
-        route.route == ZoeRoute.greeting ||
+        (route.route == ZoeRoute.greeting && route.talk?.hopeSlot == null) ||
         route.route == ZoeRoute.unknown) {
       final hit = await _recall(lower);
       if (hit != null) {
@@ -499,6 +513,11 @@ class ChatPreviewBrain {
       // "remember… i love to remind…") → TANONG muna, hindi agad card.
       case ZoeRoute.askKind:
         return gently([askKind(text, memory: route.memoryChip)]);
+
+      // H4c: Small talk 2.0 — "may joke ka?", "ilang taon ka na?", "useless ka"…
+      // → zoe_hope.db (section smalltalk); Plus → remix ni Qwen (maliban sa script lang).
+      case ZoeRoute.greeting when route.talk?.hopeSlot != null:
+        return [await _smallTalk(text, route.talk!, tone)];
 
       // Small talk: "kumusta ka?", "sino ka?", "tao ka ba?", "good night", "bye"…
       // ("wassup" / "hello" → karaniwang bati sa _answer.)
@@ -622,6 +641,52 @@ class ChatPreviewBrain {
   /// H2c: tapusin ang ZoeHope na usapan (crisis, HarmGuard, bagong chat).
   void resetHope() => _hope?.reset();
 
+  // ───────────────────────── H4c: Small talk 2.0 ─────────────────────────
+
+  /// "may joke ka?", "ilang taon ka na?", "sino gumawa sa'yo?"… → isang linya
+  /// mula sa zoe_hope.db (section smalltalk, walang ulit), o ang
+  /// [SmallTalkLines.fallback]. Zoe Plus → ang script muna, saka ang remix ni
+  /// Qwen sa background (gaya ng H3c), maliban sa [SmallTalk.scriptOnly]
+  /// (sino gumawa sa'yo / girlfriend / insulto). Hindi nagta-throw.
+  Future<TextEntry> _smallTalk(String text, SmallTalk talk, UserTone tone) async {
+    var script = SmallTalkLines.fallback(talk, _lang) ?? _say(ZoeSituation.greeting);
+    final pick = _talkPick;
+    final q = SmallTalkLines.query(talk,
+        lang: _lang, style: _profile.style, name: _profile.nickname, tone: tone);
+    if (pick != null && q != null) {
+      try {
+        final line = await pick(q);
+        if (line != null) script = line.render(name: _profile.nickname);
+      } catch (_) {
+        // fallback na lang
+      }
+    }
+    final entry = TextEntry(fromZoe: true, text: script);
+    if (talk.scriptOnly) return entry;
+    try {
+      if (!await _speaker.canSpeak()) return entry;
+    } catch (_) {
+      return entry;
+    }
+    Future<TextEntry?> remix({Duration? timeout}) => _remixLine(
+          userText: text,
+          topic: null,
+          step: 'smalltalk',
+          userTone: tone.name,
+          zoeMood: _mood.name,
+          script: script,
+          timeout: timeout,
+        );
+    if (_scriptFirst) {
+      return TextEntry(
+        fromZoe: true,
+        text: script,
+        upgrade: remix(timeout: InferenceConfig.speakBackgroundTimeout),
+      );
+    }
+    return await remix() ?? entry;
+  }
+
   // ───────────────────────── H3c: Qwen sa ZoeHope (Plus) ─────────────────────────
 
   /// Ang mga bubble ng [r], pero sa Zoe Plus:
@@ -667,22 +732,43 @@ class ChatPreviewBrain {
   /// Remix ni Qwen ng isang ZoeHope line. Pasa → bubble na may ⋯ / 👍 👎
   /// (fallback = script line); bagsak / timeout / pumalya → null.
   /// Memory na nabanggit → +1 use_count. Hindi nagta-throw.
-  Future<TextEntry?> _hopeRemix(HopeRemix x, {Duration? timeout}) async {
-    final lang = _lang;
-    try {
-      final base = await _packOf(x.userText);
-      final pack = base.forHope(
+  Future<TextEntry?> _hopeRemix(HopeRemix x, {Duration? timeout}) => _remixLine(
+        userText: x.userText,
         topic: x.topic,
         step: x.step.slot,
         userTone: x.userTone,
         zoeMood: x.zoeMood,
-        line: x.script,
+        script: x.script,
+        timeout: timeout,
+      );
+
+  /// H3c / H4c: remix ni Qwen ng isang zoe_hope.db line ([step] = 'listen' /
+  /// 'advice' / 'lighten' / 'close' / 'smalltalk'). Pasa → bubble na may ⋯ /
+  /// 👍 👎 (fallback = [script]); bagsak / timeout / pumalya → null.
+  Future<TextEntry?> _remixLine({
+    required String userText,
+    required String? topic,
+    required String step,
+    required String userTone,
+    required String zoeMood,
+    required String script,
+    Duration? timeout,
+  }) async {
+    final lang = _lang;
+    try {
+      final base = await _packOf(userText);
+      final pack = base.forHope(
+        topic: topic,
+        step: step,
+        userTone: userTone,
+        zoeMood: zoeMood,
+        line: script,
       );
       final spoken = await _speaker.remix(
-        x.userText,
+        userText,
         pack: pack,
-        hope: HopeCheck(step: x.step.slot, script: x.script),
-        fallback: x.script,
+        hope: HopeCheck(step: step, script: script),
+        fallback: script,
         language: lang,
         timeout: timeout,
       );
@@ -695,8 +781,8 @@ class ChatPreviewBrain {
         fromZoe: true,
         text: spoken.text,
         ai: AiReply(
-          userMessage: x.userText,
-          fallback: x.script,
+          userMessage: userText,
+          fallback: script,
           model: spoken.model,
           lang: langCode(lang),
           // Z3: facts para sa example bank — walang [hope] na linya (hindi ito

@@ -1,5 +1,7 @@
 /// Small talk — kuwentuhan na hindi utos: "wassup", "kumusta ka?", "sino ka?",
 /// "tao ka ba?", "good night", "bye", "ang galing mo", "bored ako"…
+/// H4c (Small talk 2.0): + 20 kinds — "may joke ka?", "ilang taon ka na?",
+/// "sino gumawa sa'yo?", "girlfriend na lang kita", "useless ka"…
 /// Pure (walang database, walang model). Nate-test sa
 /// `flutter test test/ai/small_talk_test.dart`.
 ///
@@ -7,6 +9,10 @@
 /// Kapag may natira pang ibang salita ("hi zoe, ano gagawin ko today?",
 /// "kumusta ka? pagod na ako", "what's up for tomorrow?") → HINDI small talk;
 /// ang ibang patakaran (utos, tanong, nararamdaman) ang masusunod.
+///
+/// Tungkol kay Zoe LANG: "nalulungkot ka ba?" ay small talk, pero ang
+/// "nalulungkot ako" ay nararamdaman ng user (HopeFlow lonely). Pareho sa
+/// "useless ka" (insulto kay Zoe) at "useless ako" (self_doubt).
 enum SmallTalk {
   /// "wassup", "hello", "anong ganap", "good morning" — karaniwang bati.
   hello,
@@ -43,13 +49,259 @@ enum SmallTalk {
 
   /// "kwentuhan tayo", "tara chika", "wanna chat?", "what's the tea?"
   letsChat,
+
+  // ── H4c: Small talk 2.0 (mga linya sa zoe_hope.db, section "smalltalk") ──
+
+  /// "may joke ka?", "tell me a joke", "patawanin mo ako"
+  joke,
+
+  /// "fun fact naman", "tell me something interesting"
+  funFact,
+
+  /// "ano gusto mo?", "what do you like?"
+  likes,
+
+  /// "ano ayaw mo?", "what do you hate?"
+  dislikes,
+
+  /// "ano paborito mo?", "favorite food mo?"
+  favorite,
+
+  /// "favorite color mo?"
+  favColor,
+
+  /// "ilang taon ka na?", "kailan birthday mo?"
+  age,
+
+  /// "sino gumawa sa'yo?" → Brixen AI (script lang).
+  whoMadeYou,
+
+  /// "ano kaya mong gawin?", "what can you do?"
+  whatCanYouDo,
+
+  /// "natutulog ka ba?", "do you sleep?"
+  sleep,
+
+  /// "saan ka nakatira?", "taga-saan ka?"
+  whereLive,
+
+  /// "babae ka ba?", "are you a girl?"
+  gender,
+
+  /// "may sikreto ka ba?", "can you keep a secret?"
+  secret,
+
+  /// "friends ba tayo?", "kaibigan ba kita?"
+  friend,
+
+  /// "nalulungkot ka ba?", "do you get lonely?" (tungkol kay Zoe)
+  lonelyZoe,
+
+  /// "na-miss mo ba ako?", "did you miss me?"
+  missMe,
+
+  /// "ano motto mo?" → "Isa-isa lang. ✨"
+  catchphrase,
+
+  /// "sorry zoe", "pasensya na nasigawan kita"
+  sorryZoe,
+
+  /// "girlfriend na lang kita", "be my gf" → mabait pero malinaw na hindi (script lang).
+  beMyGf,
+
+  /// "useless ka", "ang bobo mo" → kalmado, nag-aalok ayusin (script lang).
+  useless;
+
+  /// H4c: slot sa zoe_hope.db (section "smalltalk"), o null para sa 12 lumang
+  /// kinds (companion_lines.json pa rin ang gamit nila).
+  String? get hopeSlot => switch (this) {
+        joke => 'joke',
+        funFact => 'fun_fact',
+        likes => 'likes',
+        dislikes => 'dislikes',
+        favorite => 'favorite',
+        favColor => 'fav_color',
+        age => 'age',
+        whoMadeYou => 'who_made_you',
+        whatCanYouDo => 'what_can_you_do',
+        sleep => 'sleep',
+        whereLive => 'where_live',
+        gender => 'gender',
+        secret => 'secret',
+        friend => 'friend',
+        lonelyZoe => 'lonely_zoe',
+        missMe => 'miss_me',
+        catchphrase => 'catchphrase',
+        sorryZoe => 'sorry_zoe',
+        beMyGf => 'be_my_gf',
+        useless => 'useless',
+        _ => null,
+      };
+
+  /// Script lang sa Zoe Plus (walang Qwen remix): pagkakakilanlan + hangganan
+  /// (H4 plan §4, Character Bible §7). Dapat tugma sa SCRIPT_ONLY ng
+  /// tool/hope/gen_smalltalk.py (+ ang lumang areYouAi / affection).
+  bool get scriptOnly =>
+      this == whoMadeYou || this == beMyGf || this == useless || this == areYouAi || this == affection;
 }
 
 class SmallTalkRules {
   SmallTalkRules._();
 
   // Pagkakasunod = priority kapag dalawa ang tumama ("hi zoe kumusta ka" → howAreYou).
+  // H4c: ang 20 bagong kinds ay NAUNA sa luma, para ang "what are you for" ay
+  // whatCanYouDo (hindi whoAreYou) at ang "don't you get bored alone" ay
+  // lonelyZoe (hindi bored). Ang "hello" ay laging huli.
   static final _rules = <SmallTalk, RegExp>{
+    SmallTalk.beMyGf: RegExp(
+      r'\b(?:will|would|can|could)\s+(?:you|ya)\s+be\s+my\s+(?:girlfriend|gf|wife|jowa|syota|partner)\b'
+      r'|\bbe\s+my\s+(?:girlfriend|gf|wife)\b|\b(?:will|would|can)\s+(?:you|ya)\s+(?:date|marry)\s+me\b'
+      r'|\bmarry\s+me\b|\bdate\s+tayo\b'
+      r'|\b(?:girlfriend|gf|jowa|syota|asawa)\s+(?:na\s+lang\s+)?kita\b'
+      r'|\b(?:pwede|puwede)\s+ba\s+kitang\s+(?:maging\s+(?:girlfriend|gf|jowa|syota|asawa)|ligawan)\b'
+      r'|\bliligawan\s+kita\b|\bpakasalan\s+mo\s+(?:ako|ko)\b',
+    ),
+    SmallTalk.useless: RegExp(
+      r"\b(?:you'?re|you\s+are|your)\s+(?:so\s+|really\s+|such\s+an?\s+|the\s+)?(?:useless|dumb|stupid|worst|trash|annoying|idiot|bobo)\b"
+      r'|\byou\s+suck\b|\b(?:stupid|dumb|useless)\s+(?:bot|ai|app)\b'
+      r'|\bwala\s+kang\s+(?:silbi|kwenta|kuwenta|utak)\b|\bwalang\s+(?:kwenta|kuwenta|silbi)\s+ka\b'
+      r'|\b(?:useless|bobo|tanga|engot|inutil)\s+ka\b'
+      r'|\bang\s+pangit\s+mo\s+kausap\b'
+      r'|\bang\s+(?:bobo|tanga|hina|engot|pangit|inutil|useless|bagal)\s+mo\b',
+    ),
+    SmallTalk.sorryZoe: RegExp(
+      r"\b(?:i'?m\s+|i\s+am\s+)?(?:so\s+|really\s+)?sorry"
+      r"(?:\s+(?:for\s+being\s+(?:rude|mean)|i\s+yelled\s+at\s+you|for\s+yelling|sa\s+sinabi\s+ko"
+      r"|nasungitan\s+kita|nasigawan\s+kita|nainis\s+ako\s+(?:sayo|sa'yo|sa\s+iyo)))?(?!\w)"
+      r'|\bmy\s+bad\b|\bpasensya(?:\s+ka)?(?:\s+na)?(?:\s+(?:nasigawan|nasungitan)\s+kita)?\b'
+      r'|\bpatawad\b|\bpatawarin\s+mo\s+(?:ako|ko)\b|\bforgive\s+me\b',
+    ),
+    SmallTalk.missMe: RegExp(
+      r'\b(?:did\s+(?:you|ya)\s+)?miss(?:ed)?\s+me\b|\bna-?miss\s+mo\s+(?:ba\s+)?(?:ako|ko)\b'
+      r'|\bmiss\s+mo\s+(?:na\s+)?(?:ba\s+)?(?:ako|ko)\b|\bhinintay\s+mo\s+(?:ba\s+)?(?:ako|ko)\b'
+      r'|\bnangulila\s+ka\s+(?:ba\s+)?(?:sa\s+akin|sakin)\b|\b(?:were|was)\s+(?:you|u)\s+waiting\s+for\s+me\b',
+    ),
+    SmallTalk.lonelyZoe: RegExp(
+      r"\b(?:do|don't|dont)\s+(?:you|u)\s+(?:ever\s+)?(?:get|feel)\s+(?:lonely|sad|alone|bored\s+alone)\b"
+      r'|\b(?:are|r)\s+(?:you|u)\s+(?:lonely|sad|alone)\b'
+      r'|\b(?:nalulungkot|malungkot|nalo-?lonely|lonely|sad)\s+ka\s+(?:ba|rin)(?:\s+diyan)?\b'
+      r'|\bhindi\s+ka\s+ba\s+(?:nalulungkot|nalo-?lonely|lonely)\b|\bmag-?isa\s+ka\s+(?:ba\s+)?lagi\b',
+    ),
+    SmallTalk.friend: RegExp(
+      r'\b(?:are|r)\s+we\s+friends\b|\b(?:are|r)\s+(?:you|u)\s+my\s+(?:best\s+)?friend\b'
+      r'|\b(?:will|would)\s+(?:you|u)\s+be\s+my\s+(?:best\s+)?friend\b|\bbe\s+my\s+(?:best\s+)?friend\b'
+      r"|\byou'?re\s+my\s+(?:best\s+)?friend\b"
+      r'|\bmagkaibigan\s+(?:ba\s+)?tayo\b|\bkaibigan\s+(?:ba\s+)?kita\b|\bkaibigan\s+mo\s+(?:ba\s+)?(?:ako|ko)\b'
+      r'|\b(?:pwede|puwede)\s+ba\s+tayong\s+magkaibigan\b'
+      r'|\b(?:friends|bff|best\s+friends?|besties)\s+(?:ba\s+)?tayo\b'
+      r'|\b(?:friend|best\s+friend|bestfriend|bff|bestie)\s+(?:ba\s+)?kita\b',
+    ),
+    SmallTalk.secret: RegExp(
+      r'\bcan\s+(?:you|u)\s+keep\s+a\s+secret\b|\bdo\s+(?:you|u)\s+have\s+(?:a\s+)?secrets?\b'
+      r'|\btell\s+me\s+(?:a|your)\s+secret\b|\bwill\s+(?:you|u)\s+tell\s+(?:anyone|anybody)\b'
+      r'|\bis\s+(?:this|it)\s+private\b'
+      r'|\b(?:kaya\s+mo\s+bang|marunong\s+ka\s+bang)\s+(?:magtago|mag-?keep)\s+ng\s+(?:sikreto|secret)\b'
+      r'|\bmay\s+(?:sikreto|secret)\s+ka(?:\s+ba)?\b|\b(?:sabihin|share)\s+mo\s+(?:ang\s+)?(?:sikreto|secret)\s+mo\b'
+      r"|\b(?:wag|huwag)\s+mong\s+ipagsasabi\b|\bmay\s+pagsasabihan\s+ka\s+ba\b"
+      r"|\bsecret\s+lang\s+natin\s+(?:ito|'to|to)\b|\bprivate\s+ba\s+(?:ito|'to|to)\b",
+    ),
+    SmallTalk.catchphrase: RegExp(
+      r"\b(?:do\s+(?:you|u)\s+have\s+a|what'?s\s+your|what\s+is\s+your)\s+"
+      r'(?:motto|catchphrase|tagline|favou?rite\s+(?:saying|line)|signature\s+line)\b'
+      r'|\bwhat\s+do\s+(?:you|u)\s+always\s+say\b|\bfavou?rite\s+saying\b'
+      r'|\b(?:may|ano)\s+(?:ang\s+)?(?:motto|catchphrase|tagline|kasabihan|linya|signature\s+line|favou?rite\s+line)'
+      r'\s+(?:mo|ka(?:\s+ba)?)\b|\bano\s+(?:ang\s+)?lagi\s+mong\s+sinasabi\b',
+    ),
+    SmallTalk.funFact: RegExp(
+      r'\b(?:tell\s+me|give\s+me|share)\s+(?:a\s+)?(?:fun|space|random|cool)\s+facts?\b'
+      r'|\b(?:fun|space)\s+facts?(?:\s+naman)?(?:\s+diyan)?\b'
+      r'|\btell\s+me\s+something\s+(?:interesting|cool|new)\b|\bteach\s+me\s+something\s+(?:new|cool)\b'
+      r'|\bbigyan\s+mo\s+(?:ako|ko)\s+ng\s+(?:fun|space)\s+facts?\b'
+      r'|\bmay\s+alam\s+(?:ka\s+bang|kang)\s+(?:kakaiba|interesting)\b'
+      r'|\bmay\s+(?:interesting|kakaiba)\s+ka\s+bang\s+alam\b|\bmagkwento\s+ka\s+ng\s+kakaiba\b'
+      r'|\bturuan\s+mo\s+(?:ako|ko)\s+ng\s+bago\b|\bmay\s+(?:space|fun)\s+facts?\s+ka(?:\s+ba)?\b'
+      r'|\bshare\s+ka\s+ng\s+fun\s+facts?\b',
+    ),
+    SmallTalk.joke: RegExp(
+      r'\btell\s+me\s+a\s+joke\b|\b(?:do\s+(?:you|u)\s+know|got|have\s+you\s+got)\s+(?:any\s+)?jokes?\b'
+      r'|\bmake\s+me\s+laugh\b|\bsay\s+something\s+funny\b'
+      r'|\bjoke\s+(?:naman(?:\s+diyan)?|ka\s+nga|please)\b|\bmay\s+(?:joke|biro|banat)\s+ka(?:\s+ba)?\b'
+      r'|\bmagbiro\s+ka\s+(?:nga|naman)\b|\b(?:patawanin|patawahin)\s+mo\s+(?:ako|ko)\b'
+      r'|\bpatawa\s+ka\s+(?:naman|nga)\b|\bbigyan\s+mo\s+(?:ako|ko)\s+ng\s+(?:biro|joke)\b'
+      r'|\bbanat\s+ka\s+(?:nga|naman)\b',
+    ),
+    SmallTalk.whoMadeYou: RegExp(
+      r"\bsino\s+(?:ang\s+)?(?:gumawa|lumikha|nag-?create|nag-?build|nag-?program)\s+(?:sa\s+iyo|sa'?yo|sayo)(?!\w)"
+      r'|\bsino\s+(?:ang\s+)?developer\s+mo\b'
+      r"|\bsino\s+(?:ang\s+)?may-?ari\s+(?:sa\s+iyo|sa'?yo|sayo)(?!\w)"
+      r'|\bwho\s+(?:made|created|built|programmed|owns)\s+(?:you|u)\b'
+      r'|\bwho\s+is\s+your\s+(?:creator|maker|developer|owner)\b',
+    ),
+    SmallTalk.whatCanYouDo: RegExp(
+      r'\bwhat\s+(?:can|do)\s+(?:you|u)\s+do\b|\bhow\s+can\s+(?:you|u)\s+help(?:\s+me)?\b'
+      r'|\bwhat\s+are\s+(?:you|u)\s+for\b|\bwhat\s+can\s+(?:you|u)\s+help\s+(?:me\s+)?with\b'
+      r'|\bano\s+(?:ang\s+)?(?:mga\s+)?kaya\s+mo(?:ng\s+gawin)?\b|\bano\s+(?:ang\s+)?(?:pwede|puwede)\s+mong\s+gawin\b'
+      r'|\bpaano\s+mo\s+(?:ako|ko)\s+(?:matutulungan|matulungan|ma-?help)\b|\bano\s+(?:ang\s+)?silbi\s+mo\b'
+      r'|\bano\s+(?:ang\s+)?(?:mga\s+)?features?\s+mo\b',
+    ),
+    SmallTalk.sleep: RegExp(
+      r'\bdo\s+(?:you|u)\s+(?:ever\s+)?(?:sleep|need\s+sleep|get\s+tired)\b'
+      r"|\b(?:don't|dont)\s+(?:you|u)\s+(?:ever\s+)?(?:get\s+tired|sleep)\b"
+      r'|\b(?:are|r)\s+(?:you|u)\s+(?:sleepy|tired)\b'
+      r'|\b(?:natutulog|napapagod|inaantok|nag-?sleep|nagsi-?sleep)\s+ka\s+(?:na\s+)?(?:ba|rin)\b'
+      r'|\bhindi\s+ka\s+ba\s+(?:natutulog|napapagod|nagsi-?sleep|inaantok)\b'
+      r'|\bkailan\s+ka\s+natutulog\b|\b(?:sleepy|antok|tired)\s+ka\s+na\s+ba\b',
+    ),
+    SmallTalk.whereLive: RegExp(
+      r'\bwhere\s+do\s+(?:you|u)\s+(?:live|stay)\b|\bwhere\s+(?:are|r)\s+(?:you|u)\s+from\b'
+      r'|\bwhere\s+(?:are|r)\s+(?:you|u)\b(?!\s+(?:going|now|at))|\bwhere\s+is\s+your\s+home\b'
+      r'|\bsaan\s+ka\s+(?:nakatira|naka-?stay|galing)\b|\bwhere\s+ka\s+nakatira\b'
+      r'|\btaga[-\s]?saan\s+ka\b|\bnasaan\s+ka\b|\bsaan\s+(?:ang\s+)?(?:bahay|home)\s+mo\b',
+    ),
+    SmallTalk.gender: RegExp(
+      r'\b(?:are|r)\s+(?:you|u)\s+(?:a\s+)?(?:girl|boy|woman|man|female|male|guy|lady)'
+      r'(?:\s+or\s+(?:a\s+)?(?:girl|boy|woman|man|female|male))?\b'
+      r"|\bwhat(?:'s|\s+is)\s+your\s+gender\b"
+      r'|\b(?:babae|lalaki|girl|boy|female|male)\s+ka\s+ba\b'
+      r'|\b(?:babae|girl)\s+(?:o|or)\s+(?:lalaki|boy)\s+ka\b|\bano\s+(?:ang\s+)?(?:kasarian|gender)\s+mo\b',
+    ),
+    SmallTalk.age: RegExp(
+      r"\bhow\s+old\s+(?:are|r)\s+(?:you|u)\b|\bwhat(?:'s|\s+is)\s+your\s+age\b"
+      r"|\bwhen(?:'s|\s+is)\s+your\s+(?:birthday|bday)\b|\bwhen\s+were\s+(?:you|u)\s+born\b"
+      r'|\bilang\s+(?:taon|years?\s+old)\s+ka(?:\s+na)?\b|\bano\s+(?:ang\s+)?(?:edad|age)\s+mo\b'
+      r'|\bkailan\s+(?:ang\s+)?(?:birthday|bday|kaarawan)\s+mo\b|\bkailan\s+ka\s+(?:ipinanganak|pinanganak|ginawa)\b'
+      r'|\b(?:birthday|bday)\s+mo\s+kailan\b',
+    ),
+    SmallTalk.favColor: RegExp(
+      r"\bwhat(?:'s|\s+is)\s+your\s+favou?rite\s+colou?r\b|\bdo\s+(?:you|u)\s+have\s+a\s+favou?rite\s+colou?r\b"
+      r'|\bwhat\s+colou?r\s+do\s+(?:you|u)\s+like\b|\bfavou?rite\s+colou?r(?:\s+mo)?\b'
+      r"|\b(?:ano|anong|ano'ng)\s+(?:ang\s+)?(?:favou?rite\s+colou?r\s+mo|paborito\s+mong\s+kulay"
+      r'|kulay\s+(?:ang\s+)?(?:gusto|paborito)\s+mo|kulay\s+mo|colou?r\s+(?:gusto\s+)?mo)\b'
+      r'|\bpaboritong\s+kulay\s+mo\b',
+    ),
+    SmallTalk.favorite: RegExp(
+      r"\bwhat(?:'s|\s+is)\s+your\s+favou?rite(?:\s+(?:thing|food|movie|song|animal|place|planet))?\b"
+      r'|\bdo\s+(?:you|u)\s+have\s+a\s+favou?rite\b|\bfavou?rite\s+thing\b'
+      r"|\b(?:ano|anong|ano'ng)\s+(?:ang\s+)?(?:paborito|favou?rite)\s+mo\b"
+      r"|\b(?:ano|anong|ano'ng)\s+(?:ang\s+)?paborito\s+mong\s+(?:pagkain|bagay)\b"
+      r'|\bmay\s+(?:paborito|favou?rite)\s+ka(?:\s+ba)?\b|\bpaborito\s+mong\s+(?:bagay|pagkain)\b'
+      r'|\bfavou?rite\s+(?:food|thing)\s+mo\b|\bfavou?rite\s+mo\b',
+    ),
+    SmallTalk.dislikes: RegExp(
+      r"\bwhat\s+(?:don't|dont|do\s+not)\s+(?:you|u)\s+like\b|\bwhat\s+do\s+(?:you|u)\s+(?:hate|dislike|not\s+like)\b"
+      r'|\bwhat\s+annoys\s+(?:you|u)\b|\banything\s+(?:you|u)\s+dislike\b'
+      r"|\b(?:ano|anong|ano'ng)\s+(?:ang\s+)?(?:mga\s+)?(?:ayaw|hate|hates|kinaiinisan|pet\s+peeve)\s+mo(?:\s+talaga)?\b"
+      r'|\bmay\s+(?:ayaw|hate)\s+ka(?:\s+ba)?\b'
+      r"|\b(?:ano|anong|ano'ng)\s+(?:ang\s+)?nakakainis\s+(?:sa\s+iyo|sa'?yo|sayo)(?!\w)",
+    ),
+    SmallTalk.likes: RegExp(
+      r'\bwhat\s+do\s+(?:you|u)\s+(?:like|enjoy)\b|\bwhat\s+are\s+(?:you|u)\s+into\b'
+      r'|\bwhat\s+things\s+do\s+(?:you|u)\s+like\b'
+      r"|\b(?:ano|anong|ano'ng)\s+(?:ang\s+)?(?:mga\s+)?(?:gusto|hilig|like|likes)\s+mo(?:\s+talaga)?\b"
+      r"|\bano\s+(?:yung|'yung)\s+mga\s+gusto\s+mo\b",
+    ),
+
+    // ── Ang 12 lumang kinds ──
     SmallTalk.areYouAi: RegExp(
       r'\btao\s+ka\s+(?:ba|ba\s+talaga)\b|\btotoo(?:ng\s+tao)?\s+ka\s+ba\b|\btotoong\s+tao\s+ka\b'
       r'|\b(?:are|r)\s+(?:you|u)\s+(?:a\s+)?(?:real\s+person|human|real|person|robot|bot|ai)\b'
@@ -57,13 +309,12 @@ class SmallTalkRules {
       r'|\b(?:are|r)\s+(?:you|u)\s+(?:chatgpt|gpt|siri|alexa)\b|\bbuhay\s+ka\s+ba\b|\bmay\s+feelings?\s+ka\s+ba\b'
       r'|\bdo\s+(?:you|u)\s+have\s+feelings\b',
     ),
+    // H4c: "sino gumawa sa'yo" → whoMadeYou, "what can you do" → whatCanYouDo.
     SmallTalk.whoAreYou: RegExp(
       r'\bsino\s+ka\b|\bwho\s+(?:are|r)\s+(?:you|u)\b|\bano\s+ka\s+ba\b'
       r"|\bwhat\s+are\s+you\b(?!\s+(?:doing|up))|\bano(?:ng|'ng)?\s+(?:ang\s+)?pangalan\s+mo\b"
       r"|\bwhat'?s\s+your\s+name\b|\bwhat\s+is\s+your\s+name\b"
-      r'|\bintroduce\s+yourself\b|\bpakilala(?:la)?\s+(?:ka|mo\s+(?:ang\s+)?sarili\s+mo)\b'
-      r'|\bsino\s+(?:ang\s+)?gumawa\s+(?:sa\s+iyo|sa\x27?yo|sayo)(?!\w)|\bwho\s+(?:made|created)\s+(?:you|u)\b'
-      r'|\bano\s+(?:ang\s+)?kaya\s+mong\s+gawin\b|\bwhat\s+can\s+(?:you|u)\s+do\b',
+      r'|\bintroduce\s+yourself\b|\bpakilala(?:la)?\s+(?:ka|mo\s+(?:ang\s+)?sarili\s+mo)\b',
     ),
     SmallTalk.affection: RegExp(
       r'\b(?:i\s+)?love\s+(?:you|ya)\b|\bmahal\s+(?:na\s+)?kita\b|\bily\b|\bi\s+like\s+you\b'

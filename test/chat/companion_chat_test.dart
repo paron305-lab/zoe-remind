@@ -244,11 +244,13 @@ void main() {
       }
     });
 
-    test('talkFor: bawat SmallTalk (maliban sa hello) ay may linya', () {
+    // H4c: ang 20 bagong kinds (hopeSlot) ay galing sa zoe_hope.db — walang
+    // CompanionSituation (test/chat/small_talk_chat_test.dart).
+    test('talkFor: bawat lumang SmallTalk (maliban sa hello) ay may linya', () {
       for (final t in SmallTalk.values) {
         final s = CompanionLines.talkFor(t);
-        if (t == SmallTalk.hello) {
-          expect(s, isNull);
+        if (t == SmallTalk.hello || t.hopeSlot != null) {
+          expect(s, isNull, reason: t.name);
         } else {
           expect(CompanionLines.optionsFor(ZoeLanguage.both, s!), isNotEmpty);
         }
