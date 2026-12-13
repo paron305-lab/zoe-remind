@@ -66,18 +66,23 @@ class TopicResult {
       '{${m.entries.map((e) => '${e.key} ${e.value.toStringAsFixed(2)}').join(', ')}}';
 }
 
-/// ZoeHope H2a — ano ang topic ng mensahe (Wave 1: overwhelmed, procrastination,
-/// work_tired, self_doubt, comeback).
+/// ZoeHope H2a + H4b — ano ang topic ng mensahe (14 topics: Wave 1 overwhelmed,
+/// procrastination, work_tired, self_doubt, comeback + Wave 2 focus_study,
+/// sleep_habits, decision, motivation_low, big_day_tomorrow, comparison, lonely,
+/// boss_coworker, small_win).
 ///
 /// Mga layer, titigil sa unang sigurado:
-///   1. keywords ([TopicRules]) — pure, mabilis
-///   2. FTS4 sa phrase bank (1,200 phrases) + keywords bilang pahiwatig
+///   1. keywords ([TopicRules], may tie-break ng magkalapit na topic) — pure, mabilis
+///   2. FTS4 sa phrase bank (2,280 phrases) + keywords bilang pahiwatig
 ///   3. e5: pinakamalapit na phrase (kapag may e5 ang phone)
 ///   4. hindi sigurado → topic null + [TopicResult.candidates]
 ///
-/// Bench (PC, walang e5): dev 298/300 · held-out 2 = 28/50, 0 mali-sigurado.
-/// Ang e5 ang inaasahang magpapaakyat ng held-out → sinusukat sa phone
-/// (Developer › 20).
+/// H4b: tungkol sa ibang tao lang ("may exam bukas yung kapatid ko") → laging
+/// hindi sigurado (may kandidato pa rin); hindi rin nagsisimula ang HopeFlow.
+///
+/// Bench (PC, walang e5), H4b: dev 842/843 · hold1 141/142 · hold2 (tapat)
+/// 114/140 (Wave 2: 86/91), 0 mali-sigurado. Ang e5 ang inaasahang magpapaakyat
+/// ng held-out → sinusukat sa phone (Developer › 20).
 ///
 /// Laging nauuna ang CrisisGuard / HarmGuard bago ito (sa chat, H2b).
 class TopicDetector {
@@ -114,12 +119,14 @@ class TopicDetector {
     final t = TopicRules.normalize(text);
     final hits = <String, List<String>>{};
     final kw = TopicRules.score(t, hits: hits);
+    // H4b: tungkol sa ibang tao lang → hindi kailanman sigurado.
+    final other = TopicRules.aboutOther(t);
 
     // 1. Keywords
     final kwRank = _rank(kw.map((k, v) => MapEntry(k, v.toDouble())));
     final k1 = kwRank.isEmpty ? 0.0 : kwRank[0].value;
     final k2 = kwRank.length > 1 ? kwRank[1].value : 0.0;
-    if (k1 >= keywordSure && k1 - k2 >= keywordMargin) {
+    if (!other && k1 >= keywordSure && k1 - k2 >= keywordMargin) {
       return TopicResult(topic: kwRank[0].key, layer: TopicLayer.keyword, keyword: kw, hits: hits);
     }
 
@@ -132,7 +139,7 @@ class TopicDetector {
     if (cRank.isNotEmpty) {
       final c1 = cRank[0].value;
       final c2 = cRank.length > 1 ? cRank[1].value : 0.0;
-      if (c1 >= ftsSure && c1 - c2 >= ftsMargin) {
+      if (!other && c1 >= ftsSure && c1 - c2 >= ftsMargin) {
         return TopicResult(topic: cRank[0].key, layer: TopicLayer.fts, keyword: kw, fts: fts, hits: hits);
       }
     }
@@ -148,7 +155,7 @@ class TopicDetector {
         e5 = null;
       }
     }
-    if (e5 != null) {
+    if (e5 != null && !other) {
       final best = pickE5(e5, cRank.isEmpty ? null : cRank[0].key);
       if (best != null) {
         return TopicResult(

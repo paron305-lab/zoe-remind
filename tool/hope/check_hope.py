@@ -88,31 +88,30 @@ NO_ITEM_STEPS = {"action_offer", "action_item", "action_pick", "action_skip"}
 # Aling action ang nagtatanong ng item ("Ano 'yung uunahin mo?"). Ang wala
 # rito (rest, break; reminder ng work_tired / self_doubt) ay walang item —
 # pamagat lang mula sa title.<…>. Dapat tugma sa H3b (ActionBridge).
+# H4b: kasama na ang Wave 2 (binabasa ng test/hope/action_bridge_test.dart ang
+# block na ito at ikinukumpara sa Dart TopicActions.itemActions — ang walang
+# item, gaya ng sleep_habits, ay `set()` at wala sa Dart).
 ITEM_ACTIONS = {
     "overwhelmed": {"task", "steps", "reminder"},
     "procrastination": {"task", "steps", "reminder"},
     "work_tired": {"task"},
     "self_doubt": {"task", "steps", "save_win"},
     "comeback": {"task", "steps", "reminder"},
-}
-
-# H4a — Wave 2. HIWALAY pa sa ITEM_ACTIONS sa itaas: binabasa ng
-# test/hope/action_bridge_test.dart ang block na iyon at ikinukumpara sa Dart
-# TopicActions.itemActions, na Wave 1 pa lang hanggang H4b. Sa H4b, ilipat ang
-# mga ito sa itaas kasabay ng TopicActions (at alisin ang .update sa ibaba).
-ITEM_ACTIONS_W2 = {
+    # Wave 2 (H4a)
     "focus_study": {"task", "steps"},
     "sleep_habits": set(),
     "decision": {"note", "reminder"},
     "motivation_low": {"task", "steps", "reminder"},
     "big_day_tomorrow": {"steps", "reminder"},
-    # H4a-2 (batch 2)
     "comparison": {"save_win", "steps"},
-    "lonely": {"reminder"},          # "Kumustahin si {item}" (item = tao)
-    "boss_coworker": {"note"},       # "Isulat muna: {item}"; break / rest walang item
-    "small_win": {"save_win"},       # "Paano ko isusulat ang panalo mo?"
+    "lonely": {"reminder"},
+    "boss_coworker": {"note"},
+    "small_win": {"save_win"},
 }
-ITEM_ACTIONS.update(ITEM_ACTIONS_W2)
+# Wave 2 lang (ginagamit ng gen_wave2_actions.py / lines_w2.py).
+ITEM_ACTIONS_W2 = {t: ITEM_ACTIONS[t] for t in (
+    "focus_study", "sleep_habits", "decision", "motivation_low", "big_day_tomorrow",
+    "comparison", "lonely", "boss_coworker", "small_win")}
 
 STEP_KINDS = ["study", "work", "cleaning", "workout", "errands", "generic", "prep"]
 STEP_MAX_CHARS = 40

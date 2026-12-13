@@ -23,6 +23,9 @@ import 'package:zoe_remind/memory/companion_profile.dart';
 ///  2. Neutral + topic → `TopicRules.defaultTone[topic]`, intensity 1,
 ///     [EmotionRead.toneFromTopic] = true.
 ///  3. Mood ni Zoe para sa pagpili:
+///       H4b: tono = default na tono ng topic at proud / focused ang mood ng
+///            topic (big_day_tomorrow, small_win → proud; decision,
+///            focus_study → focused) → iyon (pareho ng `zoe_mood` ng mga linya)
 ///       down na tono → gentle (gaya ngayon sa ChatPreviewBrain)
 ///       happy na tono → happy
 ///       neutral + topic → mood ng topic sa Wave 1 ([topicMood]):
@@ -45,7 +48,21 @@ class EmotionFusion {
     'work_tired': MoodState.gentle,
     'self_doubt': MoodState.gentle,
     'comeback': MoodState.happy,
+    // H4b — Wave 2 (zoe_mood ng ack/ask rows)
+    'focus_study': MoodState.focused,
+    'sleep_habits': MoodState.gentle,
+    'decision': MoodState.focused,
+    'motivation_low': MoodState.gentle,
+    'big_day_tomorrow': MoodState.proud,
+    'comparison': MoodState.gentle,
+    'lonely': MoodState.gentle,
+    'boss_coworker': MoodState.gentle,
+    'small_win': MoodState.proud,
   };
+
+  /// H4b: mga mood ng topic na sinusunod kahit down / happy ang tono — basta
+  /// iyon ang tonong pinagsulatan ng linya (default na tono ng topic).
+  static const _ownMoods = {MoodState.proud, MoodState.focused};
 
   /// Basahin mula sa mensahe mismo (ToneDetector + ang "?" rule ng ChatRouter).
   static EmotionRead fromText(
@@ -89,7 +106,13 @@ class EmotionFusion {
     // Rule 3 — mood ni Zoe.
     final MoodState mood;
     final int moodIntensity;
-    if (userTone.isDown) {
+    final own = topic == null ? null : topicMood[topic];
+    if (own != null && _ownMoods.contains(own) && userTone == _toneOf(TopicRules.defaultTone[topic])) {
+      // H4b: "kinakabahan ako sa interview bukas" → proud (handa ka, kaya mo 'to);
+      // "nakapasa ako!" → proud; "di ko alam pipiliin ko" → focused.
+      mood = own;
+      moodIntensity = 1;
+    } else if (userTone.isDown) {
       mood = MoodState.gentle;
       // MoodEngine: UserFeelsDown = gentle 2; malakas (3) → 3.
       moodIntensity = intensity >= 3 ? 3 : 2;
@@ -173,10 +196,17 @@ class EmotionRead {
 
   bool get isDown => userTone.isDown;
 
-  /// Mood ni Zoe para sa isang step. Sa `lighten`, gumagaan si Zoe
-  /// (gentle → content), pareho ng zoe_mood ng lighten rows sa Wave 1.
-  MoodState moodFor(String step) =>
-      step == 'lighten' && zoeMood == MoodState.gentle ? MoodState.content : zoeMood;
+  /// Mood ni Zoe para sa isang step. Sa `lighten`, gumagaan si Zoe (gentle →
+  /// content; H4b: focused → content, proud → happy), pareho ng zoe_mood ng
+  /// lighten rows sa zoe_hope.db.
+  MoodState moodFor(String step) {
+    if (step != 'lighten') return zoeMood;
+    return switch (zoeMood) {
+      MoodState.gentle || MoodState.focused => MoodState.content,
+      MoodState.proud => MoodState.happy,
+      _ => zoeMood,
+    };
+  }
 
   /// HopeQuery para sa [step] ng topic na ito (slot = `topic.step`, hal.
   /// `comeback.ack`, H3b: `overwhelmed.action_done.task`). null kapag walang

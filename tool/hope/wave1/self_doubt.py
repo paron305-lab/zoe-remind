@@ -602,7 +602,7 @@ PHRASES = {
         "maybe I'm not cut out for this", "I always mess things up", "I doubt myself so much",
         "I'm not talented enough", "they'll find out I don't know anything", "I feel like an impostor",
         "I'm afraid I'll fail my exam", "I'm not sure I can handle it", "I'm the weakest in my team",
-        "why would they pick me", "I'm not as good as they think", "I keep comparing myself to others",
+        "why would they pick me", "I'm not as good as they think", "I keep second-guessing everything I do",
         "I feel useless", "I'm worried I'm not enough", "I don't believe in myself", "what if I'm not capable",
         "I keep second guessing myself", "I'm afraid to try", "I'll never be good at this",
         "I feel behind everyone my age", "my work isn't good enough", "I don't think I'll pass",

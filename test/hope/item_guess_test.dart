@@ -88,4 +88,32 @@ void main() {
     expect(ItemGuess.cap('Report'), 'Report');
     expect(ItemGuess.cap(''), '');
   });
+
+  // ───────────── H4b ─────────────
+  test('H4b answer(): "it\'s about / tungkol sa / about sa" + items ng h4.json (walang "my …" / "… ko")', () {
+    final h4 = jsonDecode(File('assets_src/hope/answers/h4.json').readAsStringSync()) as Map<String, dynamic>;
+    final miss = <String>[];
+    var n = 0;
+    for (final x in [for (final i in h4['items'] as List) i as Map<String, dynamic>]) {
+      final want = x['item'] as String;
+      // Sinasadya mula H3: tinatanggal ng ItemGuess ang "my" sa unahan at "ko" sa dulo.
+      if (want.startsWith('my ') || want.endsWith(' ko')) continue;
+      n++;
+      final got = ItemGuess.answer(x['text'] as String);
+      if (got != want) miss.add('${x['lang']} "${x['text']}" → $got (dapat "$want")');
+    }
+    expect(n, greaterThanOrEqualTo(280));
+    expect(miss, isEmpty, reason: miss.take(20).join('\n'));
+    expect(ItemGuess.answer("it's about the job offer"), 'job offer');
+    expect(ItemGuess.answer('tungkol sa meeting kanina'), 'meeting kanina');
+  });
+
+  test('H4b person(): tao lang para sa "Kumustahin si {item}"', () {
+    expect(ItemGuess.person('si mama'), 'mama');
+    expect(ItemGuess.person('kay Ana siguro'), 'Ana');
+    expect(ItemGuess.person('tawagan si kuya'), 'kuya');
+    expect(ItemGuess.person('my best friend'), 'best friend');
+    expect(ItemGuess.person('si mama?'), isNull);
+    expect(ItemGuess.person('wala'), isNull);
+  });
 }

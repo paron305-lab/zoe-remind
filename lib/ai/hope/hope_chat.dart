@@ -68,6 +68,12 @@ class HopeReply {
 ///   line na galing sa zoe_hope.db, kapag walang pera / kalusugan / legal sa
 ///   usapan. [HopeReply.stepsAsk] = ang steps card (template muna).
 ///
+/// H4b (Wave 2, 14 topics):
+///   small_win → ask na may [🎉 Kwento mo!] [🏆 Itabi natin] [✖] ([winChips]);
+///   note → 📝 note card ([ConfirmEntry.note], pamagat `title.note.<topic>` +
+///   [ActionBridge.noteBody]); ON/OFF ng long-term memory ipinapasa sa
+///   [HopeFlow] kapag small_win ang usapan.
+///
 /// Ang brain (ChatPreviewBrain) ang tumatawag nito pagkatapos ng CrisisGuard,
 /// tono at routing; ang controller naman sa chips ([onChip]).
 class HopeChat {
@@ -144,8 +150,14 @@ class HopeChat {
     TopicResult? topic;
     if (flow.needsTopic(text, route)) topic = await _topics.detect(text);
     lastTopic = topic;
-    final turn = flow.onMessage(text, route, topic: topic, profile: profile, lang: lang);
-    return _render(turn, text, lang: lang, profile: profile, mood: mood, fallback: fallback);
+    // H4b: small_win lang ang nangangailangan ng ON/OFF ng memory sa flow mismo.
+    final s = flow.session;
+    final win = topic?.topic == HopeFlow.winTopic ||
+        s?.topic == HopeFlow.winTopic ||
+        (s?.candidates.contains(HopeFlow.winTopic) ?? false);
+    final memOn = win ? await _memoryOnSafe() : true;
+    final turn = flow.onMessage(text, route, topic: topic, profile: profile, lang: lang, memoryOn: memOn);
+    return _render(turn, text, lang: lang, profile: profile, mood: mood, fallback: fallback, memoryOn: memOn);
   }
 
   /// Pinindot ang chip ng HopeFlow ([ClarifyChip.hope]).
@@ -160,14 +172,17 @@ class HopeChat {
     final value = chip.hope;
     if (value == null) return null;
     lastTopic = null;
+    final win = ask.hopeTopic == HopeFlow.winTopic || value == '${HopeFlow.topicPrefix}${HopeFlow.winTopic}';
+    final memOn = win ? await _memoryOnSafe() : true;
     final turn = flow.onChip(value,
         topic: ask.hopeTopic,
         source: ask.hopeSource ?? '',
         action: ask.hopeAction,
         item: ask.hopeItem,
         profile: profile,
-        lang: lang);
-    return _render(turn, '', lang: lang, profile: profile, mood: mood, fallback: fallback);
+        lang: lang,
+        memoryOn: memOn);
+    return _render(turn, '', lang: lang, profile: profile, mood: mood, fallback: fallback, memoryOn: memOn);
   }
 
   /// H3b: tapos ang card ng alok — Accept ([saved]) → `action_done.<action>`;
@@ -199,6 +214,7 @@ class HopeChat {
     required CompanionProfile profile,
     required MoodState mood,
     HopeFallback? fallback,
+    bool memoryOn = true,
   }) async {
     final s = turn.session;
     switch (turn.move) {
@@ -270,7 +286,8 @@ class HopeChat {
       if (step == HopeStep.ask) {
         out.add(ClarifyEntry(
           question: say,
-          chips: choiceChips(lang),
+          // H4b: small_win → [🎉 Kwento mo!] [🏆 Itabi natin] [✖].
+          chips: s.topic == HopeFlow.winTopic ? winChips(lang, memoryOn: memoryOn) : choiceChips(lang),
           hope: HopeAsk.choice,
           hopeTopic: s.topic,
           hopeSource: s.source,
@@ -329,7 +346,7 @@ class HopeChat {
     flow.offered(actions, allowed);
     return ClarifyEntry(
       question: line.render(name: read.nickname),
-      chips: offerChips(actions, lang),
+      chips: offerChips(actions, lang, topic: topic),
       hope: HopeAsk.offer,
       hopeTopic: topic,
       hopeSource: s.source,
@@ -368,7 +385,7 @@ class HopeChat {
         final line = await _line(read, '${HopeStep.actionItem.slot}.${next.action.tag}', lang);
         rung = line?.rung ?? 'code';
         out.add(ClarifyEntry(
-          question: line == null ? codeItemQuestion(next.action, lang) : _say(line, read, null),
+          question: line == null ? codeItemQuestion(next.action, lang, topic: topic) : _say(line, read, null),
           chips: [noChip(lang)],
           hope: HopeAsk.item,
           hopeTopic: topic,
@@ -500,6 +517,17 @@ class HopeChat {
           hope: HopeCard(topic: topic, action: HopeAction.saveWin.tag),
         ));
         flow.wait(HopeStep.card, action: HopeAction.saveWin, item: win);
+
+      case BridgeKind.noteCard:
+        // H4b: 📝 pamagat mula sa `title.note.<topic>` + template na pupunan ng user.
+        final item = next.item!;
+        final title = await _title(next.titleSlot, item, HopeAction.note, lang);
+        rung = 'title';
+        out.add(ConfirmEntry.note(
+          NoteDraft(title: title, content: ActionBridge.noteBody(topic, lang)),
+          hope: HopeCard(topic: topic, action: HopeAction.note.tag, item: item),
+        ));
+        flow.wait(HopeStep.card, action: HopeAction.note, item: item);
     }
     lastDebug = 'act $act → ${next.kind.name}${rung.isEmpty ? '' : '[$rung]'} · ${read.debug}'
         '${stepsAsk == null ? '' : ' · steps ni Qwen (Plus)'}';
@@ -606,26 +634,39 @@ class HopeChat {
           ClarifyChip.hope('😄 Pampagaan', 'lighten'),
         ];
 
-  /// H3b: label ng chip ng alok.
-  static String actionLabel(HopeAction a, ZoeLanguage lang) {
+  /// H3b: label ng chip ng alok. [topic] (H4b) = para sa 📝 (pros / cons vs isulat muna)
+  /// at ⏰ ng lonely (kumustahin).
+  static String actionLabel(HopeAction a, ZoeLanguage lang, {String? topic}) {
     final en = _en(lang);
     return switch (a) {
       HopeAction.task => en ? '✅ Make it a task' : '✅ Gawing task',
       HopeAction.steps => en ? '🪜 Break it down' : '🪜 Hatiin sa steps',
+      HopeAction.reminder when topic == 'lonely' => en ? '⏰ Remind me to check in' : '⏰ Paalala: kumustahin',
       HopeAction.reminder => en ? '⏰ Remind me' : '⏰ Paalalahanan mo ako',
       HopeAction.rest => en ? '🌙 Rest reminder' : '🌙 Paalala magpahinga',
       HopeAction.takeBreak => '☕ Break reminder',
       HopeAction.saveWin => en ? '🏆 Save a win' : '🏆 Itabi ang panalo',
+      HopeAction.note when topic == 'decision' => en ? '📝 Pros and cons' : '📝 Pros at cons',
+      HopeAction.note => en ? '📝 Write it first' : '📝 Isulat muna',
     };
   }
+
+  /// H4b: small_win ask — [🎉 Kwento mo!] [🏆 Itabi natin] [✖]. Memory OFF → walang 🏆.
+  static List<ClarifyChip> winChips(ZoeLanguage lang, {bool memoryOn = true}) => [
+        ClarifyChip.hope(_en(lang) ? '🎉 Tell me!' : '🎉 Kwento mo!', StressHelp.listen.value),
+        if (memoryOn)
+          ClarifyChip.hope(_en(lang) ? '🏆 Save it' : '🏆 Itabi natin', '${HopeFlow.actPrefix}${HopeAction.saveWin.tag}'),
+        noChip(lang),
+      ];
 
   /// H3b: [✖ Hindi na] / [✖ No thanks].
   static ClarifyChip noChip(ZoeLanguage lang) =>
       ClarifyChip.hope(_en(lang) ? '✖ No thanks' : '✖ Hindi na', HopeFlow.actNo);
 
   /// H3b: chips ng alok + [✖].
-  static List<ClarifyChip> offerChips(List<HopeAction> actions, ZoeLanguage lang) => [
-        for (final a in actions) ClarifyChip.hope(actionLabel(a, lang), '${HopeFlow.actPrefix}${a.tag}'),
+  static List<ClarifyChip> offerChips(List<HopeAction> actions, ZoeLanguage lang, {String? topic}) => [
+        for (final a in actions)
+          ClarifyChip.hope(actionLabel(a, lang, topic: topic), '${HopeFlow.actPrefix}${a.tag}'),
         noChip(lang),
       ];
 
@@ -636,12 +677,14 @@ class HopeChat {
   }
 
   /// H3b: tanong ng item kapag walang linya.
-  static String codeItemQuestion(HopeAction a, ZoeLanguage lang) {
+  static String codeItemQuestion(HopeAction a, ZoeLanguage lang, {String? topic}) {
     final en = _en(lang);
     return switch (a) {
       HopeAction.saveWin => en ? "What's one win you had lately?" : "Ano 'yung isang panalo mo kamakailan?",
       HopeAction.steps => en ? 'What should we break down?' : "Ano 'yung hahatiin natin?",
+      HopeAction.reminder when topic == 'lonely' => en ? 'Who would you like to check in on?' : "Sino'ng kukumustahin mo?",
       HopeAction.reminder => en ? 'What should I remind you about?' : 'Ano ang ipapaalala ko?',
+      HopeAction.note => en ? 'What should we write down, in a few words?' : "Ano'ng isusulat natin, sa ilang salita?",
       _ => en ? "What's the one thing you'll start with?" : "Ano 'yung uunahin mo?",
     };
   }
@@ -654,6 +697,15 @@ class HopeChat {
           'work_tired' => 'being tired from work',
           'self_doubt' => 'doubting yourself',
           'comeback' => 'starting again',
+          'focus_study' => 'focusing while studying',
+          'sleep_habits' => 'your sleep habits',
+          'decision' => 'a decision',
+          'motivation_low' => 'low motivation',
+          'big_day_tomorrow' => 'a big day tomorrow',
+          'comparison' => 'comparing yourself to others',
+          'lonely' => 'feeling alone',
+          'boss_coworker' => 'your boss or a coworker',
+          'small_win' => 'a win',
           _ => topic,
         }
       : switch (topic) {
@@ -662,6 +714,15 @@ class HopeChat {
           'work_tired' => 'pagod sa trabaho',
           'self_doubt' => 'pagdududa sa sarili',
           'comeback' => 'pagsisimula ulit',
+          'focus_study' => 'hirap mag-focus sa pag-aaral',
+          'sleep_habits' => 'puyat at oras ng tulog',
+          'decision' => 'isang desisyon',
+          'motivation_low' => 'kawalan ng gana',
+          'big_day_tomorrow' => 'malaking araw bukas',
+          'comparison' => 'pagkukumpara sa iba',
+          'lonely' => 'pakiramdam na mag-isa',
+          'boss_coworker' => 'boss o katrabaho',
+          'small_win' => 'isang panalo',
           _ => topic,
         };
 
@@ -673,6 +734,15 @@ class HopeChat {
           'work_tired' => '💼 Tired from work',
           'self_doubt' => '💭 Self-doubt',
           'comeback' => '🌱 Starting again',
+          'focus_study' => "🎯 Can't focus",
+          'sleep_habits' => '🌙 Sleep habits',
+          'decision' => '🤔 A decision',
+          'motivation_low' => '🔋 Low motivation',
+          'big_day_tomorrow' => '📅 Big day tomorrow',
+          'comparison' => '👀 Comparing myself',
+          'lonely' => '🫂 Feeling alone',
+          'boss_coworker' => '🗣️ Boss / coworker',
+          'small_win' => '🎉 A win',
           _ => topic,
         }
       : switch (topic) {
@@ -681,6 +751,15 @@ class HopeChat {
           'work_tired' => '💼 Pagod sa trabaho',
           'self_doubt' => '💭 Pagdududa sa sarili',
           'comeback' => '🌱 Pagsisimula ulit',
+          'focus_study' => '🎯 Hirap mag-focus',
+          'sleep_habits' => '🌙 Tulog / puyat',
+          'decision' => '🤔 Desisyon',
+          'motivation_low' => '🔋 Walang gana',
+          'big_day_tomorrow' => '📅 Malaking araw bukas',
+          'comparison' => '👀 Pagkukumpara',
+          'lonely' => '🫂 Mag-isa',
+          'boss_coworker' => '🗣️ Boss / katrabaho',
+          'small_win' => '🎉 Panalo',
           _ => topic,
         };
 

@@ -1,4 +1,8 @@
-"""ZoeHope H2a — TopicDetector sa Python (keywords + FTS4, walang e5).
+"""ZoeHope H2a + H4b — TopicDetector sa Python (keywords + FTS4, walang e5). 14 topics.
+
+H4b: Wave 2 rules (STUDY / DISTRACT / EVENT / OTHERS / BEHIND / BOSS / BAD), ZERO
+(topic → 0), TIES (magkalapit na topic), about_other → laging hindi sigurado.
+Bench (H4b): dev 842/843 · hold1 141/142 · hold2 114/140 (Wave 2 86/91), 0 mali-sigurado.
 
 Ito ang PINAGMULAN ng mga keyword: i-edit ang RULES dito, sukatin, saka
     python tool/hope/topic/gen_topic_dart.py   → lib/ai/hope/topic_rules.dart (rules) + bench data
@@ -24,6 +28,15 @@ def norm(t):
 
 TIRED = r"(pagod|napagod|pinapagod|nakakapagod|exhausted|exhausting|tired|drained?|draining|na-?drain|ubos|naubos|inubos|nakakaubos|wiped|worn out|fried|burn(?:ed|t)? ?out|burnout|lowbat|lupaypay|hapo|hapong-hapo|lantang gulay|dead|patay na ako|beat|spent|haggard|puyat)"
 WORK = r"(work|trabaho|shift|office|opisina|duty|boss|amo|overtime|ot|nag-?ot|pinag-?ot|pinag-?overtime|meetings?|pulong|customers?|kostumer|job|calls|commute|biyahe|night shift|panggabing shift)"
+
+# ── H4b: mga pinagsasaluhang bahagi ng Wave 2 ──
+STUDY = r"(study|studying|studies|review|reviewing|reviewer|exam|finals|midterms?|quiz|test|lecture|class|klase|lesson|aralin|module|notes|textbook|libro|book|chapter|kabanata|readings?|binabasa|nagbabasa|thesis|thesis writing|homework|assignment|calculus|math|biology|bio|chemistry|board exam|long test|pag-?aaral|mag-?aral|nag-?aaral|nagre-?review|mag-?review|pagre-?review|pag-?review|mag-?study|nag-?study|study session|textbook)"
+DISTRACT = r"(focus\w*|concentrat\w*|nabala|naabala|maituon|ituon|reread\w*|kung saan-?saan|napupunta ang isip|mind goes|gulo ng (isip|utak)|makapag-?focus|maka-?focus|makapag-?concentrate|maka-?concentrate|ma-?concentrate|makatutok|matutok|ma-?focus|distract\w*|nadi-?distract|nadidistract|ma-?distract|naaabala|zon(e|ing) out|zoned out|spac(e|ing) out|daydream\w*|drift\w*|wander\w*|lumilipad|lutang|nalulutang|sink(s|ing)? in|nagsi-?sink in|nothing sticks|absorb\w*|ma-?absorb|ma-?retain|walang pumapasok|pumapasok sa utak|maintindihan|naiintindihan|attention|natutunan|isip ko nasa)"
+EVENT = r"(defend\w*|interview|exam|exams|finals|test|defen[cs]e|presentation|present|presenting|pitch|recital|audition|speech|talumpati|magtatalumpati|board exam|boards|licensure|competition|kompetisyon|contest|pageant|first day|unang araw|big meeting|malaking meeting|recitation|oral|practical|capstone|job fair|client call|meet the parents|parents|magulang|ojt|new job|bagong trabaho|long test|magre-?report|magpe-?present|mag-?present|magpi-?pitch|magsa-?speech|driving test|start my new job)"
+OTHERS = r"(kanila|sila|scroll\w*|nag-?i-?scroll|instagram|ig|social media|posts|everyone|everybody|everyone's|other people|others|people my age|people younger|my friends|friends ko|friends|kaibigan|my classmates|classmates|kaklase|batch|batchmates|ka-?batch|kasing-?edad|ka-?age|peers|cousins?|pinsan|kasabayan|kasabay|ate ko|kuya ko|my sister|sister|younger brother|bunso|sa iba|ng iba|iba|lahat sila|lahat|barkada|high school|officemates|ex ko|my ex|mga kasama ko|mga bago)"
+BEHIND = r"(barely|pasang-?awa|high grades|layo ko|behind|ahead|left behind|naiiwan|naiwan|napag-?iiwanan|nauuna|layo|malayo|further along|far ahead|except me|maliban sa akin|ako wala pa|ako hindi pa|ako hindi|ako nandito pa rin|ako dito pa rin|i'?m (still|nowhere|stuck|not|single)|i have nothing|ako (single|nag-?aaral|stuck|pasang-?awa|parang wala)|stuck (here|dito)|successful|matagumpay|narating|umasenso|have it together|figured out|ayos na|may direksyon|direction|winning|panalo|milestones|achievements|more than me|kaysa sa akin|kesa sa akin|than me|doing (so )?well|doing better|getting (promoted|married)|promoted|na-?promote|married|engaged|kasal|may asawa|own houses|sariling bahay|kotse|cars|earn more|sahod|graduated|graduate|nakapagtapos|traveling|nagbibiyahe|nagta-?travel|managers|good jobs|may trabaho na|everything)"
+BOSS = r"(boss|amo|manager|supervisor|team lead|tl|katrabaho|katrabahong|ka-?work|ka-?team|officemate|coworker|co-worker|colleague|kasamahan|workmate|kasama (ko )?sa (trabaho|opisina)|director)"
+BAD = r"(scold\w*|yell\w*|shout\w*|humiliat\w*|embarrass\w*|micromanag\w*|criticiz\w*|criticism|talked down|talks? (down|over)|interrupt\w*|rude|unfair|blam\w*|credit|rumou?rs?|gossip\w*|undermin\w*|nitpick\w*|singled me out|picking on|ignored|angry|galit|mad at|argument|fight|snide|rejected|bad (review|eval)|made fun|dumped|annoying|can'?t stand|pinagalitan|napagalitan|pinagsabihan|sinigawan|sinisigawan|pinahiya|napahiya|minaliit|minamaliit|pinakikialaman|binatikos|inaangkin|inangkin|inagawan|kinukuha .{0,10}credit|sinisisi|sinisi|pinag-?initan|pinag-?iinitan|tsismis|chismis|chinichismis|nagkakalat|bastos|hindi patas|di patas|nagtalo|nag-?away|nagagalit|inis|naiinis|nakakainis|nakakabwisit|bwisit|toxic|pinagtawanan|sinisingitan|ipinasa sa akin|pinasa sa akin|pinapasa sa akin|(hindi|di) (ako )?pinansin|hindi .{0,12}pinapahalagahan|never .{0,5}appreciat\w*|sakit sa ulo|target)"
 
 RULES = {
  "overwhelmed": [
@@ -107,6 +120,7 @@ RULES = {
   (r"\b(don'?t think i'?ll|baka (di|hindi) ako)\b", 1),
  ],
  "comeback": [
+  (r"\b(ulit|again)\b.{0,15}\b(bukas|tomorrow|next week|sa lunes|on monday)\b", "fp2"),
   (r"\b(\w+ing|mag-?\w+|mag\w+|magja-?\w+|\w+-?\w+) (\w+ ){0,3}(again|ulit)\b", "fp2"),
   (r"\b(first (day|time|week) back|back at the (gym|office|desk)|first time ko ulit|picking (it|them) up again|getting back into)\b", 3),
   (r"\bcomeback\b", 3),
@@ -122,11 +136,167 @@ RULES = {
   (r"\b(picking .{0,20} back up|pick up ko ulit|back at it)\b", 3),
   (r"\b(after|pagkatapos ng) .{0,15}(off|break|pahinga|one year|isang taon)\b", 1),
  ],
+
+ # ── H4b: Wave 2 ──
+ "focus_study": [
+  (r"\b(my focus|focus ko|focus is gone|lose focus|losing focus|lost focus|nawawala (ako )?sa focus|wala (na )?(ako )?sa focus|wala na (ang )?focus)\b", 3),
+  (r"\b(this page|same page|same paragraph|the same (page|paragraph|line)|reread\w*|paulit-?ulit (ko )?(lang )?(binabasa|binasa))\b", 2),
+  (r"\bwala (akong |pa akong )?natutunan\b", 3),
+  (r"\b(focus\w*|concentrat\w*|maka-?focus|makapag-?focus|maka-?concentrate|makapag-?concentrate|makatutok)\b.{0,30}\b(ingay|maingay|noise|noisy)\b", 2),
+  (r"\b" + DISTRACT + r"\b.{0,40}\b" + STUDY + r"\b", 4),
+  (r"\b" + STUDY + r"\b.{0,40}\b" + DISTRACT + r"\b", 4),
+  (r"\b(can'?t|cannot|couldn'?t|hard to|di|hindi|ang hirap) (\w+ ){0,2}(focus|concentrate|makapag-?focus|maka-?focus|makapag-?concentrate|maka-?concentrate|mag-?focus|mag-?concentrate|makatutok|ma-?focus|ma-?concentrate)\b", 2),
+  (r"\b(lutang|nalulutang|lumilipad (ang )?(isip|utak)|zon(e|ing) out|zoned out|spac(e|ing) out|daydream\w*)\b", 2),
+ ],
+ "sleep_habits": [
+  (r"\b(sleeping past|sleep past|up past|past midnight|until midnight|until \d ?am|hanggang (madaling[- ]?araw|alas-?\w+|hatinggabi|\d ?am))\b", 3),
+  (r"\bmy sleep is (all over|a mess|terrible|ruined|so bad)|\bmy sleep has been\b", 3),
+  (r"\b(matulog|matutulog|makatulog|natutulog)\b (ako )?(nang |ng )?(maaga|early)\b", 3),
+  (r"\b(madaling[- ]araw)\b.{0,15}\b(natutulog|nakakatulog|natulog|matulog)\b", 3),
+  (r"\b(sleep(ing)? (schedule|sched|cycle|habits?)|body clock|oras ng (tulog|pagtulog)|ugali ko sa pagtulog|bedtime keeps)\b", 4),
+  (r"\b(puyat|napupuyat|nagpupuyat|napuyat|kakapuyat|night owl|sleep deprived|kulang (na kulang )?(sa )?tulog|kulang tulog|late nights?)\b", 3),
+  (r"\b(stay(ing|ed)? up|sleep(ing)? (so |too |way |really )?late|sleep at (sunrise|\d)|going to bed at|go to bed at|slept before \d|sleep early|sleep earlier|matulog (nang|ng) maaga|makatulog (nang|ng) maaga|late (na )?(ako )?(matulog|natutulog)|late (na late )?na ako natutulog)\b", 3),
+  (r"\b(alas-?\w+|\d ?am|madaling-?araw|lampas hatinggabi|hanggang alas-?\w+)\b.{0,20}\b(natutulog|nakakatulog|natulog|matulog|tulog)\b", 3),
+  (r"\b(natutulog|nakakatulog|natulog|matulog|tulog)\b.{0,20}\b(alas-?\w+|\d ?am|madaling-?araw)\b", 3),
+  (r"\b(\d+|four|five|apat|limang?) (hours?|oras) (of sleep|lang( ang)? tulog|lang lagi ang tulog)|(hours?|oras) of sleep|full night of sleep|tulog ko\b", "fp2"),
+  (r"\b(baligtad|baliktad) na (ang )?tulog\b", 4),
+  (r"\bfix my (bedtime|sleep\w*)\b|\bayusin (ang |yung )?(tulog|sleep)\b", 3),
+ ],
+ "decision": [
+  (r"\bwhich (course|school|one|job|path|option|offer|university)\b|\b(di|hindi) ko alam (kung )?(alin|which)\b", 3),
+  (r"\b(i should|if i should)\b.{1,30}\bor\b", 3),
+  (r"\b(make|making) a (choice|decision)\b|\bboth options\b|\bparehong (okay|maganda)\b|\bpareho silang\b", 3),
+  (r"\b(stay|leave|go home|umuwi|uuwi)\b.{0,35}\bor\b", 3),
+  (r"\b(dalawang|two) (job )?(offers?|alok|options?|choices?|pagpipilian)\b", 3),
+  (r"\bmali (lahat ng )?(choices|pagpipilian|desisyon)|\bwrong (choice|decision)\b", 3),
+  (r"\b(decide|deciding|decision|desisyon|magdesisyon|makapagdesisyon|maka-?decide|makapag-?decide|mag-?decide|magpasya|makapagpasya|make up my mind|changing my mind|which path)\b", 3),
+  (r"\b(choose|choosing|pick between|pumili|makapili|pipiliin|piliin|pagpili|pagpipilian|torn|back and forth|pabalik-?balik|paiba-?iba ang isip|pabago-?bago (ang )?isip|nag-?aalangan|naguguluhan kung|nalilito kung)\b", 3),
+  (r"\b(choices?|options?|offers?|alok)\b", 1),
+  (r"\b(should|do) i\b.{1,40}\bor\b", 3),
+  (r"\b\w+ ba (ako|ko)\b.{1,45}\b(o|or)\b", 3),
+  (r"\b(kung|if) (tatanggapin|lilipat|aalis|babalik|itutuloy|uuwi|kukunin|mag-?resign|magpapatuloy|mananatili)\b", 3),
+  (r"\bstuck (between|deciding|choosing|sa pagpili)\b", 3),
+  (r"\b(alin|which) (ang |one |should )?(pipiliin|kukunin|pick|choose|i pick)\b|\bkung alin\b", 3),
+ ],
+ "motivation_low": [
+  (r"\b(can'?t find|no|zero|lost|lack of|walang|wala akong|wala na akong|(don'?t|do not) have) (any |the |my )?(motivation|drive|energy)\b", 3),
+  (r"\b(wala (talaga |na )?(akong )?ganang|wala(ng| nang) saysay)\b", 3),
+  (r"\b(unmotivated|no motivation|zero motivation|lost (my |all )?motivation|motivation (is )?gone|walang motivation|wala (talaga |na )?(akong |na akong )?(motivation|motibasyon)|nawalan (ako )?ng motivation|motibasyon|drained of all motivation)\b", 3),
+  (r"\b(walang drive|lost my drive|(my )?drive is (completely )?gone|nawala (na )?(ang |yung )?drive|wala (talaga |na )?(akong )?drive)\b", 3),
+  (r"\b(walang gana|wala (talaga |na )?(akong )?gana|nawalan (na )?(ako )?ng gana|nawala (na )?(ang |yung )?gana|gana ko)\b", 3),
+  (r"\b(matamlay|tamlay|walang sigla|sigla|lugmok|slump|in a rut|nasa rut|blah|so flat|feel flat|walang lakas|wala akong lakas|no energy|zero energy|low energy|energy is (so |really )?low|walang energy|naubusan .{0,10}sigla)\b", 3),
+  (r"\b(don'?t feel like doing anything|feel like doing nothing|ayoko(ng)? (gumawa|kumilos|gumalaw)|ayoko nang bumangon|nothing (feels|excites|gets me)|walang nag-?e-?excite|walang nagpapasaya|pointless|walang saysay|walang worth|worth doing|stay in bed|lie in bed|humiga (buong araw|maghapon)|mag-?higa buong araw)\b", 3),
+  (r"\b(lost interest|nawalan .{0,10}interest|don'?t care about (my hobbies|anything)|hobbies|hilig ko dati|gusto ko dati|used to (love|enjoy|have))\b", 2),
+  (r"\b(excited|excitement)\b.{0,25}\b(anything|kahit ano|anymore)\b", 3),
+ ],
+ "big_day_tomorrow": [
+  (r"\b" + EVENT + r"\b.{0,45}\b(tomorrow|bukas)\b", 4),
+  (r"\b(tomorrow|bukas)\b.{0,45}\b" + EVENT + r"\b", 4),
+  (r"\b(big day|malaking araw|nervous about tomorrow|kinakabahan (ako )?sa bukas|first thing (in the morning|tomorrow))\b", 3),
+  (r"\b(interview|exam|presentation|defense)\b.{0,30}\b(in the morning|bukas ng umaga|sa umaga)\b", 3),
+ ],
+ "comparison": [
+
+  (r"\b(compar\w*|kumpara|ikumpara|i-?compare|ikinukumpara|kinukumpara)\b.{0,30}\b(myself|my life|sarili|buhay ko|life ko)\b|\b(myself|my life|sarili ko|buhay ko|life ko)\b.{0,30}\b(compar\w*|kumpara|ikumpara|i-?compare)\b", 4),
+  (r"\b" + OTHERS + r"\b.{0,55}\b" + BEHIND + r"\b", 3),
+  (r"\b" + BEHIND + r"\b.{0,55}\b" + OTHERS + r"\b", 3),
+  (r"\b(inggit|naiinggit|nainggit|jealous|envious)\b", 3),
+  (r"\b(feel|feeling|pakiramdam ko|feeling ko) (\w+ ){0,2}(left behind|behind|naiiwan|napag-?iiwanan|naiwan)\b", 3),
+  (r"\b(except me|maliban sa akin|ako lang ang walang)\b", 2),
+ ],
+ "lonely": [
+  (r"\b((don'?t|do not) know (anyone|anybody)|know nobody|wala akong (kilala|kakilala))\b", 3),
+  (r"\b(kahit may kasama|even when i'?m with (people|others|friends))\b", 3),
+  (r"\b(sana|i wish i had) (may )?(kasama|someone|kausap|kaibigan)\b", 3),
+  (r"\bnaiiwan (ako )?sa (barkada|group|tropa)\b", 3),
+  (r"\b(umalis (na )?(ang|yung) (kasama|roommate)|roommate moved out|kahit sino(ng)?)\b", 3),
+  (r"\b(lonely|loneliest|loneliness|isolated|nag-?iisa|nalulungkot mag-?isa)\b", 3),
+  (r"\b(alone|mag-?isa|by myself)\b", 2),
+  (r"\b(alone|mag-?isa|by myself|living alone)\b.{0,45}\b(lungkot|malungkot|sad|lagi|palagi|every|tuwing|always|buong araw|holidays|pasko|weekend|lately|these days|city|getting to me)\b", 2),
+  (r"\b(lungkot|malungkot|sad|lagi|palagi|every|tuwing|always|so|feel|feeling|pakiramdam ko|feeling ko|sobrang)\b.{0,25}\b(alone|mag-?isa|by myself)\b", 2),
+  (r"\b(no one|nobody|anyone|someone|walang|wala (talaga |man lang )?(akong)?)\b.{0,12}\b(to talk to|to call|to share|to hang out|to eat|makausap|mapagsabihan|mapagkuwentuhan|ma-?kwentuhan|kausap|mashare-?an|kasabay|kasama|kakilala|kaibigan|friends|kahit sino|know anyone|know nobody)\b", 3),
+  (r"\b(nobody|no one|walang)\b.{0,6}\b(ever )?(asks|checks|texts|messaged|remembers|invites|reaches|nagtatanong|kumukumusta|nangungumusta|nagme-?message|nagpaparamdam|nagre-?reach out|nakakaalala|nagche-?check|nauunang)\b", 3),
+  (r"\b(anyone messaged me|left out|forgotten|nakalimutan (na )?(nila )?ako|disconnected|cut off|stopped inviting|no one reaches back|reaching out|i have no one|have no one|wala akong kahit sino|no friends|walang kaibigan|wala (na )?akong (mga )?kaibigan|totoong kaibigan|malapit na kaibigan)\b", 3),
+ ],
+ "boss_coworker": [
+  (r"\b" + BOSS + r"\b.{0,60}\b" + BAD + r"\b", 4),
+  (r"\b" + BAD + r"\b.{0,60}\b" + BOSS + r"\b", 4),
+ ],
+ "small_win": [
+  (r"\b(finished the whole|whole project|(ahead of|before) the deadline|bago ang deadline|before the deadline)\b", 2),
+  (r"\b(said|sabi ng \w+ ko|sabi ng)\b.{0,30}\b(excellent|great job|napakahusay|ang galing|well done)\b|\b(praised|pinuri|na-?praise)\b", "fp3"),
+  (r"\bnakuha ko (ang |yung )?(una|first|highest|scholarship|trabaho|job|kliyente|client)", 3),
+  (r"\bang ganda ng (presentation|performance|grade|score|resulta) ko\b", 2),
+  (r"\b(passed(?! by)|pumasa|nakapasa|pasado|board passer|aced|na-?ace|na-?hire|hired|promoted|na-?promote|scholarship|dean'?s list(er)?|approved|naaprubahan|published|naipasa ko|nakapasok|pasok ako|accepted|tinanggap|natanggap (ako|ang application)|offered me|na-?offer-?an|inalok (nila )?ako)\b", "fp3"),
+  (r"\b(got (the job|my (first )?(license|paycheck|job)|full marks|the highest|my driver'?s license)|license na|lisensya|lisensyado|perfect (score|ako)|full marks|highest grade|first paycheck|unang sweldo|first salary|unang sahod|dream (school|univ\w*)|pangarap kong (paaralan|unibersidad)|paid off|bayad na|nakaipon|naka-?ipon|saved enough|closed my first|na-?close ko)\b", "fp3"),
+  (r"\b(i won|we won|won the|nanalo (ako|kami)|ako ang nanalo)\b", 3),
+  (r"\b(finally|sa wakas)\b.{0,30}\b(finished|got|paid|submitted|cleaned|natapos|nalinis|may|bayad|na-?submit)\b", 3),
+  (r"\b(finished|natapos|nalinis|na-?submit|naipasa)\b.{0,25}\b(finally|sa wakas)\b", "fp3"),
+  (r"\b(finished my first|natapos ko (na |rin )?(ang |yung )?(una|first|buong|thesis|course|kurso))", 3),
+  (r"\b(i did it|nagawa ko|kinaya ko|so proud|proud ako)\b", 2),
+ ],
 }
 NEG = re.compile(r"(^|\s)(hindi naman|di naman|not really|i'?m not|hindi ako|di ako)\s*$")
 
-OTHER = re.compile(r"\b(my|ang|si|yung|'yung) (sister|brother|kapatid|ate|kuya|friend|kaibigan|anak|mom|dad|nanay|tatay|mama|papa|boss|classmate)\b")
-FIRST = re.compile(r"\b(i|i'?m|i'll|my|ako|ko|akong|kong)\b")
+# H4b: "kapatid ko" / "boss ko" ay kasama na sa OTHER (ang "ko" ay sa kapatid);
+# FIRST ay may "me / akin / sakin / myself" ("my boss yelled at me" = tungkol sa user).
+OTHER = re.compile(r"\b(my|ang|si|yung|'yung) (sister|brother|kapatid|ate|kuya|friend|kaibigan|anak|mom|dad|nanay|tatay|mama|papa|classmate)( ko| mo)?\b")
+FIRST = re.compile(r"\b(i|i'?m|i'll|my|me|myself|ako|ko|akong|kong|akin|sakin)\b")
+
+# H4b — tie-break ng magkalapit na topic (Wave 2). Bawat isa: (panalo, talo, kailangan, bawal).
+# Kapag parehong may iskor ang dalawa, tumama ang "kailangan" at hindi ang "bawal" →
+# ang talo ay ginagawang 1 (pahiwatig na lang). Isa-isa, ayon sa pagkakasunod.
+SELF_STRONG = r"\b(smarter|mas matalino|mas smart|failure|talunan|bobo|tanga|hina ko|ang hina|mahina ako|not (good|smart) enough|di ako enough|hindi ako sapat|deserve|fraud|impostor|imposter|useless|walang kwenta)\b"
+# Pagsisimula / pagpapaliban (bokabularyo ng procrastination) → hindi motivation_low.
+START = r"\b(start|begin|mag-?start|magsimula|simulan|i-?start|mag-?umpisa|supposed to|dapat|putting|mamaya na|bukas (ko )?na lang|later na|i'?ll do it)\b"
+TIES = [
+ ("self_doubt", "comparison", SELF_STRONG, None),
+ ("comparison", "self_doubt", r"\b" + OTHERS + r"\b", SELF_STRONG),
+ ("big_day_tomorrow", "self_doubt", r"\b(tomorrow|bukas)\b", None),
+ ("big_day_tomorrow", "overwhelmed", r"\b(tomorrow|bukas)\b", r"\b(everything|lahat|dami|daming|so much|too many|so many)\b"),
+ ("procrastination", "motivation_low", START, None),
+ ("motivation_low", "procrastination", r".", START),
+ ("overwhelmed", "decision", r"\b(uunahin|unahin|first|start|simulan)\b", None),
+ ("self_doubt", "small_win", r".", None),
+ ("big_day_tomorrow", "small_win", r"\b(tomorrow|bukas)\b", None),
+ ("focus_study", "procrastination", r"\b(habang|while|when i study|pag nag-?\w+|nag-?aaral ako pero|studying but|i'?m studying|sinusubukan|trying to)\b", None),
+ ("lonely", "comparison", r"\b(left out|naiiwan (ako )?sa (barkada|group)|nakalimutan|stopped inviting)\b", None),
+ ("decision", "lonely", r"\b(magdesisyon|decide|pumili|pipiliin)\b", r"\b(lonely|lungkot|malungkot|wala akong (kasama|kausap))\b"),
+ ("decision", "self_doubt", r"\b(pumili|choose|decide|desisyon|magdesisyon|pipiliin|mag-?decide)\b", SELF_STRONG),
+ ("small_win", "comeback", r".", r"\b(again|ulit|back)\b"),
+ ("sleep_habits", "procrastination", r"\b(sleep|matulog|matutulog|puyat|tulog)\b", None),
+ ("decision", "comeback", r"\b(kung|if|whether|should i|ba ako)\b", None),
+ ("comparison", "small_win", r"\b" + OTHERS + r"\b", r"\b(i|ako) (got|passed|won|pumasa|nakapasa)\b"),
+]
+TIES_RE = [(w, l, re.compile(need), re.compile(bad) if bad else None) for w, l, need, bad in TIES]
+
+# "mag-isa akong nanood ng sine, ang saya" — masayang pag-iisa ≠ lungkot.
+NOT_LONELY = re.compile(r"\b(ang saya|masaya|saya ko|peaceful|enjoy\w*|loved it|nakakarelax|relaxing|me time|refreshing)\b")
+
+# Panalo ng iba ("my friend got promoted, I'm happy for her").
+NOT_WIN = re.compile(r"\b(happy for (her|him|them)|proud of (her|him|them|my \w+)|masaya ako para sa|proud ako sa (kanya|kaniya|kapatid|anak))\b")
+# "work out" = ehersisyo, hindi trabaho.
+NOT_WORK = re.compile(r"\b(work(ing)? out|workout)\b")
+
+# Topic → 0 kapag tumama (hindi talaga iyon ang ibig sabihin).
+ZERO = [
+ ("comeback", r"\b(back home|back in \w+ minutes|be back|back later|babalik (ako )?mamaya)\b"),
+ ("lonely", NOT_LONELY.pattern),
+ ("small_win", NOT_WIN.pattern),
+ ("work_tired", NOT_WORK.pattern),
+]
+ZERO_RE = [(t, re.compile(rx)) for t, rx in ZERO]
+
+def about_other(t):
+    """Tungkol sa ibang tao lang ("my brother has an exam tomorrow") — walang user."""
+    o = OTHER.search(t)
+    return bool(o) and not FIRST.search(t.replace(o.group(0), " "))
+
+def tie_break(t, sc):
+    for w, l, need, bad in TIES_RE:
+        if sc.get(w, 0) > 0 and sc.get(l, 0) > 0 and need.search(t) and not (bad and bad.search(t)):
+            sc[l] = min(sc[l], 1)
+    return sc
 
 def keyword_scores(t):
     sc = collections.Counter(); hits = collections.defaultdict(list)
@@ -142,7 +312,8 @@ def keyword_scores(t):
     return sc, hits
 
 STOP = set("""ako ko ang ng sa na mga ka mo siya kami tayo natin namin nila sila ito iyan yan yun 'yung yung 'to to ni si kay pa ba lang naman din rin po nga at o kasi pero kung para may wala ay ni
-i i'm im i'll i've i'd me my the don't can't a an to and of in on at for is am are was it this that so just with be been have has had do not too very really today ngayon""".split())
+i i'm im i'll i've i'd me my the don't can't a an to and of in on at for is am are was it this that so just with be been have has had do not too very really today ngayon
+akong kong bukas tomorrow mamaya kanina lately talaga""".split())  # H4b: oras / pandiin (hindi topic)
 
 def tokens(t):
     return [w for w in re.findall(r"[\w'\-]+", t) if len(w) >= 3 and w not in STOP]
@@ -167,14 +338,17 @@ def fts_scores(t):
 def detect(text):
     t = norm(text)
     kw, hits = keyword_scores(t)
-    if OTHER.search(t) and not FIRST.search(t.replace(OTHER.search(t).group(0), "")):
+    other = about_other(t)
+    if other:
         kw = collections.Counter({k: min(v, 2) for k, v in kw.items()})
-    if re.search(r"\b(back home|back in \w+ minutes|be back|back later|babalik (ako )?mamaya)\b", t):
-        kw["comeback"] = 0
+    for topic, rx in ZERO_RE:
+        if rx.search(t):
+            kw[topic] = 0
+    kw = tie_break(t, kw)
     ranked = kw.most_common()
     top, s1 = ranked[0] if ranked else (None, 0)
     s2 = ranked[1][1] if len(ranked) > 1 else 0
-    if s1 >= 3 and s1 - s2 >= 2:
+    if s1 >= 3 and s1 - s2 >= 2 and not other:
         return top, "keyword", hits
     fts = fts_scores(t)
     comb = collections.Counter()
@@ -183,12 +357,17 @@ def detect(text):
     r = comb.most_common()
     if r:
         top, c1 = r[0]; c2 = r[1][1] if len(r) > 1 else 0
-        if c1 >= 0.8 and c1 - c2 >= 0.25:
+        # H4b: tungkol sa ibang tao lang → hindi sigurado (kandidato pa rin).
+        if c1 >= 0.8 and c1 - c2 >= 0.25 and not other:
             return top, "fts", hits
     return None, "unsure", (r[:2], hits)
 
 if __name__ == "__main__":
     verbose = "-v" in sys.argv
+    # -v: mga mintis ng dev + hold1 lang (ang hold2 ay tapat na sukat — huwag tingnan
+    # habang nag-tu-tune). -v2: pati hold2 (pagkatapos na lang, para sa ulat).
+    show = {"dev", "hold1"} | ({"hold2"} if "-v2" in sys.argv else set())
+    W1 = {"overwhelmed", "procrastination", "work_tired", "self_doubt", "comeback"}
     ph = {norm(r[0]) for r in con.execute("select text from phrases")}
     sets = {
         "dev": [(t, w) for t, w, _, cmd in items() if not cmd],
@@ -200,6 +379,7 @@ if __name__ == "__main__":
         print(f"⚠ nasa phrase bank din (alisin sa isa): {leak}")
     for name, data in sets.items():
         ok = n = nn = nok = ws = un = 0
+        wave = collections.Counter()
         layer = collections.Counter()
         for text, want in data:
             got, how, info = detect(text)
@@ -208,18 +388,22 @@ if __name__ == "__main__":
                 nn += 1
                 if got is None:
                     nok += 1
-                elif verbose:
+                elif verbose and name in show:
                     print(f"  [{name}] NONE→{got:16} {text!r}")
                 continue
             n += 1
+            w = "w1" if want in W1 else "w2"
+            wave[w + "n"] += 1
             if got == want:
                 ok += 1
+                wave[w] += 1
             else:
                 if got is None:
                     un += 1
                 else:
                     ws += 1
-                if verbose:
+                if verbose and name in show:
                     print(f"  [{name}] {want:16}→{str(got):16} [{how}] {text!r}")
         print(f"{name}: topic {ok}/{n} ({ok / n:.1%}) · unsure {un} · mali-sigurado {ws} · "
-              f"none {nok}/{nn} · {dict(layer)}")
+              f"none {nok}/{nn} · Wave 1 {wave['w1']}/{wave['w1n']} · Wave 2 {wave['w2']}/{wave['w2n']} · "
+              f"{dict(layer)}")

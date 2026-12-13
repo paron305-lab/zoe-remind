@@ -3,6 +3,7 @@ import 'package:zoe_remind/ai/hope/action_bridge.dart';
 import 'package:zoe_remind/ai/hope/hope_action.dart';
 import 'package:zoe_remind/ai/hope/hope_flow.dart';
 import 'package:zoe_remind/ai/hope/topic_detector.dart';
+import 'package:zoe_remind/ai/hope/topic_rules.dart';
 import 'package:zoe_remind/ai/parser/intent_classifier.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/features/chat/controllers/chat_router.dart';
@@ -23,6 +24,11 @@ import 'package:zoe_remind/memory/companion_profile.dart';
 ///   • listen / lighten → walang alok · isang alok bawat usapan
 ///   • "wag na" / ✖ / Cancel → skip + walang alok sa loob ng 10 min
 ///   • utos na may oras → pass (pause) · chip pagkatapos mag-expire → gumagana
+/// H4b — Wave 2:
+///   • small_win positive flow: ack + ask [🎉 Kwento] [🏆 Itabi] → listen → alok 🏆 → close
+///     (memory OFF → ack + listen → close; malungkot → lumang script)
+///   • lonely: reminder → laging itanong kung sino · note: "isulat / pros and cons"
+///   • "Tungkol ba 'to sa…?" — mga salita ng Wave 2 topics
 void main() {
   var now = DateTime(2026, 12, 10, 20, 0);
   late HopeFlow flow;
@@ -60,10 +66,12 @@ void main() {
       expect(HopeFlow.canStart('my dad is tired from work', feeling), isFalse);
     });
 
-    test('masaya → comeback lang', () {
+    test('masaya → comeback / small_win lang', () {
       final happy = route(ZoeRoute.feeling, UserTone.happy);
       expect(flow.onMessage('yay tapos na lahat ng gagawin ko!', happy, topic: sure('overwhelmed')).passes,
           isTrue);
+      expect(flow.onMessage('yay nakapasa ako!', happy, topic: sure('small_win')).move, HopeMove.start);
+      flow.reset();
       final t = flow.onMessage('yay nakabalik na ako sa gym!', happy, topic: sure('comeback'));
       expect(t.move, HopeMove.start);
       expect(t.session!.tone.tone, UserTone.happy);
@@ -579,6 +587,133 @@ void main() {
       expect(flow.onChip('act:task').passes, isFalse); // may usapan na ulit
       flow.reset();
       expect(flow.onChip('act:task').passes, isTrue); // walang usapan, walang topic
+    });
+  });
+
+  group('H4b — small_win (positive flow)', () {
+    HopeTurn win(String text, {bool memoryOn = true, CompanionProfile p = CompanionProfile.empty}) =>
+        flow.onMessage(text, unknown,
+            topic: sure('small_win'), profile: p, lang: ZoeLanguage.tagalog, memoryOn: memoryOn);
+
+    test('ack + ask kahit may naka-save na stressHelp (hindi stress ang panalo)', () {
+      final t = win('nakapasa ako sa board exam!', p: const CompanionProfile(stressHelp: StressHelp.advice));
+      expect(t.move, HopeMove.start);
+      expect(t.steps, [HopeStep.ack, HopeStep.ask]);
+      expect(flow.session!.topic, 'small_win');
+      expect(flow.session!.step, HopeStep.ask);
+    });
+
+    test('memory OFF → ack + listen, tapos close (walang 🏆)', () {
+      final t = win('nakapasa ako sa board exam!', memoryOn: false);
+      expect(t.steps, [HopeStep.ack, HopeStep.listen]);
+      final c = flow.onMessage('grabe ang hirap ng exam pero kinaya ko', unknown, memoryOn: false);
+      expect(c.move, HopeMove.close);
+      expect(flow.active, isFalse);
+    });
+
+    test('🎉 Kwento → listen → susunod na mensahe → alok 🏆 → "sige" → save_win (itatanong ang panalo)', () {
+      win('nakapasa ako sa board exam!');
+      final k = flow.onChip('listen', topic: 'small_win', source: 'nakapasa ako sa board exam!');
+      expect(k.steps, [HopeStep.listen]);
+      final o = flow.onMessage('ang saya ko, ilang buwan akong nag-review', unknown);
+      expect(o.move, HopeMove.choose);
+      expect(o.steps, [HopeStep.actionOffer]);
+      expect(flow.session!.step, HopeStep.actionOffer);
+      expect(flow.session!.offered, isTrue);
+      flow.offered(const [HopeAction.saveWin], {HopeAction.saveWin});
+      final a = flow.onMessage('sige', unknown);
+      expect(a.move, HopeMove.act);
+      expect(a.act!.action, HopeAction.saveWin);
+      expect(a.act!.item, isNull);
+    });
+
+    test('pagkatapos ng kwento: "salamat" → close (walang alok)', () {
+      win('nakapasa ako sa board exam!');
+      flow.onChip('listen', topic: 'small_win');
+      expect(flow.onMessage('salamat zoe', route(ZoeRoute.thanks)).move, HopeMove.close);
+    });
+
+    test('🏆 Itabi chip sa ask → save_win agad · ✖ → skip', () {
+      win('nakapasa ako sa board exam!');
+      final t = flow.onChip('act:save_win', topic: 'small_win');
+      expect(t.move, HopeMove.act);
+      expect(t.act!.action, HopeAction.saveWin);
+      flow.reset();
+      win('nakapasa ako sa board exam!');
+      expect(flow.onChip(HopeFlow.actNo, topic: 'small_win').move, HopeMove.skip);
+    });
+
+    test('type sa ask: "itabi natin" → save_win · "sige" → listen · kuwento na → alok agad', () {
+      win('nakapasa ako!');
+      expect(flow.onMessage('itabi natin', unknown).act!.action, HopeAction.saveWin);
+      flow.reset();
+      win('nakapasa ako!');
+      expect(flow.onMessage('sige', unknown).steps, [HopeStep.listen]);
+      flow.reset();
+      win('nakapasa ako!');
+      final t = flow.onMessage('ilang taon kong pinaghirapan to, sobrang saya ko', unknown);
+      expect(t.steps, [HopeStep.actionOffer]);
+    });
+
+    test('malungkot na tono → hindi small_win (lumang script)', () {
+      expect(
+          flow.onMessage('nakapasa ako pero sobrang lungkot ko pa rin', feeling, topic: sure('small_win')).passes,
+          isTrue);
+    });
+
+    test('chip ng topic (small_win) habang memory OFF → ack + listen', () {
+      final t = flow.onChip('topic:small_win', source: 'natanggap ako sa trabaho', memoryOn: false);
+      expect(t.steps, [HopeStep.ack, HopeStep.listen]);
+    });
+  });
+
+  group('H4b — lonely / note / mga topic', () {
+    test('lonely: ⏰ → laging itanong kung sino (walang hula mula sa kuwento)', () {
+      toOffer(topic: 'lonely', text: 'wala akong kasabay kumain sa opisina', actions: const [HopeAction.reminder]);
+      final t = flow.onMessage('sige', unknown);
+      expect(t.act!.action, HopeAction.reminder);
+      expect(t.act!.item, isNull);
+    });
+
+    test('note: "isulat natin" / "pros and cons" sa decision → note; "make a note" sa overwhelmed → task', () {
+      toOffer(
+          topic: 'decision',
+          text: 'di ko alam kung tatanggapin ko yung offer',
+          actions: const [HopeAction.note, HopeAction.reminder]);
+      final t = flow.onMessage('isulat natin', unknown);
+      expect(t.act!.action, HopeAction.note);
+      expect(t.act!.item, 'offer');
+      flow.reset();
+      toOffer(topic: 'decision', text: 'di ko alam pipiliin ko', actions: const [HopeAction.note, HopeAction.reminder]);
+      expect(flow.onMessage('pros and cons please', unknown).act!.action, HopeAction.note);
+      flow.reset();
+      toOffer();
+      expect(flow.onMessage('make a note', unknown).act!.action, HopeAction.task);
+    });
+
+    test('boss_coworker: [📝] chip → note, walang hula kapag tao lang ang nasa kuwento', () {
+      toOffer(
+          topic: 'boss_coworker',
+          text: 'my boss yelled at me today',
+          actions: const [HopeAction.note, HopeAction.takeBreak]);
+      final t = flow.onChip('act:note', topic: 'boss_coworker');
+      expect(t.act!.action, HopeAction.note);
+      expect(t.act!.item, isNull);
+    });
+
+    test('"Tungkol ba \'to sa…?" — salita ng Wave 2 topics', () {
+      expect(HopeFlow.topicAnswer('yung sa boss ko', ['boss_coworker', 'work_tired']), 'boss_coworker');
+      expect(HopeFlow.topicAnswer('sa tulog', ['sleep_habits', 'motivation_low']), 'sleep_habits');
+      expect(HopeFlow.topicAnswer('lonely ako', ['lonely', 'comparison']), 'lonely');
+      expect(HopeFlow.topicAnswer('yung desisyon', ['decision', 'self_doubt']), 'decision');
+      expect(HopeFlow.topicAnswer('walang gana', ['motivation_low', 'procrastination']), 'motivation_low');
+    });
+
+    test('lahat ng 14 topic ay pwedeng chip ng "Tungkol ba \'to sa…?"', () {
+      for (final t in TopicRules.topics) {
+        flow.reset();
+        expect(flow.onChip('topic:$t', source: 'hmm').passes, isFalse, reason: t);
+      }
     });
   });
 }

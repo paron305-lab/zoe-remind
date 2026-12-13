@@ -38,9 +38,14 @@ class OfferAnswer {
 /// PURE. Buong maikling mensahe lang (≤ 8 salita) — ang mahabang kuwento ay
 /// hindi sagot sa alok. Data ng bench: assets_src/hope/answers/h3.json (intents, picks).
 ///
-/// Pagkakasunod: action (steps → break → rest → save_win → reminder → task)
-/// → later → no → yes. Kaya "remind me later" ay reminder, "break it down" ay
-/// steps (hindi break), "okay lang, go" ay yes pero "okay lang" ay no.
+/// Pagkakasunod: action (steps → break → rest → save_win → reminder → note →
+/// task) → later → no → yes. Kaya "remind me later" ay reminder, "break it
+/// down" ay steps (hindi break), "okay lang, go" ay yes pero "okay lang" ay no.
+///
+/// H4b: note ("note it", "pros and cons", "isusulat ko muna") — data sa
+/// assets_src/hope/answers/h4.json. Ang "isulat / ilista / list" ay task pa rin
+/// dito; ang HopeFlow ang nagpapalit sa note kapag walang task ang topic
+/// ([TopicActions.fit]).
 class OfferReply {
   OfferReply._();
 
@@ -70,6 +75,13 @@ class OfferReply {
   static final _remind = RegExp(
       r'\b(?:remind|reminder|i-?remind|pa-?remind|paremind|paalala|ipaalala|paalalahanan|pakipaalala'
       r'|nudge|ping)\b');
+  /// H4b: 📝 note (bago ang task: "save it as a note", "put it in my notes").
+  static final _note = RegExp(
+      r"\b(?:note|notes|i-?note|pros|cons|write|written|writing|i-?write|itala|draft|isusulat|sulat)\b");
+
+  /// "ilista mo ang mabuti at hindi" — hindi ito "hindi" (tanggi).
+  static final _prosCons = RegExp(r'\bmabuti at (?:hindi|di)(?: maganda| mabuti)?\b');
+
   static final _task = RegExp(
       r'\b(?:task|tasks|i-?task|gawain|listahan|list|to-?do|todo|save|i-?save|isulat|ilista|lista)\b');
 
@@ -103,6 +115,7 @@ class OfferReply {
     if (_rest.hasMatch(cleaned)) return HopeAction.rest;
     if (_win.hasMatch(cleaned)) return HopeAction.saveWin;
     if (_remind.hasMatch(cleaned)) return HopeAction.reminder;
+    if (_note.hasMatch(cleaned)) return HopeAction.note;
     if (_task.hasMatch(cleaned)) return HopeAction.task;
     return null;
   }
@@ -110,7 +123,7 @@ class OfferReply {
   /// Sagot sa alok, o null (hindi sagot — mahaba / ibang usapan).
   /// Tanong ("pwede ba?") → action lang ang binabasa, hindi oo / hindi.
   static OfferAnswer? of(String text) {
-    final t = clean(text);
+    final t = clean(text).replaceAll(_prosCons, 'pros cons');
     if (t.isEmpty || t.split(' ').length > maxWords) return null;
     final question = text.contains('?');
     final action = actionIn(t);

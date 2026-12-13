@@ -81,7 +81,7 @@ void main() {
   });
 
   group('neutral + topic → TopicRules.defaultTone', () {
-    test('lahat ng topic sa Wave 1', () {
+    test('lahat ng topic (Wave 1 + Wave 2)', () {
       for (final t in TopicRules.topics) {
         final r = EmotionFusion.fuse(tone: ToneResult.neutral, topic: t);
         final want = TopicRules.defaultTone[t]!;
@@ -113,8 +113,29 @@ void main() {
       expect(r.moodIntensity, 0);
     });
 
-    test('topicMood ay para sa lahat ng 5 topic', () {
+    test('topicMood ay para sa lahat ng 14 topic', () {
       expect(EmotionFusion.topicMood.keys.toSet(), TopicRules.topics.toSet());
+    });
+
+    test('H4b: proud / focused ng topic kahit down / happy ang tono (tonong pinagsulatan ng linya)', () {
+      // "kinakabahan ako sa interview bukas" → worried + big_day_tomorrow → proud
+      final b = EmotionFusion.fuse(tone: const ToneResult(UserTone.worried, 2), topic: 'big_day_tomorrow');
+      expect(b.zoeMood, MoodState.proud);
+      expect(b.moodFor('lighten'), MoodState.happy);
+      // "nakapasa ako!" → happy + small_win → proud
+      final w = EmotionFusion.fuse(tone: const ToneResult(UserTone.happy, 1), topic: 'small_win');
+      expect(w.zoeMood, MoodState.proud);
+      // decision (worried) → focused; lighten → content
+      final d = EmotionFusion.fuse(tone: ToneResult.neutral, topic: 'decision');
+      expect(d.userTone, UserTone.worried);
+      expect(d.zoeMood, MoodState.focused);
+      expect(d.moodFor('lighten'), MoodState.content);
+      // ibang tono kaysa sa linya → dating patakaran (sad → gentle)
+      final x = EmotionFusion.fuse(tone: const ToneResult(UserTone.sad, 2), topic: 'big_day_tomorrow');
+      expect(x.zoeMood, MoodState.gentle);
+      // Wave 1 walang nagbago
+      expect(EmotionFusion.fuse(tone: const ToneResult(UserTone.happy, 1), topic: 'comeback').zoeMood,
+          MoodState.happy);
     });
 
     test('topic mood > mood ngayon (comeback kahit sleepy si Zoe)', () {
@@ -231,6 +252,9 @@ void main() {
     });
 
     const steps = ['ack', 'ask', 'listen', 'advice', 'lighten', 'close'];
+    // H4b: small_win = positive flow (walang advice / lighten).
+    List<String> stepsOf(String t) =>
+        t == 'small_win' ? const ['ack', 'ask', 'listen', 'close'] : steps;
     const styles = <TalkStyle?>[null, TalkStyle.diretso, TalkStyle.malambing];
 
     test('neutral + topic → laging "exact" sa bawat step / wika / style', () async {
@@ -239,7 +263,7 @@ void main() {
         for (final style in styles) {
           final r = EmotionFusion.fuse(
               tone: ToneResult.neutral, topic: t, profile: CompanionProfile(style: style));
-          for (final s in steps) {
+          for (final s in stepsOf(t)) {
             for (final lang in ZoeLanguage.values) {
               final line = await repo.pick(r.query(s, lang: lang, remember: false)!);
               expect(line, isNotNull, reason: '$t.$s ${lang.name} ${style?.value}');
@@ -263,7 +287,7 @@ void main() {
                 topic: t,
                 profile: CompanionProfile(style: style, nickname: name),
               );
-              for (final s in steps) {
+              for (final s in stepsOf(t)) {
                 for (final lang in ZoeLanguage.values) {
                   final line = await repo.pick(r.query(s, lang: lang, remember: false)!);
                   expect(line, isNotNull,
@@ -277,7 +301,8 @@ void main() {
           }
         }
       }
-      expect(n, 5 * 7 * 3 * 2 * 6 * 3);
+      // 13 topic × 6 step + small_win × 4 step (H4b), × 7 tono × 3 style × 2 pangalan × 3 wika.
+      expect(n, (13 * 6 + 4) * 7 * 3 * 2 * 3);
       await repo.close();
     }, skip: skip);
   });

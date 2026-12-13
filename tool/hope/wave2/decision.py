@@ -611,7 +611,7 @@ PHRASES = {
         "I'm stuck choosing", "what if I regret it", "I'm torn about this", "I keep changing my mind",
         "I don't know which path to take", "I have to choose between work and studies", "I need to make a choice soon",
         "both options are good and I can't pick", "I'm afraid of making the wrong call", "I've been deciding for weeks",
-        "I don't trust my own decisions", "I have a tough choice to make", "I'm stuck between yes and no",
+        "I can't choose and the deadline is close", "I have a tough choice to make", "I'm stuck between yes and no",
         "I can't decide what to do next", "I'm second-guessing everything",
     ],
     "tagalog": [

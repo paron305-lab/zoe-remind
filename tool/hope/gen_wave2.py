@@ -43,10 +43,10 @@ BATCH1 = ["focus_study", "sleep_habits", "decision", "motivation_low", "big_day_
 BATCH2 = ["comparison", "lonely", "boss_coworker", "small_win"]
 TOPICS = BATCH1 + BATCH2
 
-# Pumapasok ba sa `phrases` table ng zoe_hope.db (TopicDetector)? False
-# hanggang H4b (kapag kilala na ng TopicRules / EmotionFusion / HopeFlow ang
-# Wave 2). Ang topic lines ay laging nasa db (slot lang ang query, ligtas).
-ACTIVE = False
+# Pumapasok ba sa `phrases` table ng zoe_hope.db (TopicDetector)? H4b: OO —
+# kilala na ng TopicRules / EmotionFusion / HopeFlow ang Wave 2 (14 topics).
+# (H4a: False, para hindi lumabas ang topic na hindi pa kilala ng app.)
+ACTIVE = True
 
 # Mga topic na aprubado na (reviewed = true sa packs at sa action lines nila).
 # H4a-1: aprubado ni AC ang buong batch 1 sa Sheet "ZoeHope H4a-1 — Wave 2

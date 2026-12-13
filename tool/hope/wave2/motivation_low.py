@@ -620,7 +620,7 @@ PHRASES = {
         "nawala ang gana ko", "hindi ko mapilit ang sarili kong magmalasakit", "ilang linggo na akong walang nagagawa",
         "parang hindi sulit ang lahat", "pinipilit ko lang ang sarili ko araw-araw", "wala akong ganang mag-aral",
         "saan napunta ang gana ko", "parang gusto ko nang sumuko sa mga pangarap ko", "matamlay ako nitong mga araw",
-        "ubos na ang lakas ko", "ayoko lang gumawa ng kahit ano", "hinihintay kong magkagana",
+        "wala akong gustong gawin ngayon", "ayoko lang gumawa ng kahit ano", "hinihintay kong magkagana",
         "nawala ang sigla ko", "wala akong ganang mag-ehersisyo", "masyado akong pagod para mag-alala",
         "parang zombie ako nitong mga araw", "gusto kong magkagana ulit", "ilang araw na akong malungkot at walang gana",
         "tinatamad ako sa lahat", "walang pumupukaw sa akin", "parang patay ang gana ko", "nakakatamad ang lahat",

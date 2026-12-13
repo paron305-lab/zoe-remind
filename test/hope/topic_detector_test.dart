@@ -4,8 +4,9 @@ import 'package:zoe_remind/ai/hope/topic_rules.dart';
 
 /// Takbuhin:  flutter test test/hope/topic_detector_test.dart
 ///
-/// ZoeHope H2a — TopicDetector nang walang database / model:
+/// ZoeHope H2a + H4b — TopicDetector nang walang database / model:
 ///   • keywords (EN / TL / Taglish), ibang tao, "I'll be back", negation-ish
+///   • H4b: 9 Wave 2 topics, tie-break ng magkalapit, ibang tao → laging hindi sigurado
 ///   • FTS layer gamit ang pekeng phrase source
 ///   • e5 layer gamit ang pekeng neighbors (sigurado / tugma / hindi sigurado)
 ///   • kandidato kapag hindi sigurado
@@ -85,6 +86,85 @@ void main() {
       final r = await kw.detect('overwhelmed na ako');
       expect(r.layer, TopicLayer.keyword);
       expect(r.hits['overwhelmed'], isNotEmpty);
+    });
+  });
+
+  group('H4b — Wave 2 keywords', () {
+    test('14 topics, pareho ng zoe_hope.db', () {
+      expect(TopicRules.topics, hasLength(14));
+      expect(TopicRules.wave2, hasLength(9));
+      for (final t in TopicRules.topics) {
+        expect(TopicRules.rules[t], isNotEmpty, reason: t);
+        expect(TopicRules.defaultTone[t], isNotNull, reason: t);
+      }
+    });
+    test('focus_study', () async {
+      expect(await topic('hindi talaga ako makapag-focus sa pag-aaral ngayon'), 'focus_study');
+      expect(await topic('my mind keeps wandering when I study for my exam'), 'focus_study');
+    });
+    test('sleep_habits', () async {
+      expect(await topic('puyat na naman ako, sira na body clock ko'), 'sleep_habits');
+      expect(await topic('I always sleep at 3 AM, my sleep schedule is a mess'), 'sleep_habits');
+    });
+    test('decision', () async {
+      expect(await topic('di ko alam kung tatanggapin ko yung job offer'), 'decision');
+      expect(await topic('should I move to Cebu or stay here?'), 'decision');
+    });
+    test('motivation_low', () async {
+      expect(await topic('wala akong gana sa kahit ano lately'), 'motivation_low');
+      expect(await topic("I've been so unmotivated this month"), 'motivation_low');
+    });
+    test('big_day_tomorrow', () async {
+      expect(await topic('may interview ako bukas, kinakabahan ako'), 'big_day_tomorrow');
+      expect(await topic("my thesis defense is tomorrow and I'm nervous"), 'big_day_tomorrow');
+    });
+    test('comparison', () async {
+      expect(await topic('lahat ng ka-batch ko may trabaho na, ako wala pa'), 'comparison');
+      expect(await topic('I keep comparing my life to my friends'), 'comparison');
+    });
+    test('lonely', () async {
+      expect(await topic('wala akong makausap, mag-isa lang ako lagi'), 'lonely');
+      expect(await topic('I feel so lonely these days'), 'lonely');
+    });
+    test('boss_coworker ("my boss … me" = tungkol sa user)', () async {
+      expect(await topic('pinagalitan ako ng boss ko sa harap ng lahat'), 'boss_coworker');
+      expect(await topic('my coworker keeps taking credit for my work'), 'boss_coworker');
+      expect(await topic('my boss yelled at me today'), 'boss_coworker');
+    });
+    test('small_win', () async {
+      expect(await topic('nakapasa ako sa board exam!'), 'small_win');
+      expect(await topic('I got the job!'), 'small_win');
+      expect(await topic('natapos ko na sa wakas ang thesis ko!'), 'small_win');
+    });
+    test('tie-break: magkalapit na topic', () async {
+      // "smarter" = kakayahan → self_doubt (hindi comparison)
+      expect(await topic('I feel like everyone is smarter than me'), 'self_doubt');
+      // gana + pagsisimula → procrastination (hindi motivation_low)
+      expect(await topic('wala akong drive mag-start ng report'), 'procrastination');
+      // "alin ang uunahin" → overwhelmed (hindi decision)
+      expect(await topic('di ko alam alin ang uunahin, ang dami kong gagawin'), 'overwhelmed');
+      final r = await kw.detect('wala akong drive mag-start ng report');
+      expect(r.keyword['motivation_low'], 1); // pahiwatig na lang
+    });
+    test('walang topic: ibang tao, masayang pag-iisa, panalo ng iba, "work out"', () async {
+      expect(await topic('may exam bukas yung kapatid ko'), isNull);
+      expect(await topic('my brother has an interview tomorrow'), isNull);
+      expect(await topic('mag-isa akong nanood ng sine, ang saya'), isNull);
+      expect(await topic("my friend got promoted, I'm happy for her"), isNull);
+      expect(await topic("I'm motivated to work out today"), isNull);
+      expect(await topic('my boss is nice'), isNull);
+    });
+    test('ibang tao lang → hindi sigurado kahit sa FTS / e5 (may kandidato pa rin)', () async {
+      final d = TopicDetector(
+        phrases: _Phrases(const [PhraseHit(1, 'big_day_tomorrow', 'may exam ako bukas kinakabahan')]),
+        neighbors: _E5({'big_day_tomorrow': 0.95}),
+      );
+      final r = await d.detect('may exam bukas yung kapatid ko');
+      expect(r.topic, isNull);
+      expect(r.layer, TopicLayer.unsure);
+      expect(r.candidates, contains('big_day_tomorrow'));
+      expect(TopicRules.aboutOther(TopicRules.normalize('may exam bukas yung kapatid ko')), isTrue);
+      expect(TopicRules.aboutOther(TopicRules.normalize('my boss yelled at me')), isFalse);
     });
   });
 

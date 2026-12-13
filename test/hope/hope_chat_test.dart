@@ -11,6 +11,7 @@ import 'package:zoe_remind/ai/parser/intent_classifier.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/database/repositories/search_repository.dart';
 import 'package:zoe_remind/features/chat/controllers/chat_preview_brain.dart';
+import 'package:zoe_remind/features/chat/controllers/chat_router.dart';
 import 'package:zoe_remind/features/chat/models/chat_drafts.dart';
 import 'package:zoe_remind/features/chat/models/chat_entry.dart';
 import 'package:zoe_remind/features/companion/controllers/companion_lines.dart';
@@ -603,6 +604,65 @@ void main() {
       final plain = ConfirmEntry.task(const TaskDraft(title: 'x'));
       expect(texts(await b.hopeCardDone(plain, saved: true, lang: ZoeLanguage.tagalog)),
           ['Ayan, na-save na! ✓']);
+    });
+  });
+
+  group('H4b — small_win / note sa HopeChat', () {
+    const unknown = ChatRoute(ZoeRoute.unknown, ZoeIntent.unknown, UserTone.neutral);
+    late _Lines l;
+
+    HopeChat chat({bool memory = true}) {
+      now = DateTime(2026, 12, 12, 20, 0);
+      l = _Lines();
+      return HopeChat(
+        pick: l.pick,
+        topics: _Topics({
+          'nakapasa ako sa board exam!': _sure('small_win'),
+          'di ko alam pipiliin ko': _sure('decision'),
+        }),
+        flow: HopeFlow(clock: () => now),
+        memoryOn: () async => memory,
+      );
+    }
+
+    test('small_win: ack + [🎉 Kwento mo!] [🏆 Itabi natin] [✖]; memory OFF → ack + listen, walang chips', () async {
+      final h = chat();
+      final r = (await h.onMessage('nakapasa ako sa board exam!', unknown, lang: ZoeLanguage.tagalog))!;
+      expect(r.move, HopeMove.start);
+      final ask = r.entries.whereType<ClarifyEntry>().single;
+      expect(ask.question, '[small_win.ask]');
+      expect(ask.chips.map((c) => c.label), ['🎉 Kwento mo!', '🏆 Itabi natin', '✖ Hindi na']);
+      expect(ask.chips.map((c) => c.hope), ['listen', 'act:save_win', HopeFlow.actNo]);
+
+      final off = chat(memory: false);
+      final r2 = (await off.onMessage('nakapasa ako sa board exam!', unknown, lang: ZoeLanguage.tagalog))!;
+      expect(r2.entries.whereType<ClarifyEntry>(), isEmpty);
+      expect(r2.entries.map((e) => (e as TextEntry).text), ['[small_win.ack]', '[small_win.listen]']);
+    });
+
+    test('decision: 💡 → alok [📝 Pros at cons] → item → note card (pamagat title.note.decision + template)', () async {
+      final h = chat();
+      final r = (await h.onMessage('di ko alam pipiliin ko', unknown, lang: ZoeLanguage.tagalog))!;
+      final ask = r.entries.whereType<ClarifyEntry>().single;
+      l.action['decision.action_offer'] = 'note|reminder';
+      final plan = ask.chips.firstWhere((c) => c.hope == 'advice');
+      final o = (await h.onChip(ask, plan, lang: ZoeLanguage.tagalog))!;
+      final offer = o.entries.whereType<ClarifyEntry>().single;
+      expect(offer.chips.map((c) => c.label), ['📝 Pros at cons', '⏰ Paalalahanan mo ako', '✖ Hindi na']);
+
+      final pick = (await h.onChip(offer, offer.chips.first, lang: ZoeLanguage.tagalog))!;
+      final q = pick.entries.whereType<ClarifyEntry>().single;
+      expect(q.question, '[decision.action_item.note]');
+
+      l.text['title.note.decision'] = 'Pros at cons: {item}';
+      final c = (await h.onMessage('yung job offer', unknown, lang: ZoeLanguage.tagalog))!;
+      final card = c.entries.whereType<ConfirmEntry>().single;
+      expect(card.kind, DraftKind.note);
+      expect(card.note!.title, 'Pros at cons: job offer');
+      expect(card.note!.content, contains('pros'));
+      expect(card.hope!.action, 'note');
+      expect(card.hope!.item, 'job offer');
+      expect(h.flow.session!.step, HopeStep.card);
     });
   });
 }

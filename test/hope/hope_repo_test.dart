@@ -451,11 +451,11 @@ void main() {
                   '$t.$step/$lang/$style=${count['$t.$step/$lang/$style'] ?? 0}',
       ];
       expect(thin, isEmpty);
-      // Wave 2 phrases: hindi pa sa `phrases` table hanggang H4b (TopicDetector).
-      final ph = await db.rawQuery(
-          'SELECT COUNT(*) AS n FROM phrases WHERE topic IN (${_wave2a.map((_) => '?').join(', ')})',
-          _wave2a);
-      expect(ph.first['n'], 0);
+      // H4b: Wave 2 phrases nasa `phrases` table na (TopicDetector) — 120 bawat topic.
+      for (final t in _wave2a) {
+        final ph = await db.rawQuery('SELECT COUNT(*) AS n FROM phrases WHERE topic = ?', [t]);
+        expect(ph.first['n'], 120, reason: t);
+      }
       await r.close();
     }, skip: skip);
 
@@ -482,11 +482,11 @@ void main() {
       final extra = await db.rawQuery(
           "SELECT COUNT(*) AS n FROM lines WHERE topic = 'small_win' AND step IN ('advice', 'lighten')");
       expect(extra.first['n'], 0);
-      // Wave 2 phrases: hindi pa sa `phrases` table hanggang H4b.
-      final ph = await db.rawQuery(
-          'SELECT COUNT(*) AS n FROM phrases WHERE topic IN (${_wave2b.map((_) => '?').join(', ')})',
-          _wave2b);
-      expect(ph.first['n'], 0);
+      // H4b: Wave 2 phrases nasa `phrases` table na — 120 bawat topic.
+      for (final t in _wave2b) {
+        final ph = await db.rawQuery('SELECT COUNT(*) AS n FROM phrases WHERE topic = ?', [t]);
+        expect(ph.first['n'], 120, reason: t);
+      }
       // lonely: walang dependency (check_hope TOPIC_BANNED), sa db mismo.
       final dep = await db.rawQuery(
           "SELECT text FROM lines WHERE topic = 'lonely' AND (LOWER(text) LIKE '%ako lang%' "

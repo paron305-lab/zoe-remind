@@ -105,4 +105,32 @@ void main() {
       expect(OfferReply.pickFrom('yung una', const []), isNull);
     });
   });
+
+  // ───────────── H4b: 📝 note ─────────────
+  test('H4b h4.json: lahat ng note intent → note sa decision (task ↔ note ayon sa topic)', () {
+    final h4 = jsonDecode(File('assets_src/hope/answers/h4.json').readAsStringSync()) as Map<String, dynamic>;
+    final note = (h4['intents'] as Map<String, dynamic>)['note'] as Map<String, dynamic>;
+    final miss = <String>[];
+    var n = 0;
+    note.forEach((lang, list) {
+      for (final text in (list as List).cast<String>()) {
+        n++;
+        final got = OfferReply.of(text);
+        final fit = got?.action == null
+            ? null
+            : TopicActions.fit(got!.action!, {HopeAction.note, HopeAction.reminder});
+        if (got?.kind != OfferKind.action || fit != HopeAction.note) miss.add('$lang "$text" → $got');
+      }
+    });
+    expect(n, greaterThanOrEqualTo(60));
+    expect(miss, isEmpty, reason: miss.take(20).join('\n'));
+  });
+
+  test('H4b: "pros and cons" / "note it" = note; "ilista mo ang mabuti at hindi" ay hindi tanggi', () {
+    expect(OfferReply.of('pros and cons please')!.action, HopeAction.note);
+    expect(OfferReply.of('note it')!.action, HopeAction.note);
+    expect(OfferReply.of('ilista mo ang mabuti at hindi')!.kind, OfferKind.action);
+    expect(OfferReply.of('isulat mo na lang')!.action, HopeAction.task); // h3: task pa rin
+    expect(OfferReply.of('ayoko ng note')!.kind, OfferKind.no);
+  });
 }

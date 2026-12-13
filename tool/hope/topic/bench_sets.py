@@ -1,11 +1,24 @@
-"""ZoeHope H2a — topic bench sets (iisang source; gen_topic_dart.py → lib/ai/hope/bench/topic_bench_data.dart).
+"""ZoeHope H2a + H4b — topic bench sets (iisang source; gen_topic_dart.py → lib/ai/hope/bench/topic_bench_data.dart).
 
-  dev    300 topic + 50 none (+8 utos na hindi kasama sa Dart bench) — dito ni-tune ang keywords
-  hold1  50 + 15 — nakita na habang nag-tune (kontaminado)
-  hold2  50 + 15 — HINDI pinag-tune-an: tapat na sukat
+  Wave 1 (H2a):  dev 300 + 50 none · hold1 50 + 15 · hold2 50 + 15
+  Wave 2 (H4b, bench_w2.py): bawat topic dev 60 · hold1 10 · hold2 10; none +40 / +10 / +10
+  (+8 utos sa dev na hindi kasama sa Dart bench)
+
+  dev    — dito ni-tune ang keywords
+  hold1  — nakita na habang nag-tune (kontaminado)
+  hold2  — HINDI pinag-tune-an: tapat na sukat
+
+H4b re-label (Wave 2 na talaga ang mga ito, dati "none" o self_doubt):
+  dev   "I feel lonely tonight" → lonely · "I'm so happy I passed my exam!" /
+        "pumasa ako sa exam! ang saya ko" → small_win
+  hold1 "everyone in my batch is doing better than me" → comparison ·
+        "may exam ako bukas" → big_day_tomorrow · "I got promoted today!" → small_win
+  hold2 "I always compare myself and feel like I'm losing" → comparison
 
 Bagong mensahe lahat — wala sa phrase bank (may check ang topic_proto.py).
 """
+
+from bench_w2 import TOPICS_W2, NONE_W2, H_W2, H2_W2
 
 
 OVERWHELMED = {
@@ -358,12 +371,11 @@ COMEBACK = {
 NONE = [
  # ibang nararamdaman / topic na wala pa sa Wave 1
  ("I miss my family so much", "e"), ("I had a fight with my best friend", "e"),
- ("my dog is sick and I'm worried", "e"), ("I feel lonely tonight", "e"),
- ("I'm so happy I passed my exam!", "e"), ("I'm annoyed at my neighbor", "e"),
+ ("my dog is sick and I'm worried", "e"), ("I'm annoyed at my neighbor", "e"),
  ("I'm sad because my ex texted me", "e"), ("I'm nervous about my mom's surgery", "e"),
  ("namimiss ko ang pamilya ko", "t"), ("nag-away kami ng kaibigan ko", "t"),
  ("malungkot ako ngayong gabi", "t"), ("naiinis ako sa kapitbahay ko", "t"),
- ("pumasa ako sa exam! ang saya ko", "t"), ("kinakabahan ako sa operasyon ni mama", "t"),
+ ("kinakabahan ako sa operasyon ni mama", "t"),
  ("brokenhearted ako ngayon", "b"), ("miss ko na family ko huhu", "b"),
  ("nakakainis 'yung jowa ko", "b"), ("sobrang saya ko today!", "b"),
  ("worried ako sa health ni papa", "b"), ("ang lungkot ko lately", "b"),
@@ -384,6 +396,10 @@ NONE = [
  ("my sister is starting school again", "e"), ("ang daming tao sa mall", "t"),
  ("so much rain today", "e"), ("ang daming pagkain sa handaan", "b"),
  ("work starts at 9 tomorrow", "e"), ("my boss is on leave today", "e"),
+]
+NONE += NONE_W2
+CMD_START = len(NONE)  # index sa NONE kung saan nagsisimula ang mga utos
+NONE += [
  # utos (cmd)
  ("remind me to submit my report at 5pm", "e"), ("add task: finish thesis chapter 2", "e"),
  ("paalalahanan mo ako mag-gym bukas ng 6am", "t"), ("i-remind mo ako sa meeting 3pm", "b"),
@@ -394,9 +410,14 @@ NONE = [
 TOPICS = {
  "overwhelmed": OVERWHELMED, "procrastination": PROCRASTINATION,
  "work_tired": WORK_TIRED, "self_doubt": SELF_DOUBT, "comeback": COMEBACK,
+ **TOPICS_W2,
 }
 
-CMD_START = 50  # index sa NONE kung saan nagsisimula ang mga utos
+# H4b: mula sa NONE (Wave 2 na talaga).
+TOPICS["lonely"]["e"] = TOPICS["lonely"]["e"] + ["I feel lonely tonight"]
+TOPICS["small_win"]["e"] = TOPICS["small_win"]["e"] + ["I'm so happy I passed my exam!"]
+TOPICS["small_win"]["t"] = TOPICS["small_win"]["t"] + ["pumasa ako sa exam! ang saya ko"]
+
 
 def items():
     out = []
@@ -445,7 +466,7 @@ H = [
  ("ang nakakapagod ng araw sa opisina", "work_tired"),
  ("haggard ako sa trabaho buong linggo", "work_tired"),
  # self_doubt
- ("everyone in my batch is doing better than me", "self_doubt"),
+ ("everyone in my batch is doing better than me", "comparison"),
  ("I don't think I'm cut out for nursing", "self_doubt"),
  ("I'm scared I'm going to embarrass myself at the interview", "self_doubt"),
  ("maybe I'm just dumb", "self_doubt"),
@@ -468,14 +489,16 @@ H = [
  ("susubukan ko ulit mag-diet, last na 'to", "comeback"),
  # none
  ("my friend ghosted me", None), ("ang sakit ng ulo ko", None), ("I'm bored", None),
- ("nakakatawa yung meme kanina", None), ("I got promoted today!", None),
+ ("nakakatawa yung meme kanina", None), ("I got promoted today!", "small_win"),
  ("galit ako sa kapatid ko", None), ("what should I eat for dinner", None),
  ("traffic na naman sa edsa", None), ("I'm back home", None),
- ("my work laptop is broken", None), ("may exam ako bukas", None),
+ ("my work laptop is broken", None), ("may exam ako bukas", "big_day_tomorrow"),
  ("start na ng klase sa lunes", None), ("ang dami ng ulan ngayon", None),
  ("my mom is tired from work", None), ("nakakapagod maghintay sa pila", None),
 ]
 
+
+H += H_W2
 
 H2 = [
  ("my manager gave me three more projects on top of everything", "overwhelmed"),
@@ -509,7 +532,7 @@ H2 = [
  ("ang pagod ko sa OT kagabi", "work_tired"),
  ("drained na drained ako after ng client presentation", "work_tired"),
  ("I don't think I'm good enough to apply for that job", "self_doubt"),
- ("I always compare myself and feel like I'm losing", "self_doubt"),
+ ("I always compare myself and feel like I'm losing", "comparison"),
  ("what if I'm not smart enough to finish engineering", "self_doubt"),
  ("I'm scared I'll fail the bar", "self_doubt"),
  ("I'm the only one in my team who doesn't get it", "self_doubt"),
@@ -538,3 +561,4 @@ H2 = [
  ("I miss my lola", None), ("pagod na ang aso namin kakalaro", None),
  ("I keep thinking about my ex", None),
 ]
+H2 += H2_W2

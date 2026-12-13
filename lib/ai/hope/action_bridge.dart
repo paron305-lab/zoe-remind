@@ -64,6 +64,9 @@ enum BridgeKind {
   stepsCard,
   reminderCard,
   winCard,
+
+  /// H4b: 📝 note card (pamagat mula sa `title.note.<topic>` + template ng laman).
+  noteCard,
 }
 
 /// Isang chip ng oras.
@@ -118,7 +121,8 @@ class BridgeNext {
       kind == BridgeKind.taskCard ||
       kind == BridgeKind.stepsCard ||
       kind == BridgeKind.reminderCard ||
-      kind == BridgeKind.winCard;
+      kind == BridgeKind.winCard ||
+      kind == BridgeKind.noteCard;
 
   @override
   String toString() => 'BridgeNext(${kind.name} · ${action.tag}'
@@ -140,6 +144,10 @@ class BridgeNext {
 ///   rest      "Pahinga na 💜" + [9 PM] [10 PM] [Iba] → reminder card
 ///   break     "Break muna ☕" + [25 min] [50 min] [Iba] → reminder card
 ///   save_win  "Ano 'yung panalo mo?" → memory card (win)
+///   note      (H4b) item → note card: pamagat `title.note.<topic>` + laman
+///             mula sa [noteBody] (pros / cons, "ano'ng nangyari"…)
+///   steps     (H4b) big_day_tomorrow → laging `steps.prep`
+///   reminder  (H4b) lonely: ang item ay tao ("si mama" → "mama")
 class ActionBridge {
   ActionBridge._();
 
@@ -161,7 +169,11 @@ class ActionBridge {
     List<String> openTasks = const [],
   }) {
     final a = act.action;
-    final item = _item(act.item);
+    var item = _item(act.item);
+    // H4b: "Kumustahin si {item}" — ang tao lang ("si mama" → "mama").
+    if (topic == 'lonely' && a == HopeAction.reminder && item != null && act.stage != ActStage.time) {
+      item = ItemGuess.person(item) ?? item;
+    }
     switch (a) {
       case HopeAction.task:
         switch (act.stage) {
@@ -186,7 +198,12 @@ class ActionBridge {
       case HopeAction.steps:
         return item == null
             ? BridgeNext(BridgeKind.askItem, a)
-            : BridgeNext(BridgeKind.stepsCard, a, item: item, stepKind: StepKind.of(item));
+            : BridgeNext(BridgeKind.stepsCard, a, item: item, stepKind: StepKind.forTopic(topic, item));
+
+      case HopeAction.note:
+        return item == null
+            ? BridgeNext(BridgeKind.askItem, a)
+            : BridgeNext(BridgeKind.noteCard, a, item: item, titleSlot: 'title.note.$topic');
 
       case HopeAction.saveWin:
         return item == null
@@ -256,7 +273,31 @@ class ActionBridge {
     return switch (a) {
       HopeAction.rest => en ? 'Time to rest 💜' : 'Pahinga na 💜',
       HopeAction.takeBreak => en ? 'Break time ☕' : 'Break muna ☕',
+      HopeAction.note => i == null ? (en ? 'Notes' : 'Tala') : (en ? 'Notes: $i' : 'Tala: $i'),
       _ => i ?? (en ? 'Start one small thing' : 'Simulan ang isang maliit na bagay'),
+    };
+  }
+
+  // ───────────────────────── H4b: note ─────────────────────────
+
+  /// Laman ng 📝 note card (template na pupunan ng user; hindi pumipili si Zoe).
+  ///   decision      → pros / cons + "ano ang pinakamahalaga sa akin"
+  ///   boss_coworker → ano'ng nangyari / nararamdaman / kalmadong sasabihin
+  static String noteBody(String topic, ZoeLanguage lang) {
+    final en = lang == ZoeLanguage.english;
+    final tl = lang == ZoeLanguage.tagalog;
+    return switch (topic) {
+      'decision' => en
+          ? 'Pros:\n• \n\nCons:\n• \n\nWhat matters most to me:\n• '
+          : tl
+              ? 'Mabuti (pros):\n• \n\nHindi maganda (cons):\n• \n\nAno ang pinakamahalaga sa akin:\n• '
+              : 'Pros:\n• \n\nCons:\n• \n\nAno ang pinaka-importante sa akin:\n• ',
+      'boss_coworker' => en
+          ? 'What happened:\n• \n\nHow I feel:\n• \n\nWhat I want to say (calm version):\n• '
+          : tl
+              ? "Ano'ng nangyari:\n• \n\nAno'ng nararamdaman ko:\n• \n\nGusto kong sabihin (kalmadong bersyon):\n• "
+              : "Ano'ng nangyari:\n• \n\nFeeling ko:\n• \n\nGusto kong sabihin (calm version):\n• ",
+      _ => '• ',
     };
   }
 

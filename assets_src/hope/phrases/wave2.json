@@ -1,7 +1,7 @@
 {
  "pack": "wave2",
  "version": 1,
- "active": false,
+ "active": true,
  "topics": {
   "focus_study": {
    "english": [
@@ -296,7 +296,7 @@
     "both options are good and I can't pick",
     "I'm afraid of making the wrong call",
     "I've been deciding for weeks",
-    "I don't trust my own decisions",
+    "I can't choose and the deadline is close",
     "I have a tough choice to make",
     "I'm stuck between yes and no",
     "I can't decide what to do next",
@@ -453,7 +453,7 @@
     "saan napunta ang gana ko",
     "parang gusto ko nang sumuko sa mga pangarap ko",
     "matamlay ako nitong mga araw",
-    "ubos na ang lakas ko",
+    "wala akong gustong gawin ngayon",
     "ayoko lang gumawa ng kahit ano",
     "hinihintay kong magkagana",
     "nawala ang sigla ko",

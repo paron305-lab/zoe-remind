@@ -113,7 +113,8 @@ class ItemGuess {
     r"|hindi ko pa (?:na-?start|nasisimulan|nasimulan|nagagawa|natatapos|natapos)"
     r"|i haven'?t (?:started|finished|done)|i need to (?:finish|do|start)|i have to (?:finish|do|start)"
     r"|need ko(?:ng)? (?:tapusin|gawin|simulan)|kailangan ko(?:ng)? (?:tapusin|gawin|simulan)"
-    r"|tapusin ko|gagawin ko|gawin ko|simulan ko|i'?ll do|i'?ll start with|let'?s do)\s+",
+    r"|tapusin ko|gagawin ko|gawin ko|simulan ko|i'?ll do|i'?ll start with|let'?s do"
+    r"|it'?s about|it is about|tungkol sa|about sa|about)\s+",
     caseSensitive: false,
   );
 
@@ -167,6 +168,28 @@ class ItemGuess {
       t = (sp > 10 ? cut.substring(0, sp) : cut).trim();
     }
     return t.isEmpty ? null : t;
+  }
+
+  // ───────────────────────── H4b: tao (lonely) ─────────────────────────
+
+  /// "si / kay / sina / kina / to / with" sa unahan ng pangalan.
+  static final _personLead =
+      RegExp(r"^(?:si|kay|sina|kina|to|with|call|text|message|i-?message|tawagan|kumustahin)\s+", caseSensitive: false);
+
+  /// H4b: sagot sa "Sino'ng kukumustahin mo?" → ang tao lang ("si mama" →
+  /// "mama", "kay Ana siguro" → "Ana"), dahil ang pamagat ay "Kumustahin si
+  /// {item}". null = walang tao (tanong, "wala", mahaba).
+  static String? person(String text) {
+    final a = answer(text);
+    if (a == null) return null;
+    var t = a;
+    for (var n = 0; n < 2; n++) {
+      final next = t.replaceFirst(_personLead, '').trim();
+      if (next == t) break;
+      t = next;
+    }
+    if (t.isEmpty || _junk.contains(t.toLowerCase())) return null;
+    return _fit(t);
   }
 
   /// "report" → "Report" (pamagat ng task / simula ng linyang `{item} muna`).

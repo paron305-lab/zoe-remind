@@ -6,6 +6,7 @@ import 'package:zoe_remind/ai/hope/action_bridge.dart';
 import 'package:zoe_remind/ai/hope/hope_action.dart';
 import 'package:zoe_remind/ai/hope/hope_line.dart';
 import 'package:zoe_remind/ai/hope/hope_repo.dart';
+import 'package:zoe_remind/ai/hope/topic_rules.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 
 /// Takbuhin:  flutter test test/hope/action_bridge_test.dart
@@ -255,6 +256,58 @@ void main() {
         for (final e in TopicActions.itemActions.entries) e.key: {for (final a in e.value) a.tag},
       };
       expect(got, want);
+    });
+  });
+
+  group('H4b — note / prep / lonely / 14 topics', () {
+    test('note: walang item → tanong; may item → note card + title.note.<topic>', () {
+      expect(next(const HopeAct(HopeAction.note), topic: 'decision').kind, BridgeKind.askItem);
+      final n = next(const HopeAct(HopeAction.note, item: 'job offer'), topic: 'decision');
+      expect(n.kind, BridgeKind.noteCard);
+      expect(n.isCard, isTrue);
+      expect(n.titleSlot, 'title.note.decision');
+      expect(next(const HopeAct(HopeAction.note, item: 'meeting kanina'), topic: 'boss_coworker').titleSlot,
+          'title.note.boss_coworker');
+    });
+
+    test('noteBody: pros / cons (decision), nangyari / kalmado (boss_coworker), laging may laman', () {
+      expect(ActionBridge.noteBody('decision', ZoeLanguage.english), contains('Pros:'));
+      expect(ActionBridge.noteBody('decision', ZoeLanguage.tagalog), contains('pros'));
+      expect(ActionBridge.noteBody('boss_coworker', ZoeLanguage.both), contains('calm version'));
+      for (final l in ZoeLanguage.values) {
+        for (final t in ['decision', 'boss_coworker', 'iba']) {
+          expect(ActionBridge.noteBody(t, l).trim(), isNotEmpty, reason: '$t ${l.name}');
+        }
+      }
+      expect(ActionBridge.codeTitle(HopeAction.note, 'offer', ZoeLanguage.english), 'Notes: Offer');
+    });
+
+    test('steps: big_day_tomorrow → laging prep; iba → ayon sa item', () {
+      expect(next(const HopeAct(HopeAction.steps, item: 'interview'), topic: 'big_day_tomorrow').stepKind,
+          StepKind.prep);
+      expect(next(const HopeAct(HopeAction.steps, item: 'math homework'), topic: 'focus_study').stepKind,
+          StepKind.study);
+      expect(StepKind.of('interview'), isNot(StepKind.prep));
+    });
+
+    test('lonely ⏰: tanong kung sino → "si mama" → mama (pamagat "Kumustahin si {item}")', () {
+      expect(next(const HopeAct(HopeAction.reminder), topic: 'lonely').kind, BridgeKind.askItem);
+      final r = next(const HopeAct(HopeAction.reminder, stage: ActStage.item, item: 'si mama'), topic: 'lonely');
+      expect(r.kind, BridgeKind.askTime);
+      expect(r.item, 'mama');
+      expect(r.titleSlot, 'title.reminder.lonely');
+      // sleep_habits: walang item → pamagat + oras agad
+      expect(next(const HopeAct(HopeAction.reminder), topic: 'sleep_habits').kind, BridgeKind.askTime);
+    });
+
+    test('TopicActions: lahat ng 14 topic · fit (task ↔ note) · small_win OFF memory → wala', () {
+      expect(TopicActions.byTopic.keys.toSet(), TopicRules.topics.toSet());
+      expect(TopicActions.fit(HopeAction.task, {HopeAction.note, HopeAction.reminder}), HopeAction.note);
+      expect(TopicActions.fit(HopeAction.note, {HopeAction.task, HopeAction.steps}), HopeAction.task);
+      expect(TopicActions.fit(HopeAction.steps, {HopeAction.note}), isNull);
+      expect(TopicActions.of('small_win', memoryOn: false), isEmpty);
+      expect(TopicActions.needsItem('sleep_habits', HopeAction.reminder), isFalse);
+      expect(TopicActions.needsItem('decision', HopeAction.note), isTrue);
     });
   });
 }
