@@ -37,6 +37,9 @@ import 'package:zoe_remind/rag/context_pack_builder.dart';
 ///     at ang 3 hakbang ni Qwen para sa steps card (✨ inayos ni Zoe).
 ///     "Qwen: OFF" = script lang kahit Plus (para makita ang Lite).
 ///
+/// H4e: mabilisang halimbawa para sa 14 na topic (Wave 1 + Wave 2) — pindot
+/// = "Bago" + ilalagay ang halimbawa sa Mensahe (hindi pa ipinapadala).
+///
 /// Silip lang: hindi itinatala sa hope_seen, walang mood event, walang
 /// sine-save, hindi tumataas ang use_count. "(dating daan)" = hindi HopeFlow
 /// ang sasagot sa Zoe Chat.
@@ -83,6 +86,24 @@ class _HopeFlowPreviewCardState extends State<HopeFlowPreviewCard> {
   static const _qwenInk = Color(0xFF5A4FCF);
 
   static const _sampleTasks = ['Thesis chapter 2', 'Labahan', 'Review para sa quiz'];
+
+  /// H4e: isang halimbawa bawat topic (Wave 1 + Wave 2).
+  static const _examples = {
+    'overwhelmed': 'ang dami kong gagawin, di ko alam uunahin',
+    'procrastination': 'kanina ko pa pinapaliban yung report ko',
+    'work_tired': 'pagod na pagod ako sa trabaho ngayon',
+    'self_doubt': 'parang hindi ko kaya, baka hindi ako magaling',
+    'comeback': 'ilang araw akong hindi nakapag-aral, gusto ko bumalik',
+    'focus_study': 'di ako makapag-focus mag-aral',
+    'sleep_habits': 'puyat na naman ako, magulo tulog ko',
+    'decision': 'di ko alam pipiliin ko sa dalawang job offer',
+    'motivation_low': 'wala akong gana gumawa ng kahit ano',
+    'big_day_tomorrow': 'may interview ako bukas, kinakabahan ako',
+    'comparison': 'ang galing nila, ako wala pa',
+    'lonely': 'feeling ko mag-isa ako lately',
+    'boss_coworker': 'pinagalitan ako ng boss ko kanina',
+    'small_win': 'nakapasa ako sa exam!',
+  };
 
   late final HopeChat _chat = HopeChat(
     pick: HopeRepo.instance.pick,
@@ -156,6 +177,13 @@ class _HopeFlowPreviewCardState extends State<HopeFlowPreviewCard> {
   }
 
   bool get _locked => _busy || _qwenBusy;
+
+  /// H4e: "Bago" + halimbawa ng [topic] sa Mensahe.
+  void _example(String topic) {
+    _restart();
+    _input.text = _examples[topic]!;
+    setState(() => _log.add(_Line('', 'halimbawa: $topic', debug: true)));
+  }
 
   void _restart() {
     _chat.reset();
@@ -400,7 +428,7 @@ class _HopeFlowPreviewCardState extends State<HopeFlowPreviewCard> {
       };
 
   String get _transcript => [
-        'ZoeHope Flow preview (H3d) · ${_lang.name} · stressHelp ${_help?.value ?? '-'}'
+        'ZoeHope Flow preview (H4) · ${_lang.name} · stressHelp ${_help?.value ?? '-'}'
             ' · tasks ${_tasks.label} · memory ${_mem.label}'
             ' · Qwen ${_qwenOn ? 'auto' : 'OFF'} · Plus $_plusLabel',
         ..._log.map((l) => '$l'),
@@ -421,7 +449,7 @@ class _HopeFlowPreviewCardState extends State<HopeFlowPreviewCard> {
             Row(
               children: [
                 const Expanded(
-                  child: Text('Flow preview (H3d)', style: TextStyle(fontWeight: FontWeight.w700)),
+                  child: Text('Flow preview (H4)', style: TextStyle(fontWeight: FontWeight.w700)),
                 ),
                 if (_locked)
                   const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
@@ -486,6 +514,20 @@ class _HopeFlowPreviewCardState extends State<HopeFlowPreviewCard> {
                   selected: _qwenOn,
                   onSelected: _qwenBusy ? null : (v) => setState(() => _qwenOn = v),
                 ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            const Text('Halimbawa (14 topics):', style: small),
+            Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                for (final t in _examples.keys)
+                  ActionChip(
+                    visualDensity: VisualDensity.compact,
+                    label: Text(t, style: const TextStyle(fontSize: 11)),
+                    onPressed: _locked ? null : () => _example(t),
+                  ),
               ],
             ),
             const SizedBox(height: 8),

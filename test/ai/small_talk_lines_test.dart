@@ -30,6 +30,9 @@ const _old = {
   SmallTalk.letsChat,
 };
 
+/// H4d: panahon — section "daily" ([SmallTalk.dailySlot]), hindi smalltalk.
+const _daily = {SmallTalk.rainy, SmallTalk.hot};
+
 void main() {
   test('hopeSlot: 20 bagong kinds = mga slot ng assets_src/hope/*/smalltalk.json', () {
     for (final lang in ['english', 'tagalog', 'both']) {
@@ -43,7 +46,7 @@ void main() {
       expect(mine, slots, reason: lang);
     }
     for (final t in SmallTalk.values) {
-      expect(t.hopeSlot == null, _old.contains(t), reason: t.name);
+      expect(t.hopeSlot == null, _old.contains(t) || _daily.contains(t), reason: t.name);
     }
     expect(SmallTalk.values.where((t) => t.hopeSlot != null), hasLength(20));
   });
@@ -74,11 +77,20 @@ void main() {
     expect(SmallTalkLines.query(SmallTalk.howAreYou, lang: ZoeLanguage.both), isNull);
   });
 
+  test('dailySlot: rainy → rainy_day, hot → hot_day, iba → null', () {
+    expect(SmallTalk.rainy.dailySlot, 'rainy_day');
+    expect(SmallTalk.hot.dailySlot, 'hot_day');
+    for (final t in SmallTalk.values) {
+      expect(t.dailySlot == null, !_daily.contains(t), reason: t.name);
+      expect(t.scriptOnly && _daily.contains(t), isFalse, reason: t.name);
+    }
+  });
+
   test('fallback: bawat bagong kind × 3 wika, walang {name}, lumang kind → null', () {
     for (final t in SmallTalk.values) {
       for (final lang in ZoeLanguage.values) {
         final line = SmallTalkLines.fallback(t, lang);
-        if (_old.contains(t)) {
+        if (_old.contains(t) || _daily.contains(t)) {
           expect(line, isNull, reason: t.name);
         } else {
           expect(line, isNotNull, reason: '${t.name}/${lang.name}');

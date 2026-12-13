@@ -9,10 +9,10 @@ import 'package:zoe_remind/ai/hope/topic_detector.dart';
 ///
 ///   • Phrase vectors (e5 ng 1,200 phrases): kalagayan + "Gawin" / "Gawin ulit"
 ///   • "Subukan": isang mensahe → topic, layer, iskor ng keywords / FTS / e5
-///   • "Bench": dev + held-out 1 + held-out 2 (480 tanong), may e5 at wala,
-///     at threshold sweep ng e5 → Kopyahin → i-paste kay Claude
+///   • "Bench": dev + held-out 1 + held-out 2 (H4b: 14 topics, 1,260 tanong),
+///     may e5 at wala, at threshold sweep ng e5 → Kopyahin → i-paste kay Claude
 ///
-/// Walang ginagalaw sa Zoe Chat (H2b+c pa ang HopeFlow sa chat).
+/// Walang ginagalaw sa Zoe Chat (silip lang).
 class TopicTestCard extends StatefulWidget {
   const TopicTestCard({super.key});
 
@@ -31,6 +31,9 @@ class _TopicTestCardState extends State<TopicTestCard> {
 
   bool _busy = false;
   String _version = '';
+
+  /// Bilang ng tanong sa lahat ng set (H4b: 1,260).
+  static final int _benchCount = TopicBench.sets.values.fold(0, (n, s) => n + s.length);
   String? _try;
   String? _bench;
   String _progress = '';
@@ -93,7 +96,7 @@ class _TopicTestCardState extends State<TopicTestCard> {
       _bench = null;
     });
     final w = Stopwatch()..start();
-    final out = StringBuffer('ZoeHope topic bench (H2a) · db v$_version · '
+    final out = StringBuffer('ZoeHope topic bench (H4b, 14 topics, $_benchCount) · db v$_version · '
         'vectors ${_vectors.status.value}\n');
     final withE5 = <String, List<TopicBenchRow>>{};
     for (final e in TopicBench.sets.entries) {
@@ -212,7 +215,7 @@ class _TopicTestCardState extends State<TopicTestCard> {
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _runBench,
                   icon: const Icon(Icons.speed_rounded, size: 18),
-                  label: const Text('Bench (480)'),
+                  label: Text('Bench ($_benchCount)'),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => Clipboard.setData(

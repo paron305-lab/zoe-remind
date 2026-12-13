@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:zoe_remind/ai/hope/daily_lines.dart';
 import 'package:zoe_remind/ai/hope/hope_chat.dart';
 import 'package:zoe_remind/ai/hope/hope_flow.dart';
 import 'package:zoe_remind/ai/hope/hope_line.dart';
@@ -32,6 +33,7 @@ import 'package:zoe_remind/database/repositories/settings_repository.dart';
 import 'package:zoe_remind/database/repositories/task_repository.dart';
 import 'package:zoe_remind/features/chat/controllers/chat_router.dart';
 import 'package:zoe_remind/features/chat/controllers/context_replies.dart';
+import 'package:zoe_remind/features/chat/controllers/daily_companion.dart';
 import 'package:zoe_remind/features/chat/models/chat_drafts.dart';
 import 'package:zoe_remind/features/chat/models/chat_entry.dart';
 import 'package:zoe_remind/features/companion/controllers/companion_lines.dart';
@@ -156,6 +158,12 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///   Steps card → template agad, saka ang 3 hakbang ni Qwen
 ///   ([ConfirmEntry.stepsUpgrade], [ZoeSpeaker.steps]). Lite → script lang.
 ///
+/// H4d Daily companion ([DailyCompanion]): bati ("hi", "good morning", "musta")
+/// o unang bukas ng chat sa isang window ([dailyOnOpen]) → daily line ayon sa
+/// oras / araw / holiday / mood ni Zoe (+ agenda: "May 2 reminders at 3 tasks
+/// ka today"). Isa lang bawat window; nakita na → dating bati. "umuulan dito" /
+/// "ang init" → linya ng panahon (laging sumasagot). Script lang (walang Qwen).
+///
 /// Small talk (buong mensahe lang): "wassup" → bati; "kumusta ka?" → "Okay naman
 /// ako! Ikaw?"; "sino ka?" / "tao ka ba?" → tapat na AI si Zoe; "good night",
 /// "bye", "ang galing mo", "love you zoe" (hindi romantic), "bored ako".
@@ -207,6 +215,7 @@ class ChatPreviewBrain {
     Future<List<String>> Function(String day)? userTextsOn,
     HopeChat? hope,
     Future<HopeLine?> Function(HopeQuery q)? talkPick,
+    DailyCompanion? daily,
     bool scriptFirst = false,
   })  : _scriptFirst = scriptFirst,
         _reminders = reminders ?? ReminderRepository(),
@@ -245,7 +254,10 @@ class ChatPreviewBrain {
         // H4c: ang app → zoe_hope.db (section smalltalk). Mga lumang test
         // (may sariling retriever / classifier) → SmallTalkLines.fallback.
         _talkPick = talkPick ??
-            (retriever == null && classifier == null ? HopeRepo.instance.pick : null);
+            (retriever == null && classifier == null ? HopeRepo.instance.pick : null),
+        // H4d: ang app → DailyCompanion.app() (settings + reminders + tasks +
+        // zoe_hope.db). Mga lumang test → walang daily line (dating bati).
+        _daily = daily ?? (retriever == null && classifier == null ? DailyCompanion.app() : null);
 
   /// Settings key: naitanong na ba ang "Kapag stressed ka, ano'ng nakakatulong?"
   /// (Binubura ng "Burahin lahat".)
@@ -323,6 +335,9 @@ class ChatPreviewBrain {
 
   /// H4c: linya ng small talk mula sa zoe_hope.db (null = fallback lang).
   final Future<HopeLine?> Function(HopeQuery q)? _talkPick;
+
+  /// H4d: daily line + agenda + panahon (null = dating bati lang).
+  final DailyCompanion? _daily;
 
   static Future<List<String>> _userTextsFromHistory(String day) async {
     final d = ZoeDate.parseKey(day);
@@ -475,7 +490,9 @@ class ChatPreviewBrain {
     // H4c: hindi sa tanong tungkol kay Zoe ("ano paborito mo?" ay hindi
     // tungkol sa paborito ng user).
     if (route.route == ZoeRoute.feeling ||
-        (route.route == ZoeRoute.greeting && route.talk?.hopeSlot == null) ||
+        (route.route == ZoeRoute.greeting &&
+            route.talk?.hopeSlot == null &&
+            route.talk?.dailySlot == null) ||
         route.route == ZoeRoute.unknown) {
       final hit = await _recall(lower);
       if (hit != null) {
@@ -513,6 +530,10 @@ class ChatPreviewBrain {
       // "remember… i love to remind…") → TANONG muna, hindi agad card.
       case ZoeRoute.askKind:
         return gently([askKind(text, memory: route.memoryChip)]);
+
+      // H4d: "umuulan dito", "ang init ngayon" → linya ng panahon (daily).
+      case ZoeRoute.greeting when route.talk?.dailySlot != null:
+        return [TextEntry(fromZoe: true, text: await _weather(route.talk!.dailySlot!))];
 
       // H4c: Small talk 2.0 — "may joke ka?", "ilang taon ka na?", "useless ka"…
       // → zoe_hope.db (section smalltalk); Plus → remix ni Qwen (maliban sa script lang).
@@ -685,6 +706,54 @@ class ChatPreviewBrain {
       );
     }
     return await remix() ?? entry;
+  }
+
+  // ───────────────────────── H4d: Daily companion ─────────────────────────
+
+  /// Pagbukas ng Zoe Chat (tinatawag ng ZoeChatController pagkatapos ng P3 /
+  /// Z4b, kapag walang lumabas sa kanila) → daily line (+ agenda), o `[]`
+  /// kapag nakita na sa window na 'to. Hindi nagta-throw.
+  Future<List<ChatEntry>> dailyOnOpen(ZoeLanguage lang) async {
+    _lang = lang;
+    _mood = _moodOf();
+    _profile = await _profileSafe();
+    return _dailyGreet();
+  }
+
+  /// Daily line para sa window ngayon (gentle kapag gentle / sorry si Zoe).
+  Future<List<ChatEntry>> _dailyGreet() async {
+    final daily = _daily;
+    if (daily == null) return const [];
+    try {
+      final texts = await daily.greet(
+        now: _now(),
+        lang: _lang,
+        style: _profile.style,
+        name: _profile.nickname,
+        gentle: _mood == MoodState.gentle || _mood == MoodState.sorry,
+      );
+      return [
+        for (final t in texts)
+          if (t.trim().isNotEmpty) TextEntry(fromZoe: true, text: t),
+      ];
+    } catch (e) {
+      debugPrint('Daily greet failed: $e');
+      return const [];
+    }
+  }
+
+  /// "umuulan dito" → rainy_day, "ang init" → hot_day.
+  Future<String> _weather(String slot) async {
+    final daily = _daily;
+    if (daily != null) {
+      try {
+        final t = await daily.weather(slot, lang: _lang, style: _profile.style, name: _profile.nickname);
+        if (t.trim().isNotEmpty) return t;
+      } catch (e) {
+        debugPrint('Daily weather failed: $e');
+      }
+    }
+    return DailyLines.fallback(slot, _lang) ?? _say(ZoeSituation.greeting);
   }
 
   // ───────────────────────── H3c: Qwen sa ZoeHope (Plus) ─────────────────────────
@@ -923,6 +992,9 @@ class ChatPreviewBrain {
         // "busy ba ako bukas?" → bukas ang titingnan, hindi today.
         return [await _scheduleOn(_day(lower) ?? _today0)];
       case ZoeIntent.greeting:
+        // H4d: unang bati sa window na 'to → daily line (+ agenda).
+        final dailyEntries = await _dailyGreet();
+        if (dailyEntries.isNotEmpty) return dailyEntries;
         // Level 3: may nickname at normal ang mood → "Hi, AC! …"
         if (_profile.nickname != null && _mood == MoodState.content) {
           return [TextEntry(fromZoe: true, text: _sayFor(CompanionSituation.greet))];

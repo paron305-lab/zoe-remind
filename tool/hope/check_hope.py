@@ -51,6 +51,15 @@ H4a (Wave 2):
     "swerte lang sila"); boss_coworker → walang resign / legal / insulto /
     ganti; small_win → hindi minamaliit ("no big deal"). small_win ay walang
     advice / lighten (positive flow, may sariling STEPS ang module)
+
+H4d (Daily companion, section "daily"):
+  • slot ay nasa DAILY_SLOTS (tugma sa Dart DailyContext sa H4d-2)
+  • {item} kailangan sa holiday / agenda, bawal sa ibang daily slot
+  • tahimik (gentle_*, holy_week, undas): walang biro, 💜 / 🌙 lang
+  • gabi (night, late_night, gentle_late_night): walang sermon sa puyat
+  • ulan / baha / bagyo: sa rainy_day lang (offline si Zoe, hindi niya alam
+    ang panahon hangga't hindi sinasabi ng user)
+  • payday: walang payo sa pera (ipon, invest, utang, loan…)
 """
 from __future__ import annotations
 
@@ -265,6 +274,34 @@ TOPIC_BANNED = {
     ],
 }
 TOPIC_BANNED_RE = {t: [(re.compile(p), why) for p, why in rules] for t, rules in TOPIC_BANNED.items()}
+
+# H4d — Daily companion.
+DAILY_TIME = ["morning", "lunch", "afternoon_slump", "evening", "night", "late_night"]
+DAILY_GENTLE = ["gentle_morning", "gentle_day", "gentle_evening", "gentle_late_night"]
+DAILY_DAYS = ["monday", "monday_pm", "wednesday", "friday", "friday_pm", "weekend",
+              "saturday_pm", "sunday_pm", "payday"]
+DAILY_SPECIAL = ["holiday", "christmas_season", "christmas", "new_years_eve", "new_year",
+                 "holy_week", "undas", "rainy_day", "hot_day"]
+DAILY_AGENDA = ["agenda", "agenda_empty", "agenda_done"]
+DAILY_SLOTS = DAILY_TIME + DAILY_GENTLE + DAILY_DAYS + DAILY_SPECIAL + DAILY_AGENDA
+DAILY_ITEM = {"holiday", "agenda"}
+DAILY_QUIET = set(DAILY_GENTLE) | {"holy_week", "undas"}
+DAILY_QUIET_EMOJI = {"💜", "🌙"}
+DAILY_NIGHT = {"night", "late_night", "gentle_late_night"}
+DAILY_BANNED = [
+    # Walang sermon sa puyat.
+    (DAILY_NIGHT, r"\bdapat (tulog|natutulog|matulog|tulog ka)\w*", "sermon sa puyat"),
+    (DAILY_NIGHT, r"\byou should (be )?(asleep|sleep|sleeping)\b", "sermon sa puyat"),
+    (DAILY_NIGHT, r"\bbad for (your )?(health|body)\b", "sermon sa puyat"),
+    (DAILY_NIGHT, r"\bmasama (sa|'?yan sa) (kalusugan|katawan)\b", "sermon sa puyat"),
+    (DAILY_NIGHT, r"\bmatulog ka na\b|\bgo to sleep now\b", "utos na matulog"),
+    # Pera: paalala sa bills lang.
+    ({"payday"}, r"\b(invest\w*|stocks?|crypto|ipon\w*|mag-?ipon|savings?|utang|loans?)\b",
+     "payo sa pera"),
+]
+DAILY_BANNED_RE = [(slots, re.compile(p), why) for slots, p, why in DAILY_BANNED]
+# Panahon: sa rainy_day lang (walang weather API).
+DAILY_RAIN_RE = re.compile(r"\b(rain\w*|ulan|umuulan|maulan|tag-ulan|bagyo|typhoon|baha|flood\w*)\b")
 
 # Tagalog na salita na bawal sa English na linya (hindi kasama ang mga
 # salitang English din: may, at, go, man, ate…).
@@ -485,6 +522,36 @@ def check_line(line: dict, rep: Report, legacy: bool = False) -> None:
         ok_place = (step in {"advice", "close"} or sec in {"smalltalk", "mood", "level3"})
         if not ok_place:
             e("catchphrase sa advice / close lang")
+
+    if sec == "daily":
+        check_daily_line(line, rep, legacy)
+
+
+def check_daily_line(line: dict, rep: Report, legacy: bool = False) -> None:
+    """H4d: section "daily" (oras ng araw, araw ng linggo, holiday, agenda)."""
+    lid = str(line.get("id") or "?")
+    e = lambda m: rep.err(lid, m, legacy)  # noqa: E731
+    slot, text = line["slot"], line["zoe"]
+    if slot not in DAILY_SLOTS:
+        e(f"hindi kilalang daily slot '{slot}'")
+        return
+    has_item = "{item}" in text
+    if slot in DAILY_ITEM and not has_item:
+        e(f"{slot}: kailangan ng {{item}}")
+    if slot not in DAILY_ITEM and has_item:
+        e(f"{slot}: walang {{item}} dito")
+    if slot in DAILY_QUIET:
+        if line.get("humor") is not None:
+            e(f"{slot}: walang biro (tahimik)")
+        for x in emojis(text):
+            if x not in DAILY_QUIET_EMOJI:
+                e(f"{slot}: 💜 / 🌙 lang (ito: {x})")
+    low = text.lower().replace("’", "'")
+    for slots, rx, why in DAILY_BANNED_RE:
+        if slot in slots and rx.search(low):
+            e(f"bawal ({why}): '{rx.search(low).group(0)}'")
+    if slot != "rainy_day" and DAILY_RAIN_RE.search(low):
+        e(f"panahon sa labas ng rainy_day: '{DAILY_RAIN_RE.search(low).group(0)}'")
 
 
 def check_action_line(line: dict, rep: Report, legacy: bool = False) -> None:

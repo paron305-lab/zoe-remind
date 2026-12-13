@@ -70,6 +70,8 @@ class WipeRepository {
     'occurrences_scanned_until',
     // Level 3: naitanong na ba ang "Kapag stressed ka, ano'ng nakakatulong?"
     'companion_help_asked',
+    // H4d: kailan huling nagpakita ng daily line / agenda (DailyCompanion).
+    'daily_state',
   ];
 
   /// Settings keys na nagsisimula sa mga ito (hal. habit_suggest_study).

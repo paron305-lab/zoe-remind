@@ -13,6 +13,11 @@
 /// Tungkol kay Zoe LANG: "nalulungkot ka ba?" ay small talk, pero ang
 /// "nalulungkot ako" ay nararamdaman ng user (HopeFlow lonely). Pareho sa
 /// "useless ka" (insulto kay Zoe) at "useless ako" (self_doubt).
+///
+/// H4d (Daily companion): + rainy / hot — "umuulan dito", "ang init ngayon"
+/// → linya ng panahon (zoe_hope.db section "daily", [SmallTalk.dailySlot]).
+/// Buong mensahe pa rin: "remind me magdala ng payong kung umuulan" ay utos,
+/// "ang init ng ulo ko" ay hindi panahon.
 enum SmallTalk {
   /// "wassup", "hello", "anong ganap", "good morning" — karaniwang bati.
   hello,
@@ -110,7 +115,15 @@ enum SmallTalk {
   beMyGf,
 
   /// "useless ka", "ang bobo mo" → kalmado, nag-aalok ayusin (script lang).
-  useless;
+  useless,
+
+  // ── H4d: panahon (sinabi ng user — offline si Zoe, walang weather API) ──
+
+  /// "umuulan dito", "ang lakas ng ulan", "it's raining" → rainy_day.
+  rainy,
+
+  /// "ang init ngayon", "grabe ang init", "it's so hot" → hot_day.
+  hot;
 
   /// H4c: slot sa zoe_hope.db (section "smalltalk"), o null para sa 12 lumang
   /// kinds (companion_lines.json pa rin ang gamit nila).
@@ -135,6 +148,13 @@ enum SmallTalk {
         sorryZoe => 'sorry_zoe',
         beMyGf => 'be_my_gf',
         useless => 'useless',
+        _ => null,
+      };
+
+  /// H4d: slot sa zoe_hope.db (section "daily") para sa panahon, o null.
+  String? get dailySlot => switch (this) {
+        rainy => 'rainy_day',
+        hot => 'hot_day',
         _ => null,
       };
 
@@ -293,6 +313,21 @@ class SmallTalkRules {
       r"|\b(?:ano|anong|ano'ng)\s+(?:ang\s+)?(?:mga\s+)?(?:ayaw|hate|hates|kinaiinisan|pet\s+peeve)\s+mo(?:\s+talaga)?\b"
       r'|\bmay\s+(?:ayaw|hate)\s+ka(?:\s+ba)?\b'
       r"|\b(?:ano|anong|ano'ng)\s+(?:ang\s+)?nakakainis\s+(?:sa\s+iyo|sa'?yo|sayo)(?!\w)",
+    ),
+    // H4d: panahon — bago ang "hello" ("good morning, umuulan dito" → rainy).
+    SmallTalk.rainy: RegExp(
+      r"\b(?:it'?s|it\s+is)\s+(?:still\s+|so\s+)?(?:raining|pouring)(?:\s+(?:here|outside|again|hard|dito))?\b"
+      r'|\braining(?:\s+(?:again|here|dito|outside|hard))?\b|\brainy\s+day\b|\bheavy\s+rain(?:\s+here)?\b'
+      r'|\bpouring\s+outside\b|\bumuulan(?:\s+(?:dito|here|diyan|nanaman|ulit))?\b|\bmaulan(?:\s+(?:dito|diyan))?\b'
+      r'|\b(?:ang\s+lakas\s+ng|grabe\s+ang|grabeng)\s+(?:ulan|rain)\b|\bulan\s+(?:na\s+naman|nanaman)\b'
+      r'|\bbumubuhos\s+(?:ang\s+)?ulan\b',
+    ),
+    SmallTalk.hot: RegExp(
+      r"\b(?:it'?s|it\s+is)\s+(?:so\s+|really\s+|super\s+|too\s+|very\s+)?hot(?:\s+(?:here|outside|out\s+there))?\b"
+      r'|\b(?:so|too|very)\s+hot(?:\s+(?:here|outside))?\b|\bthe\s+heat\s+is\s+(?:crazy|insane|unreal|too\s+much)\b'
+      r'|\b(?:ang|sobrang|super|grabe\s+ang|grabeng)\s+init(?:\s+(?:dito|diyan|sa\s+labas))?\b'
+      r'|\bmainit(?:\s+(?:dito|diyan|sa\s+labas))?\b|\b(?:sobrang|super)\s+hot\b|\bhot\s+na\s+hot\b'
+      r'|\bnakakapaso\s+(?:ang\s+)?(?:init|araw)\b',
     ),
     SmallTalk.likes: RegExp(
       r'\bwhat\s+do\s+(?:you|u)\s+(?:like|enjoy)\b|\bwhat\s+are\s+(?:you|u)\s+into\b'

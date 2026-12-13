@@ -12,6 +12,9 @@ Gumagawa ng test/ai/small_talk_bank_data.dart (binabasa ng test/ai/small_talk_te
 H4c: + 20 kinds (joke, funFact, likes … useless) mula sa tool/hope/smalltalk/;
 ang "who made you" / "what can you do" ay hiwalay na kinds na (whoMadeYou,
 whatCanYouDo), hindi na whoAreYou.
+
+H4d: + rainy / hot (panahon na sinabi ng user) mula sa tool/hope/daily/special.py
+(+ ilang dagdag dito); negative: tanong tungkol sa panahon, "init ng ulo", utos.
 """
 import importlib.util
 import os
@@ -34,6 +37,17 @@ def _load(name):
 
 about_zoe = _load("about_zoe")
 fun_heart = _load("fun_heart")
+
+
+def _load_daily(name):
+    path = os.path.join(os.path.dirname(_SMALLTALK), "daily", f"{name}.py")
+    spec = importlib.util.spec_from_file_location(f"daily_{name}", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+daily_special = _load_daily("special")
 
 rng = random.Random(20261124)
 
@@ -109,6 +123,18 @@ H4C = {
 for _slot, _k in {**about_zoe.KINDS, **fun_heart.KINDS}.items():
     CORES[H4C[_slot]] = [p for lang in ("english", "tagalog", "both") for p in _k["phrases"][lang]]
 
+# H4d: panahon (daily slots rainy_day / hot_day) → SmallTalk.rainy / .hot.
+H4D = {"rainy_day": "rainy", "hot_day": "hot"}
+H4D_EXTRA = {
+    "rainy": ["umuulan ulit", "umuulan diyan", "bumubuhos ang ulan", "grabeng ulan", "it's pouring",
+              "it's still raining", "raining hard", "maulan dito"],
+    "hot": ["mainit", "mainit dito", "super hot", "it's very hot", "nakakapaso ang init", "grabeng init",
+            "ang init sa labas", "the heat is insane"],
+}
+for _slot, _kind in H4D.items():
+    _k = daily_special.KINDS[_slot]
+    CORES[_kind] = [p for lang in ("english", "tagalog", "both") for p in _k["phrases"][lang]] + H4D_EXTRA[_kind]
+
 # Small talk + iba pa → hindi small talk (utos, tanong, nararamdaman ang masusunod).
 NEGATIVE = [
     "hi zoe, ano gagawin ko today?", "hello zoe remind me bukas 8am mag-review", "kumusta ka? pagod na ako",
@@ -132,6 +158,12 @@ NEGATIVE = [
     "what can you do about my report tomorrow?", "where do you live? remind me 5pm",
     "natutulog ka ba? gising mo ako 6am", "fun fact: may exam ako bukas",
     "ano ayaw ni mama?", "saan si mama nakatira?", "babae ang boss ko", "pasensya na pagod ako",
+    # H4d: panahon — tanong / utos / hindi panahon
+    "umuulan ba bukas?", "uulan ba mamaya?", "will it rain tomorrow?", "is it going to rain later?",
+    "remind me magdala ng payong kung umuulan", "remind me to bring an umbrella, it's raining",
+    "umuulan, i-cancel mo ang jogging ko bukas", "ang init ng ulo ko", "mainit ang ulo ni boss",
+    "ang init ng ulo ko sa boss ko", "hot ba si ana?", "you're so hot", "mainit pa ba ang kape?",
+    "ano weather bukas?", "ang init, pagod na ako", "umuulan dito, pagod na ako sa commute",
 ]
 
 

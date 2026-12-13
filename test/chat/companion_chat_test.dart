@@ -249,7 +249,7 @@ void main() {
     test('talkFor: bawat lumang SmallTalk (maliban sa hello) ay may linya', () {
       for (final t in SmallTalk.values) {
         final s = CompanionLines.talkFor(t);
-        if (t == SmallTalk.hello || t.hopeSlot != null) {
+        if (t == SmallTalk.hello || t.hopeSlot != null || t.dailySlot != null) {
           expect(s, isNull, reason: t.name);
         } else {
           expect(CompanionLines.optionsFor(ZoeLanguage.both, s!), isNotEmpty);

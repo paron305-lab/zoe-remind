@@ -62,6 +62,8 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// Z4: pagbukas ng chat → buod ng usapan ng mga nakaraang araw (EpisodeWriter).
 /// Z4b: tapos noon, kung walang P3 nudge → "Kumusta na pakiramdam mo after
 /// kahapon?" (EpisodeCheckIn, isang beses bawat episode) ([_checkIn]).
+/// H4d: kapag walang P3 nudge at walang check-in → daily line ng window
+/// ("Good morning! …" + agenda), isa lang bawat window ([_dailyOnOpen]).
 /// Z4c: walang ginagawa ang user nang 20 s → EpisodeSummarizer (Plus: buod ni
 /// Qwen ng isang araw; e5 vector ng buod). Nag-send → hinihinto agad ([_armIdle]).
 /// Dec 5 (script muna): sa Plus, lumalabas agad ang script line ni Zoe; ang
@@ -153,12 +155,29 @@ class ZoeChatController extends ChangeNotifier {
   ///   1. P3 nudge ng balak;
   ///   2. Z4 buod ng mga nakaraang araw (code, mabilis, lahat ng phone);
   ///   3. Z4b check-in — kapag WALANG lumabas na P3 nudge (P3 muna, isang
-  ///      paalala lang bawat pagbukas).
+  ///      paalala lang bawat pagbukas);
+  ///   4. H4d daily line — kapag walang P3 nudge at walang check-in.
   Future<void> _openChecks() async {
     final nudged = await _nudgePlans();
     await EpisodeWriter.instance.catchUp();
-    if (!nudged) await _checkIn();
+    final checkedIn = nudged ? false : await _checkIn();
+    if (!nudged && !checkedIn) await _dailyOnOpen();
     _armIdle();
+  }
+
+  /// H4d: daily line ng window na 'to pagbukas ng chat (isa lang bawat
+  /// window — ang brain / DailyCompanion ang nagtatala). Hindi kapag may
+  /// sinasagot pa si Zoe, o may card / tanong pa sa itaas.
+  Future<void> _dailyOnOpen() async {
+    if (_disposed || thinking) return;
+    try {
+      if (_pendingCardOnTop() != null || _openClarify() != null) return;
+      final reply = await _brain.dailyOnOpen(language);
+      if (reply.isEmpty || _disposed || thinking) return;
+      await _zoeSays(reply);
+    } catch (err) {
+      debugPrint('Zoe chat: daily line failed: $err');
+    }
   }
 
   // ───────────────────────── Idle (Z4c) ─────────────────────────
@@ -552,21 +571,24 @@ class ZoeChatController extends ChangeNotifier {
   /// mabigat na araw (EpisodeCheckIn). Hindi kapag OFF ang long-term memory,
   /// may sinasagot pa si Zoe, o may card / tanong pa sa itaas.
   /// Pagkapakita → checked_in (hindi na uulitin, kahit gawin ulit ang episode).
-  Future<void> _checkIn() async {
-    if (_disposed || thinking) return;
+  /// true = may lumabas na check-in (H4d: walang daily line sa pagbukas na 'to).
+  Future<bool> _checkIn() async {
+    if (_disposed || thinking) return false;
     try {
-      if (!await _settings.isLongTermMemoryOn()) return;
-      if (_pendingCardOnTop() != null || _openClarify() != null) return;
+      if (!await _settings.isLongTermMemoryOn()) return false;
+      if (_pendingCardOnTop() != null || _openClarify() != null) return false;
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       final yesterday = DateTime(today.year, today.month, today.day - 1);
       final episodes = await _episodes.between(ZoeDate.key(yesterday), ZoeDate.key(today));
       final e = EpisodeCheckIn.pick(episodes, now);
-      if (e == null || _disposed || thinking) return;
+      if (e == null || _disposed || thinking) return false;
       await _episodes.setCheckedIn(e.id!);
       await _zoeSays([TextEntry(fromZoe: true, text: EpisodeCheckIn.lineFor(e, language))]);
+      return true;
     } catch (err) {
       debugPrint('Zoe chat: check-in failed: $err');
+      return false;
     }
   }
 

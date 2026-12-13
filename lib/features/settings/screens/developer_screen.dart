@@ -12,6 +12,7 @@ import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.da
 import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart';
 import 'package:zoe_remind/features/settings/screens/brain_test_screen.dart';
 import 'package:zoe_remind/features/settings/widgets/context_pack_card.dart';
+import 'package:zoe_remind/features/settings/widgets/daily_preview_card.dart';
 import 'package:zoe_remind/features/settings/widgets/embed_spike_card.dart';
 import 'package:zoe_remind/features/settings/widgets/embed_status_card.dart';
 import 'package:zoe_remind/features/settings/widgets/episodes_card.dart';
@@ -360,10 +361,11 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               const HopeDbCard(),
               const SizedBox(height: 24),
 
-              _section('20. ZoeHope test (H2a–H3d)'),
+              _section('20. ZoeHope test (H2a–H4)'),
               Text(
-                'TopicDetector: keywords → FTS4 → e5 (pinakamalapit na phrase). Hintaying "handa" ang '
-                'e5 phrase vectors, saka "Bench (480)" → Kopyahin → i-paste kay Claude. '
+                'TopicDetector (14 topics, Wave 1 + 2): keywords → FTS4 → e5 (pinakamalapit na phrase). '
+                'Hintaying "handa" ang e5 phrase vectors, saka "Bench" → Kopyahin → i-paste kay Claude. '
+                'Halimbawa: isang pindot bawat topic (small_win / lonely = sariling daloy, 📝 note). '
                 'Flow preview: HopeFlow (ack → ask → kwento / plano / pampagaan → alok → card → close) '
                 'na may debug bawat galaw. Card = silip lang (Accept / Cancel, walang sine-save). '
                 'Sa Zoe Plus: remix ni Qwen (script vs Qwen, oras, hatol) at 3 hakbang ni Qwen. '
@@ -374,6 +376,18 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               const TopicTestCard(),
               const SizedBox(height: 12),
               const HopeFlowPreviewCard(),
+              const SizedBox(height: 24),
+
+              _section('21. Small talk + Daily (H4c–H4e)'),
+              Text(
+                'Pekeng orasan (petsa, oras, Lunes / sweldo / holiday / Pasko…) → "Bati" = ang daily line '
+                '+ agenda na sasabihin ni Zoe sa "hi" o unang bukas ng chat (isa bawat window). '
+                '"Small talk": "may joke ka?", "umuulan dito", "hi". "Linggo" = aling slot bawat araw × oras. '
+                'Silip lang. Kopyahin → i-paste kay Claude.',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const DailyPreviewCard(),
             ],
           ),
         ),
