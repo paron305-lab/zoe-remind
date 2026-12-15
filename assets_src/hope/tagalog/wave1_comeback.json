@@ -1697,7 +1697,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Kwento, plano, o magaan?",
+   "zoe": "Kwento ng tigil, plano, o biro?",
    "reviewed": true
   },
   {
@@ -1713,7 +1713,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Kwento ng tigil, plano, o biro?",
+   "zoe": "Ilabas, plano, o saya?",
    "reviewed": true
   },
   {
@@ -1729,7 +1729,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Ilabas, plano, o saya?",
+   "zoe": "Usap, plano, o masaya?",
    "reviewed": true
   },
   {
@@ -1745,7 +1745,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Usap, plano, o masaya?",
+   "zoe": "Alin muna: kwento, plano, o saya?",
    "reviewed": true
   },
   {
@@ -1761,7 +1761,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Alin muna: kwento, plano, o saya?",
+   "zoe": "Ibahagi, planuhin, o magaan?",
    "reviewed": true
   },
   {
@@ -1777,7 +1777,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Ibahagi, planuhin, o magaan?",
+   "zoe": "Ano'ng nangyari, ano'ng susunod, o tawa?",
    "reviewed": true
   },
   {
@@ -1793,7 +1793,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Ano'ng nangyari, ano'ng susunod, o tawa?",
+   "zoe": "Sige. Usap, plano, o masaya?",
    "reviewed": true
   },
   {
@@ -1809,7 +1809,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Ibahagi, planuhin, o magaan?",
+   "zoe": "Mabilis lang. Usap, plano, o masaya?",
    "reviewed": true
   },
   {
@@ -1825,7 +1825,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Alin muna: kwento, plano, o saya?",
+   "zoe": "Mabilis lang. Ibahagi, planuhin, o magaan?",
    "reviewed": true
   },
   {
@@ -1841,7 +1841,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Ano'ng nangyari, ano'ng susunod, o tawa?",
+   "zoe": "Sige. Kwento ng tigil, plano, o biro?",
    "reviewed": true
   },
   {
@@ -1857,7 +1857,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Usap, plano, o masaya?",
+   "zoe": "Pili ka. Usap, plano, o masaya?",
    "reviewed": true
   },
   {
@@ -1873,7 +1873,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Ilabas, plano, o saya?",
+   "zoe": "Mabilis lang. Ano'ng nangyari, ano'ng susunod, o tawa?",
    "reviewed": true
   },
   {
@@ -1889,7 +1889,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Kwento, plano, o magaan?",
+   "zoe": "Pili ka. Kwento ng tigil, plano, o biro?",
    "reviewed": true
   },
   {
@@ -1905,7 +1905,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Usap, plano, o masaya?",
+   "zoe": "Pili ka. Ibahagi, planuhin, o magaan?",
    "reviewed": true
   },
   {
@@ -1921,7 +1921,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Pili ka. Ibahagi, planuhin, o magaan?",
+   "zoe": "Sige. Ibahagi, planuhin, o magaan?",
    "reviewed": true
   },
   {
@@ -1937,7 +1937,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Pili ka. Usap, plano, o masaya?",
+   "zoe": "Mabilis lang. Alin muna: kwento, plano, o saya?",
    "reviewed": true
   },
   {
@@ -1953,7 +1953,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Pili ka. Kwento, plano, o magaan?",
+   "zoe": "Pili ka. Ilabas, plano, o saya?",
    "reviewed": true
   },
   {
@@ -1969,7 +1969,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Kwento ng tigil, plano, o biro?",
+   "zoe": "Pili ka. Ano'ng nangyari, ano'ng susunod, o tawa?",
    "reviewed": true
   },
   {
@@ -1985,7 +1985,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Ano'ng nangyari, ano'ng susunod, o tawa?",
+   "zoe": "Sige. Alin muna: kwento, plano, o saya?",
    "reviewed": true
   },
   {
@@ -2001,7 +2001,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Alin muna: kwento, plano, o saya?",
+   "zoe": "Mabilis lang. Ilabas, plano, o saya?",
    "reviewed": true
   },
   {
@@ -2033,7 +2033,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Pili ka. Kwento ng tigil, plano, o biro?",
+   "zoe": "Mabilis lang. Kwento ng tigil, plano, o biro?",
    "reviewed": true
   },
   {
@@ -2049,7 +2049,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Ilabas, plano, o saya?",
+   "zoe": "Sige. Ano'ng nangyari, ano'ng susunod, o tawa?",
    "reviewed": true
   },
   {
@@ -2065,55 +2065,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Pili ka. Ilabas, plano, o saya?",
-   "reviewed": true
-  },
-  {
-   "id": "w1.comeback.ask.tl.diretso.25",
-   "section": "topic",
-   "slot": "comeback.ask",
-   "topic": "comeback",
-   "step": "ask",
-   "user_tone": "neutral",
-   "zoe_mood": "happy",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "Mabilis lang. Kwento, plano, o magaan?",
-   "reviewed": true
-  },
-  {
-   "id": "w1.comeback.ask.tl.diretso.26",
-   "section": "topic",
-   "slot": "comeback.ask",
-   "topic": "comeback",
-   "step": "ask",
-   "user_tone": "neutral",
-   "zoe_mood": "happy",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "Sige. Ibahagi, planuhin, o magaan?",
-   "reviewed": true
-  },
-  {
-   "id": "w1.comeback.ask.tl.diretso.27",
-   "section": "topic",
-   "slot": "comeback.ask",
-   "topic": "comeback",
-   "step": "ask",
-   "user_tone": "neutral",
-   "zoe_mood": "happy",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "Sige. Kwento ng tigil, plano, o biro?",
+   "zoe": "Sige. Ilabas, plano, o saya?",
    "reviewed": true
   },
   {

@@ -1265,7 +1265,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Do you want me to listen, help you sort the pile, or lighten things up first?",
+   "zoe": "Should I just listen, help you pick what's first, or make you smile a bit?",
    "reviewed": true
   },
   {
@@ -1281,7 +1281,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Should I just listen, help you pick what's first, or make you smile a bit?",
+   "zoe": "What would help more: talking it out, sorting it together, or a little break from it?",
    "reviewed": true
   },
   {
@@ -1297,7 +1297,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "What would help more: talking it out, sorting it together, or a little break from it?",
+   "zoe": "Want to vent first, get help sorting, or hear something light?",
    "reviewed": true
   },
   {
@@ -1313,7 +1313,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Want to vent first, get help sorting, or hear something light?",
+   "zoe": "We can talk, we can sort, or we can laugh for a second. Which one?",
    "reviewed": true
   },
   {
@@ -1329,7 +1329,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "We can talk, we can sort, or we can laugh for a second. Which one?",
+   "zoe": "Would it help to let it out, plan it out, or take a lighter minute first?",
    "reviewed": true
   },
   {
@@ -1345,7 +1345,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Would it help to let it out, plan it out, or take a lighter minute first?",
+   "zoe": "Talk it through, sort it together, or something light first. What sounds good?",
    "reviewed": true
   },
   {
@@ -1361,7 +1361,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Talk it through, sort it together, or something light first. What sounds good?",
+   "zoe": "Your call. Want to vent first, get help sorting, or hear something light?",
    "reviewed": true
   },
   {
@@ -1377,7 +1377,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. We can talk, we can sort, or we can laugh for a second. Which one?",
+   "zoe": "So, {name}. We can talk, we can sort, or we can laugh for a second. Which one?",
    "reviewed": true
   },
   {
@@ -1393,7 +1393,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. What would help more: talking it out, sorting it together, or a little break from it?",
+   "zoe": "Your call. Talk it through, sort it together, or something light first. What sounds good?",
    "reviewed": true
   },
   {
@@ -1409,7 +1409,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "So, {name}. Talk it through, sort it together, or something light first. What sounds good?",
+   "zoe": "Your call. What would help more: talking it out, sorting it together, or a little break from it?",
    "reviewed": true
   },
   {
@@ -1425,7 +1425,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. Do you want me to listen, help you sort the pile, or lighten things up first?",
+   "zoe": "Okay. Want to vent first, get help sorting, or hear something light?",
    "reviewed": true
   },
   {
@@ -1441,7 +1441,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "So, {name}. Would it help to let it out, plan it out, or take a lighter minute first?",
+   "zoe": "Okay. Would it help to let it out, plan it out, or take a lighter minute first?",
    "reviewed": true
   },
   {
@@ -1457,7 +1457,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "So, {name}. Want to vent first, get help sorting, or hear something light?",
+   "zoe": "Your call. Should I just listen, help you pick what's first, or make you smile a bit?",
    "reviewed": true
   },
   {
@@ -1473,7 +1473,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. Want to vent first, get help sorting, or hear something light?",
+   "zoe": "Okay. Talk it through, sort it together, or something light first. What sounds good?",
    "reviewed": true
   },
   {
@@ -1489,7 +1489,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Okay. Talk it through, sort it together, or something light first. What sounds good?",
+   "zoe": "Okay. Should I just listen, help you pick what's first, or make you smile a bit?",
    "reviewed": true
   },
   {
@@ -1505,7 +1505,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. Would it help to let it out, plan it out, or take a lighter minute first?",
+   "zoe": "So, {name}. What would help more: talking it out, sorting it together, or a little break from it?",
    "reviewed": true
   },
   {
@@ -1521,7 +1521,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Okay. Would it help to let it out, plan it out, or take a lighter minute first?",
+   "zoe": "So, {name}. Talk it through, sort it together, or something light first. What sounds good?",
    "reviewed": true
   },
   {
@@ -1553,7 +1553,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. Talk it through, sort it together, or something light first. What sounds good?",
+   "zoe": "Okay. What would help more: talking it out, sorting it together, or a little break from it?",
    "reviewed": true
   },
   {
@@ -1569,7 +1569,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. Should I just listen, help you pick what's first, or make you smile a bit?",
+   "zoe": "Your call. Would it help to let it out, plan it out, or take a lighter minute first?",
    "reviewed": true
   },
   {
@@ -1585,7 +1585,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "So, {name}. Should I just listen, help you pick what's first, or make you smile a bit?",
+   "zoe": "Your call. We can talk, we can sort, or we can laugh for a second. Which one?",
    "reviewed": true
   },
   {
@@ -1601,7 +1601,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Okay. Do you want me to listen, help you sort the pile, or lighten things up first?",
+   "zoe": "So, {name}. Would it help to let it out, plan it out, or take a lighter minute first?",
    "reviewed": true
   },
   {
@@ -1617,7 +1617,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Okay. Want to vent first, get help sorting, or hear something light?",
+   "zoe": "So, {name}. Should I just listen, help you pick what's first, or make you smile a bit?",
    "reviewed": true
   },
   {
@@ -1633,55 +1633,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Okay. Should I just listen, help you pick what's first, or make you smile a bit?",
-   "reviewed": true
-  },
-  {
-   "id": "w1.overwhelmed.ask.en.default.25",
-   "section": "topic",
-   "slot": "overwhelmed.ask",
-   "topic": "overwhelmed",
-   "step": "ask",
-   "user_tone": "stressed",
-   "zoe_mood": "gentle",
-   "style": "default",
-   "lang": "english",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "Okay. What would help more: talking it out, sorting it together, or a little break from it?",
-   "reviewed": true
-  },
-  {
-   "id": "w1.overwhelmed.ask.en.default.26",
-   "section": "topic",
-   "slot": "overwhelmed.ask",
-   "topic": "overwhelmed",
-   "step": "ask",
-   "user_tone": "stressed",
-   "zoe_mood": "gentle",
-   "style": "default",
-   "lang": "english",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "So, {name}. We can talk, we can sort, or we can laugh for a second. Which one?",
-   "reviewed": true
-  },
-  {
-   "id": "w1.overwhelmed.ask.en.default.27",
-   "section": "topic",
-   "slot": "overwhelmed.ask",
-   "topic": "overwhelmed",
-   "step": "ask",
-   "user_tone": "stressed",
-   "zoe_mood": "gentle",
-   "style": "default",
-   "lang": "english",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "So, {name}. Do you want me to listen, help you sort the pile, or lighten things up first?",
+   "zoe": "So, {name}. Want to vent first, get help sorting, or hear something light?",
    "reviewed": true
   },
   {
@@ -2225,7 +2177,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. What do you need most right now: an ear, a hand with the list, or a smile? 💜",
+   "zoe": "No rush. Pick what feels right: let it all out, sort it with me, or a little joke first? 💜",
    "reviewed": true
   },
   {
@@ -2241,7 +2193,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Want to vent first, get help sorting, or hear something light? 💜",
+   "zoe": "Only if you want. Would it help to let it out, plan it out, or take a lighter minute first? 💜",
    "reviewed": true
   },
   {
@@ -2257,7 +2209,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Do you want me to listen, help you sort the pile, or lighten things up first?",
+   "zoe": "Only if you want. Want to vent first, get help sorting, or hear something light?",
    "reviewed": true
   },
   {
@@ -2273,7 +2225,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Should I listen first, help untangle it, or try to make it feel lighter? 💜",
+   "zoe": "Hey, {name}. Should I listen first, help untangle it, or try to make it feel lighter? 💜",
    "reviewed": true
   },
   {
@@ -2289,7 +2241,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Only if you want. Pick what feels right: let it all out, sort it with me, or a little joke first? 💜",
+   "zoe": "Only if you want. Do you want me to just be here and listen, help you sort it, or cheer you up a little? 💜",
    "reviewed": true
   },
   {
@@ -2305,7 +2257,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Only if you want. Would you like to tell me everything, sort it slowly together, or take a light breather?",
+   "zoe": "No rush. What do you need most right now: an ear, a hand with the list, or a smile?",
    "reviewed": true
   },
   {
@@ -2321,7 +2273,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Only if you want. What would help more: talking it out, sorting it together, or a little break from it? 💜",
+   "zoe": "Take your time. What would help more: talking it out, sorting it together, or a little break from it? 💜",
    "reviewed": true
   },
   {
@@ -2353,7 +2305,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Hey, {name}. Should I listen first, help untangle it, or try to make it feel lighter?",
+   "zoe": "No rush. What would help more: talking it out, sorting it together, or a little break from it?",
    "reviewed": true
   },
   {
@@ -2369,7 +2321,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Take your time. Pick what feels right: let it all out, sort it with me, or a little joke first?",
+   "zoe": "No rush. Talk it through, sort it together, or something light first. What sounds good?",
    "reviewed": true
   },
   {
@@ -2385,7 +2337,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Only if you want. Would it help to let it out, plan it out, or take a lighter minute first? 💜",
+   "zoe": "No rush. Would you like to tell me everything, sort it slowly together, or take a light breather? 💜",
    "reviewed": true
   },
   {
@@ -2401,7 +2353,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Take your time. Want to vent first, get help sorting, or hear something light?",
+   "zoe": "No rush. Should I listen first, help untangle it, or try to make it feel lighter?",
    "reviewed": true
   },
   {
@@ -2417,7 +2369,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Take your time. Should I just listen, help you pick what's first, or make you smile a bit? 💜",
+   "zoe": "Only if you want. Would you like to tell me everything, sort it slowly together, or take a light breather? 💜",
    "reviewed": true
   },
   {
@@ -2433,7 +2385,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Would you like to tell me everything, sort it slowly together, or take a light breather?",
+   "zoe": "Only if you want. Pick what feels right: let it all out, sort it with me, or a little joke first?",
    "reviewed": true
   },
   {
@@ -2449,7 +2401,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Take your time. Would it help to let it out, plan it out, or take a lighter minute first? 💜",
+   "zoe": "Only if you want. Should I listen first, help untangle it, or try to make it feel lighter? 💜",
    "reviewed": true
   },
   {
@@ -2465,7 +2417,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Only if you want. Do you want me to just be here and listen, help you sort it, or cheer you up a little? 💜",
+   "zoe": "Take your time. Pick what feels right: let it all out, sort it with me, or a little joke first? 💜",
    "reviewed": true
   },
   {
@@ -2481,7 +2433,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Only if you want. Should I listen first, help untangle it, or try to make it feel lighter?",
+   "zoe": "No rush. Should I just listen, help you pick what's first, or make you smile a bit?",
    "reviewed": true
   },
   {
@@ -2497,7 +2449,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Talk it through, sort it together, or something light first. What sounds good?",
+   "zoe": "Take your time. Would you like to tell me everything, sort it slowly together, or take a light breather?",
    "reviewed": true
   },
   {
@@ -2513,7 +2465,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Should I just listen, help you pick what's first, or make you smile a bit? 💜",
+   "zoe": "Take your time. Want to vent first, get help sorting, or hear something light? 💜",
    "reviewed": true
   },
   {
@@ -2529,7 +2481,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Take your time. Would you like to tell me everything, sort it slowly together, or take a light breather?",
+   "zoe": "Only if you want. Talk it through, sort it together, or something light first. What sounds good?",
    "reviewed": true
   },
   {
@@ -2545,7 +2497,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Hey, {name}. Pick what feels right: let it all out, sort it with me, or a little joke first? 💜",
+   "zoe": "Take your time. Would it help to let it out, plan it out, or take a lighter minute first? 💜",
    "reviewed": true
   },
   {

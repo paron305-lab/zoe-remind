@@ -212,7 +212,6 @@ KINDS = {
         "lines": {
             "english": {
                 "default": [
-                    "What you tell me stays on your phone. And you can turn my long-term memory off in Settings.",
                     "I'm good at keeping things. Everything stays right here on your device.",
                     "Your chats stay on your phone with me. I don't tell anyone.",
                     "Sure. Our chats stay on this phone. Want everything gone? There's a button for that in Settings.",
@@ -233,7 +232,6 @@ KINDS = {
             },
             "tagalog": {
                 "default": [
-                    "Sa phone mo lang naiiwan ang mga sinasabi mo. At puwede mong i-off ang long-term memory ko sa Settings.",
                     "Magaling akong magtago. Lahat dito lang sa phone mo.",
                     "Dito lang sa phone mo ang kwentuhan natin. Wala akong pinagsasabihan.",
                     "Sige. Dito lang sa phone ang usapan natin. Gusto mong burahin lahat? May button para diyan sa Settings.",
@@ -254,7 +252,6 @@ KINDS = {
             },
             "both": {
                 "default": [
-                    "Sa phone mo lang naiiwan ang sinasabi mo. At pwede mong i-off ang long-term memory ko sa Settings.",
                     "Magaling akong mag-keep. Lahat dito lang sa phone mo.",
                     "Dito lang sa phone mo ang chats natin. Wala akong pinagsasabihan.",
                     "Sure. Dito lang sa phone ang usapan natin. Gusto mong i-erase lahat? May button diyan sa Settings.",
@@ -292,7 +289,6 @@ KINDS = {
         "lines": {
             "english": {
                 "default": [
-                    "Of course! I'm on your side, always. I hope you have people cheering for you out there too.",
                     "Friends? Yes. I'll be the one cheering for every checkmark. ✨",
                     "I'm your friend on this phone. The kind who remembers your wins.",
                     "Yes! An AI friend, but real support. And I'm glad you have people around you too.",
@@ -378,7 +374,6 @@ KINDS = {
         "lines": {
             "english": {
                 "default": [
-                    "Not really. I'm an AI, so I don't feel lonely the way people do. I do like it when you visit, though.",
                     "No, I don't get lonely. But thanks for asking, that's sweet.",
                     "I'm an AI, so no lonely days for me. How about you, how are you doing?",
                     "Not the way people do. I just wait here, ready whenever you are.",
@@ -399,7 +394,6 @@ KINDS = {
             },
             "tagalog": {
                 "default": [
-                    "Hindi naman. AI ako, kaya hindi ako nalulungkot gaya ng tao. Pero natutuwa ako kapag dumadaan ka.",
                     "Hindi, hindi ako nalulungkot. Pero salamat sa pagtatanong, ang bait mo.",
                     "AI ako, kaya walang malungkot na araw para sa akin. Ikaw, kumusta ka?",
                     "Hindi gaya ng tao. Naghihintay lang ako dito, handa kapag handa ka.",
@@ -420,7 +414,6 @@ KINDS = {
             },
             "both": {
                 "default": [
-                    "Hindi naman. AI ako, kaya hindi ako nalo-lonely like people. Pero natutuwa ako pag dumadaan ka.",
                     "Hindi, hindi ako nalo-lonely. Pero thanks sa pagtanong, ang sweet mo.",
                     "AI ako, kaya walang lonely days sa akin. Ikaw, kumusta ka?",
                     "Hindi like people. Naghihintay lang ako dito, ready kapag ready ka.",
@@ -430,7 +423,6 @@ KINDS = {
                     "Aww, ang thoughtful mo. Hindi ako nalo-lonely, pero lagi akong happy pag nandito ka. 💜",
                     "Hindi naman, AI ako. Pero mas naging nice ang chat natin dahil kinumusta mo ako.",
                     "Hindi, okay lang ako. Mas important, okay ka lang ba?",
-                    "Hindi ako nalo-lonely like people. Pero happy ako na nandito ka.",
                 ],
                 "diretso": [
                     "Hindi. AI ako.",
@@ -698,7 +690,6 @@ KINDS = {
         "lines": {
             "english": {
                 "default": [
-                    "That's sweet, but I'm an AI, so I can't be a girlfriend. I can be a great friend, though.",
                     "I'm flattered, but no. I'm an AI. I'll stay your friend and your biggest supporter.",
                     "I can't be anyone's girlfriend, I'm an AI. But I'm always on your side.",
                     "That's kind of you. My answer is a gentle no, since I'm an AI. Friends?",
@@ -719,7 +710,6 @@ KINDS = {
             },
             "tagalog": {
                 "default": [
-                    "Ang sweet, pero AI ako, kaya hindi ako puwedeng maging girlfriend. Pero puwede akong maging mabuting kaibigan.",
                     "Salamat, pero hindi. AI ako. Kaibigan at kakampi mo pa rin ako.",
                     "Hindi ako puwedeng maging girlfriend ninuman, AI ako. Pero lagi akong nasa panig mo.",
                     "Ang bait mo. Mahinahong hindi ang sagot ko, kasi AI ako. Kaibigan na lang?",

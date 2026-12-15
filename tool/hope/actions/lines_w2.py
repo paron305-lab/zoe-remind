@@ -217,7 +217,7 @@ EXTRA = {
     },
     # ── decision ──
     ("decision", "item", "reminder"): {
-        "english": {"default": ["What should I remind you to think about?"],
+        "english": {"default": ["Which choice should I bring back to you later?"],
                     "malambing": ["What would you like to come back to when you're calmer?"],
                     "diretso": ["Think about what?"]},
         "tagalog": {"default": ["Ano'ng ipapaalala kong pag-isipan mo?"],
@@ -575,11 +575,11 @@ EXTRA = {
         "english": {"default": ["Saved! I'll bring this one back whenever you need a boost.",
                                 "Done. Your win list just got better."],
                     "malambing": ["Saved, and I'm still smiling about it. Enjoy your day!"],
-                    "diretso": ["Win saved. Nice."]},
+                    "diretso": ["Saved. That one counts."]},
         "tagalog": {"default": ["Na-save na! Ibabalik ko ito tuwing kailangan mo ng lakas ng loob.",
                                 "Ayan. Mas gumanda ang listahan ng mga panalo mo."],
                     "malambing": ["Na-save na, at nakangiti pa rin ako. Namnamin mo ang araw mo!"],
-                    "diretso": ["Na-save ang panalo. Galing."]},
+                    "diretso": ["Itinabi ko. Panalo 'yan."]},
         "both": {"default": ["Saved na! Ibabalik ko 'to tuwing kailangan mo ng boost.",
                              "Done. Mas gumanda ang win list mo."],
                  "malambing": ["Saved na, at naka-smile pa rin ako. Enjoy your day!"],

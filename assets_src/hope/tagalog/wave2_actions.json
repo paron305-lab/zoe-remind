@@ -465,7 +465,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Anong gawain?",
+   "zoe": "Pili ka. Pangalan ng gawain?",
    "reviewed": true
   },
   {
@@ -481,7 +481,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Mabilis lang. Ano ang gawain?",
+   "zoe": "Mabilis lang. Aling subject?",
    "reviewed": true
   },
   {
@@ -1638,22 +1638,6 @@
   },
   {
    "id": "w2a.focus_study.action_done.steps.tl.diretso.03",
-   "section": "topic",
-   "slot": "focus_study.action_done.steps",
-   "topic": "focus_study",
-   "step": "action_done",
-   "user_tone": "neutral",
-   "zoe_mood": "focused",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": "steps",
-   "user": null,
-   "zoe": "Naka-save. Unang hakbang muna.",
-   "reviewed": true
-  },
-  {
-   "id": "w2a.focus_study.action_done.steps.tl.diretso.04",
    "section": "topic",
    "slot": "focus_study.action_done.steps",
    "topic": "focus_study",
@@ -3665,7 +3649,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Ano ang gusto mong ipaalala ko sa'yo?",
+   "zoe": "Sabihin mo lang, ako na ang magpapaalala nang malumanay.",
    "reviewed": true
   },
   {
@@ -3681,7 +3665,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Sabihin mo lang, ako na ang magpapaalala nang malumanay.",
+   "zoe": "Anong gawain ang ipapaalala ko?",
    "reviewed": true
   },
   {
@@ -3697,7 +3681,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Anong gawain ang ipapaalala ko? 💜",
+   "zoe": "Kung gusto mo lang. Ano ang ipapaalala ko sa'yo? 💜",
    "reviewed": true
   },
   {
@@ -3713,7 +3697,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Walang madalian. Anong gawain ang ipapaalala ko?",
+   "zoe": "Uy, {name}. Ano'ng gusto mong balikan kapag mas kalmado ka na?",
    "reviewed": true
   },
   {
@@ -3729,7 +3713,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Uy, {name}. Ano ang gusto mong ipaalala ko sa'yo?",
+   "zoe": "Dahan-dahan lang. Ano'ng gusto mong balikan kapag mas kalmado ka na?",
    "reviewed": true
   },
   {
@@ -4753,7 +4737,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Ano ang gusto mong ipaalala ko sa'yo?",
+   "zoe": "Sabihin mo lang, ako na ang magpapaalala nang malumanay.",
    "reviewed": true
   },
   {
@@ -4769,7 +4753,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Sabihin mo lang, ako na ang magpapaalala nang malumanay.",
+   "zoe": "Anong gawain ang ipapaalala ko?",
    "reviewed": true
   },
   {
@@ -4785,7 +4769,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Anong gawain ang ipapaalala ko? 💜",
+   "zoe": "Uy, {name}. Ano ang ipapaalala ko sa'yo? 💜",
    "reviewed": true
   },
   {
@@ -4801,7 +4785,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Uy, {name}. Ano ang ipapaalala ko sa'yo? 💜",
+   "zoe": "Kung gusto mo lang. Anong gawain ang ipapaalala ko? 💜",
    "reviewed": true
   },
   {
@@ -4817,7 +4801,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Walang madalian. Anong gawain ang ipapaalala ko?",
+   "zoe": "Kung gusto mo lang. Sabihin mo, at ilalagay ko ang paalala.",
    "reviewed": true
   },
   {
@@ -4833,7 +4817,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Dahan-dahan lang. Ano ang gusto mong ipaalala ko sa'yo?",
+   "zoe": "Dahan-dahan lang. Anong gawain ang ipapaalala ko?",
    "reviewed": true
   },
   {
@@ -5297,7 +5281,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Anong gawain?",
+   "zoe": "Sige. Pangalan ng gawain?",
    "reviewed": true
   },
   {
@@ -5313,7 +5297,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Mabilis lang. Anong gawain?",
+   "zoe": "Sige. Alin ang una?",
    "reviewed": true
   },
   {
@@ -6449,22 +6433,6 @@
    "humor": null,
    "action": "steps",
    "user": null,
-   "zoe": "Naka-save. Unang hakbang muna.",
-   "reviewed": true
-  },
-  {
-   "id": "w2a.motivation_low.action_done.steps.tl.diretso.04",
-   "section": "topic",
-   "slot": "motivation_low.action_done.steps",
-   "topic": "motivation_low",
-   "step": "action_done",
-   "user_tone": "tired",
-   "zoe_mood": "gentle",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": "steps",
-   "user": null,
    "zoe": "Nahati at na-save.",
    "reviewed": true
   },
@@ -7361,7 +7329,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Ano ang gusto mong ipaalala ko sa'yo?",
+   "zoe": "Sabihin mo lang, ako na ang magpapaalala nang malumanay.",
    "reviewed": true
   },
   {
@@ -7377,7 +7345,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Sabihin mo lang, ako na ang magpapaalala nang malumanay.",
+   "zoe": "Anong gawain ang ipapaalala ko?",
    "reviewed": true
   },
   {
@@ -7393,7 +7361,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Anong gawain ang ipapaalala ko?",
+   "zoe": "Walang madalian. Ano 'yung mahalagang sandali bukas? Sisiguraduhin kong handa ka.",
    "reviewed": true
   },
   {
@@ -7409,7 +7377,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Kung gusto mo lang. Anong gawain ang ipapaalala ko?",
+   "zoe": "Kung gusto mo lang. Ano ang ipapaalala ko sa'yo?",
    "reviewed": true
   },
   {
@@ -7425,7 +7393,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Dahan-dahan lang. Anong gawain ang ipapaalala ko?",
+   "zoe": "Kung gusto mo lang. Sabihin mo lang, ako na ang magpapaalala nang malumanay.",
    "reviewed": true
   },
   {
@@ -8294,22 +8262,6 @@
   },
   {
    "id": "w2a.big_day_tomorrow.action_done.steps.tl.diretso.03",
-   "section": "topic",
-   "slot": "big_day_tomorrow.action_done.steps",
-   "topic": "big_day_tomorrow",
-   "step": "action_done",
-   "user_tone": "worried",
-   "zoe_mood": "proud",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": "steps",
-   "user": null,
-   "zoe": "Naka-save. Unang hakbang muna.",
-   "reviewed": true
-  },
-  {
-   "id": "w2a.big_day_tomorrow.action_done.steps.tl.diretso.04",
    "section": "topic",
    "slot": "big_day_tomorrow.action_done.steps",
    "topic": "big_day_tomorrow",
@@ -9718,22 +9670,6 @@
   },
   {
    "id": "w2a.comparison.action_done.steps.tl.diretso.03",
-   "section": "topic",
-   "slot": "comparison.action_done.steps",
-   "topic": "comparison",
-   "step": "action_done",
-   "user_tone": "sad",
-   "zoe_mood": "gentle",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": "steps",
-   "user": null,
-   "zoe": "Naka-save. Unang hakbang muna.",
-   "reviewed": true
-  },
-  {
-   "id": "w2a.comparison.action_done.steps.tl.diretso.04",
    "section": "topic",
    "slot": "comparison.action_done.steps",
    "topic": "comparison",
@@ -12849,7 +12785,7 @@
    "humor": null,
    "action": "save_win",
    "user": null,
-   "zoe": "Na-save ang panalo. Galing.",
+   "zoe": "Itinabi ko. Panalo 'yan.",
    "reviewed": true
   },
   {

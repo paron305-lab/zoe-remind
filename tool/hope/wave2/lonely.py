@@ -148,7 +148,6 @@ LINES = {
                 "Kwento, ideya, o magaan?",
                 "Ilabas, makipag-ugnayan, o pahinga?",
                 "Kwento, ideya, o ngiti?",
-                "Alin muna: kwento, ideya, o magaan?",
                 "Ilabas, ideya, o break?",
                 "Usap, ugnayan, o malumanay?",
                 "Makinig, payo, o magaan?",

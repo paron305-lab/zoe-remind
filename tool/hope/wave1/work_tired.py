@@ -96,7 +96,6 @@ LINES = {
     "ask": {
         "english": {
             "default": [
-                "Do you want to vent about work, get one small idea for tonight, or just laugh a little?",
                 "Should I listen to how work went, suggest one easy thing for tonight, or keep it light?",
                 "What would feel good: talking about the day, a tiny rest idea, or something funny?",
                 "Want to unload the workday, hear a simple wind-down tip, or take a light moment?",

@@ -139,7 +139,6 @@ LINES = {
                 "Pili ka lang: kausapin ako, maaliwalas na plano, o konting confetti?",
             ],
             "diretso": [
-                "Kwento, plano, o magaan?",
                 "Kwento ng tigil, plano, o biro?",
                 "Ilabas, plano, o saya?",
                 "Usap, plano, o masaya?",

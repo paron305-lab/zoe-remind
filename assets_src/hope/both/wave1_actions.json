@@ -737,7 +737,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Anong task?",
+   "zoe": "Pili ka. Ano ang task?",
    "reviewed": true
   },
   {
@@ -753,7 +753,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Pili ka. Ano ang task?",
+   "zoe": "Okay. Title ng task?",
    "reviewed": true
   },
   {
@@ -769,7 +769,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Okay. Alin ang una?",
+   "zoe": "Quick one. Title ng task?",
    "reviewed": true
   },
   {
@@ -3505,7 +3505,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Anong task?",
+   "zoe": "Okay. Title ng task?",
    "reviewed": true
   },
   {
@@ -3521,7 +3521,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Pili ka. Anong task?",
+   "zoe": "Pili ka. Title ng task?",
    "reviewed": true
   },
   {
@@ -5537,7 +5537,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Anong task?",
+   "zoe": "Okay. Ano 'yung for tomorrow?",
    "reviewed": true
   },
   {
@@ -5553,7 +5553,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Okay. Ano 'yung for tomorrow?",
+   "zoe": "Okay. Title ng task?",
    "reviewed": true
   },
   {
@@ -8225,7 +8225,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Anong task?",
+   "zoe": "Quick one. Alin ang una?",
    "reviewed": true
   },
   {
@@ -8241,7 +8241,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Okay. Title ng task?",
+   "zoe": "Pili ka. Title ng task?",
    "reviewed": true
   },
   {
@@ -8257,7 +8257,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Quick one. Anong task?",
+   "zoe": "Pili ka. Alin ang una?",
    "reviewed": true
   },
   {
@@ -10977,7 +10977,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Anong task?",
+   "zoe": "Quick one. Alin ang una?",
    "reviewed": true
   },
   {
@@ -10993,7 +10993,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Okay. Ano ang task?",
+   "zoe": "Quick one. Title ng task?",
    "reviewed": true
   },
   {

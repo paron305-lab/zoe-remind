@@ -98,7 +98,6 @@ LINES = {
     "ask": {
         "english": {
             "default": [
-                "Do you want me to listen, help you sort the pile, or lighten things up first?",
                 "Should I just listen, help you pick what's first, or make you smile a bit?",
                 "What would help more: talking it out, sorting it together, or a little break from it?",
                 "Want to vent first, get help sorting, or hear something light?",

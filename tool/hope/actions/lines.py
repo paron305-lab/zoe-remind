@@ -58,7 +58,6 @@ ITEM = {
                 "Ano ang gawain?",
                 "Alin ang una?",
                 "Pangalan ng gawain?",
-                "Anong gawain?",
             ],
         },
         "both": {
@@ -78,7 +77,6 @@ ITEM = {
                 "Ano ang task?",
                 "Alin ang una?",
                 "Title ng task?",
-                "Anong task?",
             ],
         },
     },
@@ -165,7 +163,6 @@ ITEM = {
                 "Ano ang ilalagay ko sa paalala?",
             ],
             "malambing": [
-                "Ano ang gusto mong ipaalala ko sa'yo?",
                 "Sabihin mo lang, ako na ang magpapaalala nang malumanay.",
                 "Anong gawain ang ipapaalala ko?",
             ],
@@ -465,7 +462,6 @@ DONE = {
             ],
             "diretso": [
                 "Na-save ang tatlong hakbang.",
-                "Naka-save. Unang hakbang muna.",
                 "Nahati at na-save.",
             ],
         },

@@ -1313,7 +1313,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Do you want to talk about why it's hard, get a tiny tip, or laugh about it first?",
+   "zoe": "Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
    "reviewed": true
   },
   {
@@ -1329,7 +1329,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
+   "zoe": "What would help: talking it through, one quick tip, or a little joke first?",
    "reviewed": true
   },
   {
@@ -1345,7 +1345,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "What would help: talking it through, one quick tip, or a little joke first?",
+   "zoe": "Want to vent about the task, get a starter tip, or take a fun minute?",
    "reviewed": true
   },
   {
@@ -1361,7 +1361,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Want to vent about the task, get a starter tip, or take a fun minute?",
+   "zoe": "We can dig into it, try a trick, or laugh at it. Which one?",
    "reviewed": true
   },
   {
@@ -1377,7 +1377,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "We can dig into it, try a trick, or laugh at it. Which one?",
+   "zoe": "Would you rather tell me about it, hear one easy trick, or have something light first?",
    "reviewed": true
   },
   {
@@ -1393,7 +1393,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Would you rather tell me about it, hear one easy trick, or have something light first?",
+   "zoe": "Talk, tip, or a laugh first. What feels right?",
    "reviewed": true
   },
   {
@@ -1409,7 +1409,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Talk, tip, or a laugh first. What feels right?",
+   "zoe": "So, {name}. What would help: talking it through, one quick tip, or a little joke first?",
    "reviewed": true
   },
   {
@@ -1425,7 +1425,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Okay. We can dig into it, try a trick, or laugh at it. Which one?",
+   "zoe": "Okay. Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
    "reviewed": true
   },
   {
@@ -1441,7 +1441,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Okay. Do you want to talk about why it's hard, get a tiny tip, or laugh about it first?",
+   "zoe": "Okay. Want to vent about the task, get a starter tip, or take a fun minute?",
    "reviewed": true
   },
   {
@@ -1457,7 +1457,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "So, {name}. Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
+   "zoe": "Okay. Talk, tip, or a laugh first. What feels right?",
    "reviewed": true
   },
   {
@@ -1473,7 +1473,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Okay. Want to vent about the task, get a starter tip, or take a fun minute?",
+   "zoe": "Okay. Would you rather tell me about it, hear one easy trick, or have something light first?",
    "reviewed": true
   },
   {
@@ -1489,7 +1489,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "So, {name}. Want to vent about the task, get a starter tip, or take a fun minute?",
+   "zoe": "So, {name}. Talk, tip, or a laugh first. What feels right?",
    "reviewed": true
   },
   {
@@ -1505,7 +1505,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "So, {name}. Talk, tip, or a laugh first. What feels right?",
+   "zoe": "Okay. We can dig into it, try a trick, or laugh at it. Which one?",
    "reviewed": true
   },
   {
@@ -1521,7 +1521,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. Would you rather tell me about it, hear one easy trick, or have something light first?",
+   "zoe": "So, {name}. Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
    "reviewed": true
   },
   {
@@ -1537,7 +1537,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Okay. Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
+   "zoe": "Your call. Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
    "reviewed": true
   },
   {
@@ -1553,7 +1553,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. What would help: talking it through, one quick tip, or a little joke first?",
+   "zoe": "Okay. What would help: talking it through, one quick tip, or a little joke first?",
    "reviewed": true
   },
   {
@@ -1569,7 +1569,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "So, {name}. Would you rather tell me about it, hear one easy trick, or have something light first?",
+   "zoe": "Your call. Want to vent about the task, get a starter tip, or take a fun minute?",
    "reviewed": true
   },
   {
@@ -1585,7 +1585,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. We can dig into it, try a trick, or laugh at it. Which one?",
+   "zoe": "Your call. What would help: talking it through, one quick tip, or a little joke first?",
    "reviewed": true
   },
   {
@@ -1601,7 +1601,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
+   "zoe": "Your call. Talk, tip, or a laugh first. What feels right?",
    "reviewed": true
   },
   {
@@ -1617,7 +1617,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. Talk, tip, or a laugh first. What feels right?",
+   "zoe": "Your call. Would you rather tell me about it, hear one easy trick, or have something light first?",
    "reviewed": true
   },
   {
@@ -1633,7 +1633,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "So, {name}. Do you want to talk about why it's hard, get a tiny tip, or laugh about it first?",
+   "zoe": "So, {name}. We can dig into it, try a trick, or laugh at it. Which one?",
    "reviewed": true
   },
   {
@@ -1649,7 +1649,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Your call. Do you want to talk about why it's hard, get a tiny tip, or laugh about it first?",
+   "zoe": "Your call. We can dig into it, try a trick, or laugh at it. Which one?",
    "reviewed": true
   },
   {
@@ -1665,7 +1665,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Okay. What would help: talking it through, one quick tip, or a little joke first?",
+   "zoe": "So, {name}. Would you rather tell me about it, hear one easy trick, or have something light first?",
    "reviewed": true
   },
   {
@@ -1681,55 +1681,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Okay. Talk, tip, or a laugh first. What feels right?",
-   "reviewed": true
-  },
-  {
-   "id": "w1.procrastination.ask.en.default.25",
-   "section": "topic",
-   "slot": "procrastination.ask",
-   "topic": "procrastination",
-   "step": "ask",
-   "user_tone": "neutral",
-   "zoe_mood": "content",
-   "style": "default",
-   "lang": "english",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "Okay. Would you rather tell me about it, hear one easy trick, or have something light first?",
-   "reviewed": true
-  },
-  {
-   "id": "w1.procrastination.ask.en.default.26",
-   "section": "topic",
-   "slot": "procrastination.ask",
-   "topic": "procrastination",
-   "step": "ask",
-   "user_tone": "neutral",
-   "zoe_mood": "content",
-   "style": "default",
-   "lang": "english",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "Your call. Want to vent about the task, get a starter tip, or take a fun minute?",
-   "reviewed": true
-  },
-  {
-   "id": "w1.procrastination.ask.en.default.27",
-   "section": "topic",
-   "slot": "procrastination.ask",
-   "topic": "procrastination",
-   "step": "ask",
-   "user_tone": "neutral",
-   "zoe_mood": "content",
-   "style": "default",
-   "lang": "english",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "So, {name}. We can dig into it, try a trick, or laugh at it. Which one?",
+   "zoe": "So, {name}. Want to vent about the task, get a starter tip, or take a fun minute?",
    "reviewed": true
   },
   {
@@ -2257,7 +2209,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Talk, tip, or a laugh first. What feels right?",
+   "zoe": "No rush. What would help: talking it through, one quick tip, or a little joke first?",
    "reviewed": true
   },
   {
@@ -2273,7 +2225,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Take your time. What would help: talking it through, one quick tip, or a little joke first?",
+   "zoe": "Hey, {name}. Do you want me to listen to what's making it hard, give you a tiny tip, or make you smile first?",
    "reviewed": true
   },
   {
@@ -2289,7 +2241,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Hey, {name}. Do you want me to listen to what's making it hard, give you a tiny tip, or make you smile first? 💜",
+   "zoe": "Only if you want. Should we figure out what's blocking you, try a small trick, or lighten up a bit? 💜",
    "reviewed": true
   },
   {
@@ -2305,7 +2257,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Pick what feels good: tell me about it, a soft tip, or a silly joke? 💜",
+   "zoe": "Take your time. What would help: talking it through, one quick tip, or a little joke first? 💜",
    "reviewed": true
   },
   {
@@ -2321,7 +2273,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Do you want me to listen to what's making it hard, give you a tiny tip, or make you smile first?",
+   "zoe": "No rush. Should I just listen, share a gentle trick, or cheer you up a bit?",
    "reviewed": true
   },
   {
@@ -2337,7 +2289,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Hey, {name}. Should I just listen, share a gentle trick, or cheer you up a bit?",
+   "zoe": "No rush. Would you rather tell me about it, hear one easy trick, or have something light first?",
    "reviewed": true
   },
   {
@@ -2353,7 +2305,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Take your time. Would you rather tell me about it, hear one easy trick, or have something light first?",
+   "zoe": "Hey, {name}. Should I just listen, share a gentle trick, or cheer you up a bit?",
    "reviewed": true
   },
   {
@@ -2369,7 +2321,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Hey, {name}. Would you like to talk about it, try one small trick with me, or take a light moment first?",
+   "zoe": "Only if you want. Do you want me to listen to what's making it hard, give you a tiny tip, or make you smile first?",
    "reviewed": true
   },
   {
@@ -2385,7 +2337,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Should I just listen, share a gentle trick, or cheer you up a bit?",
+   "zoe": "No rush. Pick what feels good: tell me about it, a soft tip, or a silly joke?",
    "reviewed": true
   },
   {
@@ -2401,7 +2353,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Only if you want. Talk, tip, or a laugh first. What feels right?",
+   "zoe": "Only if you want. What would help: talking it through, one quick tip, or a little joke first?",
    "reviewed": true
   },
   {
@@ -2417,7 +2369,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Only if you want. What do you need: someone to hear you out, a gentle nudge, or a little laugh? 💜",
+   "zoe": "Hey, {name}. What would help: talking it through, one quick tip, or a little joke first? 💜",
    "reviewed": true
   },
   {
@@ -2433,7 +2385,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Only if you want. Do you want me to listen to what's making it hard, give you a tiny tip, or make you smile first?",
+   "zoe": "Only if you want. Pick what feels good: tell me about it, a soft tip, or a silly joke?",
    "reviewed": true
   },
   {
@@ -2449,7 +2401,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Only if you want. Pick what feels good: tell me about it, a soft tip, or a silly joke?",
+   "zoe": "No rush. Would you like to talk about it, try one small trick with me, or take a light moment first?",
    "reviewed": true
   },
   {
@@ -2465,7 +2417,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Take your time. Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
+   "zoe": "Take your time. Want to vent about the task, get a starter tip, or take a fun minute?",
    "reviewed": true
   },
   {
@@ -2481,7 +2433,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Would you like to talk about it, try one small trick with me, or take a light moment first?",
+   "zoe": "Hey, {name}. Would you like to talk about it, try one small trick with me, or take a light moment first?",
    "reviewed": true
   },
   {
@@ -2497,7 +2449,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Hey, {name}. Want to vent about the task, get a starter tip, or take a fun minute? 💜",
+   "zoe": "Take your time. Would you rather tell me about it, hear one easy trick, or have something light first? 💜",
    "reviewed": true
   },
   {
@@ -2513,7 +2465,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "No rush. Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
+   "zoe": "Take your time. Would you like to talk about it, try one small trick with me, or take a light moment first?",
    "reviewed": true
   },
   {
@@ -2529,7 +2481,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Hey, {name}. Do you want to talk about why it's hard, get a tiny tip, or laugh about it first?",
+   "zoe": "Hey, {name}. Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
    "reviewed": true
   },
   {
@@ -2545,7 +2497,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Take your time. Would you like to talk about it, try one small trick with me, or take a light moment first? 💜",
+   "zoe": "Take your time. What do you need: someone to hear you out, a gentle nudge, or a little laugh? 💜",
    "reviewed": true
   },
   {
@@ -2561,7 +2513,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Hey, {name}. Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
+   "zoe": "Take your time. Talk, tip, or a laugh first. What feels right?",
    "reviewed": true
   },
   {
@@ -2577,7 +2529,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Hey, {name}. What would help: talking it through, one quick tip, or a little joke first?",
+   "zoe": "Only if you want. Want to vent about the task, get a starter tip, or take a fun minute?",
    "reviewed": true
   },
   {
@@ -2593,7 +2545,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Take your time. What do you need: someone to hear you out, a gentle nudge, or a little laugh?",
+   "zoe": "Take your time. We can dig into it, try a trick, or laugh at it. Which one?",
    "reviewed": true
   },
   {

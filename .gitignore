@@ -54,3 +54,5 @@ run_log.txt
 env.json
 # Z5b — LoRA dataset (gawa ng tool/lora/build_dataset.py)
 /training/data/
+# H5a — e5 vectors ng check_embed (cache, gawa ulit kapag wala)
+/tool/hope/.embed_cache/

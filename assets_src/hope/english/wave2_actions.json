@@ -3457,7 +3457,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "What should I remind you to think about?",
+   "zoe": "Which choice should I bring back to you later?",
    "reviewed": true
   },
   {
@@ -3729,7 +3729,7 @@
    "humor": null,
    "action": "reminder",
    "user": null,
-   "zoe": "Hey, {name}. What should I remind you to think about?",
+   "zoe": "Hey, {name}. Which choice should I bring back to you later?",
    "reviewed": true
   },
   {
@@ -12849,7 +12849,7 @@
    "humor": null,
    "action": "save_win",
    "user": null,
-   "zoe": "Win saved. Nice.",
+   "zoe": "Saved. That one counts.",
    "reviewed": true
   },
   {

@@ -7,6 +7,9 @@ Takbuhin (mula sa project root):
   1. Binabasa ang gold set, ang Level 3 pack at lahat ng packs
      (assets_src/hope/{english,tagalog,both}/*.json) + phrase bank.
   2. Pinapatakbo ang check_hope. May ERROR → HINDI itutuloy (exit 1).
+     H5a: binabasa rin ang build/check_embed_report.json (gawa ng
+     tool/hope/check_embed.py, e5). May near-dupe FAIL na nasa packs pa
+     rin → HINDI itutuloy. Walang report / luma → paalala lang.
   3. Sinusulat ang assets/zoe_hope.db at assets/zoe_hope_meta.json.
 
 Ang zoe_hope.db ay read-only sa phone (kinokopya ng HopeRepo mula sa assets
@@ -33,6 +36,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_embed  # noqa: E402
 import check_hope  # noqa: E402
 
 ROOT = check_hope.ROOT
@@ -122,6 +126,19 @@ def build() -> int:
     check_hope.print_report(rep)
     if rep.errors:
         print("✖ Hindi itinuloy ang build: may ERROR sa itaas.")
+        return 1
+
+    # H5a: check_embed (e5) — FAIL na near-dupe na nasa packs pa rin = huwag
+    # i-build. Ang report ay galing sa `python tool/hope/check_embed.py`.
+    blocks, notes = check_embed.gate(data)
+    for n in notes:
+        print(f"  ℹ check_embed: {n}")
+    if blocks:
+        for b in blocks[:60]:
+            print(f"  EMBED-FAIL {b}")
+        if len(blocks) > 60:
+            print(f"  … +{len(blocks) - 60} pa (build/check_embed_report.md)")
+        print(f"✖ Hindi itinuloy ang build: {len(blocks)} near-dupe FAIL (check_embed).")
         return 1
 
     rows = (rows_from(data["gold"], "gold") + rows_from(data["level3"], "level3")

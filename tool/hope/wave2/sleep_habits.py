@@ -216,7 +216,6 @@ LINES = {
                 "Ano'ng kadalasang ginagawa mo isang oras bago matulog?",
                 "Ano'ng pakiramdam mo pagkagising?",
                 "Hirap ka bang makatulog, o late ka lang talaga natutulog?",
-                "Ano'ng kadalasang itsura ng gabi mo?",
             ],
             "malambing": [
                 "Ikwento mo ang mga gabi mo. Ano'ng nangyayari kapag magpapahinga ka na?",
@@ -243,7 +242,6 @@ LINES = {
                 "Ano usually ginagawa mo one hour bago matulog?",
                 "Ano'ng feeling mo pagkagising?",
                 "Hirap ka bang makatulog, o late ka lang talaga natutulog?",
-                "Ano usually itsura ng gabi mo?",
             ],
             "malambing": [
                 "Kwento mo ang mga gabi mo. Ano nangyayari pag magre-rest ka na?",

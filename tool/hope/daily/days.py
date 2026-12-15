@@ -283,7 +283,6 @@ KINDS = {
                     ("wholesome", "Happy Biyernes! Kinakabahan na ang listahan mo, alam niyang weekend na."),
                 ],
                 "malambing": [
-                    "Yay, Biyernes na, {name}! Ang dami mong kinaya ngayong linggo.",
                     "Biyernes na! Konti na lang. Proud ako sa'yo.",
                     "Happy Biyernes! Tapusin nang dahan-dahan, tapos pahinga nang mabuti.",
                     "Biyernes na! Konti pa, tapos maraming pahinga.",

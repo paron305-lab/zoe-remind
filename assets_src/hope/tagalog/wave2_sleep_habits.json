@@ -2657,7 +2657,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Ano'ng kadalasang itsura ng gabi mo?",
+   "zoe": "Tuloy lang. Ano'ng pakiramdam mo pagkagising?",
    "reviewed": true
   },
   {
@@ -2673,7 +2673,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Tuloy lang. Ano'ng kadalasang itsura ng gabi mo?",
+   "zoe": "Nandito ako, {name}. Hirap ka bang makatulog, o late ka lang talaga natutulog?",
    "reviewed": true
   },
   {
@@ -2689,7 +2689,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Ano'ng kadalasang ginagawa mo isang oras bago matulog?",
+   "zoe": "Sige. Ano'ng pakiramdam mo pagkagising?",
    "reviewed": true
   },
   {
@@ -2705,7 +2705,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Nandito ako, {name}. Ano'ng pakiramdam mo pagkagising?",
+   "zoe": "Tuloy lang. Anong oras ka kadalasang nakakatulog?",
    "reviewed": true
   },
   {
@@ -2721,7 +2721,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Hirap ka bang makatulog, o late ka lang talaga natutulog?",
+   "zoe": "Sige. Ano'ng kadalasang ginagawa mo isang oras bago matulog?",
    "reviewed": true
   },
   {
@@ -2737,7 +2737,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Tuloy lang. Anong oras ka kadalasang nakakatulog?",
+   "zoe": "Nandito ako, {name}. Ano'ng pakiramdam mo pagkagising?",
    "reviewed": true
   },
   {
@@ -2753,7 +2753,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Gaano na katagal ganito ang tulog mo?",
+   "zoe": "Tuloy lang. Ano'ng kadalasang ginagawa mo isang oras bago matulog?",
    "reviewed": true
   },
   {
@@ -2769,7 +2769,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Tuloy lang. Hirap ka bang makatulog, o late ka lang talaga natutulog?",
+   "zoe": "Sige. Ano'ng madalas nagpupuyat sa'yo: phone, isip, o trabaho?",
    "reviewed": true
   },
   {
@@ -2785,7 +2785,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Tuloy lang. Ano'ng kadalasang ginagawa mo isang oras bago matulog?",
+   "zoe": "Sige. Hirap ka bang makatulog, o late ka lang talaga natutulog?",
    "reviewed": true
   },
   {
@@ -2801,7 +2801,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Nandito ako, {name}. Ano'ng madalas nagpupuyat sa'yo: phone, isip, o trabaho?",
+   "zoe": "Tuloy lang. Hirap ka bang makatulog, o late ka lang talaga natutulog?",
    "reviewed": true
   },
   {
@@ -2817,7 +2817,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Ano'ng madalas nagpupuyat sa'yo: phone, isip, o trabaho?",
+   "zoe": "Nandito ako, {name}. Anong oras ka kadalasang nakakatulog?",
    "reviewed": true
   },
   {
@@ -2833,7 +2833,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Nandito ako, {name}. Hirap ka bang makatulog, o late ka lang talaga natutulog?",
+   "zoe": "Nandito ako, {name}. Gaano na katagal ganito ang tulog mo?",
    "reviewed": true
   },
   {
@@ -2849,7 +2849,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Ano'ng kadalasang itsura ng gabi mo?",
+   "zoe": "Sige. Gaano na katagal ganito ang tulog mo?",
    "reviewed": true
   },
   {
@@ -2865,7 +2865,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Nandito ako, {name}. Anong oras ka kadalasang nakakatulog?",
+   "zoe": "Nandito ako, {name}. Ano'ng madalas nagpupuyat sa'yo: phone, isip, o trabaho?",
    "reviewed": true
   },
   {
@@ -2881,7 +2881,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Nandito ako, {name}. Gaano na katagal ganito ang tulog mo?",
+   "zoe": "Nandito ako, {name}. Ano'ng kadalasang ginagawa mo isang oras bago matulog?",
    "reviewed": true
   },
   {
@@ -2897,7 +2897,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Ano'ng pakiramdam mo pagkagising?",
+   "zoe": "Tuloy lang. Gaano na katagal ganito ang tulog mo?",
    "reviewed": true
   },
   {
@@ -2913,59 +2913,11 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Tuloy lang. Ano'ng pakiramdam mo pagkagising?",
-   "reviewed": true
-  },
-  {
-   "id": "w2.sleep_habits.listen.tl.default.24",
-   "section": "topic",
-   "slot": "sleep_habits.listen",
-   "topic": "sleep_habits",
-   "step": "listen",
-   "user_tone": "tired",
-   "zoe_mood": "gentle",
-   "style": "default",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "Nandito ako, {name}. Ano'ng kadalasang ginagawa mo isang oras bago matulog?",
-   "reviewed": true
-  },
-  {
-   "id": "w2.sleep_habits.listen.tl.default.25",
-   "section": "topic",
-   "slot": "sleep_habits.listen",
-   "topic": "sleep_habits",
-   "step": "listen",
-   "user_tone": "tired",
-   "zoe_mood": "gentle",
-   "style": "default",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "Tuloy lang. Gaano na katagal ganito ang tulog mo?",
-   "reviewed": true
-  },
-  {
-   "id": "w2.sleep_habits.listen.tl.default.26",
-   "section": "topic",
-   "slot": "sleep_habits.listen",
-   "topic": "sleep_habits",
-   "step": "listen",
-   "user_tone": "tired",
-   "zoe_mood": "gentle",
-   "style": "default",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": null,
    "zoe": "Tuloy lang. Ano'ng madalas nagpupuyat sa'yo: phone, isip, o trabaho?",
    "reviewed": true
   },
   {
-   "id": "w2.sleep_habits.listen.tl.default.27",
+   "id": "w2.sleep_habits.listen.tl.default.24",
    "section": "topic",
    "slot": "sleep_habits.listen",
    "topic": "sleep_habits",
@@ -3537,7 +3489,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Dahan-dahan lang. Ano'ng pakiramdam mo pagkagising?",
+   "zoe": "Nandito lang ako. Hirap ka bang makatulog, o late ka lang talaga natutulog?",
    "reviewed": true
   },
   {
@@ -3569,7 +3521,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Nandito lang ako. Ikwento mo ang mga gabi mo. Ano'ng nangyayari kapag magpapahinga ka na?",
+   "zoe": "Walang madalian, {name}. Gaano na katagal ganito ang tulog mo?",
    "reviewed": true
   },
   {
@@ -3585,7 +3537,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Nandito lang ako. Ano'ng kadalasang itsura ng gabi mo?",
+   "zoe": "Dahan-dahan lang. Anong oras ka kadalasang nakakatulog?",
    "reviewed": true
   },
   {
@@ -3601,7 +3553,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Walang madalian, {name}. Walang husgahan. Ano'ng kadalasang nagpapagising sa'yo?",
+   "zoe": "Sige lang. Gaano na katagal ganito ang tulog mo?",
    "reviewed": true
   },
   {
@@ -3617,7 +3569,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige lang. Ano'ng kadalasang itsura ng gabi mo?",
+   "zoe": "Dahan-dahan lang. Hirap ka bang makatulog, o late ka lang talaga natutulog?",
    "reviewed": true
   },
   {
@@ -3633,7 +3585,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Walang madalian, {name}. Ano'ng pakiramdam mo pagkagising? 💜",
+   "zoe": "Walang madalian, {name}. Ano'ng kadalasang ginagawa mo isang oras bago matulog? 💜",
    "reviewed": true
   },
   {
@@ -3665,7 +3617,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Dahan-dahan lang. Hirap ka bang makatulog, o late ka lang talaga natutulog?",
+   "zoe": "Dahan-dahan lang. Ano'ng pakiramdam mo pagkagising?",
    "reviewed": true
   },
   {
@@ -3713,7 +3665,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Dahan-dahan lang. Anong oras ka kadalasang nakakatulog? 💜",
+   "zoe": "Sige lang. Walang husgahan. Ano'ng kadalasang nagpapagising sa'yo? 💜",
    "reviewed": true
   },
   {
@@ -3745,7 +3697,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Dahan-dahan lang. Ano'ng kadalasang itsura ng gabi mo? 💜",
+   "zoe": "Walang madalian, {name}. Anong oras ka kadalasang nakakatulog? 💜",
    "reviewed": true
   },
   {
@@ -3761,7 +3713,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige lang. Walang husgahan. Ano'ng kadalasang nagpapagising sa'yo?",
+   "zoe": "Walang madalian, {name}. Walang husgahan. Ano'ng kadalasang nagpapagising sa'yo?",
    "reviewed": true
   },
   {
@@ -3777,7 +3729,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Nandito lang ako. Ano'ng madalas nagpupuyat sa'yo: phone, isip, o trabaho? 💜",
+   "zoe": "Sige lang. Ano'ng madalas nagpupuyat sa'yo: phone, isip, o trabaho? 💜",
    "reviewed": true
   },
   {
@@ -3793,7 +3745,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige lang. Ano'ng itsura ng karaniwang gabi mo?",
+   "zoe": "Sige lang. Ano'ng pakiramdam mo pagkagising?",
    "reviewed": true
   },
   {
@@ -3809,7 +3761,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige lang. Hirap ka bang makatulog, o late ka lang talaga natutulog?",
+   "zoe": "Walang madalian, {name}. May iniisip ka ba nitong mga nakaraan kapag patay na ang ilaw?",
    "reviewed": true
   },
   {
@@ -3825,7 +3777,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Walang madalian, {name}. May iniisip ka ba nitong mga nakaraan kapag patay na ang ilaw? 💜",
+   "zoe": "Walang madalian, {name}. Ikwento mo ang mga gabi mo. Ano'ng nangyayari kapag magpapahinga ka na? 💜",
    "reviewed": true
   },
   {
@@ -3841,7 +3793,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige lang. Gaano na katagal ganito ang tulog mo?",
+   "zoe": "Nandito lang ako. Ano'ng madalas nagpupuyat sa'yo: phone, isip, o trabaho?",
    "reviewed": true
   },
   {

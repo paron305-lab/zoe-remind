@@ -74,7 +74,6 @@ KINDS = {
                     "Umaga. Isang gawain bago tanghali.",
                     "Bagong araw. Plano na tayo.",
                     "Umaga. Tingnan ang listahan?",
-                    "Isang gawain bago tanghali. Tara.",
                     "Unahin ang pinakamadali.",
                     "Tubig muna. Tapos listahan.",
                     "Piliin natin ang top task ngayon.",
@@ -288,7 +287,6 @@ KINDS = {
         "lines": {
             "english": {
                 "default": [
-                    "Evening's here! What's one good thing that happened today?",
                     "Good evening! The workday's winding down. Anything you want to set for tomorrow?",
                     "Evening! Whatever got done today, it was enough. Time to slow down.",
                     "Hey, it's evening. Dinner, a little rest, then a quick look at tomorrow?",
@@ -315,7 +313,6 @@ KINDS = {
             },
             "tagalog": {
                 "default": [
-                    "Gabi na! Ano'ng isang magandang nangyari sa'yo ngayon?",
                     "Magandang gabi! Patapos na ang araw. May gusto ka bang i-set para bukas?",
                     "Gabi na! Kahit ano'ng natapos ngayon, sapat na 'yon. Oras na para bumagal.",
                     "Gabi na. Hapunan, konting pahinga, tapos silip sa bukas?",
@@ -342,7 +339,6 @@ KINDS = {
             },
             "both": {
                 "default": [
-                    "Evening na! Ano 'yung isang good thing na nangyari today?",
                     "Good evening! Patapos na ang day. May gusto ka bang i-set for tomorrow?",
                     "Evening na! Kahit ano'ng natapos today, enough na 'yon. Time to slow down.",
                     "Evening na. Dinner, konting rest, then quick check sa tomorrow?",

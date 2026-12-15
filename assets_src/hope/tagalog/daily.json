@@ -609,7 +609,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga, Zoe!",
-   "zoe": "Isang gawain bago tanghali. Tara.",
+   "zoe": "Unahin ang pinakamadali.",
    "reviewed": true
   },
   {
@@ -625,7 +625,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga, Zoe!",
-   "zoe": "Unahin ang pinakamadali.",
+   "zoe": "Tubig muna. Tapos listahan.",
    "reviewed": true
   },
   {
@@ -641,7 +641,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga, Zoe!",
-   "zoe": "Tubig muna. Tapos listahan.",
+   "zoe": "Piliin natin ang top task ngayon.",
    "reviewed": true
   },
   {
@@ -657,7 +657,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga, Zoe!",
-   "zoe": "Piliin natin ang top task ngayon.",
+   "zoe": "Sige. Unahin ang pinakamadali.",
    "reviewed": true
   },
   {
@@ -673,7 +673,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga, Zoe!",
-   "zoe": "Uy. Isang gawain bago tanghali. Tara.",
+   "zoe": "Sige. Piliin natin ang top task ngayon.",
    "reviewed": true
   },
   {
@@ -689,7 +689,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga, Zoe!",
-   "zoe": "Sige. Isang gawain bago tanghali. Tara.",
+   "zoe": "Sige. Tubig muna. Tapos listahan.",
    "reviewed": true
   },
   {
@@ -705,7 +705,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga, Zoe!",
-   "zoe": "Sige. Tubig muna. Tapos listahan.",
+   "zoe": "{name}. Piliin natin ang top task ngayon.",
    "reviewed": true
   },
   {
@@ -737,7 +737,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga, Zoe!",
-   "zoe": "Uy. Piliin natin ang top task ngayon.",
+   "zoe": "Uy. Tubig muna. Tapos listahan.",
    "reviewed": true
   },
   {
@@ -753,23 +753,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga, Zoe!",
-   "zoe": "Sige. Piliin natin ang top task ngayon.",
-   "reviewed": true
-  },
-  {
-   "id": "dy.morning.tl.diretso.16",
-   "section": "daily",
-   "slot": "morning",
-   "topic": null,
-   "step": null,
-   "user_tone": "neutral",
-   "zoe_mood": "content",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": "Magandang umaga, Zoe!",
-   "zoe": "{name}. Tubig muna. Tapos listahan.",
+   "zoe": "Uy. Piliin natin ang top task ngayon.",
    "reviewed": true
   },
   {
@@ -2334,10 +2318,10 @@
    "zoe_mood": "content",
    "style": "default",
    "lang": "tagalog",
-   "humor": "wholesome",
+   "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Hello! Magandang gabi! Ulat ng araw: dumating ka. 'Yon ang pinakamahirap, totoo.",
+   "zoe": "Uy, {name}! Magandang gabi! Patapos na ang araw. May gusto ka bang i-set para bukas?",
    "reviewed": true
   },
   {
@@ -2353,123 +2337,11 @@
    "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Hello! Gabi na. Hapunan, konting pahinga, tapos silip sa bukas?",
+   "zoe": "Hello! Magandang gabi! Patapos na ang araw. May gusto ka bang i-set para bukas?",
    "reviewed": true
   },
   {
    "id": "dy.evening.tl.default.08",
-   "section": "daily",
-   "slot": "evening",
-   "topic": null,
-   "step": null,
-   "user_tone": "neutral",
-   "zoe_mood": "content",
-   "style": "default",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": "Magandang gabi, Zoe",
-   "zoe": "Uy, {name}! Magandang gabi! Patapos na ang araw. May gusto ka bang i-set para bukas?",
-   "reviewed": true
-  },
-  {
-   "id": "dy.evening.tl.default.09",
-   "section": "daily",
-   "slot": "evening",
-   "topic": null,
-   "step": null,
-   "user_tone": "neutral",
-   "zoe_mood": "content",
-   "style": "default",
-   "lang": "tagalog",
-   "humor": "teasing",
-   "action": null,
-   "user": "Magandang gabi, Zoe",
-   "zoe": "Uy. Gabi na pala! Nag-break ka ba ngayon, o nanalo na naman ang listahan?",
-   "reviewed": true
-  },
-  {
-   "id": "dy.evening.tl.default.10",
-   "section": "daily",
-   "slot": "evening",
-   "topic": null,
-   "step": null,
-   "user_tone": "neutral",
-   "zoe_mood": "content",
-   "style": "default",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": "Magandang gabi, Zoe",
-   "zoe": "Hello! Gabi na! Ano'ng isang magandang nangyari sa'yo ngayon?",
-   "reviewed": true
-  },
-  {
-   "id": "dy.evening.tl.default.11",
-   "section": "daily",
-   "slot": "evening",
-   "topic": null,
-   "step": null,
-   "user_tone": "neutral",
-   "zoe_mood": "content",
-   "style": "default",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": "Magandang gabi, Zoe",
-   "zoe": "Uy. Gabi na. Hapunan, konting pahinga, tapos silip sa bukas?",
-   "reviewed": true
-  },
-  {
-   "id": "dy.evening.tl.default.12",
-   "section": "daily",
-   "slot": "evening",
-   "topic": null,
-   "step": null,
-   "user_tone": "neutral",
-   "zoe_mood": "content",
-   "style": "default",
-   "lang": "tagalog",
-   "humor": "teasing",
-   "action": null,
-   "user": "Magandang gabi, Zoe",
-   "zoe": "Hello! Gabi na pala! Nag-break ka ba ngayon, o nanalo na naman ang listahan?",
-   "reviewed": true
-  },
-  {
-   "id": "dy.evening.tl.default.13",
-   "section": "daily",
-   "slot": "evening",
-   "topic": null,
-   "step": null,
-   "user_tone": "neutral",
-   "zoe_mood": "content",
-   "style": "default",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": "Magandang gabi, Zoe",
-   "zoe": "Uy. Gabi na! Ano'ng isang magandang nangyari sa'yo ngayon?",
-   "reviewed": true
-  },
-  {
-   "id": "dy.evening.tl.default.14",
-   "section": "daily",
-   "slot": "evening",
-   "topic": null,
-   "step": null,
-   "user_tone": "neutral",
-   "zoe_mood": "content",
-   "style": "default",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": "Magandang gabi, Zoe",
-   "zoe": "Uy, {name}! Gabi na! Ano'ng isang magandang nangyari sa'yo ngayon?",
-   "reviewed": true
-  },
-  {
-   "id": "dy.evening.tl.default.15",
    "section": "daily",
    "slot": "evening",
    "topic": null,
@@ -2485,7 +2357,71 @@
    "reviewed": true
   },
   {
-   "id": "dy.evening.tl.default.16",
+   "id": "dy.evening.tl.default.09",
+   "section": "daily",
+   "slot": "evening",
+   "topic": null,
+   "step": null,
+   "user_tone": "neutral",
+   "zoe_mood": "content",
+   "style": "default",
+   "lang": "tagalog",
+   "humor": "teasing",
+   "action": null,
+   "user": "Magandang gabi, Zoe",
+   "zoe": "Hello! Gabi na pala! Nag-break ka ba ngayon, o nanalo na naman ang listahan?",
+   "reviewed": true
+  },
+  {
+   "id": "dy.evening.tl.default.10",
+   "section": "daily",
+   "slot": "evening",
+   "topic": null,
+   "step": null,
+   "user_tone": "neutral",
+   "zoe_mood": "content",
+   "style": "default",
+   "lang": "tagalog",
+   "humor": null,
+   "action": null,
+   "user": "Magandang gabi, Zoe",
+   "zoe": "Uy. Magandang gabi! Patapos na ang araw. May gusto ka bang i-set para bukas?",
+   "reviewed": true
+  },
+  {
+   "id": "dy.evening.tl.default.11",
+   "section": "daily",
+   "slot": "evening",
+   "topic": null,
+   "step": null,
+   "user_tone": "neutral",
+   "zoe_mood": "content",
+   "style": "default",
+   "lang": "tagalog",
+   "humor": "wholesome",
+   "action": null,
+   "user": "Magandang gabi, Zoe",
+   "zoe": "Hello! Magandang gabi! Ulat ng araw: dumating ka. 'Yon ang pinakamahirap, totoo.",
+   "reviewed": true
+  },
+  {
+   "id": "dy.evening.tl.default.12",
+   "section": "daily",
+   "slot": "evening",
+   "topic": null,
+   "step": null,
+   "user_tone": "neutral",
+   "zoe_mood": "content",
+   "style": "default",
+   "lang": "tagalog",
+   "humor": "teasing",
+   "action": null,
+   "user": "Magandang gabi, Zoe",
+   "zoe": "Uy, {name}! Gabi na pala! Nag-break ka ba ngayon, o nanalo na naman ang listahan?",
+   "reviewed": true
+  },
+  {
+   "id": "dy.evening.tl.default.13",
    "section": "daily",
    "slot": "evening",
    "topic": null,
@@ -2498,6 +2434,54 @@
    "action": null,
    "user": "Magandang gabi, Zoe",
    "zoe": "Uy, {name}! Magandang gabi! Ulat ng araw: dumating ka. 'Yon ang pinakamahirap, totoo.",
+   "reviewed": true
+  },
+  {
+   "id": "dy.evening.tl.default.14",
+   "section": "daily",
+   "slot": "evening",
+   "topic": null,
+   "step": null,
+   "user_tone": "neutral",
+   "zoe_mood": "content",
+   "style": "default",
+   "lang": "tagalog",
+   "humor": null,
+   "action": null,
+   "user": "Magandang gabi, Zoe",
+   "zoe": "Uy. Gabi na! Kahit ano'ng natapos ngayon, sapat na 'yon. Oras na para bumagal.",
+   "reviewed": true
+  },
+  {
+   "id": "dy.evening.tl.default.15",
+   "section": "daily",
+   "slot": "evening",
+   "topic": null,
+   "step": null,
+   "user_tone": "neutral",
+   "zoe_mood": "content",
+   "style": "default",
+   "lang": "tagalog",
+   "humor": null,
+   "action": null,
+   "user": "Magandang gabi, Zoe",
+   "zoe": "Uy, {name}! Gabi na. Hapunan, konting pahinga, tapos silip sa bukas?",
+   "reviewed": true
+  },
+  {
+   "id": "dy.evening.tl.default.16",
+   "section": "daily",
+   "slot": "evening",
+   "topic": null,
+   "step": null,
+   "user_tone": "neutral",
+   "zoe_mood": "content",
+   "style": "default",
+   "lang": "tagalog",
+   "humor": null,
+   "action": null,
+   "user": "Magandang gabi, Zoe",
+   "zoe": "Uy. Gabi na. Hapunan, konting pahinga, tapos silip sa bukas?",
    "reviewed": true
   },
   {
@@ -2593,7 +2577,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Hi! Magandang gabi! Sana mainit ang hapunan mo at magaan ang gabi.",
+   "zoe": "Uy! Magandang gabi! Sana mainit ang hapunan mo at magaan ang gabi.",
    "reviewed": true
   },
   {
@@ -2609,7 +2593,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Uy, ikaw. Kumusta ang araw mo? Nandito lang ako kung gusto mong magkwento.",
+   "zoe": "Hi! Gabi na. Tapusin natin ang araw nang dahan-dahan.",
    "reviewed": true
   },
   {
@@ -2625,7 +2609,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Uy! Gabi na. Tapusin natin ang araw nang dahan-dahan.",
+   "zoe": "Uy, ikaw. Kumusta ang araw mo? Nandito lang ako kung gusto mong magkwento.",
    "reviewed": true
   },
   {
@@ -2641,7 +2625,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Hello, {name}! Gabi na! Ano'ng isang magandang nangyari sa'yo ngayon?",
+   "zoe": "Hi! Gabi na! Kahit ano'ng natapos ngayon, sapat na 'yon. Oras na para bumagal.",
    "reviewed": true
   },
   {
@@ -2657,7 +2641,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Uy, ikaw. Gabi na. Hapunan, konting pahinga, tapos silip sa bukas? 💜",
+   "zoe": "Uy! Kumusta ang araw mo? Nandito lang ako kung gusto mong magkwento. 💜",
    "reviewed": true
   },
   {
@@ -2673,7 +2657,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Uy! Kumusta ang araw mo? Nandito lang ako kung gusto mong magkwento.",
+   "zoe": "Hi! Kumusta ang araw mo? Nandito lang ako kung gusto mong magkwento.",
    "reviewed": true
   },
   {
@@ -2689,7 +2673,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Hi! Magandang gabi! Patapos na ang araw. May gusto ka bang i-set para bukas?",
+   "zoe": "Uy, ikaw. Magandang gabi! Sana mainit ang hapunan mo at magaan ang gabi.",
    "reviewed": true
   },
   {
@@ -2705,7 +2689,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Hello, {name}! Gabi na. Hapunan, konting pahinga, tapos silip sa bukas? 💜",
+   "zoe": "Hello, {name}! Magandang gabi! Patapos na ang araw. May gusto ka bang i-set para bukas? 💜",
    "reviewed": true
   },
   {
@@ -2721,7 +2705,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Uy! Magandang gabi! Sana mainit ang hapunan mo at magaan ang gabi.",
+   "zoe": "Hi! Gabi na. Hapunan, konting pahinga, tapos silip sa bukas?",
    "reviewed": true
   },
   {
@@ -2734,10 +2718,10 @@
    "zoe_mood": "content",
    "style": "malambing",
    "lang": "tagalog",
-   "humor": null,
+   "humor": "wholesome",
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Hi! Gabi na! Kahit ano'ng natapos ngayon, sapat na 'yon. Oras na para bumagal.",
+   "zoe": "Hi! Magandang gabi! Ulat ng araw: dumating ka. 'Yon ang pinakamahirap, totoo.",
    "reviewed": true
   },
   {
@@ -2753,7 +2737,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang gabi, Zoe",
-   "zoe": "Hi! Gabi na! Pahinga ka na, ha? Ang bukas ay para bukas na.",
+   "zoe": "Uy, ikaw. Gabi na! Kahit ano'ng natapos ngayon, sapat na 'yon. Oras na para bumagal.",
    "reviewed": true
   },
   {
@@ -8417,7 +8401,7 @@
    "humor": null,
    "action": null,
    "user": "Uy Zoe",
-   "zoe": "Yay, Biyernes na, {name}! Ang dami mong kinaya ngayong linggo. 💜",
+   "zoe": "Biyernes na! Konti na lang. Proud ako sa'yo. 💜",
    "reviewed": true
   },
   {
@@ -8433,7 +8417,7 @@
    "humor": null,
    "action": null,
    "user": "Uy Zoe",
-   "zoe": "Biyernes na! Konti na lang. Proud ako sa'yo.",
+   "zoe": "Happy Biyernes! Tapusin nang dahan-dahan, tapos pahinga nang mabuti.",
    "reviewed": true
   },
   {
@@ -8449,7 +8433,7 @@
    "humor": null,
    "action": null,
    "user": "Uy Zoe",
-   "zoe": "Happy Biyernes! Tapusin nang dahan-dahan, tapos pahinga nang mabuti.",
+   "zoe": "Biyernes na! Konti pa, tapos maraming pahinga.",
    "reviewed": true
   },
   {
@@ -8465,7 +8449,7 @@
    "humor": null,
    "action": null,
    "user": "Uy Zoe",
-   "zoe": "Biyernes na! Konti pa, tapos maraming pahinga. 💜",
+   "zoe": "Wow! Salamat, Biyernes! Ano'ng isang bagay na gusto mong matapos bago mag-weekend? 💜",
    "reviewed": true
   },
   {
@@ -8481,27 +8465,11 @@
    "humor": null,
    "action": null,
    "user": "Uy Zoe",
-   "zoe": "Wow! Salamat, Biyernes! Ano'ng isang bagay na gusto mong matapos bago mag-weekend?",
-   "reviewed": true
-  },
-  {
-   "id": "dy.friday.tl.malambing.06",
-   "section": "daily",
-   "slot": "friday",
-   "topic": null,
-   "step": null,
-   "user_tone": "neutral",
-   "zoe_mood": "happy",
-   "style": "malambing",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": "Uy Zoe",
    "zoe": "Yay! Biyernes mode: tapusin nang maayos, tapos pahinga nang todo. ✨",
    "reviewed": true
   },
   {
-   "id": "dy.friday.tl.malambing.07",
+   "id": "dy.friday.tl.malambing.06",
    "section": "daily",
    "slot": "friday",
    "topic": null,
@@ -8517,7 +8485,7 @@
    "reviewed": true
   },
   {
-   "id": "dy.friday.tl.malambing.08",
+   "id": "dy.friday.tl.malambing.07",
    "section": "daily",
    "slot": "friday",
    "topic": null,
@@ -8529,11 +8497,11 @@
    "humor": null,
    "action": null,
    "user": "Uy Zoe",
-   "zoe": "Wow! Biyernes na! Konti pa, tapos maraming pahinga. 💜",
+   "zoe": "Wow! Biyernes na! Konti pa, tapos maraming pahinga.",
    "reviewed": true
   },
   {
-   "id": "dy.friday.tl.malambing.09",
+   "id": "dy.friday.tl.malambing.08",
    "section": "daily",
    "slot": "friday",
    "topic": null,
@@ -8545,11 +8513,11 @@
    "humor": "wholesome",
    "action": null,
    "user": "Uy Zoe",
-   "zoe": "Hehe. Happy Biyernes! Kinakabahan na ang listahan mo, alam niyang weekend na.",
+   "zoe": "Hehe. Happy Biyernes! Kinakabahan na ang listahan mo, alam niyang weekend na. 💜",
    "reviewed": true
   },
   {
-   "id": "dy.friday.tl.malambing.10",
+   "id": "dy.friday.tl.malambing.09",
    "section": "daily",
    "slot": "friday",
    "topic": null,
@@ -8565,7 +8533,7 @@
    "reviewed": true
   },
   {
-   "id": "dy.friday.tl.malambing.11",
+   "id": "dy.friday.tl.malambing.10",
    "section": "daily",
    "slot": "friday",
    "topic": null,
@@ -8581,7 +8549,7 @@
    "reviewed": true
   },
   {
-   "id": "dy.friday.tl.malambing.12",
+   "id": "dy.friday.tl.malambing.11",
    "section": "daily",
    "slot": "friday",
    "topic": null,
@@ -8594,6 +8562,22 @@
    "action": null,
    "user": "Uy Zoe",
    "zoe": "Hehe. Biyernes na! Isang push na lang, sa'yo na ang weekend.",
+   "reviewed": true
+  },
+  {
+   "id": "dy.friday.tl.malambing.12",
+   "section": "daily",
+   "slot": "friday",
+   "topic": null,
+   "step": null,
+   "user_tone": "neutral",
+   "zoe_mood": "happy",
+   "style": "malambing",
+   "lang": "tagalog",
+   "humor": null,
+   "action": null,
+   "user": "Uy Zoe",
+   "zoe": "Wow! Biyernes! Tapusin natin ang mahalaga, at sa susunod na linggo na ang iba.",
    "reviewed": true
   },
   {
@@ -16993,7 +16977,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga Zoe",
-   "zoe": "Load ngayon: {item}.",
+   "zoe": "{item}. Pinakamadali muna.",
    "reviewed": true
   },
   {
@@ -17009,7 +16993,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga Zoe",
-   "zoe": "{item}. Pinakamadali muna.",
+   "zoe": "{item} ngayon. Ako ang magpapaalala.",
    "reviewed": true
   },
   {
@@ -17025,7 +17009,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga Zoe",
-   "zoe": "{item} ngayon. Ako ang magpapaalala.",
+   "zoe": "May {item} ka ngayon.",
    "reviewed": true
   },
   {
@@ -17041,7 +17025,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga Zoe",
-   "zoe": "May {item} ka ngayon.",
+   "zoe": "{item}. Isa-isa lang.",
    "reviewed": true
   },
   {
@@ -17057,7 +17041,7 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga Zoe",
-   "zoe": "{item}. Isa-isa lang.",
+   "zoe": "Ayan. May {item} ka ngayon.",
    "reviewed": true
   },
   {
@@ -17073,27 +17057,11 @@
    "humor": null,
    "action": null,
    "user": "Magandang umaga Zoe",
-   "zoe": "Ayan. May {item} ka ngayon.",
-   "reviewed": true
-  },
-  {
-   "id": "dy.agenda.tl.diretso.10",
-   "section": "daily",
-   "slot": "agenda",
-   "topic": null,
-   "step": null,
-   "user_tone": "neutral",
-   "zoe_mood": "focused",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": "Magandang umaga Zoe",
    "zoe": "{name}. May {item} ka ngayon.",
    "reviewed": true
   },
   {
-   "id": "dy.agenda.tl.diretso.11",
+   "id": "dy.agenda.tl.diretso.10",
    "section": "daily",
    "slot": "agenda",
    "topic": null,

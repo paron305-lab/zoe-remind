@@ -96,7 +96,6 @@ LINES = {
     "ask": {
         "english": {
             "default": [
-                "Do you want to talk about why it's hard, get a tiny tip, or laugh about it first?",
                 "Should we figure out what's blocking you, try a small trick, or lighten up a bit?",
                 "What would help: talking it through, one quick tip, or a little joke first?",
                 "Want to vent about the task, get a starter tip, or take a fun minute?",

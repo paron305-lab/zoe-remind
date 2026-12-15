@@ -1745,7 +1745,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Alin muna: kwento, ideya, o magaan?",
+   "zoe": "Ilabas, ideya, o break?",
    "reviewed": true
   },
   {
@@ -1761,7 +1761,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Ilabas, ideya, o break?",
+   "zoe": "Usap, ugnayan, o malumanay?",
    "reviewed": true
   },
   {
@@ -1777,7 +1777,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Usap, ugnayan, o malumanay?",
+   "zoe": "Makinig, payo, o magaan?",
    "reviewed": true
   },
   {
@@ -1793,7 +1793,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Makinig, payo, o magaan?",
+   "zoe": "Pili ka. Kwento, ideya, o magaan?",
    "reviewed": true
   },
   {
@@ -1809,7 +1809,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Makinig, payo, o magaan?",
+   "zoe": "Mabilis lang. Kwento, ideya, o ngiti?",
    "reviewed": true
   },
   {
@@ -1825,7 +1825,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Pili ka. Usap, ugnayan, o malumanay?",
+   "zoe": "Sige. Usap, ugnayan, o malumanay?",
    "reviewed": true
   },
   {
@@ -1841,7 +1841,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Pili ka. Kwento, ideya, o magaan?",
+   "zoe": "Sige. Ilabas, makipag-ugnayan, o pahinga?",
    "reviewed": true
   },
   {
@@ -1857,7 +1857,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Pili ka. Makinig, payo, o magaan?",
+   "zoe": "Sige. Ilabas, ideya, o break?",
    "reviewed": true
   },
   {
@@ -1873,7 +1873,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Alin muna: kwento, ideya, o magaan?",
+   "zoe": "Mabilis lang. Ilabas, makipag-ugnayan, o pahinga?",
    "reviewed": true
   },
   {
@@ -1889,7 +1889,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Usap, ugnayan, o malumanay?",
+   "zoe": "Mabilis lang. Kwento, ideya, o magaan?",
    "reviewed": true
   },
   {
@@ -1905,7 +1905,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Kwento, ideya, o ngiti?",
+   "zoe": "Mabilis lang. Makinig, payo, o magaan?",
    "reviewed": true
   },
   {
@@ -1921,7 +1921,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Ilabas, makipag-ugnayan, o pahinga?",
+   "zoe": "Sige. Kwento, ideya, o ngiti?",
    "reviewed": true
   },
   {
@@ -1937,7 +1937,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Kwento, ideya, o magaan?",
+   "zoe": "Pili ka. Makinig, payo, o magaan?",
    "reviewed": true
   },
   {
@@ -1953,7 +1953,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Ilabas, ideya, o break?",
+   "zoe": "Sige. Makinig, payo, o magaan?",
    "reviewed": true
   },
   {
@@ -1985,7 +1985,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Pili ka. Ilabas, ideya, o break?",
+   "zoe": "Sige. Kwento, ideya, o magaan?",
    "reviewed": true
   },
   {
@@ -2001,7 +2001,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Ilabas, makipag-ugnayan, o pahinga?",
+   "zoe": "Pili ka. Usap, ugnayan, o malumanay?",
    "reviewed": true
   },
   {
@@ -2017,7 +2017,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Kwento, ideya, o ngiti?",
+   "zoe": "Mabilis lang. Ilabas, ideya, o break?",
    "reviewed": true
   },
   {
@@ -2033,7 +2033,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Alin muna: kwento, ideya, o magaan?",
+   "zoe": "Pili ka. Kwento, ideya, o ngiti?",
    "reviewed": true
   },
   {
@@ -2049,7 +2049,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Sige. Ilabas, ideya, o break?",
+   "zoe": "Pili ka. Ilabas, ideya, o break?",
    "reviewed": true
   },
   {
@@ -2065,55 +2065,7 @@
    "humor": null,
    "action": null,
    "user": null,
-   "zoe": "Mabilis lang. Makinig, payo, o magaan?",
-   "reviewed": true
-  },
-  {
-   "id": "w2.lonely.ask.tl.diretso.25",
-   "section": "topic",
-   "slot": "lonely.ask",
-   "topic": "lonely",
-   "step": "ask",
-   "user_tone": "sad",
-   "zoe_mood": "gentle",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "Sige. Kwento, ideya, o magaan?",
-   "reviewed": true
-  },
-  {
-   "id": "w2.lonely.ask.tl.diretso.26",
-   "section": "topic",
-   "slot": "lonely.ask",
-   "topic": "lonely",
-   "step": "ask",
-   "user_tone": "sad",
-   "zoe_mood": "gentle",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "Pili ka. Kwento, ideya, o ngiti?",
-   "reviewed": true
-  },
-  {
-   "id": "w2.lonely.ask.tl.diretso.27",
-   "section": "topic",
-   "slot": "lonely.ask",
-   "topic": "lonely",
-   "step": "ask",
-   "user_tone": "sad",
-   "zoe_mood": "gentle",
-   "style": "diretso",
-   "lang": "tagalog",
-   "humor": null,
-   "action": null,
-   "user": null,
-   "zoe": "Pili ka. Alin muna: kwento, ideya, o magaan?",
+   "zoe": "Pili ka. Ilabas, makipag-ugnayan, o pahinga?",
    "reviewed": true
   },
   {

@@ -465,7 +465,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Anong task?",
+   "zoe": "Okay. Ano ang task?",
    "reviewed": true
   },
   {
@@ -481,7 +481,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Pili ka. Ano ang task?",
+   "zoe": "Pili ka. Title ng task?",
    "reviewed": true
   },
   {
@@ -5297,7 +5297,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Anong task?",
+   "zoe": "Okay. Ano ang task?",
    "reviewed": true
   },
   {
@@ -5313,7 +5313,7 @@
    "humor": null,
    "action": "task",
    "user": null,
-   "zoe": "Pili ka. Ano ang task?",
+   "zoe": "Okay. Alin ang una?",
    "reviewed": true
   },
   {
