@@ -126,7 +126,8 @@ def learned_openers(lines: list[dict], min_count: int = 3) -> set[str]:
 def openers(lines: list[dict] | None = None) -> list[str]:
     """Lahat ng simula: OPEN ng mga gen script + natutunan sa data
     (pinakamahaba muna)."""
-    found: set[str] = set(learned_openers([l for l in lines if not is_matrix(l)])) if lines else set()
+    found: set[str] = set(learned_openers(
+        [l for l in lines if not is_matrix(l) and not is_follow(l)])) if lines else set()
     for mod, attrs in (("gen_wave1", ["OPEN"]), ("gen_smalltalk", ["OPEN"]),
                        ("gen_daily", ["OPEN"]), ("gen_wave1_actions", ["OPEN_ACTION"])):
         try:
@@ -149,6 +150,27 @@ def mood_openers() -> list[str]:
         print(f"  (hindi ma-import ang gen_mood: {ex})")
         return []
     return sorted({s.strip() for s in _strings(m.OPEN) if s.strip()}, key=len, reverse=True)
+
+
+def follow_openers() -> list[str]:
+    """H5c: mga simula ng Follow-ups (follow/shared.py), para sa mga follow-up
+    step LANG — pareho ang dahilan ng [mood_openers]."""
+    try:
+        m = __import__("gen_follow")
+    except Exception as ex:  # noqa: BLE001
+        print(f"  (hindi ma-import ang gen_follow: {ex})")
+        return []
+    return sorted({s.strip() for s in _strings(m.OPEN) if s.strip()}, key=len, reverse=True)
+
+
+def is_follow(l: dict) -> bool:
+    """Follow-up na linya ba (<topic>.more_1, any.what_if…)?"""
+    return l["section"] == "topic" and l["slot"].rsplit(".", 1)[-1] in check_hope.FOLLOW_STEPS
+
+
+def opens_for(l: dict, opens: list[str], m_opens: list[str], f_opens: list[str]) -> list[str]:
+    """Aling mga simula ang aalisin sa linyang ito."""
+    return m_opens if is_matrix(l) else f_opens if is_follow(l) else opens
 
 
 def is_matrix(l: dict) -> bool:
@@ -213,9 +235,9 @@ def cores_by_group(lines: list[dict], opens: list[str]) -> dict[str, dict[str, l
     """group → core → mga linya (variants)."""
     out: dict[str, dict[str, list[dict]]] = collections.defaultdict(
         lambda: collections.defaultdict(list))
-    m_opens = mood_openers()
+    m_opens, f_opens = mood_openers(), follow_openers()
     for l in lines:
-        c = core_of(l["text"], m_opens if is_matrix(l) else opens)
+        c = core_of(l["text"], opens_for(l, opens, m_opens, f_opens))
         if c:
             out[group_key(l)][c].append(l)
     return out
@@ -505,8 +527,9 @@ def gate(data: dict) -> tuple[list[str], list[str]]:
             lines.append({"section": l["section"], "slot": l["slot"], "lang": l["lang"],
                           "style": l["style"], "text": l["zoe"]})
     opens = openers(lines)
-    m_opens = mood_openers()
-    present = {(group_key(l), core_of(l["text"], m_opens if is_matrix(l) else opens)) for l in lines}
+    m_opens, f_opens = mood_openers(), follow_openers()
+    present = {(group_key(l), core_of(l["text"], opens_for(l, opens, m_opens, f_opens)))
+               for l in lines}
     # Ang kasalukuyang patakaran ang ginagamit (kahit sa lumang report na
     # walang lex): e5 ≥ COS at lex ≥ LEX_FAIL, hindi Level 3 / action.
     blocks = []
@@ -587,4 +610,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main())    

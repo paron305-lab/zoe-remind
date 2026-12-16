@@ -78,6 +78,17 @@ H5b (Mood matrix, section "mood", slot = sitwasyon):
     "hindi na mauulit"; overdue_pile → walang pang-uudyok; crying → hindi
     pinapatigil ang iyak; down_streak → walang diagnosis; morning_low → walang
     "gabi"
+
+H5c (Follow-ups, section "topic", id "fu."):
+  • bagong steps: FOLLOW_STEPS; topic "any" = walang topic (mga step na ito
+    lang); more_3 ay nasa "any" lang
+  • bawat topic × step × wika × style: ≥ 8 linya (FOLLOW_MIN_LINES)
+  • walang biro tag, walang {item}; hindi umuulit ng linya ng ack / ask /
+    listen / advice / close ng parehong topic
+  • FOLLOW_BANNED: ask_opinion → hindi nagpapasya si Zoe; didnt_help → hindi
+    sinisisi ang user; better → walang "sabi ko sa'yo"; worse → walang "at
+    least / cheer up"; what_if → walang "hindi mangyayari 'yan"; thanks →
+    walang dependency; reopen → walang panunumbat
 """
 from __future__ import annotations
 
@@ -106,7 +117,13 @@ ACTIONS = {"task", "reminder", "steps", "save_win", "rest", "break", "note"}
 # H3a — mga step ng action bridge (hiwalay sa STEPS para hindi magbago ang
 # gen_wave1.py, na umiikot sa STEPS).
 ACTION_STEPS = ["action_item", "action_pick", "action_focus", "action_done", "action_skip"]
-ALL_STEPS = STEPS + ACTION_STEPS
+# H5c — mga kasunod na sagot pagkatapos ng listen / advice / lighten.
+FOLLOW_STEPS = ["more_1", "more_2", "more_3", "what_if", "didnt_help", "better", "worse",
+                "ask_opinion", "thanks", "reopen"]
+FOLLOW_ANY = "any"              # topic na "any" = walang topic
+FOLLOW_ANY_ONLY = "more_3"      # sa "any" lang ito
+FOLLOW_MIN_LINES = 8
+ALL_STEPS = STEPS + ACTION_STEPS + FOLLOW_STEPS
 # Slot na may .<action> sa dulo (hal. overwhelmed.action_done.task).
 ACTION_SLOT_STEPS = {"action_item", "action_done"}
 # Bawal ang {item} dito; kailangan sa action_focus.
@@ -419,6 +436,32 @@ def moods_of(situation: str) -> list[str]:
     return MOOD_MOODS.get(situation, MOOD_MATRIX_MOODS)
 
 
+# H5c — bawal sa isang follow-up step (dagdag sa BANNED at TOPIC_BANNED).
+FOLLOW_BANNED = {
+    "ask_opinion": TOPIC_BANNED["decision"] + [
+        (r"\byou should\b|\bdapat mong?\b|\bkailangan mong\b", "nagpapasya para sa user"),
+    ],
+    "didnt_help": [
+        (r"\byou didn'?t (try|do)\b|\b(hindi|di) mo (kasi|naman) (ginawa|sinubukan)\b", "sinisisi ang user"),
+        (r"\btry harder\b|\bsubukan mo (pa )?nang mabuti\b", "sinisisi ang user"),
+    ],
+    "better": [(r"\btold you\b|\bsabi ko sa'?yo\b|\bsabi ko na\b", "sabi ko sa'yo")],
+    "worse": [
+        (r"\bat least\b|\bbuti nga\b|\bbright side\b", "minamaliit"),
+        (r"\bcheer up\b|\bcalm down\b|\bkumalma ka\b|\btahan na\b|\bngumiti ka\b", "pinapatahan"),
+    ],
+    "what_if": [
+        (r"\bwon'?t happen\b|\b(hindi|di) (na )?mangyayari 'yan\b", "over-promise"),
+        (r"\bdon'?t worry\b|\b(hu)?wag kang mag-?alala\b", "minamaliit ang kaba"),
+    ],
+    "thanks": TOPIC_BANNED["lonely"],
+    "reopen": [
+        (r"\bagain\?!|\b(bakit|why).{0,12}(again|na naman|ulit)\b", "panunumbat"),
+        (r"\bstill not over\b|\b(hindi|di) ka pa rin tapos\b", "panunumbat"),
+    ],
+}
+FOLLOW_BANNED_RE = {s: [(re.compile(p), why) for p, why in rules] for s, rules in FOLLOW_BANNED.items()}
+
 MOOD_BANNED_RE = {s: [(re.compile(p), why) for p, why in rules] for s, rules in MOOD_BANNED.items()}
 
 # Tagalog na salita na bawal sa English na linya (hindi kasama ang mga
@@ -645,6 +688,49 @@ def check_line(line: dict, rep: Report, legacy: bool = False) -> None:
         check_daily_line(line, rep, legacy)
     if sec == "mood" and str(line.get("id")).startswith("md."):
         check_mood_line(line, rep)
+    if sec == "topic" and (step in FOLLOW_STEPS or topic == FOLLOW_ANY):
+        check_follow_line(line, rep)
+
+
+def check_follow_line(line: dict, rep: Report) -> None:
+    """H5c: kasunod na sagot (<topic>.more_1, <topic>.what_if, any.more_3…)."""
+    lid = str(line.get("id") or "?")
+    topic, step, text = line["topic"], line["step"], line["zoe"]
+    if step not in FOLLOW_STEPS:
+        rep.err(lid, f"topic 'any': walang step na '{step}' dito")
+        return
+    if topic != FOLLOW_ANY and topic not in ITEM_ACTIONS:
+        rep.err(lid, f"hindi kilalang topic '{topic}'")
+    if step == FOLLOW_ANY_ONLY and topic != FOLLOW_ANY:
+        rep.err(lid, f"{step}: sa 'any' lang")
+    if line.get("humor") is not None:
+        rep.err(lid, "follow-up: walang biro tag")
+    if "{item}" in text:
+        rep.err(lid, "follow-up: walang {item} dito")
+    low = text.lower().replace("’", "'")
+    for rx, why in FOLLOW_BANNED_RE.get(step, []):
+        if rx.search(low):
+            rep.err(lid, f"bawal sa {step} ({why}): '{rx.search(low).group(0)}'")
+
+
+def check_follow_coverage(lines: list[dict]) -> Report:
+    """H5c: kumpleto ba ang bawat topic × follow-up step × wika × style."""
+    rep = Report()
+    n: collections.Counter = collections.Counter(
+        (l["slot"], l["lang"], l["style"]) for l in lines
+        if l.get("section") == "topic" and l.get("step") in FOLLOW_STEPS)
+    if not n:
+        return rep      # wala pang follow-up pack
+    for topic in [FOLLOW_ANY, *ITEM_ACTIONS]:
+        for step in FOLLOW_STEPS:
+            if step == FOLLOW_ANY_ONLY and topic != FOLLOW_ANY:
+                continue
+            for lang in sorted(LANGS):
+                for style in sorted(STYLES):
+                    k = (f"{topic}.{step}", lang, style)
+                    if n[k] < FOLLOW_MIN_LINES:
+                        rep.err("/".join(k), f"{n[k]} linya (min {FOLLOW_MIN_LINES})")
+    return rep
 
 
 def check_mood_line(line: dict, rep: Report) -> None:
@@ -1016,8 +1102,19 @@ def check_all(verbose: bool = True) -> tuple[Report, dict]:
     cov, acts = check_coverage(gold + packs)
     total.merge(cov)
     total.merge(check_mood_coverage(packs))
+    total.merge(check_follow_coverage(packs))
     ans_rep, n_answers = check_answers(load_answers())
     total.merge(ans_rep)
+
+    # H5c: ang follow-up ay hindi dapat umulit ng linya ng ibang step ng topic
+    # (kakasabi lang iyon ni Zoe sa listen / advice).
+    said = {(l.get("topic"), l.get("lang"), norm(l.get("zoe", ""))): l.get("step")
+            for l in gold + packs if l.get("section") == "topic" and l.get("step") in STEPS}
+    for l in packs:
+        if l.get("section") == "topic" and l.get("step") in FOLLOW_STEPS:
+            prev = said.get((l.get("topic"), l.get("lang"), norm(l.get("zoe", ""))))
+            if prev:
+                total.err(str(l.get("id")), f"inuulit ang linya ng {prev}: {l['zoe']!r}")
 
     # Pareho sa gold = doble (dapat bago ang bawat linya sa pack).
     gold_keys = {(g["slot"], g["lang"], norm(g["zoe"])) for g in gold}
