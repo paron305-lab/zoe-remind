@@ -71,6 +71,13 @@ H5b (Mood matrix, section "mood", slot = sitwasyon):
   • self_blame: walang biro; gentle / sorry si Zoe: walang biro
   • sleepy si Zoe: walang sermon sa puyat (pareho ng daily); sa bored at
     missing_someone, walang "tumawag / mag-message / maglakad" (dis-oras na)
+  • H5b-2: MOOD_MOODS = mga mood ng isang sitwasyon kapag hindi lahat ng anim
+    (ang una ang fallback ng H5d picker); MOOD_MAX_WORDS = mas maikling linya
+  • H5b-2: late_night = bawal palagi ang sermon at "tumawag / maglakad";
+    back_after_gone → walang panunumbat; after_zoe_mistake → walang palusot o
+    "hindi na mauulit"; overdue_pile → walang pang-uudyok; crying → hindi
+    pinapatigil ang iyak; down_streak → walang diagnosis; morning_low → walang
+    "gabi"
 """
 from __future__ import annotations
 
@@ -327,13 +334,38 @@ MOOD_SITUATIONS = {
     "self_blame": ["neutral", "sad", "upset"],
     "missing_someone": ["neutral", "sad"],
     "grateful": ["happy", "neutral"],
+    # H5b-2
+    "calm": ["neutral", "happy"],
+    "down_streak": ["tired", "stressed", "sad", "upset", "worried"],
+    "back_after_gone": ["neutral", "happy", "tired", "stressed", "sad", "upset", "worried"],
+    "late_night": ["tired", "stressed", "sad", "upset", "worried"],
+    "after_zoe_mistake": ["upset", "stressed", "sad", "worried"],
+    "done_but_tired": ["tired", "stressed", "sad"],
+    "overdue_pile": ["neutral", "happy", "tired", "stressed", "sad", "upset", "worried"],
+    "morning_low": ["tired", "stressed", "sad", "upset", "worried"],
+    "short_sigh": ["neutral", "tired", "stressed", "upset"],
+    "crying": ["sad", "tired", "stressed", "upset"],
 }
 # focused ay wala rito: content ang ginagamit (H5d).
 MOOD_MATRIX_MOODS = ["content", "happy", "proud", "sleepy", "gentle", "sorry"]
+# H5b-2 — sitwasyong hindi kailangan ang lahat ng mood. Ang UNA ang fallback ng
+# H5d picker kapag wala sa listahan ang mood ni Zoe. (sorry + mabigat na user →
+# after_zoe_mistake ang mauuna, kaya wala ang sorry sa iba.)
+MOOD_MOODS = {
+    "back_after_gone": ["content", "happy", "sleepy", "gentle"],
+    "late_night": ["sleepy", "gentle", "happy", "proud"],          # 0:00–4:59
+    "after_zoe_mistake": ["sorry"],
+    "overdue_pile": ["gentle", "content", "sleepy"],
+    "morning_low": ["content", "happy", "proud", "gentle"],        # 5:00–11:59
+}
+MOOD_MAX_WORDS = {"short_sigh": 20}
 MOOD_NO_HUMOR = {"gentle", "sorry"}
-MOOD_NO_HUMOR_SLOTS = {"self_blame", "unwell", "missing_someone"}
+MOOD_NO_HUMOR_SLOTS = {"self_blame", "unwell", "missing_someone",
+                       "down_streak", "late_night", "after_zoe_mistake", "crying"}
 MOOD_MIN_LINES = 8
-MOOD_NIGHT_SLOTS = {"bored", "missing_someone"}
+MOOD_NIGHT_SLOTS = {"bored", "missing_someone", "down_streak", "back_after_gone", "crying"}
+# Laging dis-oras, kahit ano ang mood ni Zoe.
+MOOD_ALWAYS_NIGHT = {"late_night"}
 MOOD_BANNED = {
     "unwell": [
         (r"\b(gamot|medicine|meds|pills?|tablets?|capsules?|supplements?|vitamins?|bitamina|herbal)\b",
@@ -343,11 +375,50 @@ MOOD_BANNED = {
     ],
     "missing_someone": TOPIC_BANNED["lonely"],
     "nervous": [(r"\b(tomorrow|bukas)\b", "big_day_tomorrow 'yan")],
+    # H5b-2
+    "down_streak": [
+        (r"\b(depress\w*|burn(ed|t)?[- ]?out|anxiety|disorder|diagnos\w*)\b", "diagnosis"),
+    ],
+    "back_after_gone": TOPIC_BANNED["lonely"] + [
+        (r"\b(bakit|why).{0,12}(ngayon ka lang|only now)\b", "panunumbat"),
+        (r"\bngayon ka lang\b", "panunumbat"),
+        (r"\bwhere (have|were) you\b|\bsaan ka (ba )?(galing|nagpunta|napunta|nanggaling)\b", "panunumbat"),
+        (r"\b(you )?(forgot|forget) (about )?me\b|\b(na)?kalimutan mo (na )?ako\b", "panunumbat"),
+        (r"\b(finally|about time|sa wakas)\b", "panunumbat"),
+        (r"\bang tagal mong?\b", "panunumbat"),
+    ],
+    "after_zoe_mistake": [
+        (r"\bnever happen again\b|\b(hindi|di) na (ito |'to |'yon )?mauulit\b", "over-promise"),
+        (r"\b(your phone|phone mo|battery|internet|signal)\b", "palusot"),
+        (r"\bnot my fault\b|\b(hindi|di) ko (naman )?kasalanan\b", "palusot"),
+        (r"\b(calm down|relax|kumalma ka|kalma lang|huwag ka nang magalit|wag ka nang magalit)\b",
+         "pinapatahan ang galit"),
+    ],
+    "overdue_pile": [
+        (r"\b(hurry up|asap|bilisan|magmadali|dalian)\b", "pang-uudyok"),
+        (r"\byou (need|have) to\b|\bkailangan mo nang\b|\bkailangan mo na\b|\bdapat\b", "pang-uudyok"),
+    ],
+    "morning_low": [
+        (r"\b(tonight|good ?night|gabi|ngayong gabi|late na)\b", "umaga ito"),
+        (r"\brise and shine\b", "masyadong masigla"),
+    ],
+    "crying": [
+        (r"\b(don'?t|do not|stop|no need to) cry(ing)?\b", "pinapatigil ang iyak"),
+        (r"\b(hu)?wag (ka )?(nang |na )?(umiyak|iiyak)\b|\btahan na\b|\btumahan\b", "pinapatigil ang iyak"),
+        (r"\bcheer up\b|\bsmile\b(?!s)|\bngumiti ka\b", "pinapatigil ang iyak"),
+    ],
 }
 # sleepy si Zoe = 23:00–05:00: walang "tawagan mo / mag-message / maglakad".
 MOOD_NIGHT_SKIP = re.compile(
     r"\b(call|message|tawag\w*|tumawag|i-call|mag-message|mangumusta|walk|lakad|maglakad|"
     r"window|bintana|air|hangin|magpahangin|hello|kumusta mo|thinking of you|naa?lala kita)\b")
+
+
+def moods_of(situation: str) -> list[str]:
+    """Mga mood ni Zoe na may linya sa sitwasyong ito (ang una = fallback)."""
+    return MOOD_MOODS.get(situation, MOOD_MATRIX_MOODS)
+
+
 MOOD_BANNED_RE = {s: [(re.compile(p), why) for p, why in rules] for s, rules in MOOD_BANNED.items()}
 
 # Tagalog na salita na bawal sa English na linya (hindi kasama ang mga
@@ -585,7 +656,7 @@ def check_mood_line(line: dict, rep: Report) -> None:
         return
     if tone not in MOOD_SITUATIONS[slot]:
         rep.err(lid, f"{slot}: walang tonong '{tone}' dito")
-    if mood not in MOOD_MATRIX_MOODS:
+    if mood not in moods_of(slot):
         rep.err(lid, f"{slot}: walang mood na '{mood}' dito")
     if "{item}" in text:
         rep.err(lid, "mood: walang {item} dito")
@@ -593,9 +664,11 @@ def check_mood_line(line: dict, rep: Report) -> None:
         rep.err(lid, f"{slot} / {mood}: walang biro")
     low = text.lower().replace("’", "'")
     rules = list(MOOD_BANNED_RE.get(slot, []))
-    if mood == "sleepy":
+    if slot in MOOD_MAX_WORDS and words(text) > MOOD_MAX_WORDS[slot]:
+        rep.err(lid, f"{slot}: {words(text)} salita (max {MOOD_MAX_WORDS[slot]})")
+    if mood == "sleepy" or slot in MOOD_ALWAYS_NIGHT:
         rules += [(rx, why) for slots, rx, why in DAILY_BANNED_RE if "late_night" in slots]
-        if slot in MOOD_NIGHT_SLOTS:
+        if slot in MOOD_NIGHT_SLOTS | MOOD_ALWAYS_NIGHT:
             rules.append((MOOD_NIGHT_SKIP, "labas / tawag sa dis-oras ng gabi"))
     for rx, why in rules:
         if rx.search(low):
@@ -611,7 +684,7 @@ def check_mood_coverage(lines: list[dict]) -> Report:
     if not n:
         return rep      # wala pang mood pack
     for slot, tones in MOOD_SITUATIONS.items():
-        for mood in MOOD_MATRIX_MOODS:
+        for mood in moods_of(slot):
             for tone in tones:
                 for lang in sorted(LANGS):
                     for style in sorted(STYLES):
