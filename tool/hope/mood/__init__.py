@@ -1,0 +1,1 @@
+"""ZoeHope H5b — Mood matrix content (bridges, heavy, light). Ginagamit ng gen_mood.py."""

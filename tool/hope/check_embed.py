@@ -126,7 +126,7 @@ def learned_openers(lines: list[dict], min_count: int = 3) -> set[str]:
 def openers(lines: list[dict] | None = None) -> list[str]:
     """Lahat ng simula: OPEN ng mga gen script + natutunan sa data
     (pinakamahaba muna)."""
-    found: set[str] = set(learned_openers(lines)) if lines else set()
+    found: set[str] = set(learned_openers([l for l in lines if not is_matrix(l)])) if lines else set()
     for mod, attrs in (("gen_wave1", ["OPEN"]), ("gen_smalltalk", ["OPEN"]),
                        ("gen_daily", ["OPEN"]), ("gen_wave1_actions", ["OPEN_ACTION"])):
         try:
@@ -137,6 +137,23 @@ def openers(lines: list[dict] | None = None) -> list[str]:
         for a in attrs:
             found |= {s.strip() for s in _strings(getattr(m, a, {})) if s.strip()}
     return sorted(found, key=len, reverse=True)
+
+
+def mood_openers() -> list[str]:
+    """H5b: mga simula ng Mood matrix (mood/bridges.py), para sa section "mood"
+    LANG. Hiwalay sa [openers], dahil may mga simula roon na totoong linya sa
+    ibang section (hal. "Gabi na." sa daily)."""
+    try:
+        m = __import__("gen_mood")
+    except Exception as ex:  # noqa: BLE001
+        print(f"  (hindi ma-import ang gen_mood: {ex})")
+        return []
+    return sorted({s.strip() for s in _strings(m.OPEN) if s.strip()}, key=len, reverse=True)
+
+
+def is_matrix(l: dict) -> bool:
+    """Linya ba ng Mood matrix (hindi ang gold mood)?"""
+    return l["section"] == "mood" and l["slot"] in check_hope.MOOD_SITUATIONS
 
 
 def _no_name(t: str) -> str:
@@ -196,8 +213,9 @@ def cores_by_group(lines: list[dict], opens: list[str]) -> dict[str, dict[str, l
     """group → core → mga linya (variants)."""
     out: dict[str, dict[str, list[dict]]] = collections.defaultdict(
         lambda: collections.defaultdict(list))
+    m_opens = mood_openers()
     for l in lines:
-        c = core_of(l["text"], opens)
+        c = core_of(l["text"], m_opens if is_matrix(l) else opens)
         if c:
             out[group_key(l)][c].append(l)
     return out
@@ -487,7 +505,8 @@ def gate(data: dict) -> tuple[list[str], list[str]]:
             lines.append({"section": l["section"], "slot": l["slot"], "lang": l["lang"],
                           "style": l["style"], "text": l["zoe"]})
     opens = openers(lines)
-    present = {(group_key(l), core_of(l["text"], opens)) for l in lines}
+    m_opens = mood_openers()
+    present = {(group_key(l), core_of(l["text"], m_opens if is_matrix(l) else opens)) for l in lines}
     # Ang kasalukuyang patakaran ang ginagamit (kahit sa lumang report na
     # walang lex): e5 ≥ COS at lex ≥ LEX_FAIL, hindi Level 3 / action.
     blocks = []

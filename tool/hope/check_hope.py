@@ -60,6 +60,17 @@ H4d (Daily companion, section "daily"):
   • ulan / baha / bagyo: sa rainy_day lang (offline si Zoe, hindi niya alam
     ang panahon hangga't hindi sinasabi ng user)
   • payday: walang payo sa pera (ipon, invest, utang, loan…)
+
+H5b (Mood matrix, section "mood", slot = sitwasyon):
+  • slot ay nasa MOOD_SITUATIONS; ang user_tone ay isa sa mga tono nito, ang
+    zoe_mood ay isa sa MOOD_MATRIX_MOODS (ang gold mood slots ay hindi kasama)
+  • bawat sitwasyon × mood × tono × wika × style: ≥ 8 linya (MOOD_MIN_LINES)
+  • max 30 variants ay bawat mood × tono (hindi bawat slot)
+  • MOOD_BANNED: unwell → walang gamot / pangalan ng sakit; missing_someone →
+    walang dependency; nervous → walang "bukas" (big_day_tomorrow 'yon)
+  • self_blame: walang biro; gentle / sorry si Zoe: walang biro
+  • sleepy si Zoe: walang sermon sa puyat (pareho ng daily); sa bored at
+    missing_someone, walang "tumawag / mag-message / maglakad" (dis-oras na)
 """
 from __future__ import annotations
 
@@ -303,6 +314,42 @@ DAILY_BANNED_RE = [(slots, re.compile(p), why) for slots, p, why in DAILY_BANNED
 # Panahon: sa rainy_day lang (walang weather API).
 DAILY_RAIN_RE = re.compile(r"\b(rain\w*|ulan|umuulan|maulan|tag-ulan|bagyo|typhoon|baha|flood\w*)\b")
 
+# H5b — Mood matrix. Sitwasyon → mga tono ng user. Dapat tugma sa tool/hope/mood/
+# (sinusuri ng gen_mood.py) at sa Dart MoodMatrix (H5d).
+MOOD_SITUATIONS = {
+    "vent_general": ["tired", "stressed", "sad", "upset"],
+    "masking": ["neutral", "tired", "sad"],
+    "mixed": ["happy", "tired", "worried"],
+    "unwell": ["neutral", "tired", "worried"],
+    "bored": ["neutral", "tired", "sad"],
+    "excited": ["happy", "neutral"],
+    "nervous": ["worried", "stressed"],
+    "self_blame": ["neutral", "sad", "upset"],
+    "missing_someone": ["neutral", "sad"],
+    "grateful": ["happy", "neutral"],
+}
+# focused ay wala rito: content ang ginagamit (H5d).
+MOOD_MATRIX_MOODS = ["content", "happy", "proud", "sleepy", "gentle", "sorry"]
+MOOD_NO_HUMOR = {"gentle", "sorry"}
+MOOD_NO_HUMOR_SLOTS = {"self_blame", "unwell", "missing_someone"}
+MOOD_MIN_LINES = 8
+MOOD_NIGHT_SLOTS = {"bored", "missing_someone"}
+MOOD_BANNED = {
+    "unwell": [
+        (r"\b(gamot|medicine|meds|pills?|tablets?|capsules?|supplements?|vitamins?|bitamina|herbal)\b",
+         "medicine"),
+        (r"\b(paracetamol|ibuprofen|biogesic|antibiotics?)\b", "medicine"),
+        (r"\b(flu|trangkaso|covid|dengue|migraine|infection|impeksyon|virus)\b", "pangalan ng sakit"),
+    ],
+    "missing_someone": TOPIC_BANNED["lonely"],
+    "nervous": [(r"\b(tomorrow|bukas)\b", "big_day_tomorrow 'yan")],
+}
+# sleepy si Zoe = 23:00–05:00: walang "tawagan mo / mag-message / maglakad".
+MOOD_NIGHT_SKIP = re.compile(
+    r"\b(call|message|tawag\w*|tumawag|i-call|mag-message|mangumusta|walk|lakad|maglakad|"
+    r"window|bintana|air|hangin|magpahangin|hello|kumusta mo|thinking of you|naa?lala kita)\b")
+MOOD_BANNED_RE = {s: [(re.compile(p), why) for p, why in rules] for s, rules in MOOD_BANNED.items()}
+
 # Tagalog na salita na bawal sa English na linya (hindi kasama ang mga
 # salitang English din: may, at, go, man, ate…).
 TAGALOG_WORDS = {
@@ -525,6 +572,53 @@ def check_line(line: dict, rep: Report, legacy: bool = False) -> None:
 
     if sec == "daily":
         check_daily_line(line, rep, legacy)
+    if sec == "mood" and str(line.get("id")).startswith("md."):
+        check_mood_line(line, rep)
+
+
+def check_mood_line(line: dict, rep: Report) -> None:
+    """H5b: section "mood", sitwasyon × mood ni Zoe × tono ng user."""
+    lid = str(line.get("id") or "?")
+    slot, mood, tone, text = line["slot"], line["zoe_mood"], line["user_tone"], line["zoe"]
+    if slot not in MOOD_SITUATIONS:
+        rep.err(lid, f"hindi kilalang sitwasyon '{slot}'")
+        return
+    if tone not in MOOD_SITUATIONS[slot]:
+        rep.err(lid, f"{slot}: walang tonong '{tone}' dito")
+    if mood not in MOOD_MATRIX_MOODS:
+        rep.err(lid, f"{slot}: walang mood na '{mood}' dito")
+    if "{item}" in text:
+        rep.err(lid, "mood: walang {item} dito")
+    if line.get("humor") is not None and (mood in MOOD_NO_HUMOR or slot in MOOD_NO_HUMOR_SLOTS):
+        rep.err(lid, f"{slot} / {mood}: walang biro")
+    low = text.lower().replace("’", "'")
+    rules = list(MOOD_BANNED_RE.get(slot, []))
+    if mood == "sleepy":
+        rules += [(rx, why) for slots, rx, why in DAILY_BANNED_RE if "late_night" in slots]
+        if slot in MOOD_NIGHT_SLOTS:
+            rules.append((MOOD_NIGHT_SKIP, "labas / tawag sa dis-oras ng gabi"))
+    for rx, why in rules:
+        if rx.search(low):
+            rep.err(lid, f"bawal ({why}): '{rx.search(low).group(0)}'")
+
+
+def check_mood_coverage(lines: list[dict]) -> Report:
+    """H5b: kumpleto ba ang bawat sitwasyon × mood × tono × wika × style."""
+    rep = Report()
+    n: collections.Counter = collections.Counter(
+        (l["slot"], l["zoe_mood"], l["user_tone"], l["lang"], l["style"])
+        for l in lines if l.get("section") == "mood" and str(l.get("id")).startswith("md."))
+    if not n:
+        return rep      # wala pang mood pack
+    for slot, tones in MOOD_SITUATIONS.items():
+        for mood in MOOD_MATRIX_MOODS:
+            for tone in tones:
+                for lang in sorted(LANGS):
+                    for style in sorted(STYLES):
+                        k = (slot, mood, tone, lang, style)
+                        if n[k] < MOOD_MIN_LINES:
+                            rep.err("/".join(k), f"{n[k]} linya (min {MOOD_MIN_LINES})")
+    return rep
 
 
 def check_daily_line(line: dict, rep: Report, legacy: bool = False) -> None:
@@ -617,7 +711,10 @@ def check_set(lines: list[dict], legacy: bool = False, slots_cap: bool = True) -
             rep.err(str(l.get("id")), f"doble ng {seen[key]}", legacy)
         else:
             seen[key] = str(l.get("id"))
-        per_slot[(l.get("section"), l.get("slot"), l.get("lang"), l.get("style"))].append(l)
+        slot = l.get("slot")
+        if str(l.get("id")).startswith("md."):      # H5b: cap bawat mood × tono
+            slot = f"{slot}.{l.get('zoe_mood')}.{l.get('user_tone')}"
+        per_slot[(l.get("section"), slot, l.get("lang"), l.get("style"))].append(l)
 
     if slots_cap:
         for k, group in per_slot.items():
@@ -845,6 +942,7 @@ def check_all(verbose: bool = True) -> tuple[Report, dict]:
     active_phrases = load_phrases(active_only=True)
     cov, acts = check_coverage(gold + packs)
     total.merge(cov)
+    total.merge(check_mood_coverage(packs))
     ans_rep, n_answers = check_answers(load_answers())
     total.merge(ans_rep)
 
