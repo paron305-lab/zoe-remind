@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:zoe_remind/ai/hope/action_bridge.dart';
@@ -8,6 +10,7 @@ import 'package:zoe_remind/ai/hope/hope_line.dart';
 import 'package:zoe_remind/ai/hope/hope_remix.dart';
 import 'package:zoe_remind/ai/hope/hope_repo.dart';
 import 'package:zoe_remind/ai/hope/item_guess.dart';
+import 'package:zoe_remind/ai/hope/mood_matrix.dart';
 import 'package:zoe_remind/ai/hope/phrase_vectors.dart';
 import 'package:zoe_remind/ai/hope/topic_detector.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
@@ -31,7 +34,8 @@ typedef HopeFallback = String Function(HopeStep step, StressHelp? choice);
 
 /// Resulta ng [HopeChat] para sa isang mensahe / chip.
 class HopeReply {
-  const HopeReply(this.entries, {required this.move, this.read, this.classic, this.remix, this.stepsAsk});
+  const HopeReply(this.entries,
+      {required this.move, this.read, this.classic, this.remix, this.stepsAsk, this.step, this.pick});
 
   /// Mga bubble ni Zoe (TextEntry, ClarifyEntry para sa mga tanong, at H3b:
   /// ConfirmEntry na may [ConfirmEntry.hope]).
@@ -51,7 +55,16 @@ class HopeReply {
   /// H3c: steps card na pwedeng palitan ng hakbang ni Qwen (Plus). null = wala.
   final StepsAsk? stepsAsk;
 
+  /// H5d: ang huling step ng turn na ito (hal. [HopeStep.better]).
+  final HopeStep? step;
+
+  /// H5d: ang napili sa Mood matrix ([HopeChat.onMood]).
+  final MoodPick? pick;
+
   bool get started => move == HopeMove.start;
+
+  /// H5d: masayang tapos ("okay na ako", "salamat") → UserPositive.
+  bool get endedWell => step == HopeStep.better || step == HopeStep.thanks;
 }
 
 /// ZoeHope H2c + H3b — HopeFlow sa Zoe Chat: TopicDetector → [HopeFlow] (pure) →
@@ -74,6 +87,15 @@ class HopeReply {
 ///   [ActionBridge.noteBody]); ON/OFF ng long-term memory ipinapasa sa
 ///   [HopeFlow] kapag small_win ang usapan.
 ///
+/// H5d (follow-ups + Mood matrix):
+///   • kasunod ng pinili → linya ng `<topic>.more_1 / what_if / better…`;
+///     didnt_help → chips ng IBANG pagpipilian; more_3 → `any.more_3` + chips.
+///   • [onMood] — may nararamdaman pero walang topic: isang linya mula sa
+///     section "mood" ([MoodMatrix]: sitwasyon × mood ni Zoe × tono), saka
+///     nakikinig si Zoe sa susunod (topic "any"). Sa app lang ([moodLines]).
+///   • reopen — tinatandaan ang huling topic + pinili nang 6 oras
+///     ([HopeLast]; walang mensahe ng user).
+///
 /// Ang brain (ChatPreviewBrain) ang tumatawag nito pagkatapos ng CrisisGuard,
 /// tono at routing; ang controller naman sa chips ([onChip]).
 class HopeChat {
@@ -84,20 +106,34 @@ class HopeChat {
     this.remember = true,
     Future<List<String>> Function()? openTasks,
     Future<bool> Function()? memoryOn,
+    this.moodLines = false,
+    Future<String?> Function()? readLast,
+    Future<void> Function(String value)? writeLast,
   })  : _pick = pick,
         _topics = topics ?? TopicDetector(),
         flow = flow ?? HopeFlow(),
         _openTasks = openTasks ?? (() async => const <String>[]),
-        _memoryOn = memoryOn ?? (() async => false);
+        _memoryOn = memoryOn ?? (() async => false),
+        _readLast = readLast,
+        _writeLast = writeLast;
 
   /// Sa app: totoong zoe_hope.db + phrase bank + e5 (kapag handa) + mga task
   /// ngayong araw + ON/OFF ng long-term memory.
-  factory HopeChat.app() => HopeChat(
-        pick: HopeRepo.instance.pick,
-        topics: TopicDetector(phrases: HopeRepo.instance, neighbors: HopePhraseVectors.instance),
-        openTasks: appOpenTasks,
-        memoryOn: SettingsRepository().isLongTermMemoryOn,
-      );
+  factory HopeChat.app() {
+    final settings = SettingsRepository();
+    return HopeChat(
+      pick: HopeRepo.instance.pick,
+      topics: TopicDetector(phrases: HopeRepo.instance, neighbors: HopePhraseVectors.instance),
+      openTasks: appOpenTasks,
+      memoryOn: settings.isLongTermMemoryOn,
+      moodLines: true,
+      readLast: () => settings.getValue(lastKey),
+      writeLast: (v) => settings.setValue(lastKey, v),
+    );
+  }
+
+  /// H5d: settings key ng [HopeLast] (binubura ng "Burahin lahat").
+  static const lastKey = 'hope_last';
 
   final HopePicker _pick;
   final TopicDetector _topics;
@@ -112,13 +148,47 @@ class HopeChat {
   /// false = silip lang (Developer › 20 Flow preview): hindi itinatala sa hope_seen.
   final bool remember;
 
+  /// H5d: ON = ang Mood matrix ang sumasagot sa nararamdaman na walang topic
+  /// ([onMood]). Sa app lang; sa mga lumang test → dating script.
+  final bool moodLines;
+
+  /// H5d: huling usapan sa settings (null = RAM lang).
+  final Future<String?> Function()? _readLast;
+  final Future<void> Function(String value)? _writeLast;
+
+  /// H5d: huling usapan (RAM). [_lastLoaded] = nabasa na ang settings.
+  HopeLast? _last;
+  bool _lastLoaded = false;
+
+  /// H5d: magaan na sitwasyon (bored, excited…) na naghihintay ng isa pang kuwento.
+  MoodSituation? _light;
+  DateTime? _lightAt;
+
+  /// H5d: kailan huling ginamit ang mga event na sitwasyon (isang beses bawat araw).
+  final _eventAt = <MoodSituation, DateTime>{};
+
+  /// H5d: may pinag-uusapan pa ba (para sa "okay lang ako" → masking)?
+  bool get talking => flow.active;
+
   /// Developer › 20: ano ang huling nangyari (topic, basa, step, baitang ng linya).
   String lastDebug = '';
 
   /// Developer › 20: huling resulta ng TopicDetector (null = hindi pinatakbo).
   TopicResult? lastTopic;
 
-  void reset() => flow.reset();
+  /// Crisis / HarmGuard / bagong chat → tapos ang usapan, at hindi na babalikan
+  /// (H5d: burado rin ang huling usapan).
+  void reset() {
+    flow.reset();
+    _light = null;
+    final had = _last != null || !_lastLoaded;
+    _last = null;
+    _lastLoaded = true;
+    final write = _writeLast;
+    if (had && write != null) {
+      unawaited(write('').catchError((Object e) => debugPrint('hope_last clear failed: $e')));
+    }
+  }
 
   /// Sa app: hindi pa tapos na task na may petsa ngayon o lumipas na
   /// (overdue muna, saka ayon sa oras).
@@ -147,16 +217,33 @@ class HopeChat {
     MoodState mood = MoodState.content,
     HopeFallback? fallback,
   }) async {
+    // H5d: may utos / ibang usapan na → wala nang hinihintay na "kwento mo!".
+    if (route.route != ZoeRoute.unknown && route.route != ZoeRoute.feeling) _light = null;
+    // H5d: "umiiyak na ako", "okay lang ako" sa gitna ng usapan → Mood matrix
+    // (ang brain ang tatawag sa [onMood]).
+    if (_moodTakesOver(text, route)) {
+      lastTopic = null;
+      lastDebug = 'pass → mood matrix';
+      return null;
+    }
     TopicResult? topic;
     if (flow.needsTopic(text, route)) topic = await _topics.detect(text);
     lastTopic = topic;
     // H4b: small_win lang ang nangangailangan ng ON/OFF ng memory sa flow mismo.
     final s = flow.session;
+    final last = s == null ? await _lastSafe() : null;
     final win = topic?.topic == HopeFlow.winTopic ||
         s?.topic == HopeFlow.winTopic ||
         (s?.candidates.contains(HopeFlow.winTopic) ?? false);
     final memOn = win ? await _memoryOnSafe() : true;
-    final turn = flow.onMessage(text, route, topic: topic, profile: profile, lang: lang, memoryOn: memOn);
+    final turn = flow.onMessage(text, route,
+        topic: topic, profile: profile, lang: lang, memoryOn: memOn, last: last);
+    // H5d: "umiiyak ako" ay hindi tinatanong ng "Tungkol ba 'to sa…?".
+    if (moodLines && turn.move == HopeMove.askTopic && MoodMatrix.beforeAsk(text)) {
+      flow.end();
+      lastDebug = 'askTopic → mood matrix${_topicNote()}';
+      return null;
+    }
     return _render(turn, text, lang: lang, profile: profile, mood: mood, fallback: fallback, memoryOn: memOn);
   }
 
@@ -183,6 +270,151 @@ class HopeChat {
         lang: lang,
         memoryOn: memOn);
     return _render(turn, '', lang: lang, profile: profile, mood: mood, fallback: fallback, memoryOn: memOn);
+  }
+
+  // ───────────────────────── H5d: Mood matrix ─────────────────────────
+
+  /// Dapat bang ang Mood matrix ang sumagot kahit may usapan pa?
+  ///   • "okay lang ako" → masking (huwag nang pilitin)
+  ///   • "umiiyak na ako…" → crying
+  ///   • pagkatapos ng linya ng Mood matrix: ibang malinaw na sitwasyon
+  ///     ("ang tanga ko kasi", "miss ko na si mama")
+  bool _moodTakesOver(String text, ChatRoute route) {
+    if (!moodLines) return false;
+    final s = flow.session;
+    if (s == null || !s.step.isTalk || HopeFlow.followOf(text, route) != null) return false;
+    final m = MoodMatrix.fromText(text);
+    if (m == null) return false;
+    if (m == MoodSituation.masking) return !HopeFlow.isPlainNo(text); // "wala naman" = sagot lang
+    if (m == MoodSituation.crying) return true;
+    return s.topic == HopeFlow.anyTopic && s.situation != m.slot && MoodMatrix.heavy(m);
+  }
+
+  /// Pwede pa ba ang event na [s] ngayon? Isang beses bawat araw; ang
+  /// after_zoe_mistake ay pwede ulit pagkalipas ng isang oras.
+  bool _eventFree(MoodSituation s, DateTime now) {
+    final at = _eventAt[s];
+    if (at == null) return true;
+    if (s == MoodSituation.afterZoeMistake) return now.difference(at) >= const Duration(hours: 1);
+    return ZoeDate.dayOnly(at) != ZoeDate.dayOnly(now);
+  }
+
+  /// May nararamdaman pero walang topic na sinimulan ng HopeFlow → isang linya
+  /// ng Mood matrix, saka nakikinig si Zoe sa susunod. null = wala / walang
+  /// linya → dating daan.
+  ///
+  /// [context] = mood ni Zoe BAGO ang mensahe, dahilan, huling chat…
+  /// [weekDown] = 3+ araw nang mabigat? Tinatawag lang kapag kailangan (isang
+  /// beses bawat araw lang ito sinasabi ng MoodLog).
+  Future<HopeReply?> onMood(
+    String text,
+    ChatRoute route, {
+    required ZoeLanguage lang,
+    required MoodContext context,
+    CompanionProfile profile = CompanionProfile.empty,
+    Future<bool> Function()? weekDown,
+  }) async {
+    if (!moodLines || HopeFlow.aboutOther(text)) return null;
+    final now = context.now;
+    final ctx = MoodContext(
+      now: now,
+      tone: context.tone,
+      mood: context.mood,
+      reason: context.reason,
+      gapDays: context.gapDays,
+      recentDown: context.recentDown || flow.active,
+      feeling: context.feeling,
+      greeting: context.greeting,
+      allow: (s) => _eventFree(s, now) && context.can(s),
+    );
+    var pick = MoodMatrix.pick(text, ctx);
+    if (pick == null) return _lightFollow(text, route, lang: lang, profile: profile, context: ctx);
+    if (weekDown != null && ctx.tone.isDown && pick.situation.yieldsToStreak && await weekDown()) {
+      pick = MoodMatrix.pick(text, ctx.withWeek(true)) ?? pick;
+    }
+    final say = await _moodLine(pick, lang, profile);
+    if (say == null) return null;
+
+    final s = pick.situation;
+    if (s.isEvent || (s == MoodSituation.doneButTired && MoodMatrix.fromText(text) != s)) _eventAt[s] = now;
+    _light = null;
+    switch (s.talk) {
+      case MoodTalk.open:
+        // back_after_gone na masaya / neutral → "kumusta ka na?" — makinig pa rin.
+        final help = s.isGeneral ? profile.stressHelp : null;
+        flow.openMood(s.slot, text, EmotionFusion.toneOf(text), lang,
+            style: profile.style, choice: help == StressHelp.listen ? null : help);
+        await _remember(HopeFlow.anyTopic, null, now);
+      case MoodTalk.light:
+        flow.end();
+        _light = s;
+        _lightAt = now;
+      case MoodTalk.none:
+        flow.end();
+    }
+    return HopeReply([TextEntry(fromZoe: true, text: say)], move: HopeMove.mood, step: HopeStep.mood, pick: pick);
+  }
+
+  /// "Ano ang kina-e-excite natin?" → "pupunta kami sa Baguio!" → isa pang
+  /// linya ng parehong sitwasyon (isang beses lang), imbes na "hindi ko
+  /// naintindihan". Tanong / utos / mabigat → hindi ito.
+  Future<HopeReply?> _lightFollow(String text, ChatRoute route,
+      {required ZoeLanguage lang, required CompanionProfile profile, required MoodContext context}) async {
+    final s = _light;
+    final at = _lightAt;
+    _light = null;
+    if (s == null || at == null || context.now.difference(at) >= HopeFlow.idle) return null;
+    if (route.route != ZoeRoute.unknown && route.route != ZoeRoute.feeling) return null;
+    if (context.tone.isDown || text.contains('?')) return null;
+    final pick = MoodMatrix.resolve(s, text, context.mood, context.tone);
+    final say = await _moodLine(pick, lang, profile);
+    if (say == null) return null;
+    return HopeReply([TextEntry(fromZoe: true, text: say)], move: HopeMove.mood, step: HopeStep.mood, pick: pick);
+  }
+
+  Future<String?> _moodLine(MoodPick pick, ZoeLanguage lang, CompanionProfile profile) async {
+    try {
+      final line = await _pick(pick.query(lang: lang, profile: profile, remember: remember));
+      lastDebug = 'mood $pick [${line?.rung ?? 'wala'}]';
+      return line?.render(name: profile.nickname);
+    } catch (e) {
+      debugPrint('HopeChat mood $pick → wala: $e');
+      return null;
+    }
+  }
+
+  // ───────────────────────── H5d: huling usapan ─────────────────────────
+
+  Future<HopeLast?> _lastSafe() async {
+    if (!_lastLoaded) {
+      _lastLoaded = true;
+      final read = _readLast;
+      if (read != null) {
+        try {
+          _last = HopeLast.parse(await read());
+        } catch (e) {
+          debugPrint('hope_last read failed: $e');
+        }
+      }
+    }
+    final l = _last;
+    return l == null || flow.now.difference(l.at) >= HopeFlow.reopenFor ? null : l;
+  }
+
+  /// Tandaan ang topic + pinili (walang mensahe ng user). OFF ang long-term
+  /// memory → RAM lang (nawawala pagsara ng app).
+  Future<void> _remember(String? topic, StressHelp? choice, DateTime at) async {
+    if (topic == null) return;
+    final l = HopeLast(topic: topic, choice: choice, at: at);
+    _last = l;
+    _lastLoaded = true;
+    final write = _writeLast;
+    if (write == null || !remember) return;
+    try {
+      if (await _memoryOn()) await write(l.encode());
+    } catch (e) {
+      debugPrint('hope_last write failed: $e');
+    }
   }
 
   /// H3b: tapos ang card ng alok — Accept ([saved]) → `action_done.<action>`;
@@ -229,15 +461,20 @@ class HopeChat {
         return HopeReply([topicQuestion(s, lang)], move: HopeMove.askTopic);
       case HopeMove.act:
         return _act(turn, text, lang: lang, profile: profile, mood: mood);
+      case HopeMove.mood:
+        return null; // hindi galing sa HopeFlow ([onMood])
       case HopeMove.start:
       case HopeMove.choose:
       case HopeMove.close:
       case HopeMove.skip:
+      case HopeMove.follow:
         break;
     }
+    _light = null;
+    await _remember(s!.topic, s.choice, flow.now);
 
     final read = EmotionFusion.fuse(
-      tone: _toneFor(text, s!),
+      tone: _toneFor(text, s),
       topic: s.topic,
       profile: profile,
       current: mood,
@@ -248,13 +485,16 @@ class HopeChat {
     // legal sa usapan. Ang "sinabi ng user" para kay Qwen:
     //   choice → ang unang mensahe ng usapan (doon ang nararamdaman; ang
     //            "plano na lang" / chip ay pagpili lang);
-    //   close  → ang mensahe ngayon (o ang una kapag chip).
-    final remixOk = (turn.move == HopeMove.start || turn.move == HopeMove.choose || turn.move == HopeMove.close) &&
+    //   close / kasunod (H5d) → ang mensahe ngayon (o ang una kapag chip).
+    final remixOk = (turn.move == HopeMove.start ||
+            turn.move == HopeMove.choose ||
+            turn.move == HopeMove.close ||
+            turn.move == HopeMove.follow) &&
         !HopeRemix.scriptOnly([text, s.source]);
     String userFor(HopeStep step) {
       final now = text.trim();
       final first = s.source.trim();
-      if (step == HopeStep.close) return now.isNotEmpty ? now : first;
+      if (step == HopeStep.close || step.isFollow) return now.isNotEmpty ? now : first;
       return first.isNotEmpty ? first : now;
     }
     HopeRemix? remix;
@@ -267,7 +507,10 @@ class HopeChat {
         continue;
       }
       final q = read.query(step.slot,
-          lang: lang, lighten: s.choice == StressHelp.lighten, remember: remember);
+          lang: lang,
+          lighten: s.choice == StressHelp.lighten && !step.isFollow,
+          remember: remember,
+          slotTopic: step == HopeStep.more3 ? HopeFlow.anyTopic : null);
       HopeLine? line;
       try {
         line = q == null ? null : await _pick(q);
@@ -281,13 +524,26 @@ class HopeChat {
         lastDebug = 'start pero walang ack → dating daan';
         return null;
       }
-      final say = line?.render(name: read.nickname) ?? fallback?.call(step, s.choice) ?? codeLine(step, lang);
+      // "any" ay walang close sa db → maikling linya ng code (hindi bagong comfort).
+      final plain = s.topic == HopeFlow.anyTopic && step == HopeStep.close;
+      final say = line?.render(name: read.nickname) ??
+          (plain ? null : fallback?.call(step, s.choice)) ??
+          codeLine(step, lang);
       rungs.add('${step.slot}[${line?.rung ?? 'code'}]');
       if (step == HopeStep.ask) {
         out.add(ClarifyEntry(
           question: say,
           // H4b: small_win → [🎉 Kwento mo!] [🏆 Itabi natin] [✖].
           chips: s.topic == HopeFlow.winTopic ? winChips(lang, memoryOn: memoryOn) : choiceChips(lang),
+          hope: HopeAsk.choice,
+          hopeTopic: s.topic,
+          hopeSource: s.source,
+        ));
+      } else if (followChips(step, s, lang) case final chips when chips.isNotEmpty) {
+        // H5d: didnt_help → ang hindi pa nasusubukan; more_3 → ano'ng susunod.
+        out.add(ClarifyEntry(
+          question: say,
+          chips: chips,
           hope: HopeAsk.choice,
           hopeTopic: s.topic,
           hopeSource: s.source,
@@ -312,7 +568,7 @@ class HopeChat {
     }
     lastDebug = '${turn.move.name} ${rungs.join(' ')} · ${read.debug}${_topicNote()}'
         '${remix == null ? '' : ' · remix ${remix.step.slot}'}';
-    return HopeReply(out, move: turn.move, read: read, remix: remix);
+    return HopeReply(out, move: turn.move, read: read, remix: remix, step: turn.steps.isEmpty ? null : turn.steps.last);
   }
 
   /// H3b: ang alok — linya ng `action_offer` (walang save_win kapag OFF ang
@@ -634,6 +890,27 @@ class HopeChat {
           ClarifyChip.hope('😄 Pampagaan', 'lighten'),
         ];
 
+  /// H5d: chips ng kasunod — [] kapag wala.
+  ///   didnt_help → ang mga HINDI pa nasusubukan ([HopeFlow.othersFor])
+  ///   more_3     → [🎧 Kwento pa] [💡 Plano] [😄 Pampagaan]
+  static List<ClarifyChip> followChips(HopeStep step, HopeSession s, ZoeLanguage lang) {
+    switch (step) {
+      case HopeStep.didntHelp:
+        final left = {for (final h in HopeFlow.othersFor(s)) h.value};
+        return [
+          for (final c in choiceChips(lang))
+            if (left.contains(c.hope)) c,
+        ];
+      case HopeStep.more3:
+        return [
+          ClarifyChip.hope(_en(lang) ? '🎧 Keep talking' : '🎧 Kwento pa', StressHelp.listen.value),
+          ...choiceChips(lang).skip(1),
+        ];
+      default:
+        return const [];
+    }
+  }
+
   /// H3b: label ng chip ng alok. [topic] (H4b) = para sa 📝 (pros / cons vs isulat muna)
   /// at ⏰ ng lonely (kumustahin).
   static String actionLabel(HopeAction a, ZoeLanguage lang, {String? topic}) {
@@ -805,6 +1082,20 @@ class HopeChat {
       HopeStep.actionDone => en ? 'Done — saved! ✓' : 'Ayan, na-save na! ✓',
       HopeStep.actionSkip => en ? "That's okay. I'm still here. 💜" : 'Okay lang. Nandito lang ako. 💜',
       HopeStep.actionTime || HopeStep.card => en ? 'Okay.' : 'Sige.',
+      // H5d — kasunod (kapag walang linya sa db)
+      HopeStep.more1 => en ? "Go on, I'm listening." : 'Sige, kwento mo pa. Nakikinig ako.',
+      HopeStep.more2 => en ? 'That makes sense, with everything you said.' : 'Gets ko, sa lahat ng kinwento mo.',
+      HopeStep.more3 => en ? 'Want to keep talking, or try something?' : 'Tuloy pa natin ang kwento, o may susubukan na tayo?',
+      HopeStep.whatIf => en
+          ? "If that happens, we start from there. You don't have to solve it all now."
+          : 'Kung mangyari man, doon tayo magsisimula. Hindi kailangang lutasin lahat ngayon.',
+      HopeStep.didntHelp => en ? "Okay, that one didn't fit. Let's try another way." : 'Okay, hindi iyon ang bagay. Iba naman ang subukan natin.',
+      HopeStep.better => en ? "I'm glad it feels lighter. 💜" : 'Masaya akong gumaan na. 💜',
+      HopeStep.worse => en ? "I'm here. No plans for now, just tell me." : 'Nandito ako. Walang plano muna, sabihin mo lang.',
+      HopeStep.askOpinion => en ? 'Start with the smallest step. You decide.' : 'Simulan sa pinakamaliit na hakbang. Ikaw ang magpapasya.',
+      HopeStep.thanks => en ? 'Anytime. 💜' : 'Walang anuman. 💜',
+      HopeStep.reopen => en ? 'Is this about earlier? How is it now?' : "Yung kanina ba? Kumusta na?",
+      HopeStep.mood => en ? "I'm here. Tell me about it." : 'Nandito ako. Kwento mo lang.',
       HopeStep.close => en ? "I'm here whenever you need me again." : 'Nandito lang ako kapag kailangan mo ulit.',
     };
   }

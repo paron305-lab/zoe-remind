@@ -60,6 +60,8 @@ void main() {
       'ai_report_day': '2026-11-23|2',
       // H4d: daily line / agenda na naipakita na
       'daily_state': '{"window":"2026-11-23.morning","agenda":"2026-11-23"}',
+      // H5d: huling topic ng ZoeHope
+      'hope_last': 'overwhelmed|listen|2026-11-23T09:00:00.000',
     }.entries) {
       await db.insert('settings', {'key': kv.key, 'value': kv.value, 'updated_at': now},
           conflictAlgorithm: ConflictAlgorithm.replace);
@@ -257,6 +259,7 @@ void main() {
     expect(await setting('ai_report_queue'), isNull);
     expect(await setting('ai_report_day'), isNull);
     expect(await setting('daily_state'), isNull);
+    expect(await setting('hope_last'), isNull);
   });
 
   test('gumagana pa ang app pagkatapos: pwede ulit mag-add, at nasa search pa', () async {

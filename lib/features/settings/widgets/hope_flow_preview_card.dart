@@ -40,6 +40,10 @@ import 'package:zoe_remind/rag/context_pack_builder.dart';
 /// H4e: mabilisang halimbawa para sa 14 na topic (Wave 1 + Wave 2) — pindot
 /// = "Bago" + ilalagay ang halimbawa sa Mensahe (hindi pa ipinapadala).
 ///
+/// H5d: gumagana rin dito ang mga kasunod pagkatapos ng pinili — subukan ang
+/// "ganun pa rin", "paano kung di ko kaya?", "ano sa tingin mo?", "okay na ako".
+/// Ang Mood matrix ay sa totoong chat pa lang (preview sa H5e, Developer › 22).
+///
 /// Silip lang: hindi itinatala sa hope_seen, walang mood event, walang
 /// sine-save, hindi tumataas ang use_count. "(dating daan)" = hindi HopeFlow
 /// ang sasagot sa Zoe Chat.
@@ -335,7 +339,7 @@ class _HopeFlowPreviewCardState extends State<HopeFlowPreviewCard> {
   }
 
   Future<void> _remix(HopeRemix x) async {
-    final step = x.step.slot;
+    final step = x.step.remixSlot;
     final script = x.script;
     final userText = x.userText;
     _add([_Line('', 'remix $step… (hinihintay si Qwen)', debug: true)], keepBusy: true);
@@ -428,7 +432,7 @@ class _HopeFlowPreviewCardState extends State<HopeFlowPreviewCard> {
       };
 
   String get _transcript => [
-        'ZoeHope Flow preview (H4) · ${_lang.name} · stressHelp ${_help?.value ?? '-'}'
+        'ZoeHope Flow preview (H5d) · ${_lang.name} · stressHelp ${_help?.value ?? '-'}'
             ' · tasks ${_tasks.label} · memory ${_mem.label}'
             ' · Qwen ${_qwenOn ? 'auto' : 'OFF'} · Plus $_plusLabel',
         ..._log.map((l) => '$l'),
@@ -449,7 +453,7 @@ class _HopeFlowPreviewCardState extends State<HopeFlowPreviewCard> {
             Row(
               children: [
                 const Expanded(
-                  child: Text('Flow preview (H4)', style: TextStyle(fontWeight: FontWeight.w700)),
+                  child: Text('Flow preview (H5d)', style: TextStyle(fontWeight: FontWeight.w700)),
                 ),
                 if (_locked)
                   const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),

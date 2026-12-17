@@ -8,6 +8,7 @@ import 'package:zoe_remind/ai/hope/hope_flow.dart';
 import 'package:zoe_remind/ai/hope/hope_line.dart';
 import 'package:zoe_remind/ai/hope/hope_remix.dart';
 import 'package:zoe_remind/ai/hope/hope_repo.dart';
+import 'package:zoe_remind/ai/hope/mood_matrix.dart';
 import 'package:zoe_remind/ai/hope/small_talk_lines.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
@@ -158,6 +159,17 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///   Steps card → template agad, saka ang 3 hakbang ni Qwen
 ///   ([ConfirmEntry.stepsUpgrade], [ZoeSpeaker.steps]). Lite → script lang.
 ///
+/// H5d follow-ups + Mood matrix ([_moodReply], [HopeChat.onMood]):
+///   Pagkatapos ng listen / advice / lighten → "ganun pa rin" (iba naman),
+///   "okay na ako", "paano kung…", "ano sa tingin mo?", "salamat"… (HopeFlow).
+///   May nararamdaman pero walang topic ("ang pangit ng araw ko", "umiiyak
+///   ako", "miss ko na si mama", "bored ako", 2 AM na "di ako makatulog") →
+///   linya ng Mood matrix ayon sa mood ni Zoe BAGO ang mensahe, imbes na ang
+///   9 na lumang feeling script (na huling sandalan na lang). Plus → si Qwen pa
+///   rin ang nagsasalita kung pasado sa Sandbox, maliban sa sensitibo
+///   ([MoodSituation.scriptOnly]).
+///   3+ araw nang mabigat → down_streak (imbes na "Mukhang busy ang linggo mo").
+///
 /// H4d Daily companion ([DailyCompanion]): bati ("hi", "good morning", "musta")
 /// o unang bukas ng chat sa isang window ([dailyOnOpen]) → daily line ayon sa
 /// oras / araw / holiday / mood ni Zoe (+ agenda: "May 2 reminders at 3 tasks
@@ -197,6 +209,8 @@ class ChatPreviewBrain {
     Future<bool> Function()? memoryOn,
     IntentClassifier? classifier,
     MoodState Function()? mood,
+    String Function()? moodReason,
+    Future<DateTime?> Function(DateTime before)? lastSeen,
     void Function(ZoeEvent event)? onMoodEvent,
     void Function(UserTone tone)? onTone,
     Future<WeekVibe?> Function(UserTone tone)? weekNote,
@@ -228,6 +242,12 @@ class ChatPreviewBrain {
         _memoryOn = memoryOn ?? SettingsRepository().isLongTermMemoryOn,
         _classifier = classifier ?? IntentClassifier(),
         _moodOf = mood ?? (() => MoodNow.current),
+        // H5d: bakit iyon ang mood + kailan huling nag-chat (Mood matrix).
+        _moodReasonOf = moodReason ?? (mood == null ? () => MoodNow.currentReason : () => ''),
+        _lastSeen = lastSeen ??
+            (retriever == null && classifier == null
+                ? ChatHistoryRepository().lastUserAt
+                : (_) async => null),
         _report = onMoodEvent ?? MoodController.instance.add,
         _logTone = onTone ?? MoodLog.instance.record,
         _weekNote = weekNote ?? MoodLog.instance.noteFor,
@@ -281,6 +301,12 @@ class ChatPreviewBrain {
 
   /// Mood ni Zoe ngayon (para sa salita). Sa test: pwedeng ipasa.
   final MoodState Function() _moodOf;
+
+  /// H5d: ZoeMood.reason ngayon ('overdue:3', 'all_done', 'user_down'…).
+  final String Function() _moodReasonOf;
+
+  /// H5d: huling mensahe ng user bago ang isang oras (back_after_gone).
+  final Future<DateTime?> Function(DateTime before) _lastSeen;
 
   /// Saan ipapasa ang event (UserFeelsDown, UserPositive). Default: MoodController.
   final void Function(ZoeEvent event) _report;
@@ -368,6 +394,11 @@ class ChatPreviewBrain {
   /// Mood na gagamitin sa sagot na ito (kinukuha isang beses kada reply).
   MoodState _mood = MoodState.content;
 
+  /// H5d: mood ni Zoe at dahilan BAGO ang mensahe (hindi ang gentle na dulot
+  /// nito) — dito pumipili ang Mood matrix.
+  MoodState _moodBefore = MoodState.content;
+  String _moodWhy = '';
+
   /// true = nasimulan na ang pag-load kay Qwen sa background.
   bool _warmStarted = false;
 
@@ -399,6 +430,8 @@ class ChatPreviewBrain {
   Future<List<ChatEntry>> reply(String text, ZoeLanguage lang) async {
     _lang = lang;
     _mood = _moodOf();
+    _moodBefore = _mood;
+    _moodWhy = _moodReasonOf();
     // Text-speak → buong salita ("pls rmnd me 2mrw" → "please remind me tomorrow").
     final lower = ChatRouter.clean(text);
 
@@ -505,6 +538,10 @@ class ChatPreviewBrain {
       }
     }
 
+    // H5d: may nararamdaman pero walang topic → linya ng Mood matrix.
+    final mood = await _moodReply(text, lower, route, reported: reported);
+    if (mood != null) return mood;
+
     switch (route.route) {
       // "patayin mo ang alarm" → tulong, hindi bagong reminder.
       case ZoeRoute.stopAlarm:
@@ -559,23 +596,7 @@ class ChatPreviewBrain {
         // Z2: Plus → sariling sagot ni Zoe mula sa Context Pack; kung hindi
         // (Lite, bagsak, timeout) → ang script line na ito.
         final reply = await _speak(text, script);
-        final extra = <ChatEntry>[];
-        if (tone.isDown) {
-          // Paalala ng isang panalo (tuwing ika-3 down na sagot lang).
-          final win = _profile.wins.isEmpty ? null : _profile.wins[_downReplies % _profile.wins.length];
-          if (help != null && win != null && _downReplies % 3 == 0) {
-            extra.add(TextEntry(
-              fromZoe: true,
-              text: _sayFor(CompanionSituation.winCheer, vars: {'win': win}),
-            ));
-          }
-          _downReplies++;
-          // Isang beses lang: "Kapag stressed ka, ano'ng nakakatulong?"
-          if (help == null) {
-            final ask = await _helpQuestion();
-            if (ask != null) extra.add(ask);
-          }
-        }
+        final extra = tone.isDown ? await _downExtras() : const <ChatEntry>[];
         // Level 2: ilang araw nang ganito? (isang beses lang kada araw)
         final week = await _weekLine(tone);
         if (week == null) return [reply, ...extra];
@@ -585,6 +606,122 @@ class ChatPreviewBrain {
 
       default:
         return gently(await _answer(route.intent, text, lower));
+    }
+  }
+
+  /// Dagdag pagkatapos ng sagot sa mabigat na mensahe: paalala ng isang panalo
+  /// (tuwing ika-3), o ang isang beses na tanong kung ano ang nakakatulong.
+  Future<List<ChatEntry>> _downExtras() async {
+    final extra = <ChatEntry>[];
+    final help = _profile.stressHelp;
+    // Paalala ng isang panalo (tuwing ika-3 down na sagot lang).
+    final win = _profile.wins.isEmpty ? null : _profile.wins[_downReplies % _profile.wins.length];
+    if (help != null && win != null && _downReplies % 3 == 0) {
+      extra.add(TextEntry(
+        fromZoe: true,
+        text: _sayFor(CompanionSituation.winCheer, vars: {'win': win}),
+      ));
+    }
+    _downReplies++;
+    // Isang beses lang: "Kapag stressed ka, ano'ng nakakatulong?"
+    if (help == null) {
+      final ask = await _helpQuestion();
+      if (ask != null) extra.add(ask);
+    }
+    return extra;
+  }
+
+  // ───────────────────────── H5d: Mood matrix ─────────────────────────
+
+  /// Linya ng Mood matrix para sa mensaheng ito, o null (walang sitwasyon /
+  /// walang linya / pumalya → dating daan). Hindi nagta-throw.
+  ///
+  ///   • route feeling / unknown: "ang pangit ng araw ko", "umiiyak ako"
+  ///   • "bored ako" (small talk) → bored; "hi" pagkalipas ng 3+ araw →
+  ///     back_after_gone
+  ///   • maling route na kuwento pala: "bad day today" (listahan), "thankful
+  ///     ako today" (salamat), "you didn't remind me" (reminder)
+  Future<List<ChatEntry>?> _moodReply(String text, String lower, ChatRoute route,
+      {required bool reported}) async {
+    final hope = _hope;
+    if (hope == null || !hope.moodLines) return null;
+    try {
+      final now = _now();
+      final talk = route.talk;
+      final hello = route.route == ZoeRoute.greeting && (talk == null || talk == SmallTalk.hello);
+      final bored = route.route == ZoeRoute.greeting && talk == SmallTalk.bored;
+      final story = route.route == ZoeRoute.feeling || route.route == ZoeRoute.unknown;
+      if (!story && !hello && !bored && !MoodMatrix.overridesRoute(text, route.route.name)) {
+        if (route.route != ZoeRoute.askKind || !MoodMatrix.nightTalk(text, now)) return null;
+      }
+
+      var gap = 0;
+      if (story || hello || bored) {
+        final seen = await _lastSeen(now.subtract(const Duration(minutes: 1)));
+        if (seen != null) gap = now.difference(seen).inDays;
+      }
+      // Karaniwang "hi" (walang matagal na pagkawala, walang kuwento) → dating bati.
+      if (hello && gap < MoodMatrix.goneDays && MoodMatrix.fromText(text) == null) return null;
+
+      final tone = route.tone;
+      final r = await hope.onMood(
+        text,
+        route,
+        lang: _lang,
+        profile: _profile,
+        context: MoodContext(
+          now: now,
+          tone: tone,
+          mood: _moodBefore,
+          reason: _moodWhy,
+          gapDays: gap,
+          recentDown: _moodBefore == MoodState.gentle && _moodWhy == 'user_down',
+          feeling: IntentRules.isFeeling(lower),
+          greeting: hello,
+        ),
+        weekDown: () async {
+          try {
+            final v = await _weekNote(tone);
+            return v == WeekVibe.busy || v == WeekVibe.heavy;
+          } catch (_) {
+            return false;
+          }
+        },
+      );
+      final pick = r?.pick;
+      if (r == null || pick == null) return null;
+
+      final s = pick.situation;
+      final say = (r.entries.first as TextEntry).text;
+      if (!reported) {
+        if (pick.tone.isDown) {
+          // "ang pangit ng araw ko" (walang tono) → gentle si Zoe pagkatapos nito.
+          _report(const UserFeelsDown());
+          _mood = MoodState.gentle;
+        } else if (s == MoodSituation.grateful || s == MoodSituation.excited) {
+          _report(const UserPositive());
+        }
+      }
+      // Sensitibo → script lang; iba → gaya ng dati (Plus: si Qwen kung pasado).
+      final first = s.scriptOnly ? TextEntry(fromZoe: true, text: say) : await _speak(text, say);
+      final help = _profile.stressHelp;
+      if (s.isGeneral) {
+        return [
+          first,
+          // Level 3: alam na payo / pampagaan ang nakakatulong → isunod agad.
+          if (help != null && help != StressHelp.listen)
+            TextEntry(fromZoe: true, text: _sayFor(CompanionLines.downFor(help))),
+          ...await _downExtras(),
+        ];
+      }
+      if (tone == UserTone.happy) {
+        final week = await _weekLine(tone); // "Ang dami mong good days…"
+        if (week != null) return [first, week];
+      }
+      return [first];
+    } catch (e) {
+      debugPrint('Mood matrix failed → dating daan: $e');
+      return null;
     }
   }
 
@@ -616,6 +753,8 @@ class ChatPreviewBrain {
     if (!reported) {
       if (route.route == ZoeRoute.thanks) {
         _report(const UserPositive()); // "salamat" sa dulo ng usapan
+      } else if (r.endedWell) {
+        _report(const UserPositive()); // H5d: "okay na ako", "gumaan na"
       } else if (r.started && route.route == ZoeRoute.unknown && IntentRules.isFeeling(lower)) {
         // Gaya ng dati ("nahihirapan ako" → malasakit): gentle si Zoe.
         _report(const UserFeelsDown());
@@ -804,7 +943,7 @@ class ChatPreviewBrain {
   Future<TextEntry?> _hopeRemix(HopeRemix x, {Duration? timeout}) => _remixLine(
         userText: x.userText,
         topic: x.topic,
-        step: x.step.slot,
+        step: x.step.remixSlot,
         userTone: x.userTone,
         zoeMood: x.zoeMood,
         script: x.script,
@@ -893,7 +1032,19 @@ class ChatPreviewBrain {
         HopeStep.actionDone ||
         HopeStep.actionSkip ||
         HopeStep.actionTime ||
-        HopeStep.card =>
+        HopeStep.card ||
+        // H5d: mga kasunod → maikling linya ng code.
+        HopeStep.more1 ||
+        HopeStep.more2 ||
+        HopeStep.more3 ||
+        HopeStep.whatIf ||
+        HopeStep.didntHelp ||
+        HopeStep.better ||
+        HopeStep.worse ||
+        HopeStep.askOpinion ||
+        HopeStep.thanks ||
+        HopeStep.reopen ||
+        HopeStep.mood =>
           HopeChat.codeLine(step, _lang),
       };
 

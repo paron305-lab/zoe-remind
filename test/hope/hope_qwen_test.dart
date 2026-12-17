@@ -182,17 +182,45 @@ void main() {
     expect(qwen.prompts, hasLength(1));
   });
 
-  test('close → remix (USER = "salamat"), walang bagong tanong', () async {
+  test('close ("wag na") → remix, walang bagong tanong', () async {
     final b = brain();
     await b.reply('stressed na ako', ZoeLanguage.tagalog);
     await b.reply('ewan ko basta mabigat', ZoeLanguage.tagalog);
     qwen.remix = 'Nandito lang ako palagi, ha? 💜';
-    final r = await b.reply('salamat', ZoeLanguage.tagalog);
+    final r = await b.reply('wag na', ZoeLanguage.tagalog);
     expect(texts(r), ['Nandito lang ako palagi, ha? 💜']);
     expect((r.single as TextEntry).ai!.fallback, close);
     expect(qwen.prompts.last, contains('step: close'));
-    expect(qwen.prompts.last, contains('USER: salamat\nTASK:'));
+    expect(qwen.prompts.last, contains('USER: wag na\nTASK:'));
     expect(qwen.prompts.last, contains('Do not ask a new question'));
+  });
+
+  test('H5d: "salamat" → thanks, remix bilang "close" (USER = "salamat")', () async {
+    final b = brain();
+    lines.text['overwhelmed.thanks'] = 'Walang anuman. Nandito lang ako kapag dumami ulit ang gagawin.';
+    await b.reply('stressed na ako', ZoeLanguage.tagalog);
+    await b.reply('ewan ko basta mabigat', ZoeLanguage.tagalog);
+    qwen.remix = 'Walang anuman! Nandito lang ako kapag dumami ulit 💜';
+    final r = await b.reply('salamat', ZoeLanguage.tagalog);
+    expect(texts(r), [qwen.remix]);
+    expect(qwen.prompts.last, contains('step: close'));
+    expect(qwen.prompts.last, contains('USER: salamat\nTASK:'));
+  });
+
+  test('H5d: more_1 → remix bilang "listen"; payo → bagsak → script; worse → script lang', () async {
+    final b = brain();
+    const more = 'Kwento mo pa. Ano ang sumunod na nangyari?';
+    lines.text['overwhelmed.more_1'] = more;
+    await b.reply('stressed na ako', ZoeLanguage.tagalog);
+    await b.reply('ewan ko basta mabigat', ZoeLanguage.tagalog);
+    qwen.remix = 'Dapat magpahinga ka muna.';
+    final r = await b.reply('tapos nagalit pa sila sa akin', ZoeLanguage.tagalog);
+    expect(texts(r), [more]);
+    expect(qwen.prompts.last, contains('step: listen'));
+    expect(qwen.prompts.last, contains('USER: tapos nagalit pa sila sa akin\nTASK:'));
+    final n = qwen.prompts.length;
+    expect(texts(await b.reply('lalo akong nalungkot', ZoeLanguage.tagalog)), ['[overwhelmed.worse]']);
+    expect(qwen.prompts, hasLength(n));
   });
 
   test('Lite → script lang, walang tawag kay Qwen', () async {

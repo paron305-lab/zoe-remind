@@ -12,8 +12,11 @@ import 'package:zoe_remind/features/chat/models/chat_entry.dart';
 ///
 /// Aling bubble ang nire-remix (decision 4 ng H3 plan):
 ///   • ang choice line (listen / advice / lighten) sa turn ng pinili, at
-///   • ang close line sa turn ng close.
-/// Hindi kailanman: ack, ask chips, tanong ng topic, alok, tanong ng item,
+///   • ang close line sa turn ng close;
+///   • H5d: more_1 / more_2 / what_if (pakikinig lang, walang payo) at
+///     better / thanks (walang bagong tanong) — [HopeStep.remixSlot].
+/// Hindi kailanman: worse, didnt_help, more_3 (may chips), ask_opinion, reopen,
+/// linya ng Mood matrix (sa brain iyon), ack, ask chips, tanong ng topic, alok, tanong ng item,
 /// done / skip, crisis / HarmGuard, linyang hindi galing sa zoe_hope.db, at
 /// usapang may pera / kalusugan / legal ([scriptOnly]).
 class HopeRemix {
@@ -30,7 +33,8 @@ class HopeRemix {
   /// Ang bubble na may script line (papalitan kapag pumasa ang sagot ni Qwen).
   final TextEntry entry;
 
-  /// listen / advice / lighten / close.
+  /// listen / advice / lighten / close, o kasunod (H5d). Kay Qwen at sa Sandbox
+  /// ang ginagamit ay [HopeStep.remixSlot].
   final HopeStep step;
 
   /// Topic ng usapan ('work_tired'…).
@@ -48,7 +52,14 @@ class HopeRemix {
   final String zoeMood;
 
   /// Pwede bang i-remix ang step na ito?
-  static bool remixes(HopeStep step) => step.isChoice || step == HopeStep.close;
+  static bool remixes(HopeStep step) =>
+      step.isChoice ||
+      step == HopeStep.close ||
+      step == HopeStep.more1 ||
+      step == HopeStep.more2 ||
+      step == HopeStep.whatIf ||
+      step == HopeStep.better ||
+      step == HopeStep.thanks;
 
   /// Pera / kalusugan / legal → script lang (walang Qwen), kahit pumasa pa sa
   /// Sandbox. Mas maingat: kahit "budget report" o "contract" sa trabaho.

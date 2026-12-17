@@ -72,6 +72,8 @@ class WipeRepository {
     'companion_help_asked',
     // H4d: kailan huling nagpakita ng daily line / agenda (DailyCompanion).
     'daily_state',
+    // ZoeHope H5d: huling topic na napag-usapan (HopeChat.lastKey).
+    'hope_last',
   ];
 
   /// Settings keys na nagsisimula sa mga ito (hal. habit_suggest_study).

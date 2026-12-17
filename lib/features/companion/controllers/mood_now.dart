@@ -23,6 +23,17 @@ class MoodNow {
     return of(before, now);
   }
 
+  /// H5d: bakit iyon ang mood ('overdue:3', 'all_done', 'user_down'…). Habang
+  /// nag-iisip si Zoe → ang dahilan bago iyon.
+  static String reasonOf(ZoeMood mood, DateTime now) {
+    final m = _engine.decay(mood, now);
+    final before = m.previous;
+    if (m.state != MoodState.focused) return m.reason;
+    return before == null ? '' : reasonOf(before, now);
+  }
+
+  static String get currentReason => reasonOf(MoodController.instance.mood.value, DateTime.now());
+
   /// Mood ngayon mula sa MoodController. Content kapag hindi pa nagsisimula.
   static MoodState get current => of(MoodController.instance.mood.value, DateTime.now());
 }

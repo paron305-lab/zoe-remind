@@ -125,6 +125,22 @@ class ChatHistoryRepository {
     return out;
   }
 
+  /// H5d: kailan ang huling mensahe ng USER bago ang [before], o null (wala pa /
+  /// nabura na). Para sa "ilang araw na walang chat" ng Mood matrix.
+  Future<DateTime?> lastUserAt(DateTime before) async {
+    final db = await ZoeDatabase.instance.database;
+    final rows = await db.query(
+      _msg,
+      columns: ['created_at'],
+      where: "role = 'user' AND created_at < ?",
+      whereArgs: [before.toIso8601String()],
+      orderBy: 'created_at DESC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return DateTime.tryParse((rows.first['created_at'] as String?) ?? '');
+  }
+
   Future<void> deleteConversation(int id) async {
     final db = await ZoeDatabase.instance.database;
     await db.transaction((txn) async {

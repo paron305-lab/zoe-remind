@@ -199,19 +199,52 @@ class EmotionRead {
   /// Mood ni Zoe para sa isang step. Sa `lighten`, gumagaan si Zoe (gentle →
   /// content; H4b: focused → content, proud → happy), pareho ng zoe_mood ng
   /// lighten rows sa zoe_hope.db.
+  ///
+  /// H5d (kasunod): what_if / worse → gentle · didnt_help → sorry · better →
+  /// happy · thanks / reopen → content · more_* / ask_opinion → ang mood ng
+  /// topic (focused → content). Pareho ng zoe_mood ng `follow_h5c`.
   MoodState moodFor(String step) {
-    if (step != 'lighten') return zoeMood;
-    return switch (zoeMood) {
-      MoodState.gentle || MoodState.focused => MoodState.content,
-      MoodState.proud => MoodState.happy,
-      _ => zoeMood,
-    };
+    switch (step) {
+      case 'lighten':
+        return switch (zoeMood) {
+          MoodState.gentle || MoodState.focused => MoodState.content,
+          MoodState.proud => MoodState.happy,
+          _ => zoeMood,
+        };
+      case 'what_if':
+      case 'worse':
+        return MoodState.gentle;
+      case 'didnt_help':
+        return MoodState.sorry;
+      case 'better':
+        return MoodState.happy;
+      case 'thanks':
+      case 'reopen':
+        return MoodState.content;
+      case 'more_1':
+      case 'more_2':
+      case 'more_3':
+      case 'ask_opinion':
+        return zoeMood == MoodState.focused ? MoodState.content : zoeMood;
+      default:
+        return zoeMood;
+    }
   }
+
+  /// Tono para sa isang step: ang mga kasunod na may sariling tono sa db
+  /// (what_if → worried, better → happy, thanks / reopen → neutral); iba → [userTone].
+  UserTone toneFor(String step) => switch (step) {
+        'what_if' => UserTone.worried,
+        'better' => UserTone.happy,
+        'thanks' || 'reopen' => UserTone.neutral,
+        _ => userTone,
+      };
 
   /// HopeQuery para sa [step] ng topic na ito (slot = `topic.step`, hal.
   /// `comeback.ack`, H3b: `overwhelmed.action_done.task`). null kapag walang
   /// topic. [lighten] = pinili ng user ang 😄 Pampagaan (mas maluwag ang biro,
   /// Character Bible §3). [blockedActions] = H3b, mga alok na hindi pwede.
+  /// [slotTopic] = H5d, ibang topic sa slot (ang `more_3` ay `any.more_3` lang).
   HopeQuery? query(
     String step, {
     required ZoeLanguage lang,
@@ -219,8 +252,9 @@ class EmotionRead {
     String? item,
     bool remember = true,
     Set<String> blockedActions = const {},
+    String? slotTopic,
   }) {
-    final t = topic;
+    final t = slotTopic ?? topic;
     if (t == null) return null;
     return HopeQuery(
       section: 'topic',
@@ -228,7 +262,7 @@ class EmotionRead {
       lang: lang,
       style: style,
       mood: moodFor(step),
-      tone: userTone,
+      tone: toneFor(step),
       name: nickname,
       item: item,
       humor: HopeQuery.humorFor(userTone, userAsked: lighten || step == 'lighten'),

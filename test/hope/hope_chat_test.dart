@@ -185,30 +185,30 @@ void main() {
       expect(hope.flow.session!.step, HopeStep.ask);
     });
 
-    test('type "plano na lang" → advice + alok (H3b); "salamat" → skip + UserPositive', () async {
+    test('type "plano na lang" → advice + alok (H3b); "salamat" → thanks (H5d) + UserPositive', () async {
       final b = brain();
       await b.reply('stressed na ako', ZoeLanguage.tagalog);
       expect(texts(await b.reply('plano na lang', ZoeLanguage.tagalog)),
           ['[overwhelmed.advice]', '[overwhelmed.action_offer]']);
-      expect(texts(await b.reply('salamat', ZoeLanguage.tagalog)), ['[overwhelmed.action_skip]']);
+      expect(texts(await b.reply('salamat', ZoeLanguage.tagalog)), ['[overwhelmed.thanks]']);
       expect(events.whereType<UserPositive>(), hasLength(1));
       expect(hope.flow.active, isFalse);
     });
 
-    test('listen → "salamat" → close + UserPositive (walang alok)', () async {
+    test('listen → "salamat" → thanks (H5d) + UserPositive (walang alok)', () async {
       final b = brain();
       await b.reply('stressed na ako', ZoeLanguage.tagalog);
       expect(texts(await b.reply('ewan ko basta mabigat', ZoeLanguage.tagalog)), ['[overwhelmed.listen]']);
-      expect(texts(await b.reply('salamat', ZoeLanguage.tagalog)), ['[overwhelmed.close]']);
+      expect(texts(await b.reply('salamat', ZoeLanguage.tagalog)), ['[overwhelmed.thanks]']);
       expect(events.whereType<UserPositive>(), hasLength(1));
       expect(hope.flow.active, isFalse);
     });
 
-    test('type na walang tumama → listen; susunod na kuwento → close', () async {
+    test('type na walang tumama → listen; susunod na kuwento → more_1 (H5d)', () async {
       final b = brain();
       await b.reply('stressed na ako', ZoeLanguage.both);
       expect(texts(await b.reply('ewan ko basta mabigat', ZoeLanguage.both)), ['[overwhelmed.listen]']);
-      expect(texts(await b.reply('stressed na ako', ZoeLanguage.both)), ['[overwhelmed.close]']);
+      expect(texts(await b.reply('stressed na ako', ZoeLanguage.both)), ['[overwhelmed.more_1]']);
     });
 
     test('chip [😄 Pampagaan] → lighten (content si Zoe, may biro)', () async {
