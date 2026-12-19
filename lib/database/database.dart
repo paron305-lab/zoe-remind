@@ -55,7 +55,10 @@ class ZoeDatabase {
   /// v21: ZoeHope H1 hope_seen — mga linyang nakita na ng user bawat slot
   ///      (para hindi maulit). Bagong table lang (walang column change).
   ///      Ang mga linya mismo ay nasa hiwalay na zoe_hope.db (read-only).
-  static const _version = 21;
+  /// v22: ZoeHope H5e hope_stats (ano ang nakakatulong bawat topic) +
+  ///      hope_votes (👍 / 👎 sa mga linya ni Zoe). Mga bagong table lang
+  ///      (walang column change), kaya walang gagalawin sa lumang data.
+  static const _version = 22;
 
   Future<Database>? _opening;
 
@@ -877,6 +880,33 @@ class ZoeDatabase {
     ''');
     batch.execute(
         'CREATE INDEX IF NOT EXISTS hope_seen_slot ON ${StorageConstants.hopeSeenTable} (slot_key, seen_at)');
+
+    // ZoeHope H5e (v22): bilang bawat topic × tulong ('listen' / 'advice' /
+    // 'lighten'). Walang mensahe ng user (HopeStatsRepository).
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS ${StorageConstants.hopeStatsTable} (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        topic TEXT NOT NULL,
+        help TEXT NOT NULL,
+        tries INTEGER NOT NULL DEFAULT 0,
+        helped INTEGER NOT NULL DEFAULT 0,
+        hurt INTEGER NOT NULL DEFAULT 0,
+        last_at TEXT NOT NULL,
+        UNIQUE (topic, help)
+      )
+    ''');
+
+    // ZoeHope H5e (v22): 👍 (1) / 👎 (−1) sa linya ng zoe_hope.db
+    // (HopeVotesRepository). text = ang linya ni Zoe, hindi ang sinabi ng user.
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS ${StorageConstants.hopeVotesTable} (
+        uid TEXT PRIMARY KEY,
+        slot_key TEXT NOT NULL,
+        text TEXT NOT NULL,
+        vote INTEGER NOT NULL,
+        voted_at TEXT NOT NULL
+      )
+    ''');
 
     await batch.commit(noResult: true);
   }

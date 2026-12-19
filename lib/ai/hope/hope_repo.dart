@@ -10,6 +10,7 @@ import 'package:zoe_remind/ai/hope/hope_line.dart';
 import 'package:zoe_remind/ai/hope/topic_detector.dart';
 import 'package:zoe_remind/ai/hope/topic_rules.dart';
 import 'package:zoe_remind/database/repositories/hope_seen_repository.dart';
+import 'package:zoe_remind/database/repositories/hope_votes_repository.dart';
 
 /// Saan tinatandaan ang mga nakitang linya (para hindi maulit).
 /// Sa app: [HopeSeenRepository] (zoe.db, table `hope_seen`, v21).
@@ -19,6 +20,27 @@ abstract class HopeSeenStore {
 
   /// Itala na nakita ang [uid] sa [seenKey].
   Future<void> mark(String seenKey, String uid);
+}
+
+/// H5e: mga linyang na-👎 ng user → hindi na pipiliin.
+/// Sa app: HopeVotesRepository (zoe.db, table `hope_votes`, v22).
+abstract class HopeVoteStore {
+  Future<HiddenLines> hidden();
+}
+
+/// H5e: mga itinatago — ang linya mismo ([uids]) at ang kaparehong text sa ibang
+/// slot / style ([texts]).
+class HiddenLines {
+  const HiddenLines({this.uids = const {}, this.texts = const {}});
+
+  static const none = HiddenLines();
+
+  final Set<String> uids;
+  final Set<String> texts;
+
+  bool get isEmpty => uids.isEmpty && texts.isEmpty;
+
+  bool has(HopeLine l) => uids.contains(l.uid) || texts.contains(l.text);
 }
 
 /// Sa memory lang (tests at silip). Nawawala pagsara ng app.
@@ -57,14 +79,20 @@ class MemoryHopeSeenStore implements HopeSeenStore {
 /// Fallback (bawat wika sa [HopeQuery.langChain]):
 ///   exact (style + mood + tone) → no_tone → no_mood → default_style → generic
 ///
+/// H5e: ang linyang na-👎 ([HopeVoteStore]) ay hindi na pinipili, sa kahit anong
+/// baitang.
+///
 /// H1: walang gumagamit nito sa chat (companion_lines.json pa rin hanggang H2).
 /// Developer › 19 lang.
 ///
 /// H2a: [PhraseSource] din ito — FTS4 sa phrase bank para sa TopicDetector
 /// ([match]), at [allPhrases] para sa e5 phrase vectors.
 class HopeRepo implements PhraseSource {
-  HopeRepo({HopeSeenStore? seen, Random? random, String? dbPath})
+  /// [votes] null: sa app → HopeVotesRepository; kapag may sariling [seen]
+  /// (tests) → walang 👎.
+  HopeRepo({HopeSeenStore? seen, HopeVoteStore? votes, Random? random, String? dbPath})
       : _seen = seen ?? HopeSeenRepository(),
+        _votes = votes ?? (seen == null ? HopeVotesRepository() : null),
         _random = random ?? Random(),
         _dbPath = dbPath;
 
@@ -101,6 +129,7 @@ class HopeRepo implements PhraseSource {
   ];
 
   final HopeSeenStore _seen;
+  final HopeVoteStore? _votes;
   final Random _random;
   final String? _dbPath;
 
@@ -175,6 +204,7 @@ class HopeRepo implements PhraseSource {
   Future<HopeLine?> pick(HopeQuery q) async {
     try {
       final db = await database;
+      final hidden = await _hidden();
       for (final rung in _rungs(q)) {
         final rows = await db.query(
           'lines',
@@ -184,7 +214,7 @@ class HopeRepo implements PhraseSource {
         );
         final candidates = [
           for (final r in rows) HopeLine.fromRow(r, rung: rung.label),
-        ].where((l) => _fits(l, q)).toList();
+        ].where((l) => _fits(l, q) && !hidden.has(l)).toList();
         if (candidates.isEmpty) continue;
         return await _noRepeat(candidates, q);
       }
@@ -192,6 +222,18 @@ class HopeRepo implements PhraseSource {
     } catch (e) {
       debugPrint('HopeRepo.pick failed (${q.seenKey}): $e');
       return null;
+    }
+  }
+
+  /// H5e: mga na-👎. Pumalya → wala (mas mabuting may sabihin si Zoe).
+  Future<HiddenLines> _hidden() async {
+    final votes = _votes;
+    if (votes == null) return HiddenLines.none;
+    try {
+      return await votes.hidden();
+    } catch (e) {
+      debugPrint('hope_votes read failed: $e');
+      return HiddenLines.none;
     }
   }
 

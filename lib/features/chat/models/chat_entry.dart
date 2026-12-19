@@ -16,8 +16,9 @@ sealed class ChatEntry {
 /// (hal. "Assuming you mean Monday, Sep 22").
 /// Z2: [ai] != null → sariling sagot ni Qwen (pumasa sa Sandbox) → may "⋯"
 /// na "I-report ang sagot na ito". Z3: + 👍 / 👎 (example bank).
+/// H5e: [line] != null → linya ng zoe_hope.db na pwedeng i-👍 / 👎 (Lite din).
 class TextEntry extends ChatEntry {
-  TextEntry({required this.fromZoe, required this.text, this.footnote, this.ai, this.upgrade});
+  TextEntry({required this.fromZoe, required this.text, this.footnote, this.ai, this.upgrade, this.line});
   final bool fromZoe;
   final String text;
   final String? footnote;
@@ -28,6 +29,36 @@ class TextEntry extends ChatEntry {
   /// (ZoeChatController). null = walang hinihintay. Ang Future ay hindi
   /// nagta-throw (null kapag bagsak / timeout / pumalya).
   final Future<TextEntry?>? upgrade;
+
+  /// H5e: ang linya ng zoe_hope.db sa likod ng bubble na ito. Sa remix ni Qwen
+  /// ([ai] != null) ay naiiwan ito para malaman kung aling tulong ang na-👍.
+  final LineRef? line;
+}
+
+/// H5e: aling linya ng zoe_hope.db ang ipinakita, para sa 👍 / 👎.
+///   👎 → hindi na ipapakita ang linyang ito (hope_votes)
+///   👍 → nakatulong ang [help] sa [topic] (hope_stats), at hindi na ito
+///         papalitan ng sagot ni Qwen
+/// Walang mensahe ng user dito.
+class LineRef {
+  LineRef({required this.uid, required this.slotKey, required this.text, this.topic, this.help});
+
+  /// Stable na id ng linya sa zoe_hope.db.
+  final String uid;
+
+  /// 'section/slot/lang' (gaya ng hope_seen).
+  final String slotKey;
+
+  /// Ang linya sa db (may {name} pa kung mayroon).
+  final String text;
+
+  /// ZoeHope na topic ('overwhelmed', 'any') at ang piniling tulong ('listen' /
+  /// 'advice' / 'lighten'). null = small talk / linya ng Mood matrix.
+  final String? topic;
+  final String? help;
+
+  /// 1 = 👍, −1 = 👎, 0 = wala pa. Binabago ng controller.
+  int feedback = 0;
 }
 
 /// Z2: detalye ng sagot na galing kay Qwen (para sa report).

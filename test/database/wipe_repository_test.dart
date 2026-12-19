@@ -16,6 +16,7 @@ import 'package:zoe_remind/database/repositories/wipe_repository.dart';
 /// R6: kasama ang search_log, learned_terms at search_feedback. P2: plans.
 /// Z1b: embeddings (vectors). Z3: example_bank (mga nagustuhang sagot).
 /// Z4: episodes (buod ng usapan bawat araw). H1: hope_seen (no-repeat ng ZoeHope).
+/// H5e: hope_stats + hope_votes (ano ang nakakatulong, 👍 / 👎 sa mga linya).
 void main() {
   const now = '2026-11-23T10:00:00.000';
 
@@ -62,6 +63,9 @@ void main() {
       'daily_state': '{"window":"2026-11-23.morning","agenda":"2026-11-23"}',
       // H5d: huling topic ng ZoeHope
       'hope_last': 'overwhelmed|listen|2026-11-23T09:00:00.000',
+      // H5e: huling pahiwatig + ang kusang natandaan na stress help
+      'hope_hint_at': '2026-11-23T09:00:00.000',
+      'hope_auto_help': 'listen',
     }.entries) {
       await db.insert('settings', {'key': kv.key, 'value': kv.value, 'updated_at': now},
           conflictAlgorithm: ConflictAlgorithm.replace);
@@ -198,6 +202,22 @@ void main() {
       'uid': 'g_topic.overwhelmed.ack.tl.01',
       'seen_at': now,
     });
+    // ZoeHope H5e: ano ang nakakatulong + 👎 sa isang linya.
+    await db.insert(StorageConstants.hopeStatsTable, {
+      'topic': 'overwhelmed',
+      'help': 'listen',
+      'tries': 3,
+      'helped': 2,
+      'hurt': 0,
+      'last_at': now,
+    });
+    await db.insert(StorageConstants.hopeVotesTable, {
+      'uid': 'g_topic.overwhelmed.listen.tl.01',
+      'slot_key': 'topic/overwhelmed.listen/tagalog',
+      'text': 'Sige, kwento ka lang.',
+      'vote': -1,
+      'voted_at': now,
+    });
     // P2: balak na natandaan sa usapan.
     await db.insert(StorageConstants.plansTable, {
       'text': 'Gusto ko puntahan yung bagong store',
@@ -260,6 +280,8 @@ void main() {
     expect(await setting('ai_report_day'), isNull);
     expect(await setting('daily_state'), isNull);
     expect(await setting('hope_last'), isNull);
+    expect(await setting('hope_hint_at'), isNull);
+    expect(await setting('hope_auto_help'), isNull);
   });
 
   test('gumagana pa ang app pagkatapos: pwede ulit mag-add, at nasa search pa', () async {

@@ -238,7 +238,7 @@ void main() {
     });
 
     test('v19 (+ v20, v21): may example_bank table', () async {
-      expect(await db.getVersion(), 21);
+      expect(await db.getVersion(), 22);
       final cols = (await db.rawQuery('PRAGMA table_info(${StorageConstants.exampleBankTable})'))
           .map((c) => c['name'] as String)
           .toSet();

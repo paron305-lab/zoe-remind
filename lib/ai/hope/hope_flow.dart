@@ -3,6 +3,7 @@ import 'package:zoe_remind/ai/hope/emotion_fusion.dart';
 import 'package:zoe_remind/ai/hope/follow_up_rules.dart';
 import 'package:zoe_remind/ai/hope/hope_action.dart';
 import 'package:zoe_remind/ai/hope/item_guess.dart';
+import 'package:zoe_remind/ai/hope/learn_rules.dart';
 import 'package:zoe_remind/ai/hope/offer_reply.dart';
 import 'package:zoe_remind/ai/hope/topic_detector.dart';
 import 'package:zoe_remind/ai/hope/topic_rules.dart';
@@ -169,6 +170,8 @@ class HopeSession {
     this.depth = 0,
     this.tried = const {},
     this.situation,
+    this.hint,
+    this.avoid,
   });
 
   /// Ang topic; [HopeFlow.anyTopic] = walang topic (galing sa Mood matrix).
@@ -224,6 +227,13 @@ class HopeSession {
   /// H5d: slot ng sitwasyon ng Mood matrix ('crying'…) kapag doon nagsimula.
   final String? situation;
 
+  /// H5e: ang nakatulong dati sa topic na ito — itinatanong ni Zoe kung ganoon
+  /// ulit ("Last time, nakatulong yata…"). null = karaniwang tanong.
+  final StressHelp? hint;
+
+  /// H5e: tinanggihan ang [hint] ("iba naman") → nasa dulo ng chips.
+  final StressHelp? avoid;
+
   bool get askingTopic => topic == null;
 
   bool expired(DateTime now) => now.difference(lastAt) >= HopeFlow.idle;
@@ -245,6 +255,8 @@ class HopeSession {
     List<String>? texts,
     int? depth,
     Set<StressHelp>? tried,
+    Object? hint = _keep,
+    StressHelp? avoid,
   }) =>
       HopeSession(
         topic: topic ?? this.topic,
@@ -267,6 +279,8 @@ class HopeSession {
         depth: depth ?? this.depth,
         tried: tried ?? this.tried,
         situation: situation,
+        hint: identical(hint, _keep) ? this.hint : hint as StressHelp?,
+        avoid: avoid ?? this.avoid,
       );
 
   @override
@@ -311,7 +325,7 @@ enum HopeMove {
 
 /// Desisyon ng [HopeFlow] para sa isang mensahe / chip.
 class HopeTurn {
-  const HopeTurn(this.move, {this.steps = const [], this.session, this.source, this.act});
+  const HopeTurn(this.move, {this.steps = const [], this.session, this.source, this.act, this.picked});
 
   static const pass = HopeTurn(HopeMove.pass);
 
@@ -329,6 +343,11 @@ class HopeTurn {
 
   /// [HopeMove.act]: ano ang gagawin ng ActionBridge.
   final HopeAct? act;
+
+  /// H5e: ang tulong na PINILI sa galaw na ito (chip, salita, "oo" sa hint, o
+  /// ang naka-save na stress help). null = walang pinili — pati ang basta
+  /// pagkukuwento sa tanong. Binibilang ng HopeLearner.
+  final StressHelp? picked;
 
   bool get passes => move == HopeMove.pass;
 
@@ -386,6 +405,11 @@ class HopeTurn {
 ///    tungkol sa ibang tao ("my mom is tired from work").
 ///  • Utos sa gitna (reminder, task, search…) → [HopeMove.pass], naka-pause ang
 ///    usapan (hindi nagbabago ang step). 10 min na walang galaw → tapos.
+///  • H5e — natututo ([LearnView] mula sa HopeLearner): may nakatulong na dati
+///    sa topic na ito → ang ask ay "Last time, nakatulong yata…" ([HopeSession.hint]):
+///    "oo" / "ganun ulit" → iyon · "iba naman" / "hindi" → karaniwang tanong, nasa
+///    dulo ang chip na iyon · "wag na" → close. Ang KUSANG natandaan na stress
+///    help ay laktaw-tanong sa mabibigat na topic lang.
 ///  • Crisis / HarmGuard → [reset] (ginagawa ng brain / controller).
 class HopeFlow {
   HopeFlow({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
@@ -554,6 +578,7 @@ class HopeFlow {
   ///
   /// [memoryOn] = ON ba ang long-term memory (H4b small_win: OFF → walang 🏆).
   /// [last] (H5d) = ang huling usapan, para sa reopen (null = wala / lampas na).
+  /// [learn] (H5e) = ano ang nakakatulong dati.
   HopeTurn onMessage(
     String text,
     ChatRoute route, {
@@ -562,6 +587,7 @@ class HopeFlow {
     ZoeLanguage lang = ZoeLanguage.both,
     bool memoryOn = true,
     HopeLast? last,
+    LearnView learn = LearnView.none,
   }) {
     final now = _clock();
     var s = session;
@@ -600,11 +626,13 @@ class HopeFlow {
             return HopeTurn(HopeMove.other, source: s.source, session: s);
           }
           if (ans != null) {
-            return _start(ans, s.source, s.tone, profile, lang, now, memoryOn: memoryOn);
+            return _start(ans, s.source, s.tone, profile, lang, now, memoryOn: memoryOn, learn: learn);
           }
           asked = s;
           _session = null; // hindi sagot → bagong mensahe (tingnan sa baba)
         } else if (s.step == HopeStep.ask) {
+          final hinted = _hintAnswer(s, text, lang, now); // H5e
+          if (hinted != null) return hinted;
           if (ContextReplies.isCancel(text)) return _close(s, lang);
           if (s.topic == winTopic) {
             if (kind == HopeFollow.thanks) return _end(s, HopeStep.thanks, lang);
@@ -615,7 +643,9 @@ class HopeFlow {
           if (kind != null && kind != HopeFollow.more && kind != HopeFollow.didntHelp) {
             return _follow(s.copyWith(choice: StressHelp.listen), kind, lang, now, memoryOn);
           }
-          return _choose(s, typedChoice(text) ?? StressHelp.listen, lang, now);
+          // Nagkuwento na lang → makinig, pero hindi ito pagpili (H5e).
+          final typed = typedChoice(text);
+          return _choose(s, typed ?? StressHelp.listen, lang, now, picked: typed != null);
         } else {
           _session = null; // ack / close na naiwan (hindi dapat) → simula ulit
         }
@@ -633,7 +663,7 @@ class HopeFlow {
     if (tone.tone == UserTone.happy && !TopicRules.happyTopics.contains(t.topic)) return HopeTurn.pass;
     // H4b: "nakapasa ako pero malungkot pa rin" → hindi pang-celebrate → lumang script.
     if (t.topic == winTopic && tone.tone.isDown) return HopeTurn.pass;
-    if (t.sure) return _start(t.topic!, text, tone, profile, lang, now, memoryOn: memoryOn);
+    if (t.sure) return _start(t.topic!, text, tone, profile, lang, now, memoryOn: memoryOn, learn: learn);
     if (asked != null && tone.tone != UserTone.happy && !offTopicQuestion(text, t)) {
       // H5d: nagkukuwento na imbes na pumili → makinig, huwag nang itanong ulit.
       return _listenTo(asked, text, profile, lang, now, memoryOn);
@@ -822,6 +852,28 @@ class HopeFlow {
     }
     return _follow(s, HopeFollow.more, lang, now, memoryOn);
   }
+
+  /// H5e — sagot sa "Last time, nakatulong yata… Ganun ulit, o iba naman?".
+  /// null = hindi iyon (pumili ng iba, nagkuwento, "wag na" → dating daan).
+  HopeTurn? _hintAnswer(HopeSession s, String text, ZoeLanguage lang, DateTime now) {
+    final hint = s.hint;
+    if (hint == null || typedChoice(text) != null) return null;
+    final t = ContextReplies.clean(text);
+    // Mahaba, o "ganun pa rin ako" → kuwento na, hindi sagot.
+    if (t.split(' ').length > 5 || _stillSo.hasMatch(t)) return null;
+    if (_hintOther.hasMatch(t) || isPlainNo(text)) {
+      // "iba naman" → karaniwang tanong, nasa dulo ang dating nakatulong.
+      return _stay(s.copyWith(hint: null, avoid: hint), HopeStep.ask, lang, now);
+    }
+    if (ContextReplies.isYes(text) || _hintAgain.hasMatch(t)) return _choose(s, hint, lang, now);
+    return null;
+  }
+
+  static final _hintOther = RegExp(
+      r"\b(?:iba|ibang|something else|something different|other|another|different|switch it up|palitan)\b");
+  static final _stillSo = RegExp(r"\b(?:pa rin|pa din|still)\b");
+  static final _hintAgain = RegExp(
+      r"\b(?:ulit|uli|again|same|ganun|ganoon|ganon|gaya ng dati|like before|like last time|that one|yun na lang|yun nga)\b");
 
   /// H5d — itinanong ang topic ([asked]) pero nagkuwento na lang ang user →
   /// any.more_1 (walang topic).
@@ -1032,6 +1084,7 @@ class HopeFlow {
     CompanionProfile profile = CompanionProfile.empty,
     ZoeLanguage lang = ZoeLanguage.both,
     bool memoryOn = true,
+    LearnView learn = LearnView.none,
   }) {
     final now = _clock();
     final s = session;
@@ -1045,7 +1098,7 @@ class HopeFlow {
       if (!TopicRules.topics.contains(picked)) return HopeTurn.pass;
       final from = s != null && s.askingTopic ? s.source : source;
       final tone = s != null && s.askingTopic ? s.tone : EmotionFusion.toneOf(from);
-      return _start(picked, from, tone, profile, lang, now, memoryOn: memoryOn);
+      return _start(picked, from, tone, profile, lang, now, memoryOn: memoryOn, learn: learn);
     }
     if (value.startsWith(actPrefix) ||
         value.startsWith(pickPrefix) ||
@@ -1185,7 +1238,7 @@ class HopeFlow {
 
   HopeTurn _start(
       String topic, String source, ToneResult tone, CompanionProfile p, ZoeLanguage lang, DateTime now,
-      {bool memoryOn = true}) {
+      {bool memoryOn = true, LearnView learn = LearnView.none}) {
     // H4b small_win: laging ack + ask [🎉 Kwento] [🏆 Itabi] (hindi stressHelp);
     // memory OFF → ack + listen (walang maitatabi).
     if (topic == winTopic) {
@@ -1205,7 +1258,8 @@ class HopeFlow {
       _session = s;
       return HopeTurn(HopeMove.start, steps: [HopeStep.ack, step], session: s);
     }
-    final help = p.stressHelp;
+    // H5e: ang kusang natandaan ay laktaw-tanong sa mabibigat na topic lang.
+    final help = learn.asksAnyway(topic) ? null : p.stressHelp;
     final next = help == null ? HopeStep.ask : HopeStep.of(help);
     var s = HopeSession(
       topic: topic,
@@ -1219,6 +1273,7 @@ class HopeFlow {
       source: source,
       texts: source.isEmpty ? const [] : [source],
       tried: help == null ? const {} : {help},
+      hint: help == null ? learn.hintFor(topic) : null,
     );
     final steps = [HopeStep.ack, next];
     // H3b: naka-save na "advice" → ack + advice + alok agad.
@@ -1227,13 +1282,15 @@ class HopeFlow {
       steps.add(HopeStep.actionOffer);
     }
     _session = s;
-    return HopeTurn(HopeMove.start, steps: steps, session: s);
+    return HopeTurn(HopeMove.start, steps: steps, session: s, picked: help);
   }
 
-  HopeTurn _choose(HopeSession s, StressHelp help, ZoeLanguage lang, DateTime now) {
+  /// [picked] (H5e) = false kapag hindi ito pinili ng user (nagkuwento lang).
+  HopeTurn _choose(HopeSession s, StressHelp help, ZoeLanguage lang, DateTime now, {bool picked = true}) {
     final step = HopeStep.of(help);
     // H5d: bagong tulong → balik sa simula ang pakikinig (more_1 ulit).
-    var next = s.copyWith(step: step, choice: help, lang: lang, lastAt: now, depth: 0, tried: {...s.tried, help});
+    var next = s.copyWith(
+        step: step, choice: help, lang: lang, lastAt: now, depth: 0, tried: {...s.tried, help}, hint: null);
     final steps = [step];
     // H3b: advice → alok (listen / lighten → wala, AC decision 1).
     if (step == HopeStep.advice && canOffer(next, now)) {
@@ -1241,7 +1298,7 @@ class HopeFlow {
       steps.add(HopeStep.actionOffer);
     }
     _session = next;
-    return HopeTurn(HopeMove.choose, steps: steps, session: next);
+    return HopeTurn(HopeMove.choose, steps: steps, session: next, picked: picked ? help : null);
   }
 
   // ───────────────────────── H4b: small_win ─────────────────────────

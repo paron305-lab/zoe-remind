@@ -52,4 +52,11 @@ class StorageConstants {
   // hindi maulit). Ang mga linya mismo ay nasa assets/zoe_hope.db (read-only,
   // hiwalay na file). Kasama sa "Burahin lahat".
   static const hopeSeenTable = 'hope_seen';
+
+  // ZoeHope H5e (v22): natututo si Zoe kung ano ang nakakatulong. Sa phone
+  // lang, walang mensahe ng user; kasama sa "Burahin lahat".
+  //   hope_stats = bawat topic × tulong: ilang beses ginamit / gumaan / hindi
+  //   hope_votes = 👍 / 👎 sa mga linya ni Zoe (👎 → hindi na ipapakita)
+  static const hopeStatsTable = 'hope_stats';
+  static const hopeVotesTable = 'hope_votes';
 }

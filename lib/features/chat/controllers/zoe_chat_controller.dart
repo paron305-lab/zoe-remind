@@ -15,6 +15,7 @@ import 'package:zoe_remind/database/models/reminder.dart';
 import 'package:zoe_remind/database/models/task.dart';
 import 'package:zoe_remind/database/repositories/chat_history_repository.dart';
 import 'package:zoe_remind/database/repositories/episode_repository.dart';
+import 'package:zoe_remind/database/repositories/hope_votes_repository.dart';
 import 'package:zoe_remind/database/repositories/memory_repository.dart';
 import 'package:zoe_remind/database/repositories/note_repository.dart';
 import 'package:zoe_remind/database/repositories/plan_repository.dart';
@@ -81,11 +82,15 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// Qwen) — pareho ng [_upgrade]. Steps card na may [ConfirmEntry.stepsUpgrade]
 /// → papalitan ang mga row kapag dumating ang hakbang ni Qwen, pending pa ang
 /// card at hindi pa binago ng user ([_upgradeSteps]).
+/// H5e: 👍 / 👎 sa linya ng zoe_hope.db ([rateLine], Lite din) — nasa huling
+/// ganoong bubble lang at sa mga na-rate na ([canRateLine]). 👎 → hindi na
+/// ipapakita ang linya; 👍 → hindi na papalitan ng sagot ni Qwen.
 class ZoeChatController extends ChangeNotifier {
-  ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits, ExampleBank? bank})
+  ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits, ExampleBank? bank, HopeVotesRepository? votes})
       : _brain = brain ?? ChatPreviewBrain(scriptFirst: true),
         _habits = habits ?? HabitWatcher(),
-        _bank = bank ?? ExampleBank.instance;
+        _bank = bank ?? ExampleBank.instance,
+        _votes = votes ?? HopeVotesRepository();
 
   /// Z3: gaano katagal pagkatapos ng sagot binibilang ang "salamat".
   static const ackWindow = Duration(minutes: 2);
@@ -99,6 +104,9 @@ class ZoeChatController extends ChangeNotifier {
 
   /// Z3: example bank (mga nagustuhang sagot ni Zoe).
   final ExampleBank _bank;
+
+  /// H5e: 👍 / 👎 sa mga linya ng zoe_hope.db.
+  final HopeVotesRepository _votes;
   final _settings = SettingsRepository();
   final _history = ChatHistoryRepository();
   final _reminders = ReminderRepository();
@@ -231,6 +239,9 @@ class ZoeChatController extends ChangeNotifier {
     if (msgs.isEmpty) {
       entries.clear();
       _conversationId = null;
+      // H5e: wala nang babalikan ("yung kanina…") at walang hinihintay na resulta.
+      _brain.resetSession();
+      _brain.resetHope();
       _notify();
     }
   }
@@ -414,12 +425,20 @@ class ZoeChatController extends ChangeNotifier {
       // Pinindot ulit → bawiin.
       ai.feedback = 0;
       _notify();
-      if (value == 1) await _bank.unlike(e.text);
+      if (value == 1) {
+        if (e.line != null) unawaited(_brain.lineLiked(e.line!, language, on: false)); // H5e
+        await _bank.unlike(e.text);
+      }
       return RateResult.removed;
     }
     final before = ai.feedback;
     ai.feedback = value;
     _notify();
+    // H5e: remix ng linya ng ZoeHope → nakatulong din ang tulong na iyon.
+    final line = e.line;
+    if (line != null && (value == 1 || before == 1)) {
+      unawaited(_brain.lineLiked(line, language, on: value == 1));
+    }
     if (value == -1) {
       return _bank.dislike(e.text);
     }
@@ -434,6 +453,54 @@ class ZoeChatController extends ChangeNotifier {
       _notify();
     }
     return r;
+  }
+
+  // ───────────────────────── H5e: 👍 / 👎 sa linya ni Zoe ─────────────────────────
+
+  /// Ipakita ba ang 👍 / 👎 sa bubble na ito? (Linya ng zoe_hope.db, hindi sagot
+  /// ni Qwen.) Ang huling ganoon lang, at ang mga na-rate na — para hindi puno
+  /// ng button ang usapan.
+  bool canRateLine(TextEntry e) {
+    final line = e.line;
+    if (line == null || e.ai != null) return false;
+    if (line.feedback != 0) return true;
+    for (final x in entries.reversed) {
+      if (x is TextEntry && x.line != null) return identical(x, e);
+    }
+    return false;
+  }
+
+  /// 👍 ([value] = 1) o 👎 ([value] = −1) sa linya ng zoe_hope.db; pinindot ulit
+  /// → binabawi. OFF ang long-term memory → walang sine-save ([RateResult.off]).
+  /// null = hindi ganitong bubble. Hindi nagta-throw.
+  Future<RateResult?> rateLine(TextEntry e, int value) async {
+    final line = e.line;
+    if (line == null || e.ai != null || (value != 1 && value != -1)) return null;
+    final before = line.feedback;
+    try {
+      if (!await _settings.isLongTermMemoryOn()) return RateResult.off;
+      if (before == value) {
+        line.feedback = 0;
+        _notify();
+        await _votes.remove(line.uid);
+        if (value == 1) await _brain.lineLiked(line, language, on: false);
+        return RateResult.removed;
+      }
+      line.feedback = value;
+      _notify();
+      await _votes.set(uid: line.uid, slotKey: line.slotKey, text: line.text, vote: value);
+      if (value == 1) {
+        await _brain.lineLiked(line, language);
+        return RateResult.saved;
+      }
+      if (before == 1) await _brain.lineLiked(line, language, on: false);
+      return RateResult.removed;
+    } catch (err) {
+      debugPrint('Zoe chat: rating line failed: $err');
+      line.feedback = before;
+      _notify();
+      return RateResult.failed;
+    }
   }
 
   /// Ang huling sagot ni Qwen bago ang bagong mensahe ng user (nilalaktawan
@@ -630,6 +697,7 @@ class ZoeChatController extends ChangeNotifier {
     try {
       final ai = await e.upgrade!;
       if (ai == null || _disposed) return;
+      if (e.line?.feedback == 1) return; // H5e: nagustuhan na ang linyang ito
       final i = entries.indexOf(e);
       if (i < 0) return; // na-clear ang chat
       entries[i] = ai;

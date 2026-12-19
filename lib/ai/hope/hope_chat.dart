@@ -6,10 +6,13 @@ import 'package:zoe_remind/ai/hope/action_bridge.dart';
 import 'package:zoe_remind/ai/hope/emotion_fusion.dart';
 import 'package:zoe_remind/ai/hope/hope_action.dart';
 import 'package:zoe_remind/ai/hope/hope_flow.dart';
+import 'package:zoe_remind/ai/hope/hope_learner.dart';
 import 'package:zoe_remind/ai/hope/hope_line.dart';
 import 'package:zoe_remind/ai/hope/hope_remix.dart';
 import 'package:zoe_remind/ai/hope/hope_repo.dart';
 import 'package:zoe_remind/ai/hope/item_guess.dart';
+import 'package:zoe_remind/ai/hope/learn_lines.dart';
+import 'package:zoe_remind/ai/hope/learn_rules.dart';
 import 'package:zoe_remind/ai/hope/mood_matrix.dart';
 import 'package:zoe_remind/ai/hope/phrase_vectors.dart';
 import 'package:zoe_remind/ai/hope/topic_detector.dart';
@@ -96,6 +99,13 @@ class HopeReply {
 ///   • reopen — tinatandaan ang huling topic + pinili nang 6 oras
 ///     ([HopeLast]; walang mensahe ng user).
 ///
+/// H5e (natututo — [HopeLearner], sa app lang):
+///   • nauuna sa chips ang mas madalas nakatulong ([choiceChips] `order`);
+///   • "Last time, nakatulong yata…" ([LearnLines]) kapalit ng tanong, isang
+///     beses bawat 7 araw;
+///   • ang mga bubble na galing sa zoe_hope.db ay may [TextEntry.line] → 👍 / 👎
+///     ([rates]); 👎 → hindi na pipiliin ng HopeRepo.
+///
 /// Ang brain (ChatPreviewBrain) ang tumatawag nito pagkatapos ng CrisisGuard,
 /// tono at routing; ang controller naman sa chips ([onChip]).
 class HopeChat {
@@ -109,6 +119,7 @@ class HopeChat {
     this.moodLines = false,
     Future<String?> Function()? readLast,
     Future<void> Function(String value)? writeLast,
+    this.learner,
   })  : _pick = pick,
         _topics = topics ?? TopicDetector(),
         flow = flow ?? HopeFlow(),
@@ -129,6 +140,7 @@ class HopeChat {
       moodLines: true,
       readLast: () => settings.getValue(lastKey),
       writeLast: (v) => settings.setValue(lastKey, v),
+      learner: HopeLearner.app(),
     );
   }
 
@@ -151,6 +163,13 @@ class HopeChat {
   /// H5d: ON = ang Mood matrix ang sumasagot sa nararamdaman na walang topic
   /// ([onMood]). Sa app lang; sa mga lumang test → dating script.
   final bool moodLines;
+
+  /// H5e: natututo kung ano ang nakakatulong (null = hindi — mga lumang test at
+  /// ang Developer › 20 na preview).
+  final HopeLearner? learner;
+
+  /// H5e: ang alam para sa mensaheng ito (ayos ng chips).
+  LearnView _learn = LearnView.none;
 
   /// H5d: huling usapan sa settings (null = RAM lang).
   final Future<String?> Function()? _readLast;
@@ -180,6 +199,7 @@ class HopeChat {
   /// (H5d: burado rin ang huling usapan).
   void reset() {
     flow.reset();
+    learner?.endTalk();
     _light = null;
     final had = _last != null || !_lastLoaded;
     _last = null;
@@ -236,8 +256,9 @@ class HopeChat {
         s?.topic == HopeFlow.winTopic ||
         (s?.candidates.contains(HopeFlow.winTopic) ?? false);
     final memOn = win ? await _memoryOnSafe() : true;
+    if (topic != null || s != null) _learn = await learner?.view() ?? LearnView.none;
     final turn = flow.onMessage(text, route,
-        topic: topic, profile: profile, lang: lang, memoryOn: memOn, last: last);
+        topic: topic, profile: profile, lang: lang, memoryOn: memOn, last: last, learn: _learn);
     // H5d: "umiiyak ako" ay hindi tinatanong ng "Tungkol ba 'to sa…?".
     if (moodLines && turn.move == HopeMove.askTopic && MoodMatrix.beforeAsk(text)) {
       flow.end();
@@ -259,6 +280,7 @@ class HopeChat {
     final value = chip.hope;
     if (value == null) return null;
     lastTopic = null;
+    _learn = await learner?.view() ?? LearnView.none;
     final win = ask.hopeTopic == HopeFlow.winTopic || value == '${HopeFlow.topicPrefix}${HopeFlow.winTopic}';
     final memOn = win ? await _memoryOnSafe() : true;
     final turn = flow.onChip(value,
@@ -268,7 +290,8 @@ class HopeChat {
         item: ask.hopeItem,
         profile: profile,
         lang: lang,
-        memoryOn: memOn);
+        memoryOn: memOn,
+        learn: _learn);
     return _render(turn, '', lang: lang, profile: profile, mood: mood, fallback: fallback, memoryOn: memOn);
   }
 
@@ -332,8 +355,8 @@ class HopeChat {
     if (weekDown != null && ctx.tone.isDown && pick.situation.yieldsToStreak && await weekDown()) {
       pick = MoodMatrix.pick(text, ctx.withWeek(true)) ?? pick;
     }
-    final say = await _moodLine(pick, lang, profile);
-    if (say == null) return null;
+    final bubble = await _moodLine(pick, lang, profile);
+    if (bubble == null) return null;
 
     final s = pick.situation;
     if (s.isEvent || (s == MoodSituation.doneButTired && MoodMatrix.fromText(text) != s)) _eventAt[s] = now;
@@ -344,6 +367,9 @@ class HopeChat {
         final help = s.isGeneral ? profile.stressHelp : null;
         flow.openMood(s.slot, text, EmotionFusion.toneOf(text), lang,
             style: profile.style, choice: help == StressHelp.listen ? null : help);
+        // H5e: susundan ng brain ng naka-save na payo / pampagaan → ginamit.
+        final opened = flow.session;
+        if (opened?.choice != null) await learner?.onSavedUsed(opened!, opened.choice!);
         await _remember(HopeFlow.anyTopic, null, now);
       case MoodTalk.light:
         flow.end();
@@ -352,7 +378,7 @@ class HopeChat {
       case MoodTalk.none:
         flow.end();
     }
-    return HopeReply([TextEntry(fromZoe: true, text: say)], move: HopeMove.mood, step: HopeStep.mood, pick: pick);
+    return HopeReply([bubble], move: HopeMove.mood, step: HopeStep.mood, pick: pick);
   }
 
   /// "Ano ang kina-e-excite natin?" → "pupunta kami sa Baguio!" → isa pang
@@ -367,16 +393,23 @@ class HopeChat {
     if (route.route != ZoeRoute.unknown && route.route != ZoeRoute.feeling) return null;
     if (context.tone.isDown || text.contains('?')) return null;
     final pick = MoodMatrix.resolve(s, text, context.mood, context.tone);
-    final say = await _moodLine(pick, lang, profile);
-    if (say == null) return null;
-    return HopeReply([TextEntry(fromZoe: true, text: say)], move: HopeMove.mood, step: HopeStep.mood, pick: pick);
+    final bubble = await _moodLine(pick, lang, profile);
+    if (bubble == null) return null;
+    return HopeReply([bubble], move: HopeMove.mood, step: HopeStep.mood, pick: pick);
   }
 
-  Future<String?> _moodLine(MoodPick pick, ZoeLanguage lang, CompanionProfile profile) async {
+  Future<TextEntry?> _moodLine(MoodPick pick, ZoeLanguage lang, CompanionProfile profile) async {
     try {
-      final line = await _pick(pick.query(lang: lang, profile: profile, remember: remember));
+      final q = pick.query(lang: lang, profile: profile, remember: remember);
+      final line = await _pick(q);
       lastDebug = 'mood $pick [${line?.rung ?? 'wala'}]';
-      return line?.render(name: profile.nickname);
+      if (line == null) return null;
+      return TextEntry(
+        fromZoe: true,
+        text: line.render(name: profile.nickname),
+        // H5e: walang 👍 / 👎 sa sensitibo (umiiyak, may sakit, sinisisi ang sarili…).
+        line: pick.situation.scriptOnly ? null : lineRef(line, q),
+      );
     } catch (e) {
       debugPrint('HopeChat mood $pick → wala: $e');
       return null;
@@ -429,6 +462,7 @@ class HopeChat {
     final s = flow.session;
     final tone = s != null && s.topic == card.topic ? s.tone : ToneResult.neutral;
     flow.cardDone(saved: saved, topic: card.topic);
+    if (saved) await learner?.onCardSaved(card.topic, lang); // H5e: nakatulong ang plano
     final read = EmotionFusion.fuse(tone: tone, topic: card.topic, profile: profile, current: mood);
     final step = saved ? '${HopeStep.actionDone.slot}.${card.action}' : HopeStep.actionSkip.slot;
     final line = await _line(read, step, lang, item: card.item);
@@ -531,15 +565,21 @@ class HopeChat {
           codeLine(step, lang);
       rungs.add('${step.slot}[${line?.rung ?? 'code'}]');
       if (step == HopeStep.ask) {
+        // H5e: may nakatulong na dati sa topic na ito → iyon ang itanong.
+        final help = s.hint;
+        final hint = help == null ? null : LearnLines.hint(help, lang, style: profile.style);
+        if (hint != null) await learner?.hintShown();
         out.add(ClarifyEntry(
-          question: say,
+          question: hint ?? say,
           // H4b: small_win → [🎉 Kwento mo!] [🏆 Itabi natin] [✖].
-          chips: s.topic == HopeFlow.winTopic ? winChips(lang, memoryOn: memoryOn) : choiceChips(lang),
+          chips: s.topic == HopeFlow.winTopic
+              ? winChips(lang, memoryOn: memoryOn)
+              : choiceChips(lang, order: _learn.orderFor(s.topic!, last: s.avoid)),
           hope: HopeAsk.choice,
           hopeTopic: s.topic,
           hopeSource: s.source,
         ));
-      } else if (followChips(step, s, lang) case final chips when chips.isNotEmpty) {
+      } else if (followChips(step, s, lang, order: _learn.orderFor(s.topic!)) case final chips when chips.isNotEmpty) {
         // H5d: didnt_help → ang hindi pa nasusubukan; more_3 → ano'ng susunod.
         out.add(ClarifyEntry(
           question: say,
@@ -549,7 +589,11 @@ class HopeChat {
           hopeSource: s.source,
         ));
       } else {
-        final bubble = TextEntry(fromZoe: true, text: say);
+        final bubble = TextEntry(
+          fromZoe: true,
+          text: say,
+          line: line == null || q == null || !rates(step) ? null : lineRef(line, q, session: s),
+        );
         out.add(bubble);
         // H3c: isang remix lang bawat turn (choice o close), linya ng DB lang.
         final userText = userFor(step);
@@ -567,7 +611,9 @@ class HopeChat {
       }
     }
     lastDebug = '${turn.move.name} ${rungs.join(' ')} · ${read.debug}${_topicNote()}'
-        '${remix == null ? '' : ' · remix ${remix.step.slot}'}';
+        '${remix == null ? '' : ' · remix ${remix.step.slot}'}'
+        '${s.hint == null ? '' : ' · hint ${s.hint!.value}'}';
+    await learner?.onTurn(turn, text, lang); // H5e
     return HopeReply(out, move: turn.move, read: read, remix: remix, step: turn.steps.isEmpty ? null : turn.steps.last);
   }
 
@@ -873,12 +919,42 @@ class HopeChat {
         '${t.candidates.isEmpty ? '' : ', kandidato ${t.candidates.join('/')}'})';
   }
 
+  // ───────────────────────── H5e: 👍 / 👎 ─────────────────────────
+
+  /// Aling linya ang may 👍 / 👎: ang piniling tulong at ang pakikinig / payo
+  /// pagkatapos nito. (Hindi ang ack, close, "lalo akong…", alok, at tanong.)
+  static bool rates(HopeStep step) =>
+      step.isChoice ||
+      step == HopeStep.more1 ||
+      step == HopeStep.more2 ||
+      step == HopeStep.whatIf ||
+      step == HopeStep.askOpinion;
+
+  /// Ang [LineRef] ng [line] na nakuha sa [q]. [session] → topic + tulong.
+  static LineRef lineRef(HopeLine line, HopeQuery q, {HopeSession? session}) => LineRef(
+        uid: line.uid,
+        slotKey: q.seenKey,
+        text: line.text,
+        topic: session?.topic,
+        help: session?.choice?.value,
+      );
+
+  /// Na-👍 ang linya ([on] = false → binawi) → nakatulong ang [LineRef.help].
+  Future<void> liked(LineRef line, ZoeLanguage lang, {bool on = true}) async =>
+      learner?.onLiked(line.topic, StressHelp.fromValue(line.help), lang, on: on);
+
   // ───────────────────────── Mga label (code) ─────────────────────────
 
   static bool _en(ZoeLanguage l) => l == ZoeLanguage.english;
 
   /// [🎧 Kwento] [💡 Plano] [😄 Pampagaan] — ngayon lang, hindi sine-save.
-  static List<ClarifyChip> choiceChips(ZoeLanguage lang) => _en(lang)
+  /// [order] (H5e) = ang mas nakakatulong muna.
+  static List<ClarifyChip> choiceChips(ZoeLanguage lang, {List<StressHelp> order = StressHelp.values}) {
+    final chips = {for (final c in _choices(lang)) c.hope: c};
+    return [for (final h in order) chips[h.value]!];
+  }
+
+  static List<ClarifyChip> _choices(ZoeLanguage lang) => _en(lang)
       ? const [
           ClarifyChip.hope('🎧 Vent', 'listen'),
           ClarifyChip.hope('💡 Plan', 'advice'),
@@ -893,18 +969,20 @@ class HopeChat {
   /// H5d: chips ng kasunod — [] kapag wala.
   ///   didnt_help → ang mga HINDI pa nasusubukan ([HopeFlow.othersFor])
   ///   more_3     → [🎧 Kwento pa] [💡 Plano] [😄 Pampagaan]
-  static List<ClarifyChip> followChips(HopeStep step, HopeSession s, ZoeLanguage lang) {
+  static List<ClarifyChip> followChips(HopeStep step, HopeSession s, ZoeLanguage lang,
+      {List<StressHelp> order = StressHelp.values}) {
     switch (step) {
       case HopeStep.didntHelp:
         final left = {for (final h in HopeFlow.othersFor(s)) h.value};
         return [
-          for (final c in choiceChips(lang))
+          for (final c in choiceChips(lang, order: order))
             if (left.contains(c.hope)) c,
         ];
       case HopeStep.more3:
         return [
           ClarifyChip.hope(_en(lang) ? '🎧 Keep talking' : '🎧 Kwento pa', StressHelp.listen.value),
-          ...choiceChips(lang).skip(1),
+          for (final c in choiceChips(lang, order: order))
+            if (c.hope != StressHelp.listen.value) c,
         ];
       default:
         return const [];

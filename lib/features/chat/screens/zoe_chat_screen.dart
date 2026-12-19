@@ -225,6 +225,22 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
     if (msg != null) ZoeSnack.show(context, msg, error: r == RateResult.failed);
   }
 
+  /// H5e: 👍 / 👎 sa linya ni Zoe (Lite din). Pinindot ulit = binawi → walang snack.
+  Future<void> _rateLine(TextEntry t, int value) async {
+    final undo = t.line?.feedback == value;
+    final r = await _chat.rateLine(t, value);
+    if (!mounted || r == null || (undo && r == RateResult.removed)) return;
+    final msg = switch (r) {
+      RateResult.saved => _chat.t("Thanks! I'm glad you liked that 💜", 'Salamat! Buti at nagustuhan mo 💜'),
+      RateResult.removed => _chat.t("Okay, I won't say that line again.", 'Sige, hindi ko na uulitin ang linyang iyan.'),
+      RateResult.off => _chat.t('Long-term memory is OFF, so I can\'t learn from this.',
+          'Naka-OFF ang long-term memory kaya hindi ko ito matatandaan.'),
+      RateResult.skipped => null,
+      RateResult.failed => _chat.t("Sorry, I couldn't save that.", 'Pasensya, hindi ko na-save.'),
+    };
+    if (msg != null) ZoeSnack.show(context, msg, error: r == RateResult.failed);
+  }
+
   Future<void> _pickLanguage() async {
     final picked = await showModalBottomSheet<ZoeLanguage>(
       context: context,
@@ -378,6 +394,14 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
 
   Widget _entry(ChatEntry entry) => switch (entry) {
         TextEntry t when !t.fromZoe => UserBubble(t.text),
+        // H5e: linya ng zoe_hope.db → 👍 / 👎 (walang ⋯; hindi ito sagot ng AI).
+        TextEntry t when _chat.canRateLine(t) => ZoeBubble(
+            text: t.text,
+            footnote: t.footnote,
+            onLike: () => _rateLine(t, 1),
+            onDislike: () => _rateLine(t, -1),
+            feedback: t.line!.feedback,
+          ),
         TextEntry t => ZoeBubble(
             text: t.text,
             footnote: t.footnote,

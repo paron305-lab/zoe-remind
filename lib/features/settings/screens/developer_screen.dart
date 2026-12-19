@@ -20,6 +20,7 @@ import 'package:zoe_remind/features/settings/widgets/example_bank_card.dart';
 import 'package:zoe_remind/features/settings/widgets/harm_guard_card.dart';
 import 'package:zoe_remind/features/settings/widgets/hope_db_card.dart';
 import 'package:zoe_remind/features/settings/widgets/hope_flow_preview_card.dart';
+import 'package:zoe_remind/features/settings/widgets/learn_preview_card.dart';
 import 'package:zoe_remind/features/settings/widgets/lora_spike_card.dart';
 import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
 import 'package:zoe_remind/features/settings/widgets/sandbox_card.dart';
@@ -388,6 +389,18 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               ),
               const SizedBox(height: 8),
               const DailyPreviewCard(),
+              const SizedBox(height: 24),
+
+              _section('22. Mood + Follow-ups + Natutunan (H5)'),
+              Text(
+                'Mood matrix: mensahe + pekeng oras → aling sitwasyon at linya, o pumili mismo. '
+                'Follow-up: paano nababasa ang "ganun pa rin", "okay na ako"… Silip lang ang dalawang ito. '
+                'Natutunan: ang TOTOONG bilang ni Zoe kung ano ang nakakatulong, at ang mga 👍 / 👎 mo. '
+                'Kopyahin → i-paste kay Claude.',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const LearnPreviewCard(),
             ],
           ),
         ),

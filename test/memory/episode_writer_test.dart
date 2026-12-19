@@ -77,8 +77,8 @@ void main() {
     await say(convB, '2026-12-02T08:02:00.000', 'celebrate kami ni Bea mamaya');
   });
 
-  test('v20 (+ v21): may episodes table', () async {
-    expect(await db.getVersion(), 21);
+  test('v20 (+ v21, v22): may episodes table', () async {
+    expect(await db.getVersion(), 22);
     final cols = (await db.rawQuery('PRAGMA table_info(${StorageConstants.episodesTable})'))
         .map((c) => c['name'] as String)
         .toSet();

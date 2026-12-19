@@ -16,6 +16,7 @@ import 'package:zoe_remind/database/database.dart';
 ///   Z3: example_bank (mga nagustuhang sagot ni Zoe + mensahe ng user),
 ///   Z4: episodes (buod ng usapan bawat araw),
 ///   H1: hope_seen (mga linya ni Zoe na nakita na — para hindi maulit),
+///   H5e: hope_stats + hope_votes (ano ang nakakatulong, 👍 / 👎 sa mga linya),
 ///   sariling task categories (babalik ang 7 default),
 ///   settings na galing sa gamit ng user (mood log noted, habit suggestions,
 ///   missed scan).
@@ -55,6 +56,9 @@ class WipeRepository {
     StorageConstants.episodesTable,
     // ZoeHope H1: mga linyang nakita na ng user (no-repeat).
     StorageConstants.hopeSeenTable,
+    // ZoeHope H5e: ano ang nakakatulong + 👍 / 👎 sa mga linya ni Zoe.
+    StorageConstants.hopeStatsTable,
+    StorageConstants.hopeVotesTable,
   ];
 
   /// Search index (FTS4). Kusang nabubura ng triggers, pero binubura rin
@@ -74,6 +78,9 @@ class WipeRepository {
     'daily_state',
     // ZoeHope H5d: huling topic na napag-usapan (HopeChat.lastKey).
     'hope_last',
+    // ZoeHope H5e: kailan huling nagpahiwatig + ang kusang natandaan (HopeLearner).
+    'hope_hint_at',
+    'hope_auto_help',
   ];
 
   /// Settings keys na nagsisimula sa mga ito (hal. habit_suggest_study).

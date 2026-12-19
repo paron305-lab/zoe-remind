@@ -229,7 +229,7 @@ void main() {
 
     test('HopeSeenRepository sa zoe.db v21: mark, recent, max 30 bawat slot', () async {
       final db = await ZoeDatabase.instance.database;
-      expect(await db.getVersion(), 21);
+      expect(await db.getVersion(), 22);
       final cols = (await db.rawQuery('PRAGMA table_info(${StorageConstants.hopeSeenTable})'))
           .map((c) => c['name'] as String)
           .toSet();

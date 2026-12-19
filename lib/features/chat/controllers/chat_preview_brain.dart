@@ -170,6 +170,10 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///   ([MoodSituation.scriptOnly]).
 ///   3+ araw nang mabigat → down_streak (imbes na "Mukhang busy ang linggo mo").
 ///
+/// H5e natututo: ang mga bubble na galing sa zoe_hope.db (HopeFlow, Mood matrix,
+/// small talk) ay may [TextEntry.line] → 👍 / 👎 kahit sa Lite. Naiiwan ito sa
+/// remix ni Qwen para mabilang kung aling tulong ang nagustuhan ([lineLiked]).
+///
 /// H4d Daily companion ([DailyCompanion]): bati ("hi", "good morning", "musta")
 /// o unang bukas ng chat sa isang window ([dailyOnOpen]) → daily line ayon sa
 /// oras / araw / holiday / mood ni Zoe (+ agenda: "May 2 reminders at 3 tasks
@@ -692,7 +696,8 @@ class ChatPreviewBrain {
       if (r == null || pick == null) return null;
 
       final s = pick.situation;
-      final say = (r.entries.first as TextEntry).text;
+      final bubble = r.entries.first as TextEntry;
+      final say = bubble.text;
       if (!reported) {
         if (pick.tone.isDown) {
           // "ang pangit ng araw ko" (walang tono) → gentle si Zoe pagkatapos nito.
@@ -703,7 +708,7 @@ class ChatPreviewBrain {
         }
       }
       // Sensitibo → script lang; iba → gaya ng dati (Plus: si Qwen kung pasado).
-      final first = s.scriptOnly ? TextEntry(fromZoe: true, text: say) : await _speak(text, say);
+      final first = s.scriptOnly ? bubble : await _speak(text, say, line: bubble.line);
       final help = _profile.stressHelp;
       if (s.isGeneral) {
         return [
@@ -801,6 +806,15 @@ class ChatPreviewBrain {
   /// H2c: tapusin ang ZoeHope na usapan (crisis, HarmGuard, bagong chat).
   void resetHope() => _hope?.reset();
 
+  /// H5e: na-👍 ang linya ([on] = false → binawi). Hindi nagta-throw.
+  Future<void> lineLiked(LineRef line, ZoeLanguage lang, {bool on = true}) async {
+    try {
+      await _hope?.liked(line, lang, on: on);
+    } catch (e) {
+      debugPrint('HopeFlow like failed: $e');
+    }
+  }
+
   // ───────────────────────── H4c: Small talk 2.0 ─────────────────────────
 
   /// "may joke ka?", "ilang taon ka na?", "sino gumawa sa'yo?"… → isang linya
@@ -810,18 +824,22 @@ class ChatPreviewBrain {
   /// (sino gumawa sa'yo / girlfriend / insulto). Hindi nagta-throw.
   Future<TextEntry> _smallTalk(String text, SmallTalk talk, UserTone tone) async {
     var script = SmallTalkLines.fallback(talk, _lang) ?? _say(ZoeSituation.greeting);
+    LineRef? ref; // H5e: 👍 / 👎 (hindi sa script lang, hindi sa fallback)
     final pick = _talkPick;
     final q = SmallTalkLines.query(talk,
         lang: _lang, style: _profile.style, name: _profile.nickname, tone: tone);
     if (pick != null && q != null) {
       try {
         final line = await pick(q);
-        if (line != null) script = line.render(name: _profile.nickname);
+        if (line != null) {
+          script = line.render(name: _profile.nickname);
+          if (!talk.scriptOnly) ref = HopeChat.lineRef(line, q);
+        }
       } catch (_) {
         // fallback na lang
       }
     }
-    final entry = TextEntry(fromZoe: true, text: script);
+    final entry = TextEntry(fromZoe: true, text: script, line: ref);
     if (talk.scriptOnly) return entry;
     try {
       if (!await _speaker.canSpeak()) return entry;
@@ -835,12 +853,14 @@ class ChatPreviewBrain {
           userTone: tone.name,
           zoeMood: _mood.name,
           script: script,
+          line: ref,
           timeout: timeout,
         );
     if (_scriptFirst) {
       return TextEntry(
         fromZoe: true,
         text: script,
+        line: ref,
         upgrade: remix(timeout: InferenceConfig.speakBackgroundTimeout),
       );
     }
@@ -922,6 +942,7 @@ class ChatPreviewBrain {
             fromZoe: true,
             text: remix.entry.text,
             footnote: remix.entry.footnote,
+            line: remix.entry.line,
             upgrade: _hopeRemix(remix, timeout: InferenceConfig.speakBackgroundTimeout),
           );
         } else {
@@ -947,6 +968,7 @@ class ChatPreviewBrain {
         userTone: x.userTone,
         zoeMood: x.zoeMood,
         script: x.script,
+        line: x.entry.line,
         timeout: timeout,
       );
 
@@ -960,6 +982,7 @@ class ChatPreviewBrain {
     required String userTone,
     required String zoeMood,
     required String script,
+    LineRef? line,
     Duration? timeout,
   }) async {
     final lang = _lang;
@@ -988,6 +1011,7 @@ class ChatPreviewBrain {
       return TextEntry(
         fromZoe: true,
         text: spoken.text,
+        line: line,
         ai: AiReply(
           userMessage: userText,
           fallback: script,
@@ -1172,8 +1196,9 @@ class ChatPreviewBrain {
   ///   • Plus → Context Pack → Qwen → Sandbox; pasa → bubble na may "⋯"
   ///     (I-report), bagsak / timeout → [script].
   /// Memory na talagang nabanggit → +1 use_count (R7). Hindi nagta-throw.
-  Future<TextEntry> _speak(String message, String script, {String? footnote}) async {
-    TextEntry plain() => TextEntry(fromZoe: true, text: script, footnote: footnote);
+  /// [line] (H5e) = ang linya ng zoe_hope.db na pinanggalingan ng [script].
+  Future<TextEntry> _speak(String message, String script, {String? footnote, LineRef? line}) async {
+    TextEntry plain() => TextEntry(fromZoe: true, text: script, footnote: footnote, line: line);
     try {
       if (!await _speaker.canSpeak()) return plain();
       if (_scriptFirst) {
@@ -1183,10 +1208,11 @@ class ChatPreviewBrain {
           fromZoe: true,
           text: script,
           footnote: footnote,
-          upgrade: _qwenReply(message, script, timeout: InferenceConfig.speakBackgroundTimeout),
+          line: line,
+          upgrade: _qwenReply(message, script, line: line, timeout: InferenceConfig.speakBackgroundTimeout),
         );
       }
-      return await _qwenReply(message, script) ?? plain();
+      return await _qwenReply(message, script, line: line) ?? plain();
     } catch (_) {
       return plain();
     }
@@ -1194,7 +1220,7 @@ class ChatPreviewBrain {
 
   /// Context Pack → Qwen → Sandbox. Pasa → bubble na may "⋯" / 👍 👎;
   /// bagsak / timeout / pumalya → null. Hindi nagta-throw.
-  Future<TextEntry?> _qwenReply(String message, String script, {Duration? timeout}) async {
+  Future<TextEntry?> _qwenReply(String message, String script, {LineRef? line, Duration? timeout}) async {
     try {
       final pack = await _packOf(message);
       final spoken = await _speaker.speak(
@@ -1212,6 +1238,7 @@ class ChatPreviewBrain {
       return TextEntry(
         fromZoe: true,
         text: spoken.text,
+        line: line,
         ai: AiReply(
           userMessage: message,
           fallback: script,
