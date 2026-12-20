@@ -1,0 +1,1964 @@
+{
+ "pack": "k1_geography",
+ "subject": "geography",
+ "cutoff": "2026-12",
+ "note": "H6b (K1) pilot — written in own words by Claude, Dec 2026.",
+ "entries": [
+  {
+   "id": "ge2.island_count.what",
+   "topic": "island_count",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many islands are in the Philippines?",
+     "How many islands does the Philippines have?",
+     "Is it 7,107 or 7,641 islands?"
+    ],
+    "tl": [
+     "Ilan ang isla sa Pilipinas?",
+     "Ilang pulo mayroon ang Pilipinas?",
+     "7,107 o 7,641 ba ang isla ng Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "NAMRIA counts 7,641 islands in the Philippines (as of its 2016 mapping update). The old textbook number, 7,107, came from older surveys; newer satellite mapping found more small islands.",
+    "tl": "Ayon sa NAMRIA, 7,641 ang isla ng Pilipinas (batay sa update ng mapa noong 2016). Ang lumang bilang sa libro, 7,107, ay galing sa mas lumang survey; mas maraming maliliit na isla ang nakita ng bagong mapa mula satellite."
+   },
+   "keywords": [
+    "islands",
+    "pulo",
+    "isla",
+    "7641",
+    "7107",
+    "archipelago",
+    "kapuluan"
+   ],
+   "src": [
+    "namria"
+   ],
+   "as_of": "2016"
+  },
+  {
+   "id": "ge2.island_groups.what",
+   "topic": "island_groups",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the three island groups of the Philippines?",
+     "What are the main islands of the Philippines?",
+     "What is Luzon, Visayas and Mindanao?"
+    ],
+    "tl": [
+     "Ano ang tatlong pangkat ng pulo sa Pilipinas?",
+     "Ano ang Luzon, Visayas at Mindanao?"
+    ]
+   },
+   "a": {
+    "en": "The Philippines has three main island groups: Luzon in the north, the Visayas in the middle and Mindanao in the south. They are also the three stars on the Philippine flag.",
+    "tl": "May tatlong pangunahing pangkat ng pulo ang Pilipinas: Luzon sa hilaga, Visayas sa gitna at Mindanao sa timog. Sila rin ang tatlong bituin sa watawat ng Pilipinas."
+   },
+   "keywords": [
+    "island groups",
+    "Luzon",
+    "Visayas",
+    "Mindanao",
+    "pangkat ng pulo",
+    "three stars"
+   ],
+   "src": [
+    "namria"
+   ]
+  },
+  {
+   "id": "ge2.capital.what",
+   "topic": "capital",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of the Philippines?",
+     "Is Manila or Quezon City the capital?",
+     "When did Manila become the capital again?"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Pilipinas?",
+     "Maynila ba o Quezon City ang kabisera?"
+    ]
+   },
+   "a": {
+    "en": "Manila is the capital of the Philippines. Quezon City served as the capital from 1948 to 1976, and Presidential Decree 940 made Manila the capital again in 1976. Manila is part of Metro Manila (the National Capital Region).",
+    "tl": "Ang Maynila ang kabisera ng Pilipinas. Naging kabisera ang Quezon City mula 1948 hanggang 1976, at ibinalik sa Maynila ng Presidential Decree 940 noong 1976. Bahagi ang Maynila ng Metro Manila (National Capital Region)."
+   },
+   "keywords": [
+    "capital",
+    "kabisera",
+    "Manila",
+    "Maynila",
+    "Quezon City",
+    "PD 940",
+    "NCR"
+   ],
+   "years": [
+    1948,
+    1976
+   ],
+   "src": [
+    "namria",
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "ge2.metro_manila.what",
+   "topic": "metro_manila",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is Metro Manila?",
+     "How many cities are in Metro Manila?",
+     "What is NCR?"
+    ],
+    "tl": [
+     "Ano ang Metro Manila?",
+     "Ilang lungsod ang nasa Metro Manila?",
+     "Ano ang NCR?"
+    ]
+   },
+   "a": {
+    "en": "Metro Manila, or the National Capital Region (NCR), is the country's capital region. It has 16 cities — including Manila, Quezon City, Makati and Taguig — and one municipality, Pateros.",
+    "tl": "Ang Metro Manila, o National Capital Region (NCR), ang rehiyon ng kabisera ng bansa. May 16 na lungsod ito — kasama ang Maynila, Quezon City, Makati at Taguig — at isang munisipyo, ang Pateros."
+   },
+   "keywords": [
+    "Metro Manila",
+    "NCR",
+    "National Capital Region",
+    "16 cities",
+    "Pateros",
+    "Makati",
+    "Quezon City"
+   ],
+   "src": [
+    "psa_psgc"
+   ],
+   "as_of": "2024"
+  },
+  {
+   "id": "ge2.regions.what",
+   "topic": "regions",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many regions are in the Philippines?",
+     "What is the newest region of the Philippines?",
+     "What is the Negros Island Region?"
+    ],
+    "tl": [
+     "Ilan ang rehiyon sa Pilipinas?",
+     "Ano ang pinakabagong rehiyon ng Pilipinas?",
+     "Ano ang Negros Island Region?"
+    ]
+   },
+   "a": {
+    "en": "As of 2024, the Philippines has 18 regions. The newest is the Negros Island Region (Negros Occidental, Negros Oriental and Siquijor), created by law in 2024. Regions group provinces for planning and services.",
+    "tl": "Noong 2024, 18 ang rehiyon ng Pilipinas. Ang pinakabago ay ang Negros Island Region (Negros Occidental, Negros Oriental at Siquijor), nilikha ng batas noong 2024. Pinagsasama ng rehiyon ang mga lalawigan para sa pagpaplano at serbisyo."
+   },
+   "keywords": [
+    "regions",
+    "rehiyon",
+    "18 regions",
+    "Negros Island Region",
+    "NIR",
+    "BARMM",
+    "CAR",
+    "NCR"
+   ],
+   "src": [
+    "psa_psgc"
+   ],
+   "as_of": "2024"
+  },
+  {
+   "id": "ge2.provinces.what",
+   "topic": "provinces",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many provinces are in the Philippines?",
+     "What is the newest province?",
+     "Why are there 82 provinces?"
+    ],
+    "tl": [
+     "Ilan ang lalawigan sa Pilipinas?",
+     "Ilang probinsya mayroon ang Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "The Philippines has 82 provinces (PSGC, 2024). The count rose from 81 when Maguindanao was split into Maguindanao del Norte and Maguindanao del Sur in 2022. Check the latest PSGC for changes.",
+    "tl": "May 82 lalawigan ang Pilipinas (PSGC, 2024). Naging 82 mula 81 nang hatiin ang Maguindanao sa Maguindanao del Norte at Maguindanao del Sur noong 2022. Tingnan ang pinakabagong PSGC para sa pagbabago."
+   },
+   "keywords": [
+    "provinces",
+    "lalawigan",
+    "probinsya",
+    "82 provinces",
+    "Maguindanao del Norte",
+    "Maguindanao del Sur",
+    "PSGC",
+    "total provinces",
+    "how many provinces"
+   ],
+   "src": [
+    "psa_psgc"
+   ],
+   "as_of": "2024-09"
+  },
+  {
+   "id": "ge2.largest_province.what",
+   "topic": "largest_province",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the largest province in the Philippines?",
+     "What is the smallest province?",
+     "Which province is biggest by land area?"
+    ],
+    "tl": [
+     "Ano ang pinakamalaking lalawigan sa Pilipinas?",
+     "Ano ang pinakamaliit na probinsya?"
+    ]
+   },
+   "a": {
+    "en": "By land area, Palawan is the largest province in the Philippines. Batanes is the smallest by land area and also the northernmost province.",
+    "tl": "Sa laki ng lupa, Palawan ang pinakamalaking lalawigan sa Pilipinas. Batanes ang pinakamaliit sa laki ng lupa at ito rin ang pinakahilagang lalawigan."
+   },
+   "keywords": [
+    "largest province",
+    "pinakamalaking lalawigan",
+    "Palawan",
+    "smallest province",
+    "Batanes",
+    "land area"
+   ],
+   "src": [
+    "psa_psgc",
+    "namria"
+   ]
+  },
+  {
+   "id": "ge2.northernmost_southernmost.where",
+   "topic": "northernmost_southernmost",
+   "type": "where",
+   "q": {
+    "en": [
+     "What is the northernmost province of the Philippines?",
+     "What is the southernmost province?",
+     "Where is Batanes?"
+    ],
+    "tl": [
+     "Ano ang pinakahilagang lalawigan ng Pilipinas?",
+     "Ano ang pinakatimog na lalawigan?",
+     "Saan ang Batanes?"
+    ]
+   },
+   "a": {
+    "en": "Batanes, between Luzon and Taiwan, is the northernmost province. Tawi-Tawi, near Borneo, is the southernmost province.",
+    "tl": "Ang Batanes, sa pagitan ng Luzon at Taiwan, ang pinakahilagang lalawigan. Ang Tawi-Tawi, malapit sa Borneo, ang pinakatimog na lalawigan."
+   },
+   "keywords": [
+    "northernmost",
+    "pinakahilaga",
+    "Batanes",
+    "southernmost",
+    "pinakatimog",
+    "Tawi-Tawi"
+   ],
+   "src": [
+    "namria"
+   ]
+  },
+  {
+   "id": "ge3.largest_city_area.what",
+   "topic": "largest_city_area",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the largest city in the Philippines by land area?",
+     "How big is Davao City?",
+     "What is the most populous city in the Philippines?"
+    ],
+    "tl": [
+     "Ano ang pinakamalaking lungsod sa Pilipinas sa lawak?",
+     "Ano ang pinakamataong lungsod sa Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "Davao City is the largest city by land area, about 2,444 km². Quezon City is the most populous city, with about 2.96 million people in the 2020 census.",
+    "tl": "Ang Davao City ang pinakamalaking lungsod sa lawak, mga 2,444 km². Ang Quezon City ang pinakamataong lungsod, may mga 2.96 milyong tao ayon sa census noong 2020."
+   },
+   "keywords": [
+    "largest city",
+    "Davao City",
+    "land area",
+    "most populous city",
+    "Quezon City",
+    "census",
+    "pinakamaraming tao na lungsod",
+    "most populous city"
+   ],
+   "src": [
+    "psa"
+   ],
+   "as_of": "2020"
+  },
+  {
+   "id": "ge5.mount_apo.what",
+   "topic": "mount_apo",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the highest mountain in the Philippines?",
+     "How tall is Mount Apo?",
+     "Where is Mount Apo?"
+    ],
+    "tl": [
+     "Ano ang pinakamataas na bundok sa Pilipinas?",
+     "Gaano kataas ang Bundok Apo?",
+     "Saan ang Mount Apo?"
+    ]
+   },
+   "a": {
+    "en": "Mount Apo is the highest mountain in the Philippines, about 2,954 meters above sea level. It is a dormant volcano in Mindanao, on the border of Davao City, Davao del Sur and Cotabato.",
+    "tl": "Ang Bundok Apo ang pinakamataas na bundok sa Pilipinas, mga 2,954 metro mula sa dagat. Ito ay natutulog na bulkan sa Mindanao, sa hangganan ng Davao City, Davao del Sur at Cotabato."
+   },
+   "keywords": [
+    "Mount Apo",
+    "Bundok Apo",
+    "highest mountain",
+    "pinakamataas na bundok",
+    "Davao",
+    "Mindanao",
+    "2954",
+    "tallest peak in the philippines",
+    "highest mountain in the philippines"
+   ],
+   "src": [
+    "namria",
+    "phivolcs"
+   ]
+  },
+  {
+   "id": "ge5.cagayan_river.what",
+   "topic": "cagayan_river",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the longest river in the Philippines?",
+     "How long is the Cagayan River?",
+     "Where is the Cagayan River?"
+    ],
+    "tl": [
+     "Ano ang pinakamahabang ilog sa Pilipinas?",
+     "Gaano kahaba ang Ilog Cagayan?"
+    ]
+   },
+   "a": {
+    "en": "The Cagayan River in northern Luzon is the longest river in the Philippines, about 505 km long. It flows north through the Cagayan Valley and empties into the sea at Aparri.",
+    "tl": "Ang Ilog Cagayan sa hilagang Luzon ang pinakamahabang ilog sa Pilipinas, mga 505 km ang haba. Dumadaloy ito pahilaga sa Lambak ng Cagayan at bumubuhos sa dagat sa Aparri."
+   },
+   "keywords": [
+    "Cagayan River",
+    "Ilog Cagayan",
+    "longest river",
+    "pinakamahabang ilog",
+    "Aparri",
+    "Cagayan Valley"
+   ],
+   "src": [
+    "namria"
+   ]
+  },
+  {
+   "id": "ge5.laguna_de_bay.what",
+   "topic": "laguna_de_bay",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the largest lake in the Philippines?",
+     "How big is Laguna de Bay?",
+     "Where is Laguna de Bay?"
+    ],
+    "tl": [
+     "Ano ang pinakamalaking lawa sa Pilipinas?",
+     "Gaano kalaki ang Laguna de Bay?"
+    ]
+   },
+   "a": {
+    "en": "Laguna de Bay, southeast of Metro Manila, is the largest lake in the Philippines, about 900 km² in area. It is bordered by Laguna and Rizal provinces and drains into Manila Bay through the Pasig River.",
+    "tl": "Ang Laguna de Bay, timog-silangan ng Metro Manila, ang pinakamalaking lawa sa Pilipinas, mga 900 km² ang lawak. Napapalibutan ito ng Laguna at Rizal at umaagos papuntang Manila Bay sa Ilog Pasig."
+   },
+   "keywords": [
+    "Laguna de Bay",
+    "largest lake",
+    "pinakamalaking lawa",
+    "Laguna",
+    "Rizal",
+    "Pasig River",
+    "lawa"
+   ],
+   "src": [
+    "namria"
+   ]
+  },
+  {
+   "id": "ge5.mayon.what",
+   "topic": "mayon",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is Mayon Volcano?",
+     "Where is Mayon Volcano?",
+     "Why is Mayon called a perfect cone?"
+    ],
+    "tl": [
+     "Ano ang Bulkang Mayon?",
+     "Saan matatagpuan ang Bulkang Mayon?",
+     "Bakit perpektong kono ang Mayon?"
+    ]
+   },
+   "a": {
+    "en": "Mayon is an active stratovolcano in Albay, Bicol, about 2,460 m high. It is famous for its nearly perfect cone shape, built by many layers of lava and ash. It is one of the most active volcanoes in the Philippines.",
+    "tl": "Ang Mayon ay aktibong stratovolcano sa Albay, Bicol, mga 2,460 m ang taas. Kilala ito sa halos perpektong hugis-kono, nabuo mula sa maraming patong ng lava at abo. Isa ito sa pinakaaktibong bulkan sa Pilipinas."
+   },
+   "keywords": [
+    "Mayon",
+    "Bulkang Mayon",
+    "Albay",
+    "Bicol",
+    "perfect cone",
+    "active volcano",
+    "stratovolcano"
+   ],
+   "src": [
+    "phivolcs"
+   ]
+  },
+  {
+   "id": "ge5.taal.what",
+   "topic": "taal",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is Taal Volcano?",
+     "Where is Taal Volcano?",
+     "When did Taal Volcano erupt?"
+    ],
+    "tl": [
+     "Ano ang Bulkang Taal?",
+     "Saan ang Bulkang Taal?",
+     "Kailan pumutok ang Bulkang Taal?"
+    ]
+   },
+   "a": {
+    "en": "Taal is an active volcano in Batangas. Its Volcano Island sits inside Taal Lake, which fills a large ancient caldera. Though small, it is one of the most dangerous volcanoes in the country, with notable eruptions in 1911, 1965 and 2020.",
+    "tl": "Ang Taal ay aktibong bulkan sa Batangas. Nasa loob ng Lawa ng Taal ang Volcano Island nito, na pumupuno sa malaking sinaunang caldera. Kahit maliit, isa ito sa pinakamapanganib na bulkan sa bansa, na may kilalang pagsabog noong 1911, 1965 at 2020."
+   },
+   "keywords": [
+    "Taal",
+    "Bulkang Taal",
+    "Batangas",
+    "Taal Lake",
+    "caldera",
+    "eruption",
+    "pagsabog"
+   ],
+   "src": [
+    "phivolcs"
+   ],
+   "as_of": "2026-12"
+  },
+  {
+   "id": "ge5.pinatubo.what",
+   "topic": "pinatubo",
+   "type": "what",
+   "q": {
+    "en": [
+     "What happened at Mount Pinatubo in 1991?",
+     "When did Pinatubo erupt?",
+     "How big was the Pinatubo eruption?"
+    ],
+    "tl": [
+     "Ano ang nangyari sa Pinatubo noong 1991?",
+     "Kailan sumabog ang Bulkang Pinatubo?"
+    ]
+   },
+   "a": {
+    "en": "Mount Pinatubo, on the border of Zambales, Tarlac and Pampanga, erupted on June 15, 1991 — the second-largest volcanic eruption of the 20th century. Ash and lahar buried towns, and the ash cloud cooled global temperatures for about a year.",
+    "tl": "Sumabog ang Bundok Pinatubo, sa hangganan ng Zambales, Tarlac at Pampanga, noong Hunyo 15, 1991 — ikalawang pinakamalaking pagsabog ng bulkan noong ika-20 siglo. Natabunan ng abo at lahar ang mga bayan, at bahagyang lumamig ang mundo nang mga isang taon."
+   },
+   "keywords": [
+    "Pinatubo",
+    "1991",
+    "eruption",
+    "pagsabog",
+    "Zambales",
+    "Pampanga",
+    "Tarlac",
+    "lahar"
+   ],
+   "years": [
+    1991
+   ],
+   "src": [
+    "phivolcs"
+   ]
+  },
+  {
+   "id": "ge5.active_volcanoes.what",
+   "topic": "active_volcanoes",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many active volcanoes are in the Philippines?",
+     "Why does the Philippines have many volcanoes?",
+     "What are the active volcanoes in the Philippines?"
+    ],
+    "tl": [
+     "Ilan ang aktibong bulkan sa Pilipinas?",
+     "Bakit maraming bulkan sa Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "PHIVOLCS lists 24 active volcanoes in the Philippines, including Mayon, Taal, Pinatubo, Kanlaon and Bulusan. There are many because the country sits on the Pacific Ring of Fire, where tectonic plates meet.",
+    "tl": "Naglilista ang PHIVOLCS ng 24 na aktibong bulkan sa Pilipinas, kasama ang Mayon, Taal, Pinatubo, Kanlaon at Bulusan. Marami ito dahil nasa Pacific Ring of Fire ang bansa, kung saan nagtatagpo ang mga tectonic plate."
+   },
+   "keywords": [
+    "active volcanoes",
+    "aktibong bulkan",
+    "24 volcanoes",
+    "PHIVOLCS",
+    "Kanlaon",
+    "Bulusan",
+    "Ring of Fire"
+   ],
+   "src": [
+    "phivolcs"
+   ],
+   "as_of": "2024"
+  },
+  {
+   "id": "ge5.chocolate_hills.what",
+   "topic": "chocolate_hills",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the Chocolate Hills?",
+     "Where are the Chocolate Hills?",
+     "How were the Chocolate Hills formed?"
+    ],
+    "tl": [
+     "Ano ang Chocolate Hills?",
+     "Saan matatagpuan ang Chocolate Hills?",
+     "Paano nabuo ang Chocolate Hills?"
+    ]
+   },
+   "a": {
+    "en": "The Chocolate Hills are more than 1,200 cone-shaped hills in Bohol. They are made of limestone shaped by rain and erosion over a very long time, and they turn brown in the dry season — hence the name.",
+    "tl": "Ang Chocolate Hills ay mahigit 1,200 hugis-konong burol sa Bohol. Gawa ito sa limestone na hinubog ng ulan at erosion sa napakahabang panahon, at nagiging kulay-tsokolate tuwing tag-init — kaya ganoon ang pangalan."
+   },
+   "keywords": [
+    "Chocolate Hills",
+    "Bohol",
+    "limestone",
+    "hills",
+    "burol",
+    "erosion"
+   ],
+   "src": [
+    "namria",
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "ge5.tubbataha.what",
+   "topic": "tubbataha",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is Tubbataha Reef?",
+     "Where is Tubbataha Reefs Natural Park?",
+     "Why is Tubbataha important?"
+    ],
+    "tl": [
+     "Ano ang Tubbataha Reef?",
+     "Saan ang Tubbataha?",
+     "Bakit mahalaga ang Tubbataha?"
+    ]
+   },
+   "a": {
+    "en": "Tubbataha Reefs Natural Park is a protected marine park in the Sulu Sea, part of Palawan. It is a UNESCO World Heritage Site (since 1993) known for its rich coral reefs, sea turtles, sharks and hundreds of fish species.",
+    "tl": "Ang Tubbataha Reefs Natural Park ay protektadong marine park sa Sulu Sea, bahagi ng Palawan. UNESCO World Heritage Site ito (mula 1993) at kilala sa makulay na coral reef, pawikan, pating at daan-daang uri ng isda."
+   },
+   "keywords": [
+    "Tubbataha",
+    "reef",
+    "Sulu Sea",
+    "Palawan",
+    "UNESCO",
+    "World Heritage",
+    "coral"
+   ],
+   "years": [
+    1993
+   ],
+   "src": [
+    "namria",
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "ge5.underground_river.what",
+   "topic": "underground_river",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Puerto Princesa Underground River?",
+     "Where is the underground river in Palawan?",
+     "Is the Underground River a UNESCO site?"
+    ],
+    "tl": [
+     "Ano ang Underground River ng Puerto Princesa?",
+     "Saan ang underground river sa Palawan?"
+    ]
+   },
+   "a": {
+    "en": "The Puerto Princesa Subterranean River in Palawan flows through a limestone cave for about 8 km before reaching the sea. It is a UNESCO World Heritage Site (since 1999) and was named one of the New 7 Wonders of Nature in 2012.",
+    "tl": "Ang Puerto Princesa Subterranean River sa Palawan ay dumadaloy sa loob ng kuwebang limestone nang mga 8 km bago marating ang dagat. UNESCO World Heritage Site ito (mula 1999) at napabilang sa New 7 Wonders of Nature noong 2012."
+   },
+   "keywords": [
+    "Underground River",
+    "Puerto Princesa",
+    "Subterranean River",
+    "Palawan",
+    "UNESCO",
+    "cave",
+    "kuweba"
+   ],
+   "years": [
+    1999,
+    2012
+   ],
+   "src": [
+    "namria",
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "ge5.rice_terraces.what",
+   "topic": "rice_terraces",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the Banaue Rice Terraces?",
+     "Where are the rice terraces in the Philippines?",
+     "How old are the Ifugao rice terraces?"
+    ],
+    "tl": [
+     "Ano ang Banaue Rice Terraces?",
+     "Saan ang hagdan-hagdang palayan?",
+     "Gaano katanda ang Rice Terraces?"
+    ]
+   },
+   "a": {
+    "en": "The Rice Terraces of the Philippine Cordilleras, mainly in Ifugao (including Banaue), were carved into mountainsides by the Ifugao people and are a UNESCO World Heritage Site (since 1995). Their age is debated: older claims say 2,000 years; newer studies suggest some are a few hundred years old.",
+    "tl": "Ang Rice Terraces ng Cordillera, pangunahin sa Ifugao (kasama ang Banaue), ay inukit sa gilid ng bundok ng mga Ifugao at UNESCO World Heritage Site (mula 1995). Pinagtatalunan ang edad: may nagsasabing 2,000 taon; sabi ng mas bagong pag-aaral, ilang daang taon lang ang ilan."
+   },
+   "keywords": [
+    "Banaue Rice Terraces",
+    "rice terraces",
+    "hagdan-hagdang palayan",
+    "Ifugao",
+    "Cordillera",
+    "UNESCO"
+   ],
+   "years": [
+    1995
+   ],
+   "src": [
+    "namria",
+    "wikipedia"
+   ],
+   "status": "disputed"
+  },
+  {
+   "id": "ge6.ring_of_fire.what",
+   "topic": "ring_of_fire",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Pacific Ring of Fire?",
+     "Is the Philippines in the Ring of Fire?",
+     "Why are there many earthquakes in the Philippines?"
+    ],
+    "tl": [
+     "Ano ang Pacific Ring of Fire?",
+     "Nasa Ring of Fire ba ang Pilipinas?",
+     "Bakit madalas ang lindol sa Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "The Pacific Ring of Fire is a horseshoe-shaped zone around the Pacific Ocean where tectonic plates meet. Most of the world's earthquakes and many volcanoes happen there. The Philippines lies on it, so it has frequent earthquakes and many volcanoes.",
+    "tl": "Ang Pacific Ring of Fire ay hugis-horseshoe na sona sa paligid ng Pacific Ocean kung saan nagtatagpo ang mga tectonic plate. Dito nangyayari ang karamihan ng lindol sa mundo at maraming bulkan. Nasa Ring of Fire ang Pilipinas, kaya madalas ang lindol at marami ang bulkan."
+   },
+   "keywords": [
+    "Ring of Fire",
+    "Pacific",
+    "tectonic plates",
+    "earthquakes",
+    "lindol",
+    "volcanoes",
+    "bulkan"
+   ],
+   "src": [
+    "phivolcs",
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "ge6.typhoon_belt.what",
+   "topic": "typhoon_belt",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many typhoons hit the Philippines each year?",
+     "Why does the Philippines get so many typhoons?",
+     "What is the typhoon belt?"
+    ],
+    "tl": [
+     "Ilang bagyo ang dumadaan sa Pilipinas bawat taon?",
+     "Bakit maraming bagyo sa Pilipinas?",
+     "Ano ang typhoon belt?"
+    ]
+   },
+   "a": {
+    "en": "On average, about 20 tropical cyclones enter the Philippine Area of Responsibility each year, and roughly 8 or 9 make landfall (PAGASA). The country lies in the western Pacific typhoon belt, near the warm ocean waters where many storms form.",
+    "tl": "Sa karaniwan, mga 20 bagyo ang pumapasok sa Philippine Area of Responsibility bawat taon, at mga 8 o 9 ang tumatama sa lupa (PAGASA). Nasa typhoon belt ng kanlurang Pacific ang bansa, malapit sa mainit na dagat kung saan nabubuo ang maraming bagyo."
+   },
+   "keywords": [
+    "typhoons",
+    "bagyo",
+    "typhoon belt",
+    "PAR",
+    "PAGASA",
+    "tropical cyclone",
+    "20 a year",
+    "storms per year",
+    "bagyo kada taon"
+   ],
+   "src": [
+    "pagasa"
+   ]
+  },
+  {
+   "id": "ge6.par.define",
+   "topic": "par",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is the Philippine Area of Responsibility?",
+     "What does PAR mean?",
+     "What happens when a storm enters PAR?"
+    ],
+    "tl": [
+     "Ano ang Philippine Area of Responsibility?",
+     "Ano ang PAR?"
+    ]
+   },
+   "a": {
+    "en": "The Philippine Area of Responsibility (PAR) is the area that PAGASA monitors for tropical cyclones. When a storm enters PAR, PAGASA gives it a local name and issues bulletins, even if it is still far from land.",
+    "tl": "Ang Philippine Area of Responsibility (PAR) ay ang lugar na binabantayan ng PAGASA para sa mga bagyo. Kapag pumasok ang bagyo sa PAR, binibigyan ito ng PAGASA ng lokal na pangalan at naglalabas ng bulletin, kahit malayo pa sa lupa."
+   },
+   "keywords": [
+    "PAR",
+    "Philippine Area of Responsibility",
+    "PAGASA",
+    "typhoon name",
+    "bagyo"
+   ],
+   "src": [
+    "pagasa"
+   ]
+  },
+  {
+   "id": "ge6.seasons_ph.what",
+   "topic": "seasons_ph",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the seasons in the Philippines?",
+     "What is the climate of the Philippines?",
+     "When is the rainy season?"
+    ],
+    "tl": [
+     "Ano ang mga panahon sa Pilipinas?",
+     "Ano ang klima ng Pilipinas?",
+     "Kailan ang tag-ulan?"
+    ]
+   },
+   "a": {
+    "en": "The Philippines has a tropical maritime climate with two main seasons: dry and rainy. The rainy season usually runs from about June to November, and the dry season from about December to May, with March to May being the hottest months.",
+    "tl": "May tropikal na klimang maritime ang Pilipinas na may dalawang pangunahing panahon: tag-araw at tag-ulan. Karaniwang mula Hunyo hanggang Nobyembre ang tag-ulan, at mula Disyembre hanggang Mayo ang tag-araw, at Marso hanggang Mayo ang pinakamainit."
+   },
+   "keywords": [
+    "seasons",
+    "panahon",
+    "climate",
+    "klima",
+    "rainy season",
+    "tag-ulan",
+    "dry season",
+    "tag-araw",
+    "tag-init"
+   ],
+   "src": [
+    "pagasa"
+   ]
+  },
+  {
+   "id": "ge6.monsoon.what",
+   "topic": "monsoon",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are habagat and amihan?",
+     "What is the southwest monsoon?",
+     "What is the northeast monsoon?"
+    ],
+    "tl": [
+     "Ano ang habagat at amihan?",
+     "Ano ang hanging habagat?",
+     "Ano ang amihan?"
+    ]
+   },
+   "a": {
+    "en": "Habagat is the southwest monsoon, usually from about June to September, bringing heavy rain to the western side of the country. Amihan is the northeast monsoon, usually from about November to February, bringing cool, drier air (and rain to eastern coasts).",
+    "tl": "Ang habagat ay ang southwest monsoon, karaniwang mula Hunyo hanggang Setyembre, na nagdadala ng malakas na ulan sa kanlurang bahagi ng bansa. Ang amihan ay ang northeast monsoon, karaniwang mula Nobyembre hanggang Pebrero, na may malamig at tuyong hangin (at ulan sa silangang baybayin)."
+   },
+   "keywords": [
+    "habagat",
+    "amihan",
+    "monsoon",
+    "southwest monsoon",
+    "northeast monsoon",
+    "hangin",
+    "PAGASA"
+   ],
+   "src": [
+    "pagasa"
+   ]
+  },
+  {
+   "id": "ge6.time_zone_ph.what",
+   "topic": "time_zone_ph",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the time zone of the Philippines?",
+     "Is Philippine time UTC+8?",
+     "What is Philippine Standard Time?"
+    ],
+    "tl": [
+     "Ano ang time zone ng Pilipinas?",
+     "UTC+8 ba ang oras sa Pilipinas?",
+     "Ano ang Philippine Standard Time?"
+    ]
+   },
+   "a": {
+    "en": "The Philippines uses Philippine Standard Time (PST), which is UTC+8, all year round — there is no daylight saving time. PAGASA keeps the official time.",
+    "tl": "Gamit ng Pilipinas ang Philippine Standard Time (PST), na UTC+8, buong taon — walang daylight saving time. PAGASA ang nag-iingat ng opisyal na oras."
+   },
+   "keywords": [
+    "time zone",
+    "oras",
+    "UTC+8",
+    "Philippine Standard Time",
+    "PST",
+    "PhST",
+    "daylight saving"
+   ],
+   "src": [
+    "pagasa"
+   ]
+  },
+  {
+   "id": "ge6.latitude_longitude.define",
+   "topic": "latitude_longitude",
+   "type": "define",
+   "q": {
+    "en": [
+     "What are latitude and longitude?",
+     "What is the equator?",
+     "What is the prime meridian?"
+    ],
+    "tl": [
+     "Ano ang latitude at longitude?",
+     "Ano ang ekwador?",
+     "Ano ang prime meridian?"
+    ]
+   },
+   "a": {
+    "en": "Latitude measures how far north or south of the equator (0°) a place is, up to 90° at the poles. Longitude measures how far east or west of the prime meridian (0°, through Greenwich, England) it is, up to 180°. Together they pinpoint any location.",
+    "tl": "Sinusukat ng latitude kung gaano kalayo pahilaga o patimog mula sa ekwador (0°) ang isang lugar, hanggang 90° sa mga pole. Sinusukat ng longitude kung gaano kalayo pasilangan o pakanluran mula sa prime meridian (0°, sa Greenwich, England), hanggang 180°."
+   },
+   "keywords": [
+    "latitude",
+    "longitude",
+    "equator",
+    "ekwador",
+    "prime meridian",
+    "Greenwich",
+    "coordinates",
+    "degrees"
+   ],
+   "src": [
+    "namria",
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "ge6.time_zones.why",
+   "topic": "time_zones",
+   "type": "why",
+   "q": {
+    "en": [
+     "Why are there different time zones?",
+     "How many time zones are there?",
+     "What is the International Date Line?"
+    ],
+    "tl": [
+     "Bakit may iba-ibang time zone?",
+     "Ilan ang time zone sa mundo?",
+     "Ano ang International Date Line?"
+    ]
+   },
+   "a": {
+    "en": "Earth turns 360° in 24 hours, so each 15° of longitude is about one hour of time. This gives roughly 24 standard time zones (some places use half-hour offsets). The International Date Line, near 180° longitude, is where the calendar date changes.",
+    "tl": "Umiikot ang mundo nang 360° sa loob ng 24 oras, kaya ang bawat 15° ng longitude ay mga isang oras. Kaya may mga 24 na standard time zone (may ilang lugar na kalahating oras ang agwat). Sa International Date Line, malapit sa 180° longitude, nagpapalit ang petsa."
+   },
+   "keywords": [
+    "time zones",
+    "24 time zones",
+    "International Date Line",
+    "longitude",
+    "15 degrees",
+    "petsa"
+   ],
+   "src": [
+    "namria",
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "ge4.continents.what",
+   "topic": "continents",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many continents are there?",
+     "What are the seven continents?",
+     "What is the largest continent?"
+    ],
+    "tl": [
+     "Ilan ang kontinente sa mundo?",
+     "Ano ang pitong kontinente?",
+     "Ano ang pinakamalaking kontinente?"
+    ]
+   },
+   "a": {
+    "en": "There are seven continents: Asia, Africa, North America, South America, Antarctica, Europe and Australia (Oceania). Asia is the largest and most populated; Australia is the smallest.",
+    "tl": "Pito ang kontinente: Asya, Africa, North America, South America, Antarctica, Europa at Australia (Oceania). Asya ang pinakamalaki at may pinakamaraming tao; Australia ang pinakamaliit."
+   },
+   "keywords": [
+    "continents",
+    "kontinente",
+    "seven continents",
+    "Asia",
+    "Africa",
+    "Antarctica",
+    "Europe",
+    "Australia",
+    "largest continent"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge4.oceans.what",
+   "topic": "oceans",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many oceans are there?",
+     "What is the largest ocean?",
+     "What are the five oceans?"
+    ],
+    "tl": [
+     "Ilan ang karagatan sa mundo?",
+     "Ano ang pinakamalaking karagatan?",
+     "Ano ang limang karagatan?"
+    ]
+   },
+   "a": {
+    "en": "There are five oceans: the Pacific, Atlantic, Indian, Southern (Antarctic) and Arctic. The Pacific is the largest and deepest, covering about a third of Earth's surface. The Arctic is the smallest.",
+    "tl": "Lima ang karagatan: Pacific, Atlantic, Indian, Southern (Antarctic) at Arctic. Ang Pacific ang pinakamalaki at pinakamalalim, sumasaklaw sa mga ikatlong bahagi ng ibabaw ng mundo. Ang Arctic ang pinakamaliit."
+   },
+   "keywords": [
+    "oceans",
+    "karagatan",
+    "five oceans",
+    "Pacific Ocean",
+    "Atlantic",
+    "Indian Ocean",
+    "Southern Ocean",
+    "Arctic"
+   ],
+   "src": [
+    "wikidata",
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "ge4.mariana_trench.what",
+   "topic": "mariana_trench",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the deepest part of the ocean?",
+     "How deep is the Mariana Trench?",
+     "What is the Philippine Trench?"
+    ],
+    "tl": [
+     "Ano ang pinakamalalim na bahagi ng karagatan?",
+     "Gaano kalalim ang Mariana Trench?",
+     "Ano ang Philippine Trench?"
+    ]
+   },
+   "a": {
+    "en": "The deepest known point is the Challenger Deep in the Mariana Trench, in the western Pacific, about 10,900 m (nearly 11 km) deep. The Philippine Trench, east of the Philippines, reaches about 10,500 m at the Emden (Galathea) Deep, one of the deepest places on Earth.",
+    "tl": "Ang pinakamalalim na kilalang punto ay ang Challenger Deep sa Mariana Trench, sa kanlurang Pacific, mga 10,900 m (halos 11 km) ang lalim. Ang Philippine Trench, silangan ng Pilipinas, ay umaabot sa mga 10,500 m sa Emden (Galathea) Deep, isa sa pinakamalalim sa mundo."
+   },
+   "keywords": [
+    "Mariana Trench",
+    "Challenger Deep",
+    "deepest",
+    "pinakamalalim",
+    "Philippine Trench",
+    "Emden Deep",
+    "Galathea"
+   ],
+   "src": [
+    "wikidata",
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "ge4.everest.what",
+   "topic": "everest",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the highest mountain in the world?",
+     "How tall is Mount Everest?",
+     "Where is Mount Everest?"
+    ],
+    "tl": [
+     "Ano ang pinakamataas na bundok sa mundo?",
+     "Gaano kataas ang Mount Everest?",
+     "Saan ang Mount Everest?"
+    ]
+   },
+   "a": {
+    "en": "Mount Everest, on the border of Nepal and China (Tibet) in the Himalayas, is the highest mountain above sea level. A 2020 survey by Nepal and China measured it at 8,848.86 meters.",
+    "tl": "Ang Mount Everest, sa hangganan ng Nepal at China (Tibet) sa Himalayas, ang pinakamataas na bundok mula sa dagat. Sinukat ito ng Nepal at China noong 2020 sa 8,848.86 metro."
+   },
+   "keywords": [
+    "Mount Everest",
+    "Everest",
+    "highest mountain",
+    "pinakamataas na bundok",
+    "Himalayas",
+    "Nepal",
+    "8848"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge4.longest_river.what",
+   "topic": "longest_river",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the longest river in the world?",
+     "Is the Nile or the Amazon longer?",
+     "How long is the Nile River?"
+    ],
+    "tl": [
+     "Ano ang pinakamahabang ilog sa mundo?",
+     "Mas mahaba ba ang Nile o Amazon?"
+    ]
+   },
+   "a": {
+    "en": "The Nile in Africa, about 6,650 km long, is usually listed as the longest river. Some researchers argue the Amazon in South America is slightly longer, depending on where its source is measured from, so the title is still debated.",
+    "tl": "Ang Nile sa Africa, mga 6,650 km ang haba, ang karaniwang itinuturing na pinakamahabang ilog. May mga mananaliksik na nagsasabing mas mahaba nang kaunti ang Amazon sa South America, depende kung saan sinusukat ang pinagmulan, kaya pinagtatalunan pa ito."
+   },
+   "keywords": [
+    "longest river",
+    "pinakamahabang ilog",
+    "Nile",
+    "Amazon",
+    "Africa",
+    "South America"
+   ],
+   "src": [
+    "wikidata"
+   ],
+   "status": "disputed"
+  },
+  {
+   "id": "ge4.largest_desert.what",
+   "topic": "largest_desert",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the largest desert in the world?",
+     "Is Antarctica a desert?",
+     "How big is the Sahara?"
+    ],
+    "tl": [
+     "Ano ang pinakamalaking disyerto sa mundo?",
+     "Disyerto ba ang Antarctica?"
+    ]
+   },
+   "a": {
+    "en": "A desert is any place with very little precipitation, so the largest desert is Antarctica (a cold desert). The largest hot desert is the Sahara in North Africa, about 9 million km².",
+    "tl": "Ang disyerto ay lugar na napakakaunti ang ulan o niyebe, kaya Antarctica (malamig na disyerto) ang pinakamalaki. Ang pinakamalaking mainit na disyerto ay ang Sahara sa Hilagang Africa, mga 9 milyong km²."
+   },
+   "keywords": [
+    "largest desert",
+    "disyerto",
+    "Antarctica",
+    "Sahara",
+    "cold desert",
+    "hot desert"
+   ],
+   "src": [
+    "wikidata",
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "ge1.largest_country.what",
+   "topic": "largest_country",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the largest country in the world?",
+     "What is the smallest country in the world?",
+     "How big is Russia?"
+    ],
+    "tl": [
+     "Ano ang pinakamalaking bansa sa mundo?",
+     "Ano ang pinakamaliit na bansa sa mundo?"
+    ]
+   },
+   "a": {
+    "en": "By area, Russia is the largest country, about 17 million km². The smallest is Vatican City, about 0.44 km², an independent city-state inside Rome, Italy.",
+    "tl": "Sa lawak, Russia ang pinakamalaking bansa, mga 17 milyong km². Ang pinakamaliit ay ang Vatican City, mga 0.44 km², isang malayang lungsod-estado sa loob ng Rome, Italy."
+   },
+   "keywords": [
+    "largest country",
+    "pinakamalaking bansa",
+    "Russia",
+    "smallest country",
+    "pinakamaliit na bansa",
+    "Vatican City"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge1.most_populous.what",
+   "topic": "most_populous",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the most populous country in the world?",
+     "Does India have more people than China?",
+     "Which country has the most people?"
+    ],
+    "tl": [
+     "Ano ang bansang may pinakamaraming tao?",
+     "Mas marami ba ang tao sa India kaysa China?"
+    ]
+   },
+   "a": {
+    "en": "According to UN estimates, India passed China as the most populous country in 2023; each has about 1.4 billion people. The Philippines has about 112 million people (2024 census).",
+    "tl": "Ayon sa tantiya ng UN, nalampasan ng India ang China bilang bansang may pinakamaraming tao noong 2023; mga 1.4 bilyon ang tao sa bawat isa. Mga 112 milyon ang tao sa Pilipinas (census 2024)."
+   },
+   "keywords": [
+    "most populous",
+    "pinakamaraming tao",
+    "India",
+    "China",
+    "population",
+    "populasyon",
+    "Philippines population",
+    "biggest population",
+    "largest population",
+    "pinakamaraming tao"
+   ],
+   "years": [
+    2023,
+    2024
+   ],
+   "src": [
+    "wikidata",
+    "psa"
+   ],
+   "as_of": "2024"
+  },
+  {
+   "id": "ge7.capital_japan.what",
+   "topic": "capital_japan",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Japan?",
+     "Japan capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Japan?",
+     "Ano ang capital ng Hapon?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Japan is Tokyo.",
+    "tl": "Ang kabisera ng Japan ay Tokyo."
+   },
+   "keywords": [
+    "Japan",
+    "Hapon",
+    "Tokyo",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_south_korea.what",
+   "topic": "capital_south_korea",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of South Korea?",
+     "Korea capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng South Korea?",
+     "Ano ang capital ng Korea?"
+    ]
+   },
+   "a": {
+    "en": "The capital of South Korea is Seoul. (North Korea's capital is Pyongyang.)",
+    "tl": "Ang kabisera ng South Korea ay Seoul. (Pyongyang naman ang kabisera ng North Korea.)"
+   },
+   "keywords": [
+    "South Korea",
+    "Korea",
+    "Seoul",
+    "Pyongyang",
+    "North Korea",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_china.what",
+   "topic": "capital_china",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of China?",
+     "China capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng China?",
+     "Ano ang capital ng Tsina?"
+    ]
+   },
+   "a": {
+    "en": "The capital of China is Beijing.",
+    "tl": "Ang kabisera ng China ay Beijing."
+   },
+   "keywords": [
+    "China",
+    "Tsina",
+    "Beijing",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_vietnam.what",
+   "topic": "capital_vietnam",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Vietnam?",
+     "Vietnam capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Vietnam?",
+     "Ano ang capital ng Vietnam?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Vietnam is Hanoi. Its largest city is Ho Chi Minh City (formerly Saigon).",
+    "tl": "Ang kabisera ng Vietnam ay Hanoi. Ang pinakamalaking lungsod nito ay Ho Chi Minh City (dating Saigon)."
+   },
+   "keywords": [
+    "Vietnam",
+    "Hanoi",
+    "Ho Chi Minh City",
+    "Saigon",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_thailand.what",
+   "topic": "capital_thailand",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Thailand?",
+     "Thailand capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Thailand?",
+     "Ano ang capital ng Thailand?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Thailand is Bangkok.",
+    "tl": "Ang kabisera ng Thailand ay Bangkok."
+   },
+   "keywords": [
+    "Thailand",
+    "Bangkok",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_malaysia.what",
+   "topic": "capital_malaysia",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Malaysia?",
+     "Malaysia capital city",
+     "What is Putrajaya?"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Malaysia?",
+     "Ano ang capital ng Malaysia?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Malaysia is Kuala Lumpur. Many federal government offices are in nearby Putrajaya, the administrative center.",
+    "tl": "Ang kabisera ng Malaysia ay Kuala Lumpur. Maraming tanggapan ng pamahalaan ang nasa kalapit na Putrajaya, ang sentrong administratibo."
+   },
+   "keywords": [
+    "Malaysia",
+    "Kuala Lumpur",
+    "Putrajaya",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_australia.what",
+   "topic": "capital_australia",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Australia?",
+     "Is Sydney the capital of Australia?",
+     "Australia capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Australia?",
+     "Sydney ba ang capital ng Australia?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Australia is Canberra, not Sydney. Sydney and Melbourne are its largest cities.",
+    "tl": "Ang kabisera ng Australia ay Canberra, hindi Sydney. Ang Sydney at Melbourne ang pinakamalalaking lungsod nito."
+   },
+   "keywords": [
+    "Australia",
+    "Canberra",
+    "Sydney",
+    "Melbourne",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_usa.what",
+   "topic": "capital_usa",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of the United States?",
+     "Is New York the capital of the USA?",
+     "USA capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Amerika?",
+     "New York ba ang capital ng USA?"
+    ]
+   },
+   "a": {
+    "en": "The capital of the United States is Washington, D.C. New York City is its biggest city but not the capital.",
+    "tl": "Ang kabisera ng Estados Unidos ay Washington, D.C. Ang New York City ang pinakamalaking lungsod nito pero hindi ito ang kabisera."
+   },
+   "keywords": [
+    "United States",
+    "USA",
+    "Amerika",
+    "America",
+    "Washington DC",
+    "New York",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_canada.what",
+   "topic": "capital_canada",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Canada?",
+     "Is Toronto the capital of Canada?",
+     "Canada capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Canada?",
+     "Toronto ba ang capital ng Canada?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Canada is Ottawa, in the province of Ontario. Toronto is its largest city.",
+    "tl": "Ang kabisera ng Canada ay Ottawa, sa probinsya ng Ontario. Ang Toronto ang pinakamalaking lungsod nito."
+   },
+   "keywords": [
+    "Canada",
+    "Ottawa",
+    "Toronto",
+    "Ontario",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_uk.what",
+   "topic": "capital_uk",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of the United Kingdom?",
+     "UK capital city",
+     "What is the capital of England?"
+    ],
+    "tl": [
+     "Ano ang kabisera ng United Kingdom?",
+     "Ano ang capital ng England?"
+    ]
+   },
+   "a": {
+    "en": "The capital of the United Kingdom, and of England, is London.",
+    "tl": "Ang kabisera ng United Kingdom, at ng England, ay London."
+   },
+   "keywords": [
+    "United Kingdom",
+    "UK",
+    "England",
+    "Britain",
+    "London",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_saudi_arabia.what",
+   "topic": "capital_saudi_arabia",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Saudi Arabia?",
+     "Saudi Arabia capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Saudi Arabia?",
+     "Ano ang capital ng Saudi?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Saudi Arabia is Riyadh. Jeddah is a major port city, and Mecca and Medina are Islam's holiest cities.",
+    "tl": "Ang kabisera ng Saudi Arabia ay Riyadh. Ang Jeddah ay malaking pantalang lungsod, at ang Mecca at Medina ang pinakabanal na lungsod ng Islam."
+   },
+   "keywords": [
+    "Saudi Arabia",
+    "Saudi",
+    "Riyadh",
+    "Jeddah",
+    "Mecca",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_uae.what",
+   "topic": "capital_uae",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of the UAE?",
+     "Is Dubai the capital of the UAE?",
+     "United Arab Emirates capital"
+    ],
+    "tl": [
+     "Ano ang kabisera ng UAE?",
+     "Dubai ba ang capital ng UAE?"
+    ]
+   },
+   "a": {
+    "en": "The capital of the United Arab Emirates is Abu Dhabi. Dubai is its most famous city, but not the capital.",
+    "tl": "Ang kabisera ng United Arab Emirates ay Abu Dhabi. Ang Dubai ang pinakakilalang lungsod nito, pero hindi ito ang kabisera."
+   },
+   "keywords": [
+    "UAE",
+    "United Arab Emirates",
+    "Abu Dhabi",
+    "Dubai",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_qatar.what",
+   "topic": "capital_qatar",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Qatar?",
+     "Qatar capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Qatar?",
+     "Ano ang capital ng Qatar?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Qatar is Doha.",
+    "tl": "Ang kabisera ng Qatar ay Doha."
+   },
+   "keywords": [
+    "Qatar",
+    "Doha",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_singapore.what",
+   "topic": "capital_singapore",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Singapore?",
+     "Is Singapore a city or a country?",
+     "Singapore capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Singapore?",
+     "Bansa ba o lungsod ang Singapore?"
+    ]
+   },
+   "a": {
+    "en": "Singapore is a city-state: the country and its capital city are the same, so its capital is Singapore.",
+    "tl": "Ang Singapore ay lungsod-estado: iisa ang bansa at ang kabisera nito, kaya Singapore din ang kabisera."
+   },
+   "keywords": [
+    "Singapore",
+    "city-state",
+    "lungsod-estado",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_myanmar.what",
+   "topic": "capital_myanmar",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Myanmar?",
+     "Is Yangon the capital of Myanmar?",
+     "Myanmar capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Myanmar?",
+     "Yangon ba ang capital ng Myanmar?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Myanmar is Naypyidaw (Nay Pyi Taw), which replaced Yangon as the capital in 2006. Yangon is still its largest city.",
+    "tl": "Ang kabisera ng Myanmar ay Naypyidaw (Nay Pyi Taw), na pumalit sa Yangon bilang kabisera noong 2006. Yangon pa rin ang pinakamalaking lungsod nito."
+   },
+   "keywords": [
+    "Myanmar",
+    "Burma",
+    "Naypyidaw",
+    "Yangon",
+    "Rangoon",
+    "capital",
+    "kabisera"
+   ],
+   "years": [
+    2006
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_france.what",
+   "topic": "capital_france",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of France?",
+     "France capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng France?",
+     "Ano ang capital ng Pransya?"
+    ]
+   },
+   "a": {
+    "en": "The capital of France is Paris.",
+    "tl": "Ang kabisera ng France ay Paris."
+   },
+   "keywords": [
+    "France",
+    "Pransya",
+    "Paris",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_brazil.what",
+   "topic": "capital_brazil",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Brazil?",
+     "Is Rio de Janeiro the capital of Brazil?",
+     "Brazil capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Brazil?",
+     "Rio ba ang capital ng Brazil?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Brazil is Brasília, a planned city that became the capital in 1960, replacing Rio de Janeiro.",
+    "tl": "Ang kabisera ng Brazil ay Brasília, isang planadong lungsod na naging kabisera noong 1960, kapalit ng Rio de Janeiro."
+   },
+   "keywords": [
+    "Brazil",
+    "Brasilia",
+    "Rio de Janeiro",
+    "capital",
+    "kabisera"
+   ],
+   "years": [
+    1960
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_india.what",
+   "topic": "capital_india",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of India?",
+     "India capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng India?",
+     "Ano ang capital ng India?"
+    ]
+   },
+   "a": {
+    "en": "The capital of India is New Delhi. Mumbai is its financial center.",
+    "tl": "Ang kabisera ng India ay New Delhi. Ang Mumbai ang sentro ng pananalapi nito."
+   },
+   "keywords": [
+    "India",
+    "New Delhi",
+    "Delhi",
+    "Mumbai",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_egypt.what",
+   "topic": "capital_egypt",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Egypt?",
+     "Egypt capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Egypt?",
+     "Ano ang capital ng Ehipto?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Egypt is Cairo, on the Nile River.",
+    "tl": "Ang kabisera ng Egypt ay Cairo, sa tabi ng Ilog Nile."
+   },
+   "keywords": [
+    "Egypt",
+    "Ehipto",
+    "Cairo",
+    "capital",
+    "kabisera",
+    "Nile"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge7.capital_italy.what",
+   "topic": "capital_italy",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the capital of Italy?",
+     "Italy capital city"
+    ],
+    "tl": [
+     "Ano ang kabisera ng Italy?",
+     "Ano ang capital ng Italya?"
+    ]
+   },
+   "a": {
+    "en": "The capital of Italy is Rome. Vatican City, the world's smallest country, lies inside Rome.",
+    "tl": "Ang kabisera ng Italy ay Rome (Roma). Nasa loob ng Rome ang Vatican City, ang pinakamaliit na bansa sa mundo."
+   },
+   "keywords": [
+    "Italy",
+    "Italya",
+    "Rome",
+    "Roma",
+    "Vatican",
+    "capital",
+    "kabisera"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge4.greenland.what",
+   "topic": "greenland",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the largest island in the world?",
+     "Is Greenland the biggest island?",
+     "Is Australia an island?"
+    ],
+    "tl": [
+     "Ano ang pinakamalaking isla sa mundo?",
+     "Greenland ba ang pinakamalaking pulo?"
+    ]
+   },
+   "a": {
+    "en": "Greenland is the largest island in the world, about 2.1 million km². Australia is larger but is counted as a continent. The largest island in the Philippines is Luzon.",
+    "tl": "Greenland ang pinakamalaking isla sa mundo, mga 2.1 milyong km². Mas malaki ang Australia pero itinuturing itong kontinente. Luzon naman ang pinakamalaking isla sa Pilipinas."
+   },
+   "keywords": [
+    "largest island",
+    "pinakamalaking isla",
+    "Greenland",
+    "Australia",
+    "Luzon"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge4.angel_falls.what",
+   "topic": "angel_falls",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the tallest waterfall in the world?",
+     "Where is Angel Falls?",
+     "How tall is Angel Falls?"
+    ],
+    "tl": [
+     "Ano ang pinakamataas na talon sa mundo?",
+     "Saan ang Angel Falls?"
+    ]
+   },
+   "a": {
+    "en": "Angel Falls in Venezuela is the tallest uninterrupted waterfall in the world, about 979 m high.",
+    "tl": "Ang Angel Falls sa Venezuela ang pinakamataas na tuloy-tuloy na talon sa mundo, mga 979 m ang taas."
+   },
+   "keywords": [
+    "Angel Falls",
+    "tallest waterfall",
+    "talon",
+    "Venezuela"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge4.dead_sea.what",
+   "topic": "dead_sea",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the lowest place on land?",
+     "Why can you float in the Dead Sea?",
+     "Where is the Dead Sea?"
+    ],
+    "tl": [
+     "Ano ang pinakamababang lugar sa lupa?",
+     "Bakit lumulutang ka sa Dead Sea?"
+    ]
+   },
+   "a": {
+    "en": "The shore of the Dead Sea, between Jordan and Israel/West Bank, is the lowest place on land, about 430 m below sea level. Its water is so salty that people float easily.",
+    "tl": "Ang baybayin ng Dead Sea, sa pagitan ng Jordan at Israel/West Bank, ang pinakamababang lugar sa lupa, mga 430 m sa ilalim ng antas ng dagat. Sobrang alat ng tubig nito kaya madaling lumutang ang tao."
+   },
+   "keywords": [
+    "Dead Sea",
+    "lowest point",
+    "salty",
+    "float",
+    "Jordan"
+   ],
+   "src": [
+    "wikidata"
+   ]
+  },
+  {
+   "id": "ge2.luzon.what",
+   "topic": "luzon",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the largest island in the Philippines?",
+     "How big is Luzon?",
+     "What is the second largest island in the Philippines?"
+    ],
+    "tl": [
+     "Ano ang pinakamalaking isla sa Pilipinas?",
+     "Gaano kalaki ang Luzon?",
+     "Ano ang pangalawang pinakamalaking isla?"
+    ]
+   },
+   "a": {
+    "en": "Luzon is the largest island in the Philippines, about 105,000 km², and home to Metro Manila. Mindanao is the second largest island.",
+    "tl": "Ang Luzon ang pinakamalaking isla sa Pilipinas, mga 105,000 km², at dito ang Metro Manila. Ang Mindanao ang pangalawang pinakamalaking isla."
+   },
+   "keywords": [
+    "Luzon",
+    "largest island",
+    "pinakamalaking isla",
+    "Mindanao",
+    "second largest"
+   ],
+   "src": [
+    "namria"
+   ]
+  }
+ ]
+}

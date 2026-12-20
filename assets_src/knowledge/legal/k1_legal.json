@@ -1,0 +1,639 @@
+{
+ "pack": "k1_legal",
+ "subject": "legal",
+ "cutoff": "2026-12",
+ "note": "H6b (K1) pilot — written in own words by Claude, Dec 2026.",
+ "entries": [
+  {
+   "id": "lg1.constitution_1987.what",
+   "topic": "constitution_1987",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the 1987 Philippine Constitution?",
+     "When was the current Philippine Constitution ratified?",
+     "What is the supreme law of the Philippines?"
+    ],
+    "tl": [
+     "Ano ang 1987 Konstitusyon?",
+     "Kailan pinagtibay ang kasalukuyang Saligang Batas?",
+     "Ano ang pinakamataas na batas ng Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "The 1987 Constitution is the supreme law of the Philippines. It was drafted by the 1986 Constitutional Commission after the EDSA People Power Revolution and ratified in a plebiscite on February 2, 1987. It sets up the government and lists people's rights in the Bill of Rights.",
+    "tl": "Ang 1987 Konstitusyon ang pinakamataas na batas ng Pilipinas. Binuo ito ng 1986 Constitutional Commission pagkatapos ng EDSA People Power Revolution at pinagtibay sa plebisito noong Pebrero 2, 1987. Itinatakda nito ang pamahalaan at ang karapatan ng tao sa Bill of Rights."
+   },
+   "keywords": [
+    "1987 Constitution",
+    "Saligang Batas",
+    "Konstitusyon",
+    "plebiscite",
+    "February 2, 1987",
+    "supreme law"
+   ],
+   "years": [
+    1987
+   ],
+   "src": [
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg1.three_branches.what",
+   "topic": "three_branches",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the three branches of the Philippine government?",
+     "What does each branch of government do?",
+     "What is separation of powers?"
+    ],
+    "tl": [
+     "Ano ang tatlong sangay ng pamahalaan?",
+     "Ano ang ginagawa ng bawat sangay ng gobyerno?"
+    ]
+   },
+   "a": {
+    "en": "The Philippine government has three branches: the Executive (the President, who carries out laws), the Legislative (Congress — the Senate and House of Representatives — which makes laws), and the Judiciary (the Supreme Court and lower courts, which interpret laws). Each checks the others.",
+    "tl": "May tatlong sangay ang pamahalaan ng Pilipinas: Ehekutibo (ang Pangulo, nagpapatupad ng batas), Lehislatibo (Kongreso — Senado at Kapulungan ng mga Kinatawan — gumagawa ng batas), at Hudikatura (Korte Suprema at mababang hukuman, nagpapakahulugan ng batas). Binabantayan nila ang isa't isa."
+   },
+   "keywords": [
+    "three branches",
+    "executive",
+    "legislative",
+    "judiciary",
+    "Congress",
+    "Senate",
+    "Supreme Court",
+    "separation of powers",
+    "sangay"
+   ],
+   "src": [
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg1.bill_of_rights.what",
+   "topic": "bill_of_rights",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Bill of Rights?",
+     "What rights are in the Philippine Bill of Rights?",
+     "What article is the Bill of Rights?"
+    ],
+    "tl": [
+     "Ano ang Bill of Rights?",
+     "Anong mga karapatan ang nasa Bill of Rights?"
+    ]
+   },
+   "a": {
+    "en": "The Bill of Rights is Article III of the 1987 Constitution. It protects due process and equal protection, freedom of speech, religion and assembly, privacy of communication, protection against unreasonable searches, and the rights of the accused, like staying silent and having a lawyer.",
+    "tl": "Ang Bill of Rights ay Artikulo III ng 1987 Konstitusyon. Pinoprotektahan nito ang due process at pantay na proteksiyon, kalayaan sa pananalita, relihiyon at pagtitipon, privacy ng komunikasyon, proteksiyon sa di-makatwirang paghahalughog, at karapatan ng akusado na manahimik at may abogado."
+   },
+   "keywords": [
+    "Bill of Rights",
+    "Article III",
+    "karapatan",
+    "rights",
+    "due process",
+    "freedom of speech",
+    "rights of the accused"
+   ],
+   "src": [
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg1.age_of_majority.what",
+   "topic": "age_of_majority",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the legal age in the Philippines?",
+     "At what age are you an adult in the Philippines?",
+     "What is the age of majority?"
+    ],
+    "tl": [
+     "Ilang taon ang legal age sa Pilipinas?",
+     "Kailan ka itinuturing na adult sa batas?"
+    ]
+   },
+   "a": {
+    "en": "The age of majority in the Philippines is 18, set by Republic Act 6809 (1989). At 18 you can generally enter contracts and act on your own legal matters. Some things have their own age rules, such as voting at 18 and marriage, which needs parental consent from 18 to 21.",
+    "tl": "Ang age of majority sa Pilipinas ay 18, ayon sa Republic Act 6809 (1989). Sa 18, puwede ka nang pumasok sa kontrata at humawak ng sariling legal na usapin. May sariling edad ang ilang bagay, gaya ng pagboto sa 18 at kasal, na kailangan ng pahintulot ng magulang mula 18 hanggang 21."
+   },
+   "keywords": [
+    "age of majority",
+    "legal age",
+    "18",
+    "RA 6809",
+    "adult",
+    "nasa hustong gulang"
+   ],
+   "years": [
+    1989
+   ],
+   "src": [
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg2.data_privacy_act.what",
+   "topic": "data_privacy_act",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Data Privacy Act?",
+     "What does RA 10173 protect?",
+     "What is the National Privacy Commission?"
+    ],
+    "tl": [
+     "Ano ang Data Privacy Act?",
+     "Ano ang pinoprotektahan ng RA 10173?",
+     "Ano ang National Privacy Commission?"
+    ]
+   },
+   "a": {
+    "en": "The Data Privacy Act of 2012 (RA 10173) protects personal information held by companies and government. Collecting and using your data needs a lawful reason and proper security, and you have rights to be informed, to access and to correct it. The National Privacy Commission (NPC) enforces it.",
+    "tl": "Pinoprotektahan ng Data Privacy Act of 2012 (RA 10173) ang personal na impormasyong hawak ng kumpanya at gobyerno. Kailangan ng legal na dahilan at seguridad sa paggamit ng datos mo, at may karapatan kang malaman, makita at maitama ito. Ang National Privacy Commission (NPC) ang nagpapatupad."
+   },
+   "keywords": [
+    "Data Privacy Act",
+    "RA 10173",
+    "personal information",
+    "privacy",
+    "National Privacy Commission",
+    "NPC",
+    "data subject rights"
+   ],
+   "years": [
+    2012
+   ],
+   "src": [
+    "npc",
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg2.consumer_act.what",
+   "topic": "consumer_act",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Consumer Act of the Philippines?",
+     "What is RA 7394?",
+     "Where do I complain about a product or store?"
+    ],
+    "tl": [
+     "Ano ang Consumer Act?",
+     "Ano ang RA 7394?",
+     "Saan magrereklamo tungkol sa produkto o tindahan?"
+    ]
+   },
+   "a": {
+    "en": "The Consumer Act of the Philippines (RA 7394, 1992) protects buyers from unsafe products, deceptive sales acts and defective goods, and sets labeling rules. For complaints about products and stores, consumers can go to the DTI; food and drugs fall under the FDA.",
+    "tl": "Pinoprotektahan ng Consumer Act of the Philippines (RA 7394, 1992) ang mamimili laban sa delikadong produkto, mapanlinlang na pagbebenta at sirang produkto, at nagtatakda ng patakaran sa label. Para sa reklamo sa produkto at tindahan, puwedeng lumapit sa DTI; FDA naman sa pagkain at gamot."
+   },
+   "keywords": [
+    "Consumer Act",
+    "RA 7394",
+    "consumer rights",
+    "DTI",
+    "complaint",
+    "reklamo",
+    "defective products",
+    "FDA"
+   ],
+   "years": [
+    1992
+   ],
+   "src": [
+    "dti",
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg2.cybercrime_act.what",
+   "topic": "cybercrime_act",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Cybercrime Prevention Act?",
+     "What is RA 10175?",
+     "Is online libel a crime in the Philippines?"
+    ],
+    "tl": [
+     "Ano ang Cybercrime Prevention Act?",
+     "Ano ang RA 10175?",
+     "Krimen ba ang online libel?"
+    ]
+   },
+   "a": {
+    "en": "The Cybercrime Prevention Act of 2012 (RA 10175) punishes offenses done through computers and the internet, such as illegal access (hacking), computer-related fraud and identity theft, and cyber libel. Online scams and hacking can be reported to the PNP Anti-Cybercrime Group or NBI.",
+    "tl": "Pinaparusahan ng Cybercrime Prevention Act of 2012 (RA 10175) ang mga paglabag gamit ang computer at internet, gaya ng illegal access (hacking), computer-related fraud at identity theft, at cyber libel. Puwedeng i-report ang online scam at hacking sa PNP Anti-Cybercrime Group o NBI."
+   },
+   "keywords": [
+    "Cybercrime Prevention Act",
+    "RA 10175",
+    "cybercrime",
+    "cyber libel",
+    "hacking",
+    "identity theft",
+    "PNP ACG",
+    "NBI"
+   ],
+   "years": [
+    2012
+   ],
+   "src": [
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg2.safe_spaces_act.what",
+   "topic": "safe_spaces_act",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Safe Spaces Act?",
+     "What is the Bawal Bastos law?",
+     "Is catcalling illegal in the Philippines?"
+    ],
+    "tl": [
+     "Ano ang Safe Spaces Act?",
+     "Ano ang Bawal Bastos law?",
+     "Bawal ba ang catcalling?"
+    ]
+   },
+   "a": {
+    "en": "The Safe Spaces Act (RA 11313, 2019), also called the \"Bawal Bastos\" law, penalizes gender-based sexual harassment in streets and public places, online, at work and in schools — including catcalling, wolf-whistling and unwanted remarks. Incidents can be reported to the police or local authorities.",
+    "tl": "Pinaparusahan ng Safe Spaces Act (RA 11313, 2019), kilala bilang \"Bawal Bastos\" law, ang gender-based sexual harassment sa kalye at pampublikong lugar, online, trabaho at paaralan — kasama ang catcalling, pagsipol at bastos na komento. Puwedeng i-report ito sa pulis o lokal na awtoridad."
+   },
+   "keywords": [
+    "Safe Spaces Act",
+    "Bawal Bastos",
+    "RA 11313",
+    "catcalling",
+    "sexual harassment",
+    "public spaces",
+    "online harassment"
+   ],
+   "years": [
+    2019
+   ],
+   "src": [
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg2.vawc.what",
+   "topic": "vawc",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is RA 9262?",
+     "What is the Anti-VAWC law?",
+     "What is a barangay protection order?"
+    ],
+    "tl": [
+     "Ano ang RA 9262?",
+     "Ano ang Anti-VAWC law?",
+     "Ano ang barangay protection order?"
+    ]
+   },
+   "a": {
+    "en": "The Anti-Violence Against Women and Their Children Act (RA 9262, 2004) punishes physical, sexual, psychological and economic abuse of women and their children by a partner or former partner. Victims can get protection orders — a Barangay Protection Order (BPO) from the barangay, or court orders.",
+    "tl": "Pinaparusahan ng Anti-VAWC Act (RA 9262, 2004) ang pisikal, sekswal, sikolohikal at pang-ekonomiyang pang-aabuso sa babae at kanilang anak ng partner o dating partner. Puwedeng humingi ng protection order — Barangay Protection Order (BPO) sa barangay, o mula sa korte."
+   },
+   "keywords": [
+    "RA 9262",
+    "Anti-VAWC",
+    "VAWC",
+    "violence against women",
+    "protection order",
+    "BPO",
+    "barangay"
+   ],
+   "years": [
+    2004
+   ],
+   "src": [
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg3.labor_hours.what",
+   "topic": "labor_hours",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many working hours a day under the Labor Code?",
+     "What is the overtime pay rate?",
+     "What is service incentive leave?"
+    ],
+    "tl": [
+     "Ilang oras ang trabaho sa isang araw ayon sa Labor Code?",
+     "Magkano ang overtime pay?",
+     "Ano ang service incentive leave?"
+    ]
+   },
+   "a": {
+    "en": "Under the Labor Code, normal work hours are 8 hours a day. Overtime beyond 8 hours earns at least an extra 25% of the hourly rate on ordinary days. Employees with at least one year of service get 5 days of service incentive leave with pay a year. Some workers, like managers, are covered differently.",
+    "tl": "Ayon sa Labor Code, 8 oras ang normal na trabaho kada araw. Ang overtime lampas 8 oras ay may dagdag na hindi bababa sa 25% ng hourly rate sa ordinaryong araw. May 5 araw na service incentive leave na bayad bawat taon ang may isang taon nang serbisyo. Iba ang saklaw ng ilan, gaya ng manager."
+   },
+   "keywords": [
+    "Labor Code",
+    "8 hours",
+    "overtime",
+    "25%",
+    "service incentive leave",
+    "SIL",
+    "DOLE",
+    "working hours",
+    "overtime pay",
+    "oras ng trabaho"
+   ],
+   "src": [
+    "dole",
+    "official_gazette"
+   ],
+   "as_of": "2026-12"
+  },
+  {
+   "id": "lg3.barangay_conciliation.what",
+   "topic": "barangay_conciliation",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is Katarungang Pambarangay?",
+     "Do I need to go to the barangay before filing a case?",
+     "What is the Lupong Tagapamayapa?"
+    ],
+    "tl": [
+     "Ano ang Katarungang Pambarangay?",
+     "Kailangan bang dumaan sa barangay bago magsampa ng kaso?",
+     "Ano ang Lupong Tagapamayapa?"
+    ]
+   },
+   "a": {
+    "en": "Katarungang Pambarangay is the barangay justice system under the Local Government Code. Many disputes between people living in the same city or municipality must first go through mediation by the barangay captain and the Lupong Tagapamayapa before going to court. Some cases are excluded.",
+    "tl": "Ang Katarungang Pambarangay ay sistema ng hustisya sa barangay sa ilalim ng Local Government Code. Maraming alitan ng magkakatira sa iisang lungsod o bayan ang dapat munang dumaan sa pamamagitan ng kapitan at ng Lupong Tagapamayapa bago umakyat sa korte. May mga kasong hindi saklaw."
+   },
+   "keywords": [
+    "Katarungang Pambarangay",
+    "barangay",
+    "Lupong Tagapamayapa",
+    "mediation",
+    "Local Government Code",
+    "dispute",
+    "kaso"
+   ],
+   "src": [
+    "dilg",
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg4.philsys.what",
+   "topic": "philsys",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the PhilSys national ID?",
+     "What is RA 11055?",
+     "How do I get a national ID?"
+    ],
+    "tl": [
+     "Ano ang PhilSys national ID?",
+     "Ano ang RA 11055?",
+     "Paano kumuha ng national ID?"
+    ]
+   },
+   "a": {
+    "en": "The Philippine Identification System (PhilSys), created by RA 11055 (2018), gives every Filipino and resident alien a unique PhilSys Number and the PhilID or ePhilID, a valid proof of identity for government and private transactions. Registration is with the PSA.",
+    "tl": "Ang Philippine Identification System (PhilSys), na itinatag ng RA 11055 (2018), ay nagbibigay sa bawat Pilipino at residenteng dayuhan ng natatanging PhilSys Number at ng PhilID o ePhilID, balidong patunay ng pagkakakilanlan sa transaksiyon sa gobyerno at pribado. Sa PSA ang pagpaparehistro."
+   },
+   "keywords": [
+    "PhilSys",
+    "national ID",
+    "RA 11055",
+    "PhilID",
+    "ePhilID",
+    "PSA",
+    "identification"
+   ],
+   "years": [
+    2018
+   ],
+   "src": [
+    "philsys",
+    "psa"
+   ]
+  },
+  {
+   "id": "lg4.birth_certificate.how",
+   "topic": "birth_certificate",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do I get a PSA birth certificate?",
+     "Where can I request a birth certificate?",
+     "What is late registration of birth?"
+    ],
+    "tl": [
+     "Paano kumuha ng PSA birth certificate?",
+     "Saan puwedeng humingi ng birth certificate?",
+     "Ano ang late registration?"
+    ]
+   },
+   "a": {
+    "en": "You can request a PSA-certified birth certificate at a PSA outlet or online through the PSA's official service, with delivery. Births are first recorded at the Local Civil Registry Office (LCRO); a birth not registered within 30 days goes through late registration there.",
+    "tl": "Puwedeng humingi ng PSA birth certificate sa PSA outlet o online sa opisyal na serbisyo ng PSA na may delivery. Unang itinatala ang kapanganakan sa Local Civil Registry Office (LCRO); kapag hindi nairehistro sa loob ng 30 araw, dadaan ito sa late registration doon."
+   },
+   "keywords": [
+    "birth certificate",
+    "PSA",
+    "LCRO",
+    "civil registry",
+    "late registration",
+    "PSA Serbilis",
+    "kapanganakan"
+   ],
+   "src": [
+    "psa"
+   ]
+  },
+  {
+   "id": "lg4.passport.how",
+   "topic": "passport",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do I apply for a Philippine passport?",
+     "What do I need for a passport?",
+     "Where do I get a passport?"
+    ],
+    "tl": [
+     "Paano kumuha ng passport?",
+     "Ano ang kailangan sa passport?",
+     "Saan kumukuha ng passport?"
+    ]
+   },
+   "a": {
+    "en": "Philippine passports are issued by the Department of Foreign Affairs (DFA). Book an appointment through the DFA's official online system, then bring the needed documents, usually a PSA birth certificate and a valid ID, to your chosen consular office. Avoid fixers and unofficial booking sites.",
+    "tl": "Ang Department of Foreign Affairs (DFA) ang naglalabas ng pasaporte. Mag-book ng appointment sa opisyal na online system ng DFA, saka dalhin ang kailangang dokumento, kadalasang PSA birth certificate at valid ID, sa napiling consular office. Iwasan ang fixer at hindi opisyal na booking site."
+   },
+   "keywords": [
+    "passport",
+    "pasaporte",
+    "DFA",
+    "Department of Foreign Affairs",
+    "appointment",
+    "PSA birth certificate",
+    "valid ID"
+   ],
+   "src": [
+    "dfa"
+   ]
+  },
+  {
+   "id": "lg4.anti_red_tape.what",
+   "topic": "anti_red_tape",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Ease of Doing Business Act?",
+     "What is the Anti-Red Tape law?",
+     "How long should government offices process requests?"
+    ],
+    "tl": [
+     "Ano ang Anti-Red Tape Act?",
+     "Gaano katagal dapat iproseso ng gobyerno ang request?"
+    ]
+   },
+   "a": {
+    "en": "The Ease of Doing Business Act (RA 11032, 2018) sets maximum processing times for government transactions: 3 working days for simple, 7 for complex and 20 for highly technical ones. Offices must post a Citizen's Charter, and complaints go to the Anti-Red Tape Authority (ARTA).",
+    "tl": "Itinatakda ng Ease of Doing Business Act (RA 11032, 2018) ang pinakamatagal na proseso sa transaksiyon sa gobyerno: 3 araw ng trabaho sa simple, 7 sa complex at 20 sa highly technical. Dapat may nakapaskil na Citizen's Charter, at sa Anti-Red Tape Authority (ARTA) ang reklamo."
+   },
+   "keywords": [
+    "Anti-Red Tape",
+    "RA 11032",
+    "Ease of Doing Business",
+    "ARTA",
+    "Citizen's Charter",
+    "processing time",
+    "3 7 20 days"
+   ],
+   "years": [
+    2018
+   ],
+   "src": [
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg2.anti_bullying.what",
+   "topic": "anti_bullying",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Anti-Bullying Act?",
+     "What is RA 10627?",
+     "What can schools do about bullying?"
+    ],
+    "tl": [
+     "Ano ang Anti-Bullying Act?",
+     "Ano ang RA 10627?",
+     "Ano ang dapat gawin ng paaralan sa bullying?"
+    ]
+   },
+   "a": {
+    "en": "The Anti-Bullying Act of 2013 (RA 10627) requires elementary and high schools to have policies to prevent and address bullying, including cyberbullying. Schools must set steps for reporting, responding and helping both the bullied and the bully; report incidents to a teacher or the school head.",
+    "tl": "Inaatasan ng Anti-Bullying Act of 2013 (RA 10627) ang elementarya at hayskul na magkaroon ng patakaran laban sa bullying, kasama ang cyberbullying. Dapat may proseso ang paaralan sa pag-uulat, pagtugon at pagtulong sa binully at nambully. Puwedeng i-report ito sa guro o punong-guro."
+   },
+   "keywords": [
+    "Anti-Bullying Act",
+    "RA 10627",
+    "bullying",
+    "cyberbullying",
+    "school",
+    "DepEd",
+    "paaralan"
+   ],
+   "years": [
+    2013
+   ],
+   "src": [
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "lg3.minimum_wage.what",
+   "topic": "minimum_wage",
+   "type": "what",
+   "q": {
+    "en": [
+     "Who sets the minimum wage in the Philippines?",
+     "Is the minimum wage the same everywhere?",
+     "What is a wage board?"
+    ],
+    "tl": [
+     "Sino ang nagtatakda ng minimum wage?",
+     "Pare-pareho ba ang minimum wage sa buong bansa?"
+    ]
+   },
+   "a": {
+    "en": "Minimum wages in the Philippines are set by Regional Tripartite Wage and Productivity Boards (RTWPBs) for each region, so they differ by region and sector. Rates change through wage orders; check DOLE or the regional wage board for the current rate.",
+    "tl": "Ang minimum wage sa Pilipinas ay itinatakda ng Regional Tripartite Wage and Productivity Board (RTWPB) ng bawat rehiyon, kaya iba-iba ito ayon sa rehiyon at sektor. Nagbabago ito sa wage order; tingnan sa DOLE o regional wage board ang kasalukuyang rate."
+   },
+   "keywords": [
+    "minimum wage",
+    "RTWPB",
+    "wage board",
+    "wage order",
+    "DOLE",
+    "sahod",
+    "region"
+   ],
+   "src": [
+    "dole"
+   ],
+   "as_of": "2026-12"
+  },
+  {
+   "id": "lg4.voter_registration.what",
+   "topic": "voter_registration",
+   "type": "what",
+   "q": {
+    "en": [
+     "Who can register to vote in the Philippines?",
+     "What is the voting age?",
+     "Who handles voter registration?"
+    ],
+    "tl": [
+     "Sino ang puwedeng magparehistro para bumoto?",
+     "Ilang taon puwedeng bumoto?",
+     "Sino ang humahawak ng voter registration?"
+    ]
+   },
+   "a": {
+    "en": "Filipino citizens who are at least 18 on election day, have lived in the Philippines for at least one year and in the place where they will vote for at least six months, can register. The Commission on Elections (COMELEC) handles registration; schedules are announced on its official channels.",
+    "tl": "Puwedeng magparehistro ang mamamayang Pilipino na hindi bababa sa 18 sa araw ng halalan, nakatira sa Pilipinas nang kahit isang taon at sa lugar na pagbobotohan nang kahit anim na buwan. Ang COMELEC ang humahawak ng rehistro; inaanunsyo sa opisyal nitong channel ang iskedyul."
+   },
+   "keywords": [
+    "voter registration",
+    "COMELEC",
+    "voting age",
+    "18",
+    "botante",
+    "halalan",
+    "register to vote"
+   ],
+   "src": [
+    "official_gazette"
+   ]
+  }
+ ]
+}

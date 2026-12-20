@@ -1,0 +1,2394 @@
+{
+ "pack": "k1_ph_history",
+ "subject": "ph_history",
+ "cutoff": "2026-12",
+ "note": "H6b (K1) pilot — written in own words by Claude, Dec 2026.",
+ "entries": [
+  {
+   "id": "ph1.barangay.what",
+   "topic": "barangay",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was a barangay before the Spanish came?",
+     "What is the origin of the barangay?",
+     "How were pre-colonial communities organized?"
+    ],
+    "tl": [
+     "Ano ang barangay noong unang panahon?",
+     "Saan galing ang salitang barangay?",
+     "Paano nakaayos ang lipunan bago dumating ang Espanyol?"
+    ]
+   },
+   "a": {
+    "en": "Before the Spanish, Filipinos lived in barangays: small, independent communities, often by rivers or coasts, led by a datu. The word comes from balangay, a kind of boat. Tagalog society had nobles (maharlika), freemen (timawa) and dependents (alipin).",
+    "tl": "Bago dumating ang Espanyol, nakatira ang mga Pilipino sa barangay: maliliit at malalayang pamayanan, madalas sa tabing-ilog o baybayin, na pinamumunuan ng datu. Galing ang salita sa balangay, isang uri ng bangka. Sa lipunang Tagalog may maharlika, timawa at alipin."
+   },
+   "keywords": [
+    "barangay",
+    "balangay",
+    "datu",
+    "pre-colonial",
+    "maharlika",
+    "timawa",
+    "alipin",
+    "sinaunang Pilipino",
+    "pamumuhay bago ang kastila",
+    "precolonial life",
+    "namuhay"
+   ],
+   "src": [
+    "nhcp",
+    "barrows"
+   ]
+  },
+  {
+   "id": "ph1.datu.who",
+   "topic": "datu",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was the datu?",
+     "What did a datu do?",
+     "What was the role of the datu in pre-colonial times?"
+    ],
+    "tl": [
+     "Sino ang datu?",
+     "Ano ang ginagawa ng datu?",
+     "Ano ang tungkulin ng datu noon?"
+    ]
+   },
+   "a": {
+    "en": "The datu was the chief of a barangay. He led in war, settled disputes and made rules together with the elders, and was usually from the noble class. Alliances between datus linked barangays together.",
+    "tl": "Ang datu ang pinuno ng barangay. Siya ang namumuno sa digmaan, umaayos ng alitan at gumagawa ng patakaran kasama ang matatanda, at karaniwang mula sa uring maharlika. Nag-uugnay sa mga barangay ang alyansa ng mga datu."
+   },
+   "keywords": [
+    "datu",
+    "chief",
+    "pinuno",
+    "barangay",
+    "pre-colonial"
+   ],
+   "src": [
+    "nhcp",
+    "barrows"
+   ]
+  },
+  {
+   "id": "ph1.baybayin.what",
+   "topic": "baybayin",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is baybayin?",
+     "What was the ancient Filipino writing system?",
+     "Did Filipinos have writing before the Spanish?"
+    ],
+    "tl": [
+     "Ano ang baybayin?",
+     "Ano ang sinaunang sulat ng mga Pilipino?",
+     "May sariling sulat ba ang Pilipino bago ang Kastila?"
+    ]
+   },
+   "a": {
+    "en": "Baybayin is a pre-colonial script used by Tagalogs and other groups. Each basic character is a consonant with the sound \"a\"; marks above or below change the vowel. Spanish missionaries recorded it, and the first book printed in the islands (1593) included it.",
+    "tl": "Ang baybayin ay sinaunang sulat na ginamit ng mga Tagalog at iba pang pangkat. Bawat pangunahing titik ay katinig na may tunog na \"a\"; binabago ng marka sa itaas o ibaba ang patinig. Itinala ito ng mga misyonerong Espanyol, at kasama ito sa unang librong inilimbag sa kapuluan (1593)."
+   },
+   "keywords": [
+    "baybayin",
+    "alibata",
+    "ancient script",
+    "sinaunang sulat",
+    "Doctrina Christiana"
+   ],
+   "src": [
+    "nhcp",
+    "blair_robertson"
+   ]
+  },
+  {
+   "id": "ph1.laguna_copperplate.what",
+   "topic": "laguna_copperplate",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Laguna Copperplate Inscription?",
+     "What is the oldest written document in the Philippines?",
+     "When was the Laguna Copperplate made?"
+    ],
+    "tl": [
+     "Ano ang Laguna Copperplate Inscription?",
+     "Ano ang pinakamatandang dokumento sa Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "The Laguna Copperplate Inscription is a thin copper sheet dated 900 CE, found in 1989 near Lumban, Laguna. It is the oldest known written document from the Philippines and records that a debt was cleared. It uses Kawi script and an old Malay language.",
+    "tl": "Ang Laguna Copperplate Inscription ay manipis na tansong plato na may petsang 900 CE, natagpuan noong 1989 malapit sa Lumban, Laguna. Ito ang pinakamatandang kilalang dokumento mula sa Pilipinas at nagtatalang bayad na ang isang utang. Kawi ang sulat nito at sinaunang Malay ang wika."
+   },
+   "keywords": [
+    "Laguna Copperplate",
+    "900 CE",
+    "Lumban",
+    "Kawi",
+    "oldest document",
+    "tanso"
+   ],
+   "years": [
+    900
+   ],
+   "src": [
+    "nhcp",
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "ph1.islam_arrival.when",
+   "topic": "islam_arrival",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did Islam come to the Philippines?",
+     "Who brought Islam to the Philippines?",
+     "What is the oldest mosque in the Philippines?"
+    ],
+    "tl": [
+     "Kailan dumating ang Islam sa Pilipinas?",
+     "Sino ang nagdala ng Islam sa Pilipinas?",
+     "Ano ang pinakamatandang mosque sa Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "Islam reached the Sulu area in the late 1300s through Arab and Malay traders and teachers. Tradition credits Karim ul-Makhdum, who arrived around 1380 and built a mosque in Simunul, Tawi-Tawi — considered the oldest in the country.",
+    "tl": "Dumating ang Islam sa Sulu noong huling bahagi ng 1300s sa pamamagitan ng mga mangangalakal at gurong Arabe at Malay. Ayon sa tradisyon, si Karim ul-Makhdum ay dumating noong mga 1380 at nagtayo ng mosque sa Simunul, Tawi-Tawi — itinuturing na pinakamatanda sa bansa."
+   },
+   "keywords": [
+    "Islam",
+    "Karim ul-Makhdum",
+    "Makdum",
+    "Simunul",
+    "Tawi-Tawi",
+    "Sulu",
+    "mosque",
+    "Muslim"
+   ],
+   "years": [
+    1380
+   ],
+   "src": [
+    "nhcp",
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "ph1.sultanate_sulu.what",
+   "topic": "sultanate_sulu",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Sultanate of Sulu?",
+     "When was the Sultanate of Sulu founded?",
+     "What were the Muslim sultanates in the Philippines?"
+    ],
+    "tl": [
+     "Ano ang Sultanato ng Sulu?",
+     "Kailan itinatag ang Sultanato ng Sulu?",
+     "Ano ang mga sultanato sa Mindanao?"
+    ]
+   },
+   "a": {
+    "en": "The Sultanate of Sulu was a Muslim state founded in the 1400s (often dated 1405 or 1457) and centered in Jolo. With the Sultanate of Maguindanao, it resisted Spanish rule for centuries and traded widely across Southeast Asia.",
+    "tl": "Ang Sultanato ng Sulu ay estadong Muslim na itinatag noong 1400s (madalas sabihing 1405 o 1457) at nakasentro sa Jolo. Kasama ang Sultanato ng Maguindanao, nilabanan nito ang pananakop ng Espanya sa loob ng daan-daang taon at malawak ang kalakalan sa Timog-Silangang Asya."
+   },
+   "keywords": [
+    "Sultanate of Sulu",
+    "Sultanato",
+    "Jolo",
+    "Maguindanao",
+    "Muslim",
+    "sultan"
+   ],
+   "years": [
+    1405,
+    1457
+   ],
+   "src": [
+    "nhcp",
+    "wikipedia"
+   ],
+   "status": "disputed"
+  },
+  {
+   "id": "ph2.magellan_arrival.when",
+   "topic": "magellan_arrival",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did Magellan arrive in the Philippines?",
+     "When did the Spanish first reach the Philippines?",
+     "Where did Magellan land?"
+    ],
+    "tl": [
+     "Kailan dumating si Magellan sa Pilipinas?",
+     "Kailan unang dumating ang mga Espanyol?",
+     "Saan dumaong si Magellan?"
+    ]
+   },
+   "a": {
+    "en": "Ferdinand Magellan's Spanish expedition reached the Philippines in March 1521. They sighted Samar on March 16 and landed on Homonhon island on March 17, then sailed on to Limasawa and Cebu.",
+    "tl": "Narating ng ekspedisyon ni Ferdinand Magellan para sa Espanya ang Pilipinas noong Marso 1521. Natanaw nila ang Samar noong Marso 16 at dumaong sa isla ng Homonhon noong Marso 17, saka tumuloy sa Limasawa at Cebu."
+   },
+   "keywords": [
+    "Magellan",
+    "Fernando de Magallanes",
+    "1521",
+    "Homonhon",
+    "Samar",
+    "Spanish expedition",
+    "dumating ang kastila",
+    "arrival of the spaniards"
+   ],
+   "years": [
+    1521
+   ],
+   "src": [
+    "nhcp",
+    "blair_robertson"
+   ]
+  },
+  {
+   "id": "ph2.lapulapu.who",
+   "topic": "lapulapu",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Lapulapu?",
+     "Who defeated Magellan?",
+     "What happened at the Battle of Mactan?"
+    ],
+    "tl": [
+     "Sino si Lapulapu?",
+     "Sino ang tumalo kay Magellan?",
+     "Ano ang nangyari sa Labanan sa Mactan?"
+    ]
+   },
+   "a": {
+    "en": "Lapulapu was a chieftain of Mactan who refused to submit to Spain. On April 27, 1521, his warriors defeated Magellan's men at the Battle of Mactan, and Magellan was killed. He is honored as one of the first Filipinos to resist foreign rule.",
+    "tl": "Si Lapulapu ay pinuno ng Mactan na tumangging magpasakop sa Espanya. Noong Abril 27, 1521, tinalo ng kanyang mga mandirigma ang mga tauhan ni Magellan sa Labanan sa Mactan, at napatay si Magellan. Kinikilala siya bilang isa sa mga unang Pilipinong lumaban sa dayuhan."
+   },
+   "keywords": [
+    "Lapulapu",
+    "Lapu-Lapu",
+    "Mactan",
+    "Magellan",
+    "1521",
+    "battle",
+    "labanan"
+   ],
+   "years": [
+    1521
+   ],
+   "src": [
+    "nhcp",
+    "blair_robertson"
+   ]
+  },
+  {
+   "id": "ph2.first_mass.where",
+   "topic": "first_mass",
+   "type": "where",
+   "q": {
+    "en": [
+     "Where was the first mass in the Philippines?",
+     "When was the first Easter Mass?",
+     "Was the first mass in Limasawa or Butuan?"
+    ],
+    "tl": [
+     "Saan ginanap ang unang misa sa Pilipinas?",
+     "Kailan ang unang misa?",
+     "Sa Limasawa ba o Butuan ang unang misa?"
+    ]
+   },
+   "a": {
+    "en": "The first recorded Easter Mass in the Philippines was held on March 31, 1521 at Limasawa, Southern Leyte, during Magellan's voyage. Some argued for Masao in Butuan, but the National Historical Commission has affirmed Limasawa.",
+    "tl": "Ang unang naitalang Misa ng Pasko ng Pagkabuhay sa Pilipinas ay ginanap noong Marso 31, 1521 sa Limasawa, Southern Leyte, sa paglalayag ni Magellan. May nagsasabing sa Masao, Butuan, pero pinagtibay ng National Historical Commission ang Limasawa."
+   },
+   "keywords": [
+    "first mass",
+    "unang misa",
+    "Limasawa",
+    "Butuan",
+    "Masao",
+    "1521",
+    "Easter"
+   ],
+   "years": [
+    1521
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph2.philippines_name.why",
+   "topic": "philippines_name",
+   "type": "why",
+   "q": {
+    "en": [
+     "Why is the country called the Philippines?",
+     "Who named the Philippines?",
+     "Where did the name Philippines come from?"
+    ],
+    "tl": [
+     "Bakit Pilipinas ang pangalan ng bansa?",
+     "Sino ang nagpangalan sa Pilipinas?",
+     "Saan galing ang pangalang Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "In 1543, the explorer Ruy López de Villalobos named some of the islands \"Las Islas Filipinas\" after Prince Philip of Spain, who later became King Philip II. The name was later used for the whole archipelago.",
+    "tl": "Noong 1543, pinangalanan ng manggagalugad na si Ruy López de Villalobos ang ilang isla na \"Las Islas Filipinas\" bilang parangal kay Prinsipe Felipe ng Espanya, na naging Haring Felipe II. Kalaunan, ginamit ang pangalan para sa buong kapuluan."
+   },
+   "keywords": [
+    "Philippines name",
+    "Filipinas",
+    "Villalobos",
+    "Philip II",
+    "Felipe",
+    "pangalan ng Pilipinas",
+    "who named the philippines",
+    "ipinangalan"
+   ],
+   "years": [
+    1543
+   ],
+   "src": [
+    "nhcp",
+    "blair_robertson"
+   ]
+  },
+  {
+   "id": "ph2.legazpi.who",
+   "topic": "legazpi",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Legazpi?",
+     "Who started Spanish rule in the Philippines?",
+     "Who founded Manila as a Spanish city?"
+    ],
+    "tl": [
+     "Sino si Legazpi?",
+     "Sino ang nagsimula ng pananakop ng Espanya?",
+     "Sino ang nagtatag ng Maynila bilang lungsod ng Espanya?"
+    ]
+   },
+   "a": {
+    "en": "Miguel López de Legazpi led the expedition that arrived in Cebu in 1565 and set up the first permanent Spanish settlement. In 1571 he made Manila the capital of the colony. He was the first Spanish governor-general of the Philippines.",
+    "tl": "Si Miguel López de Legazpi ang namuno sa ekspedisyong dumating sa Cebu noong 1565 at nagtayo ng unang permanenteng pamayanang Espanyol. Noong 1571, ginawa niyang kabisera ng kolonya ang Maynila. Siya ang unang gobernador-heneral ng Pilipinas."
+   },
+   "keywords": [
+    "Legazpi",
+    "Miguel Lopez de Legazpi",
+    "1565",
+    "1571",
+    "Cebu",
+    "Manila",
+    "governor-general"
+   ],
+   "years": [
+    1565,
+    1571
+   ],
+   "src": [
+    "nhcp",
+    "blair_robertson"
+   ]
+  },
+  {
+   "id": "ph2.galleon_trade.what",
+   "topic": "galleon_trade",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the galleon trade?",
+     "What was the Manila-Acapulco trade?",
+     "When did the galleon trade end?"
+    ],
+    "tl": [
+     "Ano ang kalakalang galyon?",
+     "Ano ang Manila-Acapulco galleon trade?",
+     "Kailan natapos ang kalakalang galyon?"
+    ]
+   },
+   "a": {
+    "en": "The galleon trade (1565–1815) linked Manila and Acapulco, Mexico. Ships carried Asian goods like Chinese silk and porcelain to the Americas and brought back Mexican silver. It made Manila a key trade port but mostly enriched a few Spaniards.",
+    "tl": "Ang kalakalang galyon (1565–1815) ay nag-ugnay sa Maynila at Acapulco, Mexico. Nagdala ang mga barko ng produktong Asyano gaya ng seda at porselanang Tsino papuntang Amerika, at pilak mula Mexico pabalik. Naging mahalagang daungan ang Maynila pero iilang Espanyol ang pangunahing yumaman."
+   },
+   "keywords": [
+    "galleon trade",
+    "Manila-Acapulco",
+    "galyon",
+    "silver",
+    "silk",
+    "1565",
+    "1815"
+   ],
+   "years": [
+    1565,
+    1815
+   ],
+   "src": [
+    "nhcp",
+    "blair_robertson"
+   ]
+  },
+  {
+   "id": "ph2.encomienda.what",
+   "topic": "encomienda",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the encomienda system?",
+     "What is an encomienda?",
+     "How did the Spanish collect tribute?"
+    ],
+    "tl": [
+     "Ano ang encomienda?",
+     "Ano ang sistemang encomienda?",
+     "Paano nangolekta ng buwis ang Espanyol?"
+    ]
+   },
+   "a": {
+    "en": "Under the encomienda system, the Spanish crown gave a Spaniard (encomendero) the right to collect tribute from the people of an area, in return for protecting them and teaching Christianity. Many encomenderos abused this power.",
+    "tl": "Sa sistemang encomienda, binigyan ng hari ng Espanya ang isang Espanyol (encomendero) ng karapatang mangolekta ng tributo mula sa mga tao sa isang lugar, kapalit ng pagprotekta sa kanila at pagtuturo ng Kristiyanismo. Maraming encomendero ang umabuso sa kapangyarihang ito."
+   },
+   "keywords": [
+    "encomienda",
+    "encomendero",
+    "tribute",
+    "tributo",
+    "Spanish colonial",
+    "buwis"
+   ],
+   "src": [
+    "nhcp",
+    "blair_robertson"
+   ]
+  },
+  {
+   "id": "ph2.polo_y_servicio.what",
+   "topic": "polo_y_servicio",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was polo y servicio?",
+     "What was forced labor in Spanish times?",
+     "What is the falla?"
+    ],
+    "tl": [
+     "Ano ang polo y servicio?",
+     "Ano ang sapilitang paggawa noong panahon ng Espanyol?"
+    ]
+   },
+   "a": {
+    "en": "Polo y servicio was forced labor required of Filipino men (about ages 16 to 60) for public works like churches, roads and ships, for 40 days a year (cut to 15 in 1884). A man could avoid it by paying a fee called the falla.",
+    "tl": "Ang polo y servicio ay sapilitang paggawa para sa mga lalaking Pilipino (mga edad 16 hanggang 60) sa mga proyekto gaya ng simbahan, kalsada at barko, nang 40 araw bawat taon (ginawang 15 noong 1884). Makakaiwas dito kung magbabayad ng falla."
+   },
+   "keywords": [
+    "polo y servicio",
+    "forced labor",
+    "sapilitang paggawa",
+    "polista",
+    "falla"
+   ],
+   "src": [
+    "nhcp",
+    "blair_robertson"
+   ]
+  },
+  {
+   "id": "ph2.dagohoy.who",
+   "topic": "dagohoy",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Francisco Dagohoy?",
+     "What was the longest revolt in Philippine history?",
+     "How long did the Dagohoy revolt last?"
+    ],
+    "tl": [
+     "Sino si Francisco Dagohoy?",
+     "Ano ang pinakamahabang pag-aalsa sa Pilipinas?",
+     "Gaano katagal ang pag-aalsa ni Dagohoy?"
+    ]
+   },
+   "a": {
+    "en": "Francisco Dagohoy started a revolt in Bohol in 1744 after a priest refused a Christian burial for his brother. The uprising lasted about 85 years, until 1829 — the longest revolt against Spain in Philippine history.",
+    "tl": "Sinimulan ni Francisco Dagohoy ang pag-aalsa sa Bohol noong 1744 matapos tanggihan ng isang pari ang Kristiyanong libing ng kanyang kapatid. Tumagal ito nang mga 85 taon, hanggang 1829 — ang pinakamahabang pag-aalsa laban sa Espanya sa kasaysayan ng Pilipinas."
+   },
+   "keywords": [
+    "Dagohoy",
+    "Bohol",
+    "revolt",
+    "pag-aalsa",
+    "1744",
+    "1829",
+    "longest revolt"
+   ],
+   "years": [
+    1744,
+    1829
+   ],
+   "src": [
+    "nhcp",
+    "blair_robertson"
+   ]
+  },
+  {
+   "id": "ph2.silang.who",
+   "topic": "silang",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who were Diego and Gabriela Silang?",
+     "Who led the Ilocos revolt?",
+     "Who was Gabriela Silang?"
+    ],
+    "tl": [
+     "Sino sina Diego at Gabriela Silang?",
+     "Sino ang namuno sa pag-aalsa sa Ilocos?",
+     "Sino si Gabriela Silang?"
+    ]
+   },
+   "a": {
+    "en": "Diego Silang led a revolt in Ilocos in 1762–1763 against Spanish rule. After he was assassinated in 1763, his wife Gabriela Silang continued the fight until she was captured and executed later that year. She is remembered as a symbol of Filipina courage.",
+    "tl": "Pinamunuan ni Diego Silang ang pag-aalsa sa Ilocos noong 1762–1763 laban sa Espanya. Nang siya ay ipapatay noong 1763, ipinagpatuloy ng kanyang asawang si Gabriela Silang ang laban hanggang siya ay mahuli at bitayin sa parehong taon. Simbolo siya ng tapang ng Pilipina."
+   },
+   "keywords": [
+    "Diego Silang",
+    "Gabriela Silang",
+    "Ilocos",
+    "revolt",
+    "1762",
+    "1763"
+   ],
+   "years": [
+    1762,
+    1763
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph2.british_occupation.when",
+   "topic": "british_occupation",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did the British occupy Manila?",
+     "Did the British rule the Philippines?",
+     "What was the British occupation of Manila?"
+    ],
+    "tl": [
+     "Kailan sinakop ng Britanya ang Maynila?",
+     "Nasakop ba ng British ang Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "British forces captured Manila in 1762 during the Seven Years' War and held it until 1764. They did not control much beyond Manila and Cavite, and the city was returned to Spain under the peace treaty.",
+    "tl": "Nasakop ng mga British ang Maynila noong 1762 sa panahon ng Seven Years' War at hinawakan ito hanggang 1764. Hindi nila nasakop ang malaking bahagi lampas sa Maynila at Cavite, at ibinalik ang lungsod sa Espanya sa kasunduang pangkapayapaan."
+   },
+   "keywords": [
+    "British occupation",
+    "Manila",
+    "1762",
+    "1764",
+    "Seven Years War",
+    "Britanya"
+   ],
+   "years": [
+    1762,
+    1764
+   ],
+   "src": [
+    "nhcp",
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "ph2.gomburza.who",
+   "topic": "gomburza",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who were GOMBURZA?",
+     "Who were Gomez, Burgos and Zamora?",
+     "Why were GOMBURZA executed?"
+    ],
+    "tl": [
+     "Sino ang GOMBURZA?",
+     "Sino sina Gomez, Burgos at Zamora?",
+     "Bakit binitay ang GOMBURZA?"
+    ]
+   },
+   "a": {
+    "en": "GOMBURZA were three Filipino priests — Mariano Gómez, José Burgos and Jacinto Zamora — who pushed for the rights of Filipino clergy. They were falsely linked to the 1872 Cavite Mutiny and executed by garrote on February 17, 1872 in Bagumbayan. Their deaths inspired Rizal and other reformists.",
+    "tl": "Ang GOMBURZA ay tatlong paring Pilipino — sina Mariano Gómez, José Burgos at Jacinto Zamora — na nagtaguyod ng karapatan ng mga paring Pilipino. Iniugnay sila nang walang batayan sa Cavite Mutiny at binitay sa garote noong Pebrero 17, 1872 sa Bagumbayan. Naging inspirasyon ito kay Rizal at iba pa."
+   },
+   "keywords": [
+    "GOMBURZA",
+    "Gomez",
+    "Burgos",
+    "Zamora",
+    "1872",
+    "garrote",
+    "priests",
+    "pari"
+   ],
+   "years": [
+    1872
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph2.cavite_mutiny.when",
+   "topic": "cavite_mutiny",
+   "type": "when",
+   "q": {
+    "en": [
+     "What was the Cavite Mutiny?",
+     "When did the Cavite Mutiny happen?",
+     "What happened in Cavite in 1872?"
+    ],
+    "tl": [
+     "Ano ang Cavite Mutiny?",
+     "Kailan nangyari ang pag-aalsa sa Cavite noong 1872?"
+    ]
+   },
+   "a": {
+    "en": "On January 20, 1872, about 200 Filipino soldiers and workers at the Cavite arsenal rose up over new taxes and the loss of their exemptions from forced labor. It was quickly crushed, and Spanish authorities used it as an excuse to punish reformists, including GOMBURZA.",
+    "tl": "Noong Enero 20, 1872, mga 200 sundalo at manggagawang Pilipino sa arsenal ng Cavite ang nag-alsa dahil sa bagong buwis at pagkawala ng kanilang exemption sa sapilitang paggawa. Madaling nasupil ito, at ginamit ng mga Espanyol para parusahan ang mga repormista, kasama ang GOMBURZA."
+   },
+   "keywords": [
+    "Cavite Mutiny",
+    "1872",
+    "arsenal",
+    "Cavite",
+    "pag-aalsa"
+   ],
+   "years": [
+    1872
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph2.propaganda_movement.what",
+   "topic": "propaganda_movement",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Propaganda Movement?",
+     "What did the ilustrados ask for?",
+     "Who were the propagandists?"
+    ],
+    "tl": [
+     "Ano ang Kilusang Propaganda?",
+     "Ano ang hiniling ng mga ilustrado?",
+     "Sino ang mga propagandista?"
+    ]
+   },
+   "a": {
+    "en": "The Propaganda Movement (about 1872–1892) was a campaign by educated Filipinos (ilustrados) like Rizal, Marcelo H. del Pilar and Graciano López Jaena. Through writing, they asked Spain for reforms: equal rights, Philippine representation in the Spanish parliament, and Filipino priests in parishes.",
+    "tl": "Ang Kilusang Propaganda (mga 1872–1892) ay kampanya ng mga edukadong Pilipino (ilustrado) gaya nina Rizal, Marcelo H. del Pilar at Graciano López Jaena. Sa pagsulat, humiling sila ng reporma: pantay na karapatan, kinatawan sa parlamento ng Espanya, at paring Pilipino sa mga parokya."
+   },
+   "keywords": [
+    "Propaganda Movement",
+    "Kilusang Propaganda",
+    "ilustrado",
+    "reforms",
+    "reporma",
+    "Rizal",
+    "del Pilar",
+    "Lopez Jaena"
+   ],
+   "years": [
+    1872,
+    1892
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph2.la_solidaridad.what",
+   "topic": "la_solidaridad",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was La Solidaridad?",
+     "Who founded La Solidaridad?",
+     "What was the newspaper of the Propaganda Movement?"
+    ],
+    "tl": [
+     "Ano ang La Solidaridad?",
+     "Sino ang nagtatag ng La Solidaridad?",
+     "Ano ang pahayagan ng Kilusang Propaganda?"
+    ]
+   },
+   "a": {
+    "en": "La Solidaridad was the newspaper of the Propaganda Movement, founded on February 15, 1889 in Barcelona, Spain. Graciano López Jaena was its first editor, followed by Marcelo H. del Pilar. Rizal also wrote for it.",
+    "tl": "Ang La Solidaridad ang pahayagan ng Kilusang Propaganda, itinatag noong Pebrero 15, 1889 sa Barcelona, Espanya. Si Graciano López Jaena ang unang editor, sinundan ni Marcelo H. del Pilar. Sumulat din dito si Rizal."
+   },
+   "keywords": [
+    "La Solidaridad",
+    "newspaper",
+    "pahayagan",
+    "Lopez Jaena",
+    "del Pilar",
+    "1889",
+    "Barcelona"
+   ],
+   "years": [
+    1889
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph2.marcelo_del_pilar.who",
+   "topic": "marcelo_del_pilar",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Marcelo H. del Pilar?",
+     "Who was Plaridel?",
+     "What did Marcelo del Pilar do?"
+    ],
+    "tl": [
+     "Sino si Marcelo H. del Pilar?",
+     "Sino si Plaridel?"
+    ]
+   },
+   "a": {
+    "en": "Marcelo H. del Pilar (1850–1896), pen name Plaridel, was a lawyer and journalist from Bulacan and a leader of the Propaganda Movement. He edited La Solidaridad in Spain and died in Barcelona in 1896.",
+    "tl": "Si Marcelo H. del Pilar (1850–1896), na may sagisag-panulat na Plaridel, ay abogado at mamamahayag mula Bulacan at pinuno ng Kilusang Propaganda. Siya ang naging editor ng La Solidaridad sa Espanya at namatay sa Barcelona noong 1896."
+   },
+   "keywords": [
+    "Marcelo H. del Pilar",
+    "Plaridel",
+    "Bulacan",
+    "La Solidaridad",
+    "propagandist"
+   ],
+   "years": [
+    1850,
+    1896
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph2.rizal.who",
+   "topic": "rizal",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was José Rizal?",
+     "When was Rizal born?",
+     "When and where did Rizal die?"
+    ],
+    "tl": [
+     "Sino si José Rizal?",
+     "Kailan ipinanganak si Rizal?",
+     "Kailan at saan namatay si Rizal?"
+    ]
+   },
+   "a": {
+    "en": "José Rizal (June 19, 1861 – December 30, 1896) was a Filipino doctor, writer and reformist born in Calamba, Laguna. His novels Noli Me Tángere and El Filibusterismo exposed colonial abuses. He was executed by firing squad in Bagumbayan (now Rizal Park) and is widely regarded as the national hero.",
+    "tl": "Si José Rizal (Hunyo 19, 1861 – Disyembre 30, 1896) ay doktor, manunulat at repormistang taga-Calamba, Laguna. Inilantad ng Noli Me Tángere at El Filibusterismo ang pang-aabuso ng kolonyal na pamahalaan. Binaril siya sa Bagumbayan (Rizal Park ngayon); kinikilala siya bilang pambansang bayani."
+   },
+   "more": {
+    "en": "Rizal studied medicine and specialized in ophthalmology in Europe, partly to treat his mother's eyes. He founded La Liga Filipina in 1892, was exiled to Dapitan, and was later tried for rebellion. Before his execution he wrote the poem now called \"Mi Último Adiós\".",
+    "tl": "Nag-aral si Rizal ng medisina at nagpakadalubhasa sa ophthalmology sa Europa, bahagi para gamutin ang mata ng kanyang ina. Itinatag niya ang La Liga Filipina noong 1892, ipinatapon sa Dapitan, at kalaunan ay nilitis sa kasong rebelyon. Bago bitayin, isinulat niya ang tulang kilala ngayon bilang \"Mi Último Adiós\"."
+   },
+   "keywords": [
+    "Jose Rizal",
+    "Rizal",
+    "Calamba",
+    "Laguna",
+    "1861",
+    "1896",
+    "Bagumbayan",
+    "Luneta",
+    "national hero",
+    "pambansang bayani",
+    "birthday of rizal",
+    "death of rizal"
+   ],
+   "years": [
+    1861,
+    1896
+   ],
+   "src": [
+    "nhcp",
+    "rizal_works"
+   ]
+  },
+  {
+   "id": "ph2.noli_me_tangere.what",
+   "topic": "noli_me_tangere",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is Noli Me Tangere about?",
+     "When was Noli Me Tangere published?",
+     "Who are the characters of Noli Me Tangere?"
+    ],
+    "tl": [
+     "Tungkol saan ang Noli Me Tangere?",
+     "Kailan inilathala ang Noli Me Tangere?",
+     "Sino ang mga tauhan sa Noli?"
+    ]
+   },
+   "a": {
+    "en": "Noli Me Tángere is a novel by José Rizal published in 1887 in Berlin. It exposes the abuses of friars and officials in Spanish-era Philippines through characters like Crisostomo Ibarra, María Clara, Padre Dámaso, Sisa and Elías.",
+    "tl": "Ang Noli Me Tángere ay nobela ni José Rizal na inilathala noong 1887 sa Berlin. Inilalantad nito ang pang-aabuso ng mga prayle at opisyal noong panahon ng Espanyol sa pamamagitan ng mga tauhan gaya nina Crisostomo Ibarra, María Clara, Padre Dámaso, Sisa at Elías."
+   },
+   "keywords": [
+    "Noli Me Tangere",
+    "Noli",
+    "Rizal",
+    "novel",
+    "nobela",
+    "1887",
+    "Berlin",
+    "Ibarra",
+    "Maria Clara",
+    "Padre Damaso",
+    "Sisa",
+    "first novel of rizal",
+    "unang nobela"
+   ],
+   "years": [
+    1887
+   ],
+   "src": [
+    "rizal_works",
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph2.el_filibusterismo.what",
+   "topic": "el_filibusterismo",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is El Filibusterismo about?",
+     "When was El Filibusterismo published?",
+     "Who is Simoun?"
+    ],
+    "tl": [
+     "Tungkol saan ang El Filibusterismo?",
+     "Kailan inilathala ang El Fili?",
+     "Sino si Simoun?"
+    ]
+   },
+   "a": {
+    "en": "El Filibusterismo is the sequel to Noli Me Tángere, published by Rizal in 1891 in Ghent, Belgium, and dedicated to GOMBURZA. Its main character Simoun is Crisostomo Ibarra in disguise, now seeking revenge and revolution.",
+    "tl": "Ang El Filibusterismo ay karugtong ng Noli Me Tángere, inilathala ni Rizal noong 1891 sa Ghent, Belgium, at inialay sa GOMBURZA. Ang pangunahing tauhang si Simoun ay si Crisostomo Ibarra na nagpapanggap, na naghahangad ng paghihiganti at rebolusyon."
+   },
+   "keywords": [
+    "El Filibusterismo",
+    "El Fili",
+    "Fili",
+    "Rizal",
+    "1891",
+    "Ghent",
+    "Simoun",
+    "GOMBURZA",
+    "sequel",
+    "Simoun",
+    "second novel"
+   ],
+   "years": [
+    1891
+   ],
+   "src": [
+    "rizal_works",
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph2.la_liga_filipina.what",
+   "topic": "la_liga_filipina",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was La Liga Filipina?",
+     "When did Rizal found La Liga Filipina?",
+     "Why was Rizal exiled to Dapitan?"
+    ],
+    "tl": [
+     "Ano ang La Liga Filipina?",
+     "Kailan itinatag ni Rizal ang La Liga Filipina?",
+     "Bakit ipinatapon si Rizal sa Dapitan?"
+    ]
+   },
+   "a": {
+    "en": "Rizal founded La Liga Filipina on July 3, 1892 in Tondo, Manila, to unite Filipinos and push for peaceful reform. Days later he was arrested and exiled to Dapitan in Mindanao, where he stayed until 1896, teaching and practicing medicine.",
+    "tl": "Itinatag ni Rizal ang La Liga Filipina noong Hulyo 3, 1892 sa Tondo, Maynila, para pag-isahin ang mga Pilipino at itaguyod ang mapayapang reporma. Ilang araw lang, inaresto siya at ipinatapon sa Dapitan sa Mindanao, kung saan siya nanatili hanggang 1896, nagtuturo at nanggagamot."
+   },
+   "keywords": [
+    "La Liga Filipina",
+    "Rizal",
+    "1892",
+    "Tondo",
+    "Dapitan",
+    "exile"
+   ],
+   "years": [
+    1892,
+    1896
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.katipunan.what",
+   "topic": "katipunan",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Katipunan?",
+     "When was the Katipunan founded?",
+     "What is KKK in Philippine history?"
+    ],
+    "tl": [
+     "Ano ang Katipunan?",
+     "Kailan itinatag ang Katipunan?",
+     "Ano ang KKK sa kasaysayan?"
+    ]
+   },
+   "a": {
+    "en": "The Katipunan (Kataas-taasang, Kagalang-galangang Katipunan ng mga Anak ng Bayan, or KKK) was a secret society founded on July 7, 1892 in Tondo by Andrés Bonifacio and others. Its goal was independence from Spain through revolution.",
+    "tl": "Ang Katipunan (Kataas-taasang, Kagalang-galangang Katipunan ng mga Anak ng Bayan, o KKK) ay lihim na samahang itinatag noong Hulyo 7, 1892 sa Tondo nina Andrés Bonifacio at iba pa. Layunin nitong makamit ang kalayaan mula sa Espanya sa pamamagitan ng rebolusyon."
+   },
+   "keywords": [
+    "Katipunan",
+    "KKK",
+    "Bonifacio",
+    "1892",
+    "secret society",
+    "lihim na samahan",
+    "Tondo",
+    "KKK"
+   ],
+   "years": [
+    1892
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.bonifacio.who",
+   "topic": "bonifacio",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Andrés Bonifacio?",
+     "When was Bonifacio born?",
+     "How did Bonifacio die?"
+    ],
+    "tl": [
+     "Sino si Andres Bonifacio?",
+     "Kailan ipinanganak si Bonifacio?",
+     "Paano namatay si Bonifacio?"
+    ]
+   },
+   "a": {
+    "en": "Andrés Bonifacio (November 30, 1863 – May 10, 1897) was the Supremo of the Katipunan and is called the Father of the Philippine Revolution. After a power struggle with Emilio Aguinaldo's faction, he was tried and executed in Maragondon, Cavite.",
+    "tl": "Si Andrés Bonifacio (Nobyembre 30, 1863 – Mayo 10, 1897) ang Supremo ng Katipunan at tinaguriang Ama ng Himagsikang Pilipino. Matapos ang tunggalian sa pangkat ni Emilio Aguinaldo, siya ay nilitis at pinatay sa Maragondon, Cavite."
+   },
+   "keywords": [
+    "Andres Bonifacio",
+    "Bonifacio",
+    "Supremo",
+    "Katipunan",
+    "1863",
+    "1897",
+    "Maragondon",
+    "Ama ng Himagsikan"
+   ],
+   "years": [
+    1863,
+    1897
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.cry_of_pugad_lawin.when",
+   "topic": "cry_of_pugad_lawin",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was the Cry of Pugad Lawin?",
+     "What happened at the Cry of Balintawak?",
+     "When did the Philippine Revolution start?"
+    ],
+    "tl": [
+     "Kailan ang Sigaw sa Pugad Lawin?",
+     "Ano ang nangyari sa Sigaw ng Balintawak?",
+     "Kailan nagsimula ang Himagsikang Pilipino?"
+    ]
+   },
+   "a": {
+    "en": "In late August 1896, Katipuneros led by Bonifacio tore their cedulas (tax certificates) as a sign of revolt against Spain. The National Historical Commission marks it on August 23, 1896 at Pugad Lawin, though some accounts give other dates and places, like Balintawak on August 26.",
+    "tl": "Noong huling bahagi ng Agosto 1896, pinunit ng mga Katipunero ni Bonifacio ang kanilang sedula bilang tanda ng pag-aalsa. Itinatakda ito ng NHCP sa Agosto 23, 1896 sa Pugad Lawin, pero may ibang salaysay, gaya ng Balintawak noong Agosto 26."
+   },
+   "keywords": [
+    "Cry of Pugad Lawin",
+    "Sigaw ng Pugad Lawin",
+    "Balintawak",
+    "cedula",
+    "sedula",
+    "1896",
+    "revolution"
+   ],
+   "years": [
+    1896
+   ],
+   "src": [
+    "nhcp"
+   ],
+   "status": "disputed"
+  },
+  {
+   "id": "ph3.emilio_jacinto.who",
+   "topic": "emilio_jacinto",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Emilio Jacinto?",
+     "Who is called the Brains of the Katipunan?",
+     "Who wrote the Kartilya ng Katipunan?"
+    ],
+    "tl": [
+     "Sino si Emilio Jacinto?",
+     "Sino ang Utak ng Katipunan?",
+     "Sino ang sumulat ng Kartilya ng Katipunan?"
+    ]
+   },
+   "a": {
+    "en": "Emilio Jacinto (1875–1899) is called the Brains of the Katipunan. He wrote the Kartilya ng Katipunan, the society's guide to good conduct, and edited its newspaper Kalayaan. He fought in the revolution and died of illness in 1899.",
+    "tl": "Si Emilio Jacinto (1875–1899) ay tinaguriang Utak ng Katipunan. Isinulat niya ang Kartilya ng Katipunan, ang gabay sa mabuting asal ng samahan, at naging patnugot ng pahayagang Kalayaan. Lumaban siya sa rebolusyon at namatay sa sakit noong 1899."
+   },
+   "keywords": [
+    "Emilio Jacinto",
+    "Utak ng Katipunan",
+    "Kartilya",
+    "Kalayaan newspaper"
+   ],
+   "years": [
+    1875,
+    1899
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.tejeros_convention.what",
+   "topic": "tejeros_convention",
+   "type": "what",
+   "q": {
+    "en": [
+     "What happened at the Tejeros Convention?",
+     "When was the Tejeros Convention?",
+     "Why did Bonifacio reject the Tejeros election?"
+    ],
+    "tl": [
+     "Ano ang nangyari sa Kumbensyon sa Tejeros?",
+     "Kailan ang Tejeros Convention?",
+     "Bakit hindi tinanggap ni Bonifacio ang resulta sa Tejeros?"
+    ]
+   },
+   "a": {
+    "en": "On March 22, 1897, revolutionaries met in Tejeros, Cavite, and elected Emilio Aguinaldo as president of a new government. Bonifacio was elected Director of the Interior, but when his qualifications were questioned, he declared the election void. The split led to his arrest and execution.",
+    "tl": "Noong Marso 22, 1897, nagpulong ang mga rebolusyonaryo sa Tejeros, Cavite, at inihalal si Aguinaldo bilang pangulo. Nahalal si Bonifacio na Direktor ng Interyor, pero nang kuwestiyunin siya, idineklara niyang walang bisa ang halalan. Nauwi ang hidwaan sa kanyang pagkadakip at pagkamatay."
+   },
+   "keywords": [
+    "Tejeros Convention",
+    "Kumbensyon sa Tejeros",
+    "1897",
+    "Aguinaldo",
+    "Bonifacio",
+    "Cavite",
+    "Magdalo",
+    "Magdiwang"
+   ],
+   "years": [
+    1897
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.biak_na_bato.what",
+   "topic": "biak_na_bato",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Pact of Biak-na-Bato?",
+     "When was the Biak-na-Bato agreement?",
+     "Why did Aguinaldo go to Hong Kong?"
+    ],
+    "tl": [
+     "Ano ang Kasunduan sa Biak-na-Bato?",
+     "Kailan ang kasunduan sa Biak-na-Bato?",
+     "Bakit pumunta si Aguinaldo sa Hong Kong?"
+    ]
+   },
+   "a": {
+    "en": "In December 1897, Aguinaldo's government and Spain signed the Pact of Biak-na-Bato, a truce. Aguinaldo and other leaders agreed to go into exile in Hong Kong in exchange for payment and promised reforms. Neither side fully kept the deal, and fighting resumed in 1898.",
+    "tl": "Noong Disyembre 1897, nilagdaan ng pamahalaan ni Aguinaldo at ng Espanya ang Kasunduan sa Biak-na-Bato, isang tigil-putukan. Pumayag si Aguinaldo at iba pang pinuno na pumunta sa Hong Kong kapalit ng bayad at pangakong reporma. Hindi ito lubos na natupad, at muling naglaban noong 1898."
+   },
+   "keywords": [
+    "Biak-na-Bato",
+    "pact",
+    "kasunduan",
+    "truce",
+    "Aguinaldo",
+    "Hong Kong",
+    "1897"
+   ],
+   "years": [
+    1897
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.aguinaldo.who",
+   "topic": "aguinaldo",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Emilio Aguinaldo?",
+     "Who was the first president of the Philippines?",
+     "Who declared Philippine independence?"
+    ],
+    "tl": [
+     "Sino si Emilio Aguinaldo?",
+     "Sino ang unang pangulo ng Pilipinas?",
+     "Sino ang nagdeklara ng kalayaan ng Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "Emilio Aguinaldo (1869–1964) was a revolutionary leader from Kawit, Cavite. He declared Philippine independence on June 12, 1898 and became president of the First Philippine Republic in 1899, so he is recognized as the first president of the Philippines. He was captured by US forces in 1901.",
+    "tl": "Si Emilio Aguinaldo (1869–1964) ay pinuno ng rebolusyon mula Kawit, Cavite. Idineklara niya ang kalayaan ng Pilipinas noong Hunyo 12, 1898 at naging pangulo ng Unang Republika ng Pilipinas noong 1899, kaya kinikilala siyang unang pangulo ng Pilipinas. Nadakip siya ng mga Amerikano noong 1901."
+   },
+   "keywords": [
+    "Emilio Aguinaldo",
+    "Aguinaldo",
+    "first president",
+    "unang pangulo",
+    "Kawit",
+    "Cavite",
+    "1898",
+    "1899",
+    "first president",
+    "unang presidente"
+   ],
+   "years": [
+    1869,
+    1964
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.independence_declaration.when",
+   "topic": "independence_declaration",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did the Philippines declare independence?",
+     "Where was Philippine independence declared?",
+     "What happened on June 12, 1898?"
+    ],
+    "tl": [
+     "Kailan idineklara ang kalayaan ng Pilipinas?",
+     "Saan idineklara ang kalayaan ng Pilipinas?",
+     "Ano ang nangyari noong Hunyo 12, 1898?"
+    ]
+   },
+   "a": {
+    "en": "Philippine independence from Spain was declared on June 12, 1898 at Emilio Aguinaldo's house in Kawit, Cavite. The national flag was officially raised and the national march was played for the first time. June 12 is now Independence Day.",
+    "tl": "Idineklara ang kalayaan ng Pilipinas mula sa Espanya noong Hunyo 12, 1898 sa bahay ni Emilio Aguinaldo sa Kawit, Cavite. Opisyal na itinaas ang watawat at unang tinugtog ang pambansang martsa. Ang Hunyo 12 ay Araw ng Kalayaan ngayon."
+   },
+   "keywords": [
+    "independence day",
+    "Araw ng Kalayaan",
+    "June 12",
+    "Hunyo 12",
+    "1898",
+    "Kawit",
+    "Cavite",
+    "Aguinaldo",
+    "unang iwinagayway ang watawat",
+    "Kawit"
+   ],
+   "years": [
+    1898
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.malolos_republic.what",
+   "topic": "malolos_republic",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the First Philippine Republic?",
+     "What is the Malolos Republic?",
+     "When was the Malolos Constitution made?"
+    ],
+    "tl": [
+     "Ano ang Unang Republika ng Pilipinas?",
+     "Ano ang Republika ng Malolos?",
+     "Kailan ginawa ang Saligang Batas ng Malolos?"
+    ]
+   },
+   "a": {
+    "en": "The First Philippine Republic, also called the Malolos Republic, was inaugurated on January 23, 1899 in Malolos, Bulacan, with Emilio Aguinaldo as president. It ran under the Malolos Constitution and is often called the first constitutional republic in Asia.",
+    "tl": "Ang Unang Republika ng Pilipinas, tinatawag ding Republika ng Malolos, ay pinasinayaan noong Enero 23, 1899 sa Malolos, Bulacan, na si Emilio Aguinaldo ang pangulo. Nakabatay ito sa Saligang Batas ng Malolos at madalas tawaging unang republikang konstitusyonal sa Asya."
+   },
+   "keywords": [
+    "First Philippine Republic",
+    "Unang Republika",
+    "Malolos",
+    "Bulacan",
+    "1899",
+    "Malolos Constitution",
+    "Aguinaldo"
+   ],
+   "years": [
+    1899
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.treaty_of_paris.what",
+   "topic": "treaty_of_paris",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Treaty of Paris of 1898?",
+     "How much did the US pay Spain for the Philippines?",
+     "How did the Philippines become an American colony?"
+    ],
+    "tl": [
+     "Ano ang Kasunduan sa Paris ng 1898?",
+     "Magkano ang ibinayad ng Amerika sa Espanya para sa Pilipinas?",
+     "Paano napunta ang Pilipinas sa Amerika?"
+    ]
+   },
+   "a": {
+    "en": "In the Treaty of Paris, signed on December 10, 1898 after the Spanish–American War, Spain gave the Philippines, Guam and Puerto Rico to the United States. The US paid Spain 20 million US dollars. Filipinos were not part of the talks.",
+    "tl": "Sa Kasunduan sa Paris, nilagdaan noong Disyembre 10, 1898 matapos ang Digmaang Espanyol–Amerikano, ibinigay ng Espanya ang Pilipinas, Guam at Puerto Rico sa Estados Unidos. Nagbayad ang Amerika ng 20 milyong dolyar sa Espanya. Hindi kasama ang mga Pilipino sa usapan."
+   },
+   "keywords": [
+    "Treaty of Paris",
+    "Kasunduan sa Paris",
+    "1898",
+    "20 million dollars",
+    "Spanish-American War",
+    "United States",
+    "$20 million",
+    "america bought the philippines",
+    "binili"
+   ],
+   "years": [
+    1898
+   ],
+   "src": [
+    "nhcp",
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "ph3.philippine_american_war.when",
+   "topic": "philippine_american_war",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was the Philippine–American War?",
+     "How did the Philippine–American War start?",
+     "When did the Philippine–American War end?"
+    ],
+    "tl": [
+     "Kailan ang Digmaang Pilipino–Amerikano?",
+     "Paano nagsimula ang Digmaang Pilipino–Amerikano?",
+     "Kailan natapos ang digmaan laban sa Amerika?"
+    ]
+   },
+   "a": {
+    "en": "The Philippine–American War began on February 4, 1899 with a shooting near the San Juan bridge in Manila. The US declared it over on July 4, 1902, though armed resistance went on in some areas for years. Many Filipino soldiers and civilians died.",
+    "tl": "Nagsimula ang Digmaang Pilipino–Amerikano noong Pebrero 4, 1899 sa isang barilan malapit sa tulay ng San Juan sa Maynila. Idineklara ng Amerika na tapos na ito noong Hulyo 4, 1902, pero nagpatuloy ang paglaban sa ilang lugar nang ilang taon. Maraming sundalo at sibilyang Pilipino ang nasawi."
+   },
+   "keywords": [
+    "Philippine-American War",
+    "Digmaang Pilipino-Amerikano",
+    "1899",
+    "1902",
+    "San Juan bridge"
+   ],
+   "years": [
+    1899,
+    1902
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.mabini.who",
+   "topic": "mabini",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Apolinario Mabini?",
+     "Who is the Brains of the Revolution?",
+     "Who is the Sublime Paralytic?"
+    ],
+    "tl": [
+     "Sino si Apolinario Mabini?",
+     "Sino ang Utak ng Rebolusyon?",
+     "Sino ang Dakilang Lumpo?"
+    ]
+   },
+   "a": {
+    "en": "Apolinario Mabini (1864–1903) was a lawyer from Batangas and Aguinaldo's chief adviser. Though paralyzed by illness, he shaped the revolutionary government, earning the names Brains of the Revolution and the Sublime Paralytic. He wrote El Verdadero Decálogo.",
+    "tl": "Si Apolinario Mabini (1864–1903) ay abogado mula Batangas at punong tagapayo ni Aguinaldo. Kahit paralisado dahil sa sakit, hinubog niya ang rebolusyonaryong pamahalaan, kaya tinawag siyang Utak ng Rebolusyon at Dakilang Lumpo. Isinulat niya ang El Verdadero Decálogo."
+   },
+   "keywords": [
+    "Apolinario Mabini",
+    "Mabini",
+    "Utak ng Rebolusyon",
+    "Dakilang Lumpo",
+    "Sublime Paralytic",
+    "Batangas",
+    "Decalogo"
+   ],
+   "years": [
+    1864,
+    1903
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.antonio_luna.who",
+   "topic": "antonio_luna",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Antonio Luna?",
+     "How did General Luna die?",
+     "What did Antonio Luna do?"
+    ],
+    "tl": [
+     "Sino si Antonio Luna?",
+     "Paano namatay si Heneral Luna?"
+    ]
+   },
+   "a": {
+    "en": "Antonio Luna (1866–1899) was a pharmacist, writer and general who led Filipino forces in the Philippine–American War and tried to build a disciplined army. He was killed on June 5, 1899 in Cabanatuan, Nueva Ecija, by soldiers of the revolutionary army. He was a brother of the painter Juan Luna.",
+    "tl": "Si Antonio Luna (1866–1899) ay parmasyutiko, manunulat at heneral na namuno sa hukbong Pilipino laban sa Amerika at nagsikap bumuo ng disiplinadong hukbo. Pinatay siya noong Hunyo 5, 1899 sa Cabanatuan, Nueva Ecija, ng mga sundalo ng rebolusyonaryong hukbo. Kapatid siya ng pintor na si Juan Luna."
+   },
+   "keywords": [
+    "Antonio Luna",
+    "Heneral Luna",
+    "General Luna",
+    "Cabanatuan",
+    "1899",
+    "army"
+   ],
+   "years": [
+    1866,
+    1899
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.gregorio_del_pilar.who",
+   "topic": "gregorio_del_pilar",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Gregorio del Pilar?",
+     "What happened at the Battle of Tirad Pass?",
+     "Who was the boy general?"
+    ],
+    "tl": [
+     "Sino si Gregorio del Pilar?",
+     "Ano ang nangyari sa Labanan sa Pasong Tirad?",
+     "Sino ang batang heneral?"
+    ]
+   },
+   "a": {
+    "en": "Gregorio del Pilar (1875–1899), the \"boy general\", died at age 24 at the Battle of Tirad Pass on December 2, 1899. He and a small force held off American troops to give Emilio Aguinaldo time to escape.",
+    "tl": "Si Gregorio del Pilar (1875–1899), ang \"batang heneral\", ay namatay sa edad na 24 sa Labanan sa Pasong Tirad noong Disyembre 2, 1899. Pinigilan niya at ng maliit na pangkat ang mga Amerikano para makatakas si Emilio Aguinaldo."
+   },
+   "keywords": [
+    "Gregorio del Pilar",
+    "Tirad Pass",
+    "Pasong Tirad",
+    "boy general",
+    "batang heneral",
+    "1899"
+   ],
+   "years": [
+    1899
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph3.tandang_sora.who",
+   "topic": "tandang_sora",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Tandang Sora?",
+     "Who is Melchora Aquino?",
+     "Who is the Mother of the Katipunan?"
+    ],
+    "tl": [
+     "Sino si Tandang Sora?",
+     "Sino si Melchora Aquino?",
+     "Sino ang Ina ng Katipunan?"
+    ]
+   },
+   "a": {
+    "en": "Melchora Aquino (1812–1919), known as Tandang Sora, fed, sheltered and nursed wounded Katipuneros in her home in Caloocan (now Quezon City). She was arrested and exiled to Guam, and is honored as the Mother of the Katipunan.",
+    "tl": "Si Melchora Aquino (1812–1919), kilala bilang Tandang Sora, ay nagpakain, nagpatuloy at nag-alaga ng mga sugatang Katipunero sa kanyang tahanan sa Caloocan (Quezon City ngayon). Inaresto siya at ipinatapon sa Guam, at kinikilala bilang Ina ng Katipunan."
+   },
+   "keywords": [
+    "Tandang Sora",
+    "Melchora Aquino",
+    "Ina ng Katipunan",
+    "Mother of the Katipunan",
+    "Guam"
+   ],
+   "years": [
+    1812,
+    1919
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph4.thomasites.who",
+   "topic": "thomasites",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who were the Thomasites?",
+     "Who brought public schools to the Philippines?",
+     "Why were they called Thomasites?"
+    ],
+    "tl": [
+     "Sino ang mga Thomasite?",
+     "Sino ang nagdala ng pampublikong paaralan sa Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "The Thomasites were American teachers who came in 1901 aboard the ship USAT Thomas, which gave them their name. They helped set up the public school system and taught in English, which became a major language of instruction.",
+    "tl": "Ang mga Thomasite ay mga gurong Amerikanong dumating noong 1901 sakay ng barkong USAT Thomas, kaya ganoon ang tawag sa kanila. Tumulong silang itayo ang pampublikong paaralan at nagturo sa Ingles, na naging pangunahing wika ng pagtuturo."
+   },
+   "keywords": [
+    "Thomasites",
+    "USAT Thomas",
+    "American teachers",
+    "public schools",
+    "1901",
+    "English"
+   ],
+   "years": [
+    1901
+   ],
+   "src": [
+    "nhcp",
+    "barrows"
+   ]
+  },
+  {
+   "id": "ph4.commonwealth.what",
+   "topic": "commonwealth",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Commonwealth of the Philippines?",
+     "When was the Commonwealth established?",
+     "What was the Tydings–McDuffie Act?"
+    ],
+    "tl": [
+     "Ano ang Pamahalaang Komonwelt?",
+     "Kailan itinatag ang Komonwelt?",
+     "Ano ang Batas Tydings–McDuffie?"
+    ]
+   },
+   "a": {
+    "en": "The Commonwealth of the Philippines was set up on November 15, 1935 as a 10-year transition to full independence, under the Tydings–McDuffie Act of 1934. Manuel L. Quezon was president and Sergio Osmeña vice president.",
+    "tl": "Ang Pamahalaang Komonwelt ng Pilipinas ay itinatag noong Nobyembre 15, 1935 bilang 10-taong paghahanda para sa ganap na kalayaan, ayon sa Batas Tydings–McDuffie ng 1934. Si Manuel L. Quezon ang pangulo at si Sergio Osmeña ang pangalawang pangulo."
+   },
+   "keywords": [
+    "Commonwealth",
+    "Komonwelt",
+    "1935",
+    "Tydings-McDuffie",
+    "Quezon",
+    "Osmena",
+    "transition"
+   ],
+   "years": [
+    1934,
+    1935
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph4.quezon.who",
+   "topic": "quezon",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Manuel L. Quezon?",
+     "Who is the Father of the National Language?",
+     "Who was the president of the Commonwealth?"
+    ],
+    "tl": [
+     "Sino si Manuel L. Quezon?",
+     "Sino ang Ama ng Wikang Pambansa?",
+     "Sino ang pangulo ng Komonwelt?"
+    ]
+   },
+   "a": {
+    "en": "Manuel L. Quezon (1878–1944) was president of the Commonwealth from 1935 until his death in 1944 in the United States, where his government was in exile during World War II. He pushed for a national language based on Tagalog and is called the Father of the National Language.",
+    "tl": "Si Manuel L. Quezon (1878–1944) ang pangulo ng Komonwelt mula 1935 hanggang sa kanyang kamatayan noong 1944 sa Estados Unidos, kung saan nasa exile ang kanyang pamahalaan noong Ikalawang Digmaang Pandaigdig. Isinulong niya ang wikang pambansa batay sa Tagalog at tinaguriang Ama ng Wikang Pambansa."
+   },
+   "keywords": [
+    "Manuel L. Quezon",
+    "Quezon",
+    "Commonwealth president",
+    "Ama ng Wikang Pambansa",
+    "national language"
+   ],
+   "years": [
+    1878,
+    1944
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph4.national_language.what",
+   "topic": "national_language",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the national language of the Philippines?",
+     "Is Filipino the same as Tagalog?",
+     "When was the national language chosen?"
+    ],
+    "tl": [
+     "Ano ang wikang pambansa ng Pilipinas?",
+     "Pareho ba ang Filipino at Tagalog?",
+     "Kailan pinili ang wikang pambansa?"
+    ]
+   },
+   "a": {
+    "en": "The national language is Filipino. In 1937, Tagalog was chosen as the basis of a national language, which was later called Pilipino (1959) and then Filipino in the 1987 Constitution. Filipino is based on Tagalog but grows with words from other Philippine languages and from foreign languages.",
+    "tl": "Ang wikang pambansa ay Filipino. Noong 1937, pinili ang Tagalog bilang batayan ng wikang pambansa, na tinawag na Pilipino (1959) at naging Filipino sa Saligang Batas ng 1987. Nakabatay ang Filipino sa Tagalog pero lumalago ito sa mga salita mula sa ibang wika ng Pilipinas at sa mga banyagang wika."
+   },
+   "keywords": [
+    "national language",
+    "wikang pambansa",
+    "Filipino",
+    "Tagalog",
+    "Pilipino",
+    "1937",
+    "1987 Constitution"
+   ],
+   "years": [
+    1937,
+    1987
+   ],
+   "src": [
+    "nhcp",
+    "kwf",
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "ph5.japanese_invasion.when",
+   "topic": "japanese_invasion",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did Japan invade the Philippines?",
+     "When did World War II start in the Philippines?",
+     "When was Manila occupied by Japan?"
+    ],
+    "tl": [
+     "Kailan sinakop ng Hapon ang Pilipinas?",
+     "Kailan nagsimula ang World War II sa Pilipinas?",
+     "Kailan nasakop ng Hapon ang Maynila?"
+    ]
+   },
+   "a": {
+    "en": "Japan attacked the Philippines on December 8, 1941, just hours after the attack on Pearl Harbor. Manila was declared an open city on December 26, 1941, and Japanese forces entered it on January 2, 1942. The occupation lasted until 1945.",
+    "tl": "Inatake ng Hapon ang Pilipinas noong Disyembre 8, 1941, ilang oras lang matapos ang pag-atake sa Pearl Harbor. Idineklarang open city ang Maynila noong Disyembre 26, 1941, at pumasok dito ang mga Hapon noong Enero 2, 1942. Tumagal ang pananakop hanggang 1945."
+   },
+   "keywords": [
+    "Japanese invasion",
+    "Japanese occupation",
+    "pananakop ng Hapon",
+    "1941",
+    "1942",
+    "World War II",
+    "open city",
+    "dumating ang mga hapon",
+    "Japanese arrival",
+    "pagdating ng hapon"
+   ],
+   "years": [
+    1941,
+    1945
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph5.bataan_death_march.what",
+   "topic": "bataan_death_march",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Bataan Death March?",
+     "When was the fall of Bataan?",
+     "What is Araw ng Kagitingan?"
+    ],
+    "tl": [
+     "Ano ang Death March sa Bataan?",
+     "Kailan bumagsak ang Bataan?",
+     "Ano ang Araw ng Kagitingan?"
+    ]
+   },
+   "a": {
+    "en": "After Bataan fell on April 9, 1942, tens of thousands of Filipino and American prisoners were forced to march about 100 km to Capas, Tarlac, in brutal heat with little food or water. Thousands died. April 9 is now Araw ng Kagitingan (Day of Valor).",
+    "tl": "Matapos bumagsak ang Bataan noong Abril 9, 1942, sampu-sampung libong bihag na Pilipino at Amerikano ang pinilit na magmartsa nang mga 100 km papuntang Capas, Tarlac, sa matinding init at halos walang pagkain o tubig. Libo-libo ang namatay. Ang Abril 9 ay Araw ng Kagitingan ngayon."
+   },
+   "keywords": [
+    "Bataan Death March",
+    "Bataan",
+    "1942",
+    "Capas",
+    "Tarlac",
+    "Araw ng Kagitingan",
+    "Day of Valor",
+    "April 9",
+    "April 9",
+    "Araw ng Kagitingan",
+    "Day of Valor"
+   ],
+   "years": [
+    1942
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph5.leyte_landing.when",
+   "topic": "leyte_landing",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did MacArthur return to the Philippines?",
+     "What happened at Leyte Gulf?",
+     "When was the Leyte landing?"
+    ],
+    "tl": [
+     "Kailan bumalik si MacArthur sa Pilipinas?",
+     "Ano ang nangyari sa Leyte Gulf?",
+     "Kailan ang paglapag sa Leyte?"
+    ]
+   },
+   "a": {
+    "en": "General Douglas MacArthur landed at Palo, Leyte on October 20, 1944, fulfilling his promise to return. The Battle of Leyte Gulf (October 23–26, 1944), one of the largest naval battles in history, crippled the Japanese navy.",
+    "tl": "Lumapag si Heneral Douglas MacArthur sa Palo, Leyte noong Oktubre 20, 1944, tinupad ang pangakong babalik. Ang Labanan sa Golpo ng Leyte (Oktubre 23–26, 1944), isa sa pinakamalaking labanang pandagat sa kasaysayan, ang nagpahina nang husto sa hukbong pandagat ng Hapon."
+   },
+   "keywords": [
+    "MacArthur",
+    "I shall return",
+    "Leyte",
+    "Palo",
+    "Leyte Gulf",
+    "1944",
+    "liberation"
+   ],
+   "years": [
+    1944
+   ],
+   "src": [
+    "nhcp",
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "ph5.battle_of_manila.when",
+   "topic": "battle_of_manila",
+   "type": "when",
+   "q": {
+    "en": [
+     "What was the Battle of Manila in 1945?",
+     "How was Manila destroyed in World War II?",
+     "When was Manila liberated?"
+    ],
+    "tl": [
+     "Ano ang Labanan sa Maynila noong 1945?",
+     "Paano nawasak ang Maynila noong World War II?",
+     "Kailan napalaya ang Maynila?"
+    ]
+   },
+   "a": {
+    "en": "The Battle of Manila was fought from February 3 to March 3, 1945, as American and Filipino forces retook the city from Japan. About 100,000 civilians died, and much of Manila, including Intramuros, was destroyed.",
+    "tl": "Naganap ang Labanan sa Maynila mula Pebrero 3 hanggang Marso 3, 1945, nang bawiin ng mga Amerikano at Pilipino ang lungsod mula sa Hapon. Mga 100,000 sibilyan ang nasawi, at nawasak ang malaking bahagi ng Maynila, kasama ang Intramuros."
+   },
+   "keywords": [
+    "Battle of Manila",
+    "Labanan sa Maynila",
+    "1945",
+    "liberation",
+    "Intramuros",
+    "civilians"
+   ],
+   "years": [
+    1945
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph5.hukbalahap.what",
+   "topic": "hukbalahap",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Hukbalahap?",
+     "Who were the Huks?",
+     "Who led the Hukbalahap?"
+    ],
+    "tl": [
+     "Ano ang Hukbalahap?",
+     "Sino ang mga Huk?",
+     "Sino ang namuno sa Hukbalahap?"
+    ]
+   },
+   "a": {
+    "en": "The Hukbalahap (Hukbong Bayan Laban sa mga Hapon) was a guerrilla army of mostly peasants in Central Luzon, formed in 1942 to fight the Japanese, with Luis Taruc as its leader. After the war, its struggle over land and rights continued as a rebellion against the government.",
+    "tl": "Ang Hukbalahap (Hukbong Bayan Laban sa mga Hapon) ay hukbong gerilya ng karamihang magsasaka sa Gitnang Luzon, binuo noong 1942 para labanan ang Hapon, at si Luis Taruc ang pinuno. Pagkatapos ng digmaan, nagpatuloy ang pakikibaka nila para sa lupa at karapatan bilang rebelyon."
+   },
+   "keywords": [
+    "Hukbalahap",
+    "Huk",
+    "Luis Taruc",
+    "guerrilla",
+    "gerilya",
+    "Central Luzon",
+    "1942"
+   ],
+   "years": [
+    1942
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph6.independence_1946.when",
+   "topic": "independence_1946",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did the US grant Philippine independence?",
+     "What happened on July 4, 1946?",
+     "Who was the first president of the Third Republic?"
+    ],
+    "tl": [
+     "Kailan ibinigay ng Amerika ang kalayaan ng Pilipinas?",
+     "Ano ang nangyari noong Hulyo 4, 1946?",
+     "Sino ang unang pangulo ng Ikatlong Republika?"
+    ]
+   },
+   "a": {
+    "en": "The United States recognized Philippine independence on July 4, 1946. Manuel Roxas became the first president of the Third Republic. July 4 is now observed as Philippine Republic Day, while Independence Day is June 12.",
+    "tl": "Kinilala ng Estados Unidos ang kalayaan ng Pilipinas noong Hulyo 4, 1946. Si Manuel Roxas ang naging unang pangulo ng Ikatlong Republika. Ang Hulyo 4 ay ginugunita ngayon bilang Philippine Republic Day, habang Hunyo 12 ang Araw ng Kalayaan."
+   },
+   "keywords": [
+    "July 4 1946",
+    "Hulyo 4",
+    "independence",
+    "Third Republic",
+    "Manuel Roxas",
+    "Republic Day",
+    "america gave independence",
+    "July 4, 1946"
+   ],
+   "years": [
+    1946
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph6.independence_day_change.why",
+   "topic": "independence_day_change",
+   "type": "why",
+   "q": {
+    "en": [
+     "Why is Independence Day June 12 and not July 4?",
+     "Who changed Independence Day to June 12?",
+     "When did Independence Day become June 12?"
+    ],
+    "tl": [
+     "Bakit Hunyo 12 at hindi Hulyo 4 ang Araw ng Kalayaan?",
+     "Sino ang naglipat ng Araw ng Kalayaan sa Hunyo 12?"
+    ]
+   },
+   "a": {
+    "en": "In 1962, President Diosdado Macapagal moved Independence Day from July 4 to June 12 to honor the 1898 declaration by Filipinos themselves, not the 1946 grant by the US. A 1964 law (RA 4166) made it permanent.",
+    "tl": "Noong 1962, inilipat ni Pangulong Diosdado Macapagal ang Araw ng Kalayaan mula Hulyo 4 papuntang Hunyo 12 para parangalan ang deklarasyon ng mga Pilipino mismo noong 1898, hindi ang pagbibigay ng Amerika noong 1946. Ginawa itong permanente ng batas noong 1964 (RA 4166)."
+   },
+   "keywords": [
+    "Independence Day",
+    "June 12",
+    "July 4",
+    "Macapagal",
+    "1962",
+    "RA 4166",
+    "Araw ng Kalayaan"
+   ],
+   "years": [
+    1962,
+    1964
+   ],
+   "src": [
+    "nhcp",
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "ph7.martial_law.when",
+   "topic": "martial_law",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was martial law declared in the Philippines?",
+     "What was Proclamation 1081?",
+     "When was martial law lifted?"
+    ],
+    "tl": [
+     "Kailan idineklara ang Batas Militar?",
+     "Ano ang Proclamation 1081?",
+     "Kailan inalis ang Batas Militar?"
+    ]
+   },
+   "a": {
+    "en": "President Ferdinand Marcos placed the country under martial law through Proclamation No. 1081, dated September 21, 1972 and announced on September 23. It was formally lifted on January 17, 1981, though Marcos kept wide powers until 1986.",
+    "tl": "Isinailalim ni Pangulong Ferdinand Marcos ang bansa sa Batas Militar sa pamamagitan ng Proclamation No. 1081, na may petsang Setyembre 21, 1972 at inanunsyo noong Setyembre 23. Pormal itong inalis noong Enero 17, 1981, pero napanatili ni Marcos ang malawak na kapangyarihan hanggang 1986."
+   },
+   "keywords": [
+    "martial law",
+    "Batas Militar",
+    "Proclamation 1081",
+    "Marcos",
+    "1972",
+    "1981",
+    "September 21"
+   ],
+   "years": [
+    1972,
+    1981
+   ],
+   "src": [
+    "nhcp",
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "ph7.ninoy_aquino.who",
+   "topic": "ninoy_aquino",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Ninoy Aquino?",
+     "When was Ninoy Aquino killed?",
+     "What happened on August 21, 1983?"
+    ],
+    "tl": [
+     "Sino si Ninoy Aquino?",
+     "Kailan pinatay si Ninoy Aquino?",
+     "Ano ang nangyari noong Agosto 21, 1983?"
+    ]
+   },
+   "a": {
+    "en": "Benigno \"Ninoy\" Aquino Jr. was a senator and leading opposition figure during martial law. Returning from exile in the US, he was shot dead at the Manila International Airport (now NAIA) on August 21, 1983. His death sparked mass protests that led to EDSA.",
+    "tl": "Si Benigno \"Ninoy\" Aquino Jr. ay senador at pangunahing lider ng oposisyon noong Batas Militar. Pagbalik mula sa exile sa Amerika, binaril siya sa Manila International Airport (NAIA ngayon) noong Agosto 21, 1983. Ang kanyang pagkamatay ang nagpasiklab ng malawakang protesta na humantong sa EDSA."
+   },
+   "keywords": [
+    "Ninoy Aquino",
+    "Benigno Aquino Jr.",
+    "1983",
+    "assassination",
+    "NAIA",
+    "airport",
+    "Ninoy Aquino Day"
+   ],
+   "years": [
+    1983
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph7.edsa_people_power.when",
+   "topic": "edsa_people_power",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was the EDSA People Power Revolution?",
+     "What happened at EDSA in 1986?",
+     "Why did People Power happen?"
+    ],
+    "tl": [
+     "Kailan ang EDSA People Power?",
+     "Ano ang nangyari sa EDSA noong 1986?",
+     "Bakit nangyari ang People Power?"
+    ]
+   },
+   "a": {
+    "en": "The EDSA People Power Revolution took place on February 22–25, 1986. After the disputed February 7 snap election, millions gathered peacefully on EDSA to support military defectors and Corazon Aquino. Marcos left the country, and Aquino was sworn in as president on February 25.",
+    "tl": "Naganap ang EDSA People Power noong Pebrero 22–25, 1986. Matapos ang pinagtatalunang snap election noong Pebrero 7, milyon-milyon ang mapayapang nagtipon sa EDSA para suportahan ang mga kumalas na militar at si Cory Aquino. Umalis si Marcos, at nanumpa si Aquino bilang pangulo noong Pebrero 25."
+   },
+   "more": {
+    "en": "Church leaders, students, families and soldiers joined the crowds, and many offered flowers and food to soldiers. The largely peaceful event inspired similar movements abroad. February 25 is marked as the EDSA People Power anniversary.",
+    "tl": "Sumama sa mga tao ang mga lider ng simbahan, estudyante, pamilya at sundalo, at marami ang nag-abot ng bulaklak at pagkain sa mga sundalo. Naging inspirasyon sa ibang bansa ang halos mapayapang pangyayaring ito. Ginugunita ang Pebrero 25 bilang anibersaryo ng EDSA People Power."
+   },
+   "keywords": [
+    "EDSA",
+    "People Power",
+    "1986",
+    "February 25",
+    "Cory Aquino",
+    "Marcos",
+    "snap election",
+    "revolution",
+    "February 1986"
+   ],
+   "years": [
+    1986
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph7.snap_election.what",
+   "topic": "snap_election",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the 1986 snap election?",
+     "Who ran in the 1986 snap election?",
+     "Why was the 1986 election disputed?"
+    ],
+    "tl": [
+     "Ano ang snap election ng 1986?",
+     "Sino ang naglaban sa snap election?",
+     "Bakit pinagtalunan ang halalan noong 1986?"
+    ]
+   },
+   "a": {
+    "en": "The snap election on February 7, 1986 pitted Ferdinand Marcos against Corazon Aquino. The official count declared Marcos the winner, but widespread reports of cheating — including a walkout by COMELEC tabulators — led many to reject the result, setting the stage for EDSA.",
+    "tl": "Sa snap election noong Pebrero 7, 1986, naglaban sina Ferdinand Marcos at Corazon Aquino. Idineklarang panalo si Marcos, pero dahil sa malawakang ulat ng dayaan — kasama ang walkout ng mga tabulator ng COMELEC — tinanggihan ng marami ang resulta, na humantong sa EDSA."
+   },
+   "keywords": [
+    "snap election",
+    "1986",
+    "Marcos",
+    "Cory Aquino",
+    "COMELEC walkout",
+    "NAMFREL",
+    "halalan"
+   ],
+   "years": [
+    1986
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph8.cory_aquino.who",
+   "topic": "cory_aquino",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Corazon Aquino?",
+     "Who was the first female president of the Philippines?",
+     "When was Cory Aquino president?"
+    ],
+    "tl": [
+     "Sino si Corazon Aquino?",
+     "Sino ang unang babaeng pangulo ng Pilipinas?",
+     "Kailan naging pangulo si Cory Aquino?"
+    ]
+   },
+   "a": {
+    "en": "Corazon \"Cory\" Aquino (1933–2009) became president after the 1986 EDSA People Power Revolution and served until 1992. She was the first woman president of the Philippines, and the 1987 Constitution was approved during her term. She was the widow of Ninoy Aquino.",
+    "tl": "Si Corazon \"Cory\" Aquino (1933–2009) ay naging pangulo matapos ang EDSA People Power noong 1986 at nanungkulan hanggang 1992. Siya ang unang babaeng pangulo ng Pilipinas, at naaprubahan ang Saligang Batas ng 1987 sa kanyang termino. Siya ang biyuda ni Ninoy Aquino."
+   },
+   "keywords": [
+    "Corazon Aquino",
+    "Cory Aquino",
+    "first woman president",
+    "unang babaeng pangulo",
+    "1986",
+    "1992"
+   ],
+   "years": [
+    1986,
+    1992
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph8.constitution_1987.when",
+   "topic": "constitution_1987",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was the 1987 Constitution ratified?",
+     "What is the current Philippine Constitution?",
+     "What is the Freedom Constitution?"
+    ],
+    "tl": [
+     "Kailan pinagtibay ang Saligang Batas ng 1987?",
+     "Ano ang kasalukuyang Saligang Batas ng Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "The 1987 Constitution was ratified in a plebiscite on February 2, 1987. It replaced the temporary 1986 Freedom Constitution and is the constitution in force. It restored the separation of powers and added limits on martial law.",
+    "tl": "Pinagtibay ang Saligang Batas ng 1987 sa plebisito noong Pebrero 2, 1987. Pinalitan nito ang pansamantalang Freedom Constitution ng 1986 at ito ang umiiral na saligang batas. Ibinalik nito ang paghihiwalay ng kapangyarihan at nilagyan ng limitasyon ang Batas Militar."
+   },
+   "keywords": [
+    "1987 Constitution",
+    "Saligang Batas 1987",
+    "plebiscite",
+    "February 2 1987",
+    "Freedom Constitution"
+   ],
+   "years": [
+    1987
+   ],
+   "src": [
+    "official_gazette",
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph9.national_hero.who",
+   "topic": "national_hero",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who is the national hero of the Philippines?",
+     "Is Rizal officially the national hero?",
+     "Why is Rizal the national hero?"
+    ],
+    "tl": [
+     "Sino ang pambansang bayani ng Pilipinas?",
+     "Opisyal bang pambansang bayani si Rizal?"
+    ]
+   },
+   "a": {
+    "en": "José Rizal is widely regarded as the national hero of the Philippines, and Andrés Bonifacio is also highly honored. However, no law officially proclaims any Filipino as national hero; the title for Rizal comes from long tradition, including his recognition during the American period.",
+    "tl": "Malawak na kinikilala si José Rizal bilang pambansang bayani, at mataas din ang parangal kay Andrés Bonifacio. Pero walang batas na opisyal na nagpoproklama sa sinuman bilang pambansang bayani; galing ang titulo ni Rizal sa mahabang tradisyon, kasama ang pagkilala noong panahon ng Amerikano."
+   },
+   "keywords": [
+    "national hero",
+    "pambansang bayani",
+    "Rizal",
+    "Bonifacio",
+    "hero"
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph9.flag.what",
+   "topic": "flag",
+   "type": "what",
+   "q": {
+    "en": [
+     "What do the symbols on the Philippine flag mean?",
+     "What are the 8 rays of the sun?",
+     "What do the three stars stand for?"
+    ],
+    "tl": [
+     "Ano ang kahulugan ng mga simbolo sa watawat ng Pilipinas?",
+     "Ano ang walong sinag ng araw?",
+     "Ano ang tatlong bituin sa watawat?"
+    ]
+   },
+   "a": {
+    "en": "White triangle: equality and fraternity. The sun's 8 rays: the first 8 provinces that revolted against Spain (Manila, Cavite, Bulacan, Pampanga, Nueva Ecija, Bataan, Laguna, Batangas). 3 stars: Luzon, Visayas, Mindanao. Blue: peace and justice; red: patriotism and valor.",
+    "tl": "Puting tatsulok: pagkakapantay-pantay at kapatiran. 8 sinag ng araw: unang 8 lalawigang nag-alsa (Maynila, Cavite, Bulacan, Pampanga, Nueva Ecija, Bataan, Laguna, Batangas). 3 bituin: Luzon, Visayas, Mindanao. Asul: kapayapaan at katarungan; pula: pagkamakabayan at kagitingan."
+   },
+   "more": {
+    "en": "In wartime, the flag is flown with the red field on top. The flag was designed by Emilio Aguinaldo and sewn in Hong Kong by Marcela Agoncillo, her daughter Lorenza and Delfina Herbosa de Natividad.",
+    "tl": "Kapag may digmaan, iwinawagayway ang watawat na nasa itaas ang pula. Si Emilio Aguinaldo ang nagdisenyo nito at tinahi sa Hong Kong nina Marcela Agoncillo, kanyang anak na si Lorenza at Delfina Herbosa de Natividad."
+   },
+   "keywords": [
+    "Philippine flag",
+    "watawat",
+    "bandila",
+    "8 rays",
+    "walong sinag",
+    "three stars",
+    "tatlong bituin",
+    "sun"
+   ],
+   "src": [
+    "nhcp",
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "ph9.flag_maker.who",
+   "topic": "flag_maker",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who made the Philippine flag?",
+     "Who sewed the first Philippine flag?",
+     "Who is Marcela Agoncillo?"
+    ],
+    "tl": [
+     "Sino ang gumawa ng watawat ng Pilipinas?",
+     "Sino ang nagtahi ng unang watawat?",
+     "Sino si Marcela Agoncillo?"
+    ]
+   },
+   "a": {
+    "en": "The flag was designed by Emilio Aguinaldo and hand-sewn in Hong Kong in 1898 by Marcela Agoncillo, with her daughter Lorenza and Delfina Herbosa de Natividad, a niece of Rizal. Agoncillo is often called the Mother of the Philippine Flag.",
+    "tl": "Idinisenyo ni Emilio Aguinaldo ang watawat at tinahi ito sa Hong Kong noong 1898 ni Marcela Agoncillo, kasama ang anak niyang si Lorenza at si Delfina Herbosa de Natividad, pamangkin ni Rizal. Madalas tawaging Ina ng Watawat ng Pilipinas si Agoncillo."
+   },
+   "keywords": [
+    "Marcela Agoncillo",
+    "flag maker",
+    "nagtahi ng watawat",
+    "Hong Kong",
+    "1898",
+    "Delfina Herbosa de Natividad"
+   ],
+   "years": [
+    1898
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph9.national_anthem.who",
+   "topic": "national_anthem",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who composed the Philippine national anthem?",
+     "Who wrote Lupang Hinirang?",
+     "When was the national anthem first played?"
+    ],
+    "tl": [
+     "Sino ang gumawa ng pambansang awit?",
+     "Sino ang sumulat ng Lupang Hinirang?",
+     "Kailan unang tinugtog ang pambansang awit?"
+    ]
+   },
+   "a": {
+    "en": "The music was composed by Julián Felipe in 1898 as the Marcha Nacional Filipina and was first played at the independence declaration on June 12, 1898. The original lyrics came from José Palma's 1899 Spanish poem \"Filipinas\"; the Filipino lyrics \"Lupang Hinirang\" are used today.",
+    "tl": "Ang musika ay nilikha ni Julián Felipe noong 1898 bilang Marcha Nacional Filipina at unang tinugtog sa deklarasyon ng kalayaan noong Hunyo 12, 1898. Ang orihinal na titik ay mula sa tulang Espanyol na \"Filipinas\" ni José Palma (1899); \"Lupang Hinirang\" sa Filipino ang ginagamit na titik."
+   },
+   "keywords": [
+    "national anthem",
+    "pambansang awit",
+    "Lupang Hinirang",
+    "Julian Felipe",
+    "Jose Palma",
+    "Marcha Nacional"
+   ],
+   "years": [
+    1898,
+    1899
+   ],
+   "src": [
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph9.national_symbols.what",
+   "topic": "national_symbols",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the national flower of the Philippines?",
+     "What is the national bird of the Philippines?",
+     "What is the national tree of the Philippines?"
+    ],
+    "tl": [
+     "Ano ang pambansang bulaklak ng Pilipinas?",
+     "Ano ang pambansang ibon?",
+     "Ano ang pambansang puno?"
+    ]
+   },
+   "a": {
+    "en": "By official proclamation, the national flower is the sampaguita and the national tree is the narra (both since 1934), and the national bird is the Philippine eagle (since 1995). Other \"national symbols\" you may hear about are popular choices but not all are set by law.",
+    "tl": "Ayon sa opisyal na proklamasyon, ang pambansang bulaklak ay sampaguita at ang pambansang puno ay narra (parehong mula 1934), at ang pambansang ibon ay Philippine eagle (mula 1995). Ang ibang \"pambansang simbolo\" na naririnig mo ay popular na pili pero hindi lahat ay itinakda ng batas."
+   },
+   "keywords": [
+    "national flower",
+    "pambansang bulaklak",
+    "sampaguita",
+    "national tree",
+    "narra",
+    "national bird",
+    "Philippine eagle",
+    "agila"
+   ],
+   "years": [
+    1934,
+    1995
+   ],
+   "src": [
+    "official_gazette",
+    "nhcp"
+   ]
+  },
+  {
+   "id": "ph9.holidays_heroes.when",
+   "topic": "holidays_heroes",
+   "type": "when",
+   "q": {
+    "en": [
+     "When is Bonifacio Day?",
+     "When is Rizal Day?",
+     "What are the hero holidays in the Philippines?"
+    ],
+    "tl": [
+     "Kailan ang Araw ni Bonifacio?",
+     "Kailan ang Araw ni Rizal?",
+     "Ano ang mga holiday para sa mga bayani?"
+    ]
+   },
+   "a": {
+    "en": "Bonifacio Day is November 30, his birthday. Rizal Day is December 30, the day he was executed. Araw ng Kagitingan (Day of Valor) is April 9, and National Heroes Day falls on the last Monday of August.",
+    "tl": "Ang Araw ni Bonifacio ay Nobyembre 30, ang kanyang kaarawan. Ang Araw ni Rizal ay Disyembre 30, ang araw na siya ay binaril. Ang Araw ng Kagitingan ay Abril 9, at ang Araw ng mga Bayani ay tuwing huling Lunes ng Agosto."
+   },
+   "keywords": [
+    "Bonifacio Day",
+    "Rizal Day",
+    "National Heroes Day",
+    "Araw ng mga Bayani",
+    "Araw ng Kagitingan",
+    "holiday",
+    "November 30",
+    "December 30"
+   ],
+   "src": [
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "ph9.juan_luna.who",
+   "topic": "juan_luna",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Juan Luna?",
+     "What is the Spoliarium?",
+     "Who painted the Spoliarium?"
+    ],
+    "tl": [
+     "Sino si Juan Luna?",
+     "Ano ang Spoliarium?",
+     "Sino ang nagpinta ng Spoliarium?"
+    ]
+   },
+   "a": {
+    "en": "Juan Luna (1857–1899) was a Filipino painter. His huge painting Spoliarium won a gold medal at the 1884 national fine arts exhibition in Madrid, proving Filipino talent to the world. It is now displayed at the National Museum in Manila. He was the brother of General Antonio Luna.",
+    "tl": "Si Juan Luna (1857–1899) ay Pilipinong pintor. Ang malaki niyang obrang Spoliarium ay nanalo ng gintong medalya sa pambansang eksibisyon ng sining sa Madrid noong 1884, na nagpatunay sa galing ng Pilipino. Nasa National Museum sa Maynila ito ngayon. Kapatid siya ni Heneral Antonio Luna."
+   },
+   "keywords": [
+    "Juan Luna",
+    "Spoliarium",
+    "painter",
+    "pintor",
+    "1884",
+    "Madrid",
+    "National Museum"
+   ],
+   "years": [
+    1884
+   ],
+   "src": [
+    "nhcp"
+   ]
+  }
+ ]
+}

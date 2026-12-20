@@ -1,0 +1,747 @@
+{
+ "pack": "k1_health",
+ "subject": "health",
+ "cutoff": "2026-12",
+ "note": "H6b (K1) pilot — written in own words by Claude, Dec 2026.",
+ "entries": [
+  {
+   "id": "he1.body_temperature.what",
+   "topic": "body_temperature",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is a normal body temperature?",
+     "What temperature is a fever?",
+     "When is a fever serious?"
+    ],
+    "tl": [
+     "Ano ang normal na temperatura ng katawan?",
+     "Ilang degrees ang lagnat?",
+     "Kailan delikado ang lagnat?"
+    ]
+   },
+   "a": {
+    "en": "Normal body temperature is around 36.5–37.5 °C. A temperature of 38 °C or higher is usually considered a fever. See a doctor if a fever is very high, lasts more than 3 days, or comes with warning signs — and right away for a baby under 3 months with a fever.",
+    "tl": "Nasa 36.5–37.5 °C ang karaniwang temperatura ng katawan. Itinuturing na lagnat ang 38 °C pataas. Kumonsulta sa doktor kapag sobrang taas, lampas 3 araw, o may kasamang babalang senyales — at agad-agad kapag may lagnat ang sanggol na wala pang 3 buwan."
+   },
+   "keywords": [
+    "body temperature",
+    "temperatura",
+    "fever",
+    "lagnat",
+    "38 degrees",
+    "thermometer"
+   ],
+   "src": [
+    "medlineplus",
+    "doh"
+   ]
+  },
+  {
+   "id": "he1.blood_pressure.what",
+   "topic": "blood_pressure",
+   "type": "what",
+   "q": {
+    "en": [
+     "What do blood pressure numbers mean?",
+     "What is systolic and diastolic?",
+     "What is high blood pressure?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng numero ng blood pressure?",
+     "Ano ang systolic at diastolic?",
+     "Ano ang high blood?"
+    ]
+   },
+   "a": {
+    "en": "Blood pressure is written as two numbers in mmHg, like 120/80. The top (systolic) is pressure when the heart beats; the bottom (diastolic) is pressure between beats. High blood pressure (hypertension) often has no symptoms, so regular checks matter; a doctor interprets the readings.",
+    "tl": "Isinusulat ang blood pressure bilang dalawang numero sa mmHg, gaya ng 120/80. Ang nasa itaas (systolic) ay presyon kapag tumitibok ang puso; ang nasa ibaba (diastolic) ay presyon sa pagitan ng tibok. Kadalasang walang sintomas ang high blood (hypertension), kaya mahalaga ang regular na pagpapasuri."
+   },
+   "keywords": [
+    "blood pressure",
+    "presyon",
+    "high blood",
+    "hypertension",
+    "systolic",
+    "diastolic",
+    "mmHg"
+   ],
+   "src": [
+    "medlineplus",
+    "openstax_anatomy"
+   ]
+  },
+  {
+   "id": "he1.bmi.define",
+   "topic": "bmi",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is BMI?",
+     "How do you compute BMI?",
+     "Is BMI accurate?"
+    ],
+    "tl": [
+     "Ano ang BMI?",
+     "Paano kunin ang BMI?",
+     "Tumpak ba ang BMI?"
+    ]
+   },
+   "a": {
+    "en": "Body mass index (BMI) is weight in kilograms divided by height in meters squared. It is only a rough screening tool: it does not measure body fat directly and can mislead for athletes, older adults and children. A health professional should interpret it with other checks.",
+    "tl": "Ang body mass index (BMI) ay timbang sa kilo na hinati sa taas sa metro na naka-squared. Magaspang na panukat lang ito: hindi nito direktang sinusukat ang taba at puwedeng magkamali sa atleta, nakatatanda at bata. Dapat itong basahin ng health professional kasama ang ibang pagsusuri."
+   },
+   "keywords": [
+    "BMI",
+    "body mass index",
+    "weight",
+    "height",
+    "timbang",
+    "screening"
+   ],
+   "src": [
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "he1.diabetes.what",
+   "topic": "diabetes",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is diabetes?",
+     "What is the difference between type 1 and type 2 diabetes?",
+     "What are the symptoms of diabetes?"
+    ],
+    "tl": [
+     "Ano ang diabetes?",
+     "Ano ang pagkakaiba ng type 1 at type 2 diabetes?",
+     "Ano ang sintomas ng diabetes?"
+    ]
+   },
+   "a": {
+    "en": "Diabetes is a condition where blood sugar stays too high. In type 1, the body makes little or no insulin. In type 2, the most common, the body does not use insulin well. Common signs include thirst, frequent urination and tiredness; diagnosis and care come from a health professional.",
+    "tl": "Ang diabetes ay kondisyong laging mataas ang asukal sa dugo. Sa type 1, kaunti o walang insulin ang nagagawa ng katawan. Sa type 2, ang pinakakaraniwan, hindi nagagamit nang maayos ang insulin. Senyales ang pagkauhaw, madalas na pag-ihi at pagod; sa health professional ang diagnosis at gamutan."
+   },
+   "keywords": [
+    "diabetes",
+    "blood sugar",
+    "asukal sa dugo",
+    "insulin",
+    "type 1",
+    "type 2",
+    "symptoms"
+   ],
+   "src": [
+    "medlineplus",
+    "doh"
+   ]
+  },
+  {
+   "id": "he1.cholesterol.what",
+   "topic": "cholesterol",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is cholesterol?",
+     "What is good and bad cholesterol?",
+     "What is LDL and HDL?"
+    ],
+    "tl": [
+     "Ano ang cholesterol?",
+     "Ano ang good at bad cholesterol?",
+     "Ano ang LDL at HDL?"
+    ]
+   },
+   "a": {
+    "en": "Cholesterol is a waxy fat your body needs in small amounts. LDL (\"bad\") cholesterol can build up in artery walls and raise the risk of heart disease and stroke; HDL (\"good\") helps carry cholesterol away. A blood test called a lipid profile measures them.",
+    "tl": "Ang cholesterol ay parang-waks na taba na kailangan ng katawan nang kaunti. Ang LDL (\"bad\") ay puwedeng maipon sa ugat at magpataas ng panganib ng sakit sa puso at stroke; ang HDL (\"good\") ay tumutulong maglabas ng cholesterol. Sinusukat ito ng blood test na lipid profile."
+   },
+   "keywords": [
+    "cholesterol",
+    "LDL",
+    "HDL",
+    "good cholesterol",
+    "bad cholesterol",
+    "lipid profile",
+    "heart disease"
+   ],
+   "src": [
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "he1.dengue.what",
+   "topic": "dengue",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is dengue?",
+     "What are the warning signs of dengue?",
+     "How do you prevent dengue?"
+    ],
+    "tl": [
+     "Ano ang dengue?",
+     "Ano ang mga babalang senyales ng dengue?",
+     "Paano maiiwasan ang dengue?"
+    ]
+   },
+   "a": {
+    "en": "Dengue is a viral illness spread by Aedes mosquitoes, which bite mostly in the daytime. It causes high fever, headache, and muscle and joint pain. Go to a hospital right away for warning signs like severe stomach pain, repeated vomiting, bleeding gums or nose, or unusual drowsiness.",
+    "tl": "Ang dengue ay sakit mula sa virus na ikinakalat ng lamok na Aedes, na nangangagat kadalasan sa araw. May mataas na lagnat, sakit ng ulo, at pananakit ng kalamnan at kasukasuan. Pumunta agad sa ospital kapag matinding sakit ng tiyan, paulit-ulit na pagsusuka, pagdurugo ng gilagid o ilong, o antok."
+   },
+   "more": {
+    "en": "The DOH promotes \"4S\": Search and destroy mosquito breeding places (stagnant water), use Self-protection (repellent, long sleeves), Seek early consultation, and Support spraying during outbreaks.",
+    "tl": "Itinataguyod ng DOH ang \"4S\": Search and destroy (sirain ang pinamumugaran ng lamok gaya ng naipong tubig), Self-protection (repellent, mahabang manggas), Seek early consultation (magpatingin agad), at Support sa spraying kapag may outbreak."
+   },
+   "keywords": [
+    "dengue",
+    "Aedes",
+    "lamok",
+    "mosquito",
+    "fever",
+    "warning signs",
+    "4S",
+    "DOH"
+   ],
+   "src": [
+    "doh",
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "he2.handwashing.how",
+   "topic": "handwashing",
+   "type": "how",
+   "q": {
+    "en": [
+     "How long should you wash your hands?",
+     "What is the proper way to wash hands?",
+     "When should you wash your hands?"
+    ],
+    "tl": [
+     "Gaano katagal dapat maghugas ng kamay?",
+     "Ano ang tamang paghuhugas ng kamay?"
+    ]
+   },
+   "a": {
+    "en": "Wet your hands, lather with soap, and scrub all surfaces — backs, between fingers, under nails — for at least 20 seconds, then rinse and dry. Wash before eating or cooking, after using the toilet, after coughing or sneezing, and after touching garbage.",
+    "tl": "Basain ang kamay, sabunin, at kuskusin ang lahat ng bahagi — likod, pagitan ng daliri, ilalim ng kuko — nang hindi bababa sa 20 segundo, saka banlawan at patuyuin. Maghugas bago kumain o magluto, pagkatapos gumamit ng CR, umubo o bumahing, at humawak ng basura."
+   },
+   "keywords": [
+    "handwashing",
+    "paghuhugas ng kamay",
+    "20 seconds",
+    "soap",
+    "sabon",
+    "hygiene",
+    "germs"
+   ],
+   "src": [
+    "medlineplus",
+    "doh"
+   ]
+  },
+  {
+   "id": "he2.sleep.what",
+   "topic": "sleep",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many hours of sleep do adults need?",
+     "How much sleep do teenagers need?",
+     "Tips for better sleep"
+    ],
+    "tl": [
+     "Ilang oras ng tulog ang kailangan ng adult?",
+     "Ilang oras dapat matulog ang teenager?",
+     "Paano makatulog nang maayos?"
+    ]
+   },
+   "a": {
+    "en": "Most adults need 7 or more hours of sleep a night; teens usually need about 8 to 10. Helpful habits: a regular sleep schedule, a dark and quiet room, less caffeine late in the day, and putting screens away before bed.",
+    "tl": "Karamihan ng adult ay kailangan ng 7 o higit pang oras ng tulog gabi-gabi; ang teenager ay mga 8 hanggang 10. Nakakatulong: regular na oras ng tulog, madilim at tahimik na kuwarto, bawas na kape sa hapon, at pag-iwas sa screen bago matulog."
+   },
+   "keywords": [
+    "sleep",
+    "tulog",
+    "7 hours",
+    "hours of sleep",
+    "insomnia",
+    "sleep hygiene",
+    "teenagers"
+   ],
+   "src": [
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "he2.dehydration.what",
+   "topic": "dehydration",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the signs of dehydration?",
+     "How much water should I drink?",
+     "What is oral rehydration solution?"
+    ],
+    "tl": [
+     "Ano ang mga senyales ng dehydration?",
+     "Gaano karaming tubig ang dapat inumin?",
+     "Ano ang oral rehydration solution?"
+    ]
+   },
+   "a": {
+    "en": "Signs of dehydration include thirst, dark yellow urine, dry mouth, dizziness and tiredness. Water needs vary with body size, activity and heat, so drink more when it is hot or you sweat. Oral rehydration solution (ORS) replaces fluids and salts lost to diarrhea or vomiting.",
+    "tl": "Senyales ng dehydration ang pagkauhaw, matingkad na dilaw na ihi, tuyong bibig, hilo at pagod. Iba-iba ang kailangang tubig ayon sa katawan, gawain at init, kaya uminom nang mas marami kapag mainit o pinagpapawisan. Pinapalitan ng ORS ang tubig at asin na nawala sa pagtatae o pagsusuka."
+   },
+   "keywords": [
+    "dehydration",
+    "water",
+    "tubig",
+    "thirst",
+    "ORS",
+    "oral rehydration",
+    "diarrhea",
+    "pagtatae"
+   ],
+   "src": [
+    "medlineplus",
+    "doh"
+   ]
+  },
+  {
+   "id": "he2.exercise.what",
+   "topic": "exercise",
+   "type": "what",
+   "q": {
+    "en": [
+     "How much exercise do adults need?",
+     "How many minutes of exercise per week?",
+     "What counts as moderate exercise?"
+    ],
+    "tl": [
+     "Gaano karaming ehersisyo ang kailangan ng adult?",
+     "Ilang minuto ng ehersisyo bawat linggo?"
+    ]
+   },
+   "a": {
+    "en": "Health guidelines suggest adults get at least 150 minutes a week of moderate activity (like brisk walking) or 75 minutes of vigorous activity, plus muscle-strengthening on 2 days. Any movement is better than none; people with health conditions can ask a doctor what is safe for them.",
+    "tl": "Ayon sa mga gabay, dapat may 150 minuto bawat linggo ng katamtamang aktibidad (gaya ng mabilis na paglakad) o 75 minuto ng masiglang aktibidad ang adult, at pagpapalakas ng kalamnan 2 araw. Mas mabuti ang kaunting galaw kaysa wala; puwedeng magtanong sa doktor ang may kondisyon."
+   },
+   "keywords": [
+    "exercise",
+    "ehersisyo",
+    "150 minutes",
+    "physical activity",
+    "walking",
+    "fitness"
+   ],
+   "src": [
+    "medlineplus",
+    "doh"
+   ]
+  },
+  {
+   "id": "he2.go_grow_glow.what",
+   "topic": "go_grow_glow",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are Go, Grow and Glow foods?",
+     "What is a balanced meal?",
+     "What is Pinggang Pinoy?"
+    ],
+    "tl": [
+     "Ano ang Go, Grow at Glow foods?",
+     "Ano ang balanseng pagkain?",
+     "Ano ang Pinggang Pinoy?"
+    ]
+   },
+   "a": {
+    "en": "Go foods give energy (rice, bread, root crops). Grow foods build and repair the body (fish, meat, eggs, beans, milk). Glow foods help protect the body (fruits and vegetables). Pinggang Pinoy is the Philippine food plate guide that shows how to combine them in a meal.",
+    "tl": "Nagbibigay ng enerhiya ang Go foods (kanin, tinapay, lamang-ugat). Bumubuo at nag-aayos ng katawan ang Grow foods (isda, karne, itlog, munggo, gatas). Pumoprotekta sa katawan ang Glow foods (prutas at gulay). Ang Pinggang Pinoy ay gabay na plato kung paano pagsamahin ang mga ito."
+   },
+   "keywords": [
+    "Go Grow Glow",
+    "balanced diet",
+    "Pinggang Pinoy",
+    "food groups",
+    "nutrition",
+    "nutrisyon"
+   ],
+   "src": [
+    "doh"
+   ]
+  },
+  {
+   "id": "he3.cbc.define",
+   "topic": "cbc",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a CBC test?",
+     "What does a complete blood count check?",
+     "What are platelets?"
+    ],
+    "tl": [
+     "Ano ang CBC test?",
+     "Ano ang sinusuri ng complete blood count?",
+     "Ano ang platelets?"
+    ]
+   },
+   "a": {
+    "en": "A complete blood count (CBC) measures red blood cells and hemoglobin (which carry oxygen), white blood cells (which fight infection) and platelets (which help blood clot). Doctors use it to check for infection, anemia and other conditions; they interpret the results.",
+    "tl": "Sinusukat ng complete blood count (CBC) ang red blood cells at hemoglobin (nagdadala ng oxygen), white blood cells (lumalaban sa impeksiyon) at platelets (tumutulong mamuo ang dugo). Ginagamit ito ng doktor para tingnan ang impeksiyon, anemia at iba pa; ang doktor ang magpapaliwanag ng resulta."
+   },
+   "keywords": [
+    "CBC",
+    "complete blood count",
+    "platelets",
+    "hemoglobin",
+    "white blood cells",
+    "blood test",
+    "laboratory"
+   ],
+   "src": [
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "he3.fasting_blood_sugar.define",
+   "topic": "fasting_blood_sugar",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a fasting blood sugar test?",
+     "Why do I need to fast before a blood test?",
+     "What is HbA1c?"
+    ],
+    "tl": [
+     "Ano ang fasting blood sugar?",
+     "Bakit kailangang mag-fasting bago ang blood test?",
+     "Ano ang HbA1c?"
+    ]
+   },
+   "a": {
+    "en": "A fasting blood sugar test measures blood glucose after not eating for usually about 8 hours, so food does not affect the result. HbA1c shows your average blood sugar over about 3 months. Both help screen for and monitor diabetes; a doctor explains the results.",
+    "tl": "Sinusukat ng fasting blood sugar ang glucose sa dugo pagkatapos hindi kumain nang karaniwang mga 8 oras, para hindi maapektuhan ng pagkain ang resulta. Ipinapakita ng HbA1c ang karaniwang asukal sa dugo sa mga 3 buwan. Parehong ginagamit sa diabetes; ang doktor ang magpapaliwanag ng resulta."
+   },
+   "keywords": [
+    "fasting blood sugar",
+    "FBS",
+    "HbA1c",
+    "glucose",
+    "diabetes test",
+    "blood test",
+    "fasting"
+   ],
+   "src": [
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "he4.burns.how",
+   "topic": "burns",
+   "type": "how",
+   "q": {
+    "en": [
+     "What is the first aid for burns?",
+     "Should you put ice or toothpaste on a burn?",
+     "When should a burn be seen by a doctor?"
+    ],
+    "tl": [
+     "Ano ang first aid sa paso?",
+     "Puwede bang lagyan ng yelo o toothpaste ang paso?",
+     "Kailan dapat ipatingin ang paso?"
+    ]
+   },
+   "a": {
+    "en": "Cool the burn under cool (not icy) running water for about 20 minutes, remove nearby rings, then cover loosely with clean plastic wrap or cloth. Do not use ice, toothpaste, butter or oil. Get medical care for large, deep, chemical or electrical burns, or burns on the face or hands.",
+    "tl": "Palamigin ang paso sa malamig (hindi nagyeyelong) umaagos na tubig nang mga 20 minuto, alisin ang singsing, saka takpan nang maluwag ng malinis na plastic wrap o tela. Huwag gumamit ng yelo, toothpaste, mantikilya o langis. Magpatingin kapag malaki, malalim, kemikal, kuryente, o nasa mukha o kamay."
+   },
+   "keywords": [
+    "burns",
+    "paso",
+    "first aid",
+    "cool water",
+    "toothpaste",
+    "ice",
+    "scald"
+   ],
+   "src": [
+    "medlineplus",
+    "doh"
+   ]
+  },
+  {
+   "id": "he4.nosebleed.how",
+   "topic": "nosebleed",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you stop a nosebleed?",
+     "Should you tilt your head back for a nosebleed?",
+     "When is a nosebleed serious?"
+    ],
+    "tl": [
+     "Paano patigilin ang balinguyngoy?",
+     "Dapat bang itingala ang ulo kapag nagdudugo ang ilong?"
+    ]
+   },
+   "a": {
+    "en": "Sit up and lean slightly forward (not back), then pinch the soft part of your nose firmly for 10–15 minutes while breathing through your mouth. Tilting back can make blood go down the throat. Get help if bleeding lasts over 20 minutes, is heavy, or follows a head injury.",
+    "tl": "Umupo at bahagyang yumuko pasulong (huwag itingala), saka pisilin nang mahigpit ang malambot na bahagi ng ilong nang 10–15 minuto habang humihinga sa bibig. Kapag itiningala, puwedeng bumaba ang dugo sa lalamunan. Magpatulong kapag lampas 20 minuto, malakas, o pagkatapos mauntog ang ulo."
+   },
+   "keywords": [
+    "nosebleed",
+    "balinguyngoy",
+    "first aid",
+    "pinch nose",
+    "lean forward",
+    "dugo sa ilong"
+   ],
+   "src": [
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "he4.choking.how",
+   "topic": "choking",
+   "type": "how",
+   "q": {
+    "en": [
+     "What do you do if someone is choking?",
+     "How do you do the Heimlich maneuver?",
+     "What are the signs of choking?"
+    ],
+    "tl": [
+     "Ano ang gagawin kapag may nabulunan?",
+     "Paano gawin ang Heimlich maneuver?"
+    ]
+   },
+   "a": {
+    "en": "If an adult can cough or speak, encourage coughing. If they cannot breathe, speak or cough, call 911 and give back blows between the shoulder blades and abdominal thrusts (the Heimlich maneuver) until the object comes out. Infants need a different method taught in first aid courses.",
+    "tl": "Kung nakakaubo o nakakapagsalita ang adult, hikayating umubo. Kung hindi makahinga, makapagsalita o makaubo, tumawag sa 911 at magbigay ng tapik sa likod at abdominal thrust (Heimlich maneuver) hanggang lumabas ang bara. Iba ang paraan sa sanggol — itinuturo ito sa first aid course."
+   },
+   "keywords": [
+    "choking",
+    "nabulunan",
+    "Heimlich maneuver",
+    "abdominal thrusts",
+    "back blows",
+    "first aid",
+    "911"
+   ],
+   "src": [
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "he4.heat_stroke.what",
+   "topic": "heat_stroke",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is heat stroke?",
+     "What are the signs of heat stroke?",
+     "What is the difference between heat exhaustion and heat stroke?"
+    ],
+    "tl": [
+     "Ano ang heat stroke?",
+     "Ano ang senyales ng heat stroke?",
+     "Ano ang pagkakaiba ng heat exhaustion at heat stroke?"
+    ]
+   },
+   "a": {
+    "en": "Heat exhaustion causes heavy sweating, weakness, dizziness and nausea — move to a cool place, loosen clothing and sip water. Heat stroke is an emergency: very high body temperature, confusion, fainting, or hot skin. Call 911, move the person to shade and cool them with water and fanning.",
+    "tl": "Sa heat exhaustion, may matinding pawis, panghihina, hilo at pagduduwal — lumipat sa malamig, luwagan ang damit at uminom nang paunti-unti. Emergency ang heat stroke: napakataas na temperatura, pagkalito, pagkahimatay o mainit na balat. Tumawag sa 911, ilipat sa lilim at palamigin."
+   },
+   "keywords": [
+    "heat stroke",
+    "heat exhaustion",
+    "init",
+    "mainit",
+    "summer",
+    "first aid",
+    "911",
+    "dehydration"
+   ],
+   "src": [
+    "medlineplus",
+    "doh"
+   ]
+  },
+  {
+   "id": "he4.stroke_signs.what",
+   "topic": "stroke_signs",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the signs of a stroke?",
+     "What does FAST mean for stroke?",
+     "What should you do if someone is having a stroke?"
+    ],
+    "tl": [
+     "Ano ang mga senyales ng stroke?",
+     "Ano ang ibig sabihin ng FAST sa stroke?"
+    ]
+   },
+   "a": {
+    "en": "Remember FAST: Face drooping, Arm weakness, Speech difficulty — Time to call 911. Other signs include sudden numbness, confusion, trouble seeing or walking, or a severe headache. Note when symptoms started; fast treatment can save brain function.",
+    "tl": "Tandaan ang FAST: Face drooping (lumaylay ang mukha), Arm weakness (nanghina ang braso), Speech difficulty (hirap magsalita) — Time to call 911. Senyales din ang biglang pamamanhid, pagkalito, hirap makakita o maglakad, o matinding sakit ng ulo. Tandaan kung kailan ito nagsimula."
+   },
+   "keywords": [
+    "stroke",
+    "FAST",
+    "face drooping",
+    "arm weakness",
+    "speech",
+    "911",
+    "emergency",
+    "na-stroke",
+    "stroke symptoms"
+   ],
+   "src": [
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "he4.cpr.how",
+   "topic": "cpr",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you do CPR?",
+     "What is hands-only CPR?",
+     "How fast should chest compressions be?"
+    ],
+    "tl": [
+     "Paano gawin ang CPR?",
+     "Ano ang hands-only CPR?",
+     "Gaano kabilis ang chest compression?"
+    ]
+   },
+   "a": {
+    "en": "If an adult collapses and is not breathing normally, call 911 and start hands-only CPR: push hard and fast in the center of the chest, about 100–120 times a minute and about 5 cm deep, letting the chest rise between pushes. Use an AED if one is there. A certified CPR course is best.",
+    "tl": "Kapag bumagsak ang adult at hindi normal ang paghinga, tumawag sa 911 at simulan ang hands-only CPR: diinan nang malakas at mabilis ang gitna ng dibdib, mga 100–120 beses kada minuto at mga 5 cm ang lalim, at hayaang umangat ang dibdib. Gumamit ng AED kung meron. Mainam ang CPR course."
+   },
+   "keywords": [
+    "CPR",
+    "hands-only CPR",
+    "chest compressions",
+    "cardiac arrest",
+    "AED",
+    "911",
+    "first aid"
+   ],
+   "src": [
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "he5.anxiety.what",
+   "topic": "anxiety",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is anxiety?",
+     "Is anxiety a mental illness?",
+     "What is the difference between worry and an anxiety disorder?"
+    ],
+    "tl": [
+     "Ano ang anxiety?",
+     "Sakit ba sa isip ang anxiety?",
+     "Ano ang pagkakaiba ng pag-aalala at anxiety disorder?"
+    ]
+   },
+   "a": {
+    "en": "Anxiety is a normal feeling of worry or fear. An anxiety disorder is when it is strong, lasts long and gets in the way of daily life, sometimes with physical signs like a racing heart. It is common and treatable; a mental health professional can help. NCMH Crisis Hotline: 1553 (24/7).",
+    "tl": "Normal na pakiramdam ng pag-aalala o takot ang anxiety. Anxiety disorder kapag matindi, matagal at nakakaabala na ito sa araw-araw, minsan may mabilis na tibok ng puso. Karaniwan ito at nagagamot; makakatulong ang mental health professional. NCMH Crisis Hotline: 1553 (24/7)."
+   },
+   "keywords": [
+    "anxiety",
+    "pag-aalala",
+    "anxiety disorder",
+    "mental health",
+    "kalusugang pangkaisipan",
+    "NCMH",
+    "1553"
+   ],
+   "src": [
+    "medlineplus",
+    "doh"
+   ]
+  },
+  {
+   "id": "he5.depression.what",
+   "topic": "depression",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is depression?",
+     "What are the signs of depression?",
+     "Is depression treatable?"
+    ],
+    "tl": [
+     "Ano ang depresyon?",
+     "Ano ang mga senyales ng depression?",
+     "Nagagamot ba ang depression?"
+    ]
+   },
+   "a": {
+    "en": "Depression is more than a bad day: it is a low mood or loss of interest lasting at least two weeks that affects sleep, appetite, energy and daily life. It is a real, common and treatable condition. Talking to a professional helps; NCMH Crisis Hotline 1553 is open 24/7, and in an emergency call 911.",
+    "tl": "Higit sa masamang araw ang depresyon: lungkot o kawalan ng gana nang dalawang linggo o higit pa na nakakaapekto sa tulog, pagkain, lakas at araw-araw. Totoo, karaniwan at nagagamot ito. Nakakatulong ang propesyonal; bukas 24/7 ang NCMH Crisis Hotline 1553, at 911 kapag emergency."
+   },
+   "keywords": [
+    "depression",
+    "depresyon",
+    "mental health",
+    "sadness",
+    "lungkot",
+    "NCMH",
+    "1553",
+    "treatable"
+   ],
+   "src": [
+    "medlineplus",
+    "doh"
+   ]
+  },
+  {
+   "id": "he5.mental_health_help.where",
+   "topic": "mental_health_help",
+   "type": "where",
+   "q": {
+    "en": [
+     "Where can I get mental health help in the Philippines?",
+     "What is the NCMH crisis hotline number?",
+     "Who can I talk to about my mental health?"
+    ],
+    "tl": [
+     "Saan puwedeng humingi ng tulong sa mental health?",
+     "Ano ang hotline ng NCMH?",
+     "Sino ang puwedeng kausapin tungkol sa mental health?"
+    ]
+   },
+   "a": {
+    "en": "The NCMH Crisis Hotline 1553 is open 24/7 (its mobile numbers are listed on the NCMH and DOH pages). You can also reach a school guidance counselor, a barangay health center, or a psychologist or psychiatrist. In an emergency, call 911.",
+    "tl": "Bukas 24/7 ang NCMH Crisis Hotline 1553 (nasa pahina ng NCMH at DOH ang mobile numbers nito). Puwede ring lumapit sa guidance counselor sa paaralan, barangay health center, o sa psychologist o psychiatrist. Kapag emergency, tumawag sa 911."
+   },
+   "keywords": [
+    "mental health help",
+    "NCMH",
+    "1553",
+    "crisis hotline",
+    "guidance counselor",
+    "psychologist",
+    "psychiatrist",
+    "911"
+   ],
+   "src": [
+    "doh"
+   ],
+   "as_of": "2026-11"
+  }
+ ]
+}

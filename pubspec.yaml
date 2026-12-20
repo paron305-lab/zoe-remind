@@ -53,6 +53,9 @@ flutter:
     # Hindi folder (assets/) para hindi masama ang ibang file sa assets root.
     - assets/zoe_hope.db
     - assets/zoe_hope_meta.json
+    # H6b: Zoe Knowledge (tool/knowledge/build_knowledge_db.py)
+    - assets/zoe_knowledge.db
+    - assets/zoe_knowledge_meta.json
 
   fonts:
     - family: Poppins

@@ -1,0 +1,365 @@
+{
+ "note": "Zoe Knowledge sources (checked 2026-12-19). Every entry is written in Zoe's own words. tier: SHIP = may be shipped close to the source (CC BY / CC0 / public domain) · REF = reference only (CC BY-NC-SA) · GOV = Philippine / US government facts in own words, cite the agency · CHECK = used only to double-check facts.",
+ "sources": [
+  {
+   "id": "openstax_prealgebra",
+   "title": "OpenStax Prealgebra 2e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/prealgebra-2e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_elem_algebra",
+   "title": "OpenStax Elementary Algebra 2e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/elementary-algebra-2e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_int_algebra",
+   "title": "OpenStax Intermediate Algebra 2e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/intermediate-algebra-2e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_college_algebra",
+   "title": "OpenStax College Algebra 2e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/college-algebra-2e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_stats",
+   "title": "OpenStax Introductory Statistics 2e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/introductory-statistics-2e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_biology",
+   "title": "OpenStax Biology 2e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/biology-2e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_chemistry",
+   "title": "OpenStax Chemistry 2e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/chemistry-2e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_physics",
+   "title": "OpenStax College Physics 2e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/college-physics-2e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_astronomy",
+   "title": "OpenStax Astronomy 2e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/astronomy-2e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "physical_geology",
+   "title": "Physical Geology, 2nd Edition",
+   "author": "Steven Earle (BCcampus)",
+   "url": "https://opentextbc.ca/physicalgeology2ed/",
+   "license": "CC BY 4.0",
+   "tier": "SHIP"
+  },
+  {
+   "id": "openstax_world_history_1",
+   "title": "OpenStax World History Volume 1",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/world-history-volume-1",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_world_history_2",
+   "title": "OpenStax World History Volume 2",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/world-history-volume-2",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_anatomy",
+   "title": "OpenStax Anatomy and Physiology 2e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "medlineplus",
+   "title": "MedlinePlus health topics",
+   "author": "U.S. National Library of Medicine",
+   "url": "https://medlineplus.gov/",
+   "license": "Public domain (U.S. federal work); A.D.A.M. encyclopedia and drug pages NOT used",
+   "tier": "GOV"
+  },
+  {
+   "id": "openstax_finance",
+   "title": "OpenStax Principles of Finance",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/principles-finance",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_economics",
+   "title": "OpenStax Principles of Economics 3e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/principles-economics-3e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "psa_psgc",
+   "title": "Philippine Standard Geographic Code (PSGC)",
+   "author": "Philippine Statistics Authority",
+   "url": "https://psa.gov.ph/classification/psgc",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "psa",
+   "title": "Philippine Statistics Authority (civil registry, statistics)",
+   "author": "Philippine Statistics Authority",
+   "url": "https://psa.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "namria",
+   "title": "NAMRIA (mapping and resource information)",
+   "author": "National Mapping and Resource Information Authority",
+   "url": "https://www.namria.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "kwf",
+   "title": "KWF Ortograpiyang Pambansa / Manwal sa Masinop na Pagsulat",
+   "author": "Komisyon sa Wikang Filipino",
+   "url": "https://kwf.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "bsp",
+   "title": "Bangko Sentral ng Pilipinas",
+   "author": "Bangko Sentral ng Pilipinas",
+   "url": "https://www.bsp.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "pdic",
+   "title": "Philippine Deposit Insurance Corporation",
+   "author": "PDIC",
+   "url": "https://www.pdic.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "sec_ph",
+   "title": "Securities and Exchange Commission (Philippines)",
+   "author": "SEC",
+   "url": "https://www.sec.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "sss",
+   "title": "Social Security System",
+   "author": "SSS",
+   "url": "https://www.sss.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "philhealth",
+   "title": "PhilHealth",
+   "author": "Philippine Health Insurance Corporation",
+   "url": "https://www.philhealth.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "pagibig",
+   "title": "Pag-IBIG Fund (HDMF)",
+   "author": "Home Development Mutual Fund",
+   "url": "https://www.pagibigfund.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "bir",
+   "title": "Bureau of Internal Revenue",
+   "author": "BIR",
+   "url": "https://www.bir.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "dole",
+   "title": "DOLE / Labor Code of the Philippines",
+   "author": "Department of Labor and Employment",
+   "url": "https://www.dole.gov.ph",
+   "license": "PH government work; laws are free to use (RA 8293 Sec. 176)",
+   "tier": "GOV"
+  },
+  {
+   "id": "official_gazette",
+   "title": "Official Gazette of the Republic of the Philippines (1987 Constitution, laws)",
+   "author": "Government of the Philippines",
+   "url": "https://www.officialgazette.gov.ph",
+   "license": "PH government work; laws are free to use (RA 8293 Sec. 176)",
+   "tier": "GOV"
+  },
+  {
+   "id": "nhcp",
+   "title": "National Historical Commission of the Philippines",
+   "author": "NHCP",
+   "url": "https://nhcp.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "doh",
+   "title": "Department of Health (Philippines)",
+   "author": "DOH",
+   "url": "https://doh.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "phivolcs",
+   "title": "PHIVOLCS (volcanoes and earthquakes)",
+   "author": "Philippine Institute of Volcanology and Seismology",
+   "url": "https://www.phivolcs.dost.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "pagasa",
+   "title": "PAGASA (weather and climate)",
+   "author": "Philippine Atmospheric, Geophysical and Astronomical Services Administration",
+   "url": "https://www.pagasa.dost.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "dti",
+   "title": "Department of Trade and Industry (consumer protection)",
+   "author": "DTI",
+   "url": "https://www.dti.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "npc",
+   "title": "National Privacy Commission (Data Privacy Act)",
+   "author": "NPC",
+   "url": "https://privacy.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "dfa",
+   "title": "DFA Office of Consular Affairs (passports)",
+   "author": "Department of Foreign Affairs",
+   "url": "https://consular.dfa.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "philsys",
+   "title": "Philippine Identification System (PhilSys)",
+   "author": "Philippine Statistics Authority",
+   "url": "https://philsys.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "dilg",
+   "title": "DILG (Katarungang Pambarangay, local government)",
+   "author": "Department of the Interior and Local Government",
+   "url": "https://www.dilg.gov.ph",
+   "license": "PH government work (RA 8293 Sec. 176) — facts in own words",
+   "tier": "GOV"
+  },
+  {
+   "id": "blair_robertson",
+   "title": "The Philippine Islands, 1493–1898 (55 vols.)",
+   "author": "Emma Helen Blair and James Alexander Robertson",
+   "url": "https://www.gutenberg.org",
+   "license": "Public domain (Project Gutenberg) — colonial viewpoint, facts only and cross-checked",
+   "tier": "SHIP"
+  },
+  {
+   "id": "barrows",
+   "title": "A History of the Philippines (1905)",
+   "author": "David P. Barrows",
+   "url": "https://www.gutenberg.org",
+   "license": "Public domain (Project Gutenberg) — colonial viewpoint, facts only and cross-checked",
+   "tier": "SHIP"
+  },
+  {
+   "id": "rizal_works",
+   "title": "Works of José Rizal (Noli Me Tángere, El Filibusterismo)",
+   "author": "José Rizal",
+   "url": "https://www.gutenberg.org",
+   "license": "Public domain",
+   "tier": "SHIP"
+  },
+  {
+   "id": "wikidata",
+   "title": "Wikidata",
+   "author": "Wikimedia Foundation and contributors",
+   "url": "https://www.wikidata.org",
+   "license": "CC0 1.0",
+   "tier": "SHIP"
+  },
+  {
+   "id": "wikipedia",
+   "title": "Wikipedia / Wiktionary (fact check only)",
+   "author": "Wikimedia contributors",
+   "url": "https://www.wikipedia.org",
+   "license": "CC BY-SA 4.0 — check only, never copied",
+   "tier": "CHECK"
+  },
+  {
+   "id": "openstax_psychology",
+   "title": "OpenStax Psychology 2e",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/psychology-2e",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "openstax_college_success",
+   "title": "OpenStax College Success",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/college-success",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  }
+ ]
+}

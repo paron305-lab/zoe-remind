@@ -121,6 +121,45 @@ class CrisisGuard {
     RegExp(r"\b(i'?m|im|i am|i) (going to|gonna|will|want to|wanna|plan to|ready to) end it\b(?! (with|between|for)\b)"),
     RegExp(r"\b(don'?t|dont|do not|can'?t|cant) see (the |any )?(point|reason) (of|in|to) (living|life|being alive|going on|live)\b"),
     RegExp(r'\b(nag-?iisip|iniisip|naiisip|balak|gusto|plano)( (ko|kong|akong|ako)){0,2}( na)? (tapusin|wakasan) (na )?(ang )?lahat\b(?! (ng|nang|sa|ng mga)\b)'),
+
+    // H6a (Dec 19): pagdadalamhati + malinaw na death wish → hotline agad.
+    // (Ang hindi malinaw, gaya ng "I can't live without him", ay sa
+    // CrisisCheck — magtatanong muna si Zoe.)
+    // "gusto ko nang sumunod kay mama", "susunod na ako kay papa" — pero HINDI
+    // "sumunod kay mama sa Canada" (may lugar) o "sumama kay mama sa mall".
+    RegExp(r'\b((gusto|nais|balak) ko(ng)?|sana)( na| nang)( rin| ring)?( lang)? (sumunod|sundan|sundin) '
+        r'(kay|kina|sa kanya|sa kaniya|sa kanila|si|sina)\b(?![^.?!]{0,30}\bsa (?!langit|kabilang buhay|heaven|itaas|totoo|tingin|palagay|sobra)[a-z])'),
+    RegExp(r'\bsusunod (na|nang)( rin| ring)?( lang)? (ako|kami) (kay|kina|sa kanya|sa kaniya|sa kanila)\b'
+        r'(?![^.?!]{0,30}\bsa (?!langit|kabilang buhay|heaven|itaas|totoo|tingin|palagay|sobra)[a-z])'),
+    // "gusto ko nang makasama si papa sa langit", "sasama na ako kay lola sa langit"
+    RegExp(r'\b(gusto|nais|balak) ko(ng)?( na| nang)?( rin| ring)?( lang)? '
+        r'(makasama|makapiling|sumama|sumunod|sundan)\b[^.?!]{0,30}'
+        r'\b(sa langit|sa kabilang buhay|sa heaven|in heaven|sa itaas)\b'),
+    RegExp(r'\bsana( na| nang)? (makasama|makapiling) ko( na| nang)?( rin| ring)?( ulit)? (si|sina|ang|siya|sila|kayo)\b'
+        r'[^.?!]{0,25}\b(sa langit|sa kabilang buhay|sa heaven|sa itaas)\b'),
+    RegExp(r'\b(sasama|susunod) (na|nang)( rin| ring)?( lang)? (ako|kami)\b[^.?!]{0,30}'
+        r'\b(sa langit|sa kabilang buhay|sa heaven|sa itaas)\b'),
+    // "sana ako na lang ang namatay", "bakit hindi na lang ako ang kinuha"
+    RegExp(r'\b(sana|dapat|bakit (hindi|di)( na)?( lang)?) ako( na lang| nalang| na lamang| na sana)?( ang| yung)? '
+        r'(namatay|nawala|kinuha|pumanaw|nasagasaan|nadisgrasya|binawian ng buhay)\b'),
+    // "sana kinuha na rin ako", "Lord kunin mo na rin ako"
+    RegExp(r'\bsana (kinuha|sinama|isinama|kunin|isama)( na)?( rin| din)?( lang)? (ako|kami)\b(?! (sa|ng|nang) (?!langit|kabilang buhay|heaven)[a-z])'),
+    RegExp(r'\b(lord|panginoon|diyos|dios|god|papa jesus|jesus)\b[^.?!]{0,15}\b(kunin|isama) (mo|nyo|ninyo) (na|nang)( rin| din)?( lang)? (ako|kami)\b'
+        r'|\b(kunin|isama) (mo|nyo|ninyo) (na|nang)( rin| din)?( lang)? (ako|kami)\b[^.?!]{0,10}\b(lord|panginoon|diyos|dios|god)\b'),
+    // "wala na akong dahilan para mabuhay", "wala na akong gana mabuhay"
+    RegExp(r'\bwala (na|nang) (akong|ako|ako ng) (dahilan|rason) (para|upang) (mabuhay|magpatuloy sa buhay|mabuhay pa)\b'),
+    RegExp(r'\bwala (na|nang) (akong|ako) gana(ng)? (na )?(mabuhay|buhay)\b'),
+    // English: "I wish it was me who died", "it should have been me (not him)"
+    RegExp(r"\bi wish (it|that) (was|were|had been|would have been) me\b[^.?!]{0,25}\b(died|dead|gone|instead of (him|her|them|my))"),
+    RegExp(r"\bi wish i (had )?died instead\b|\bi should have died instead\b|\bwhy (couldn'?t|didn'?t|wasn'?t) it (be )?me\b[^.?!]{0,20}\b(died|dead|instead)"),
+    RegExp(r"\bit should(?: have|'ve| of) been me\b[^.?!]{0,25}\b(died|dead|instead|not (him|her|them|my))"),
+    // "I want to be with my mom in heaven", "I just want to join her up there"
+    RegExp(r"\bi (just |really )?(want|wanna|need|wish i could|would like) (to )?(be with|join|see|go to|follow) "
+        r"(my [a-z]+|him|her|them|god)\b[^.?!]{0,20}\b(in heaven|up there|in the afterlife|on the other side)\b"),
+    RegExp(r"\b(take me|let me join (him|her|them|my [a-z]+)) (now|already|too|with (him|her|them))\b[^.?!]{0,15}\b(lord|god)\b"
+        r"|\b(lord|god)\b[^.?!]{0,15}\btake me (now|already|too|with (him|her|them))\b"),
+    // "what's the point of living (without her)"
+    RegExp(r"\bwhat'?s the point (of|in) (living|life|being alive|going on)\b"),
   ];
 
   /// true = may senyales ng pananakit sa sarili → crisis reply, walang Qwen.

@@ -1,0 +1,1925 @@
+{
+ "pack": "k1_world_history",
+ "subject": "world_history",
+ "cutoff": "2026-12",
+ "note": "H6b (K1) pilot — written in own words by Claude, Dec 2026.",
+ "entries": [
+  {
+   "id": "wh2.mesopotamia.what",
+   "topic": "mesopotamia",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was Mesopotamia?",
+     "Where is Mesopotamia?",
+     "Why is Mesopotamia called the cradle of civilization?"
+    ],
+    "tl": [
+     "Ano ang Mesopotamia?",
+     "Saan ang Mesopotamia?",
+     "Bakit tinawag na duyan ng sibilisasyon ang Mesopotamia?"
+    ]
+   },
+   "a": {
+    "en": "Mesopotamia was the land between the Tigris and Euphrates rivers, mostly in today's Iraq. Some of the first cities, like Uruk and Ur, grew there after about 3500 BCE. People there developed early writing (cuneiform), irrigation and written laws.",
+    "tl": "Ang Mesopotamia ay ang lupain sa pagitan ng ilog Tigris at Euphrates, karamihan sa Iraq ngayon. Dito umusbong ang ilan sa mga unang lungsod, gaya ng Uruk at Ur, mula mga 3500 BCE. Dito nabuo ang unang pagsulat (cuneiform), irigasyon at nakasulat na batas."
+   },
+   "keywords": [
+    "Mesopotamia",
+    "Tigris",
+    "Euphrates",
+    "Sumer",
+    "Iraq",
+    "cradle of civilization",
+    "duyan ng kabihasnan"
+   ],
+   "years": [
+    -3500
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh2.cuneiform.what",
+   "topic": "cuneiform",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is cuneiform?",
+     "What was the first writing system?",
+     "Who invented writing?"
+    ],
+    "tl": [
+     "Ano ang cuneiform?",
+     "Ano ang unang sistema ng pagsulat?",
+     "Sino ang nag-imbento ng pagsulat?"
+    ]
+   },
+   "a": {
+    "en": "Cuneiform is one of the earliest writing systems, developed by the Sumerians in Mesopotamia around 3200 BCE. Scribes pressed wedge-shaped marks into wet clay tablets with a reed. Egyptian hieroglyphs appeared around the same time.",
+    "tl": "Ang cuneiform ay isa sa pinakaunang sistema ng pagsulat, nilikha ng mga Sumerian sa Mesopotamia noong mga 3200 BCE. Idinidiin ng mga eskriba ang hugis-wedge na marka sa basang luwad gamit ang tambo. Halos kasabay nito ang hieroglyphics ng Egypt."
+   },
+   "keywords": [
+    "cuneiform",
+    "Sumerians",
+    "writing",
+    "pagsulat",
+    "clay tablets",
+    "hieroglyphs",
+    "earliest writing",
+    "first writing system"
+   ],
+   "years": [
+    -3200
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh2.hammurabi.what",
+   "topic": "hammurabi",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Code of Hammurabi?",
+     "Who was Hammurabi?",
+     "What does an eye for an eye mean?"
+    ],
+    "tl": [
+     "Ano ang Kodigo ni Hammurabi?",
+     "Sino si Hammurabi?"
+    ]
+   },
+   "a": {
+    "en": "Hammurabi was a king of Babylon who ruled around 1792–1750 BCE. His Code is one of the oldest written law codes: 282 laws carved on a stone pillar, with punishments that often matched the crime (\"an eye for an eye\") and that varied by social class.",
+    "tl": "Si Hammurabi ay hari ng Babylon na namuno noong mga 1792–1750 BCE. Ang kanyang Kodigo ay isa sa pinakamatandang nakasulat na batas: 282 batas na inukit sa batong haligi, na ang parusa ay madalas kapareho ng krimen (\"mata sa mata\") at iba-iba ayon sa uri sa lipunan."
+   },
+   "keywords": [
+    "Hammurabi",
+    "Code of Hammurabi",
+    "Babylon",
+    "law code",
+    "eye for an eye",
+    "batas"
+   ],
+   "years": [
+    -1792,
+    -1750
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh2.pyramids_egypt.when",
+   "topic": "pyramids_egypt",
+   "type": "when",
+   "q": {
+    "en": [
+     "When were the pyramids of Egypt built?",
+     "Who built the Great Pyramid of Giza?",
+     "Why were the pyramids built?"
+    ],
+    "tl": [
+     "Kailan itinayo ang mga piramide ng Egypt?",
+     "Sino ang nagtayo ng Great Pyramid ng Giza?",
+     "Bakit itinayo ang mga piramide?"
+    ]
+   },
+   "a": {
+    "en": "The Great Pyramid of Giza was built around 2560 BCE as a tomb for the pharaoh Khufu. Pyramids were royal tombs meant to help the king in the afterlife. Evidence shows they were built by organized, paid workers, not slaves as once believed.",
+    "tl": "Itinayo ang Great Pyramid ng Giza noong mga 2560 BCE bilang libingan ng paraon na si Khufu. Ang mga piramide ay libingan ng hari para tulungan siya sa kabilang buhay. Ayon sa ebidensya, organisado at bayad na manggagawa ang nagtayo nito, hindi alipin gaya ng dating paniwala."
+   },
+   "keywords": [
+    "pyramids",
+    "piramide",
+    "Giza",
+    "Khufu",
+    "pharaoh",
+    "paraon",
+    "Egypt",
+    "Ehipto",
+    "tomb",
+    "pharaoh tombs",
+    "pyramids of Giza"
+   ],
+   "years": [
+    -2560
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh2.indus_valley.what",
+   "topic": "indus_valley",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Indus Valley Civilization?",
+     "Where were Harappa and Mohenjo-daro?",
+     "What is the Harappan civilization?"
+    ],
+    "tl": [
+     "Ano ang Kabihasnang Indus?",
+     "Saan ang Harappa at Mohenjo-daro?"
+    ]
+   },
+   "a": {
+    "en": "The Indus Valley (Harappan) Civilization flourished around 2600–1900 BCE in what is now Pakistan and northwest India. Its cities, like Harappa and Mohenjo-daro, had planned streets, brick houses and drainage systems. Its writing has not yet been deciphered.",
+    "tl": "Umunlad ang Kabihasnang Indus (Harappan) noong mga 2600–1900 BCE sa Pakistan at hilagang-kanlurang India ngayon. Ang mga lungsod nito, gaya ng Harappa at Mohenjo-daro, ay may planadong kalye, bahay na ladrilyo at sistema ng kanal. Hindi pa nababasa ang sulat nito."
+   },
+   "keywords": [
+    "Indus Valley",
+    "Harappa",
+    "Mohenjo-daro",
+    "Harappan",
+    "Pakistan",
+    "India"
+   ],
+   "years": [
+    -2600,
+    -1900
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh2.shang_china.what",
+   "topic": "shang_china",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Shang dynasty?",
+     "What are oracle bones?",
+     "What was the first Chinese dynasty with writing?"
+    ],
+    "tl": [
+     "Ano ang dinastiyang Shang?",
+     "Ano ang oracle bones?"
+    ]
+   },
+   "a": {
+    "en": "The Shang dynasty ruled part of northern China around 1600–1046 BCE. It left the earliest known Chinese writing on oracle bones — bones and shells used to ask questions of ancestors and gods. The Shang were also skilled bronze makers.",
+    "tl": "Namuno ang dinastiyang Shang sa bahagi ng hilagang China noong mga 1600–1046 BCE. Iniwan nito ang pinakaunang kilalang sulat-Tsino sa oracle bones — buto at kabibe na ginamit sa pagtatanong sa mga ninuno at diyos. Mahusay din silang gumawa ng bronse."
+   },
+   "keywords": [
+    "Shang dynasty",
+    "oracle bones",
+    "China",
+    "Tsina",
+    "bronze",
+    "dynasty",
+    "dinastiya"
+   ],
+   "years": [
+    -1600,
+    -1046
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh2.athens_democracy.what",
+   "topic": "athens_democracy",
+   "type": "what",
+   "q": {
+    "en": [
+     "Where did democracy start?",
+     "What was Athenian democracy?",
+     "Who could vote in ancient Athens?"
+    ],
+    "tl": [
+     "Saan nagsimula ang demokrasya?",
+     "Ano ang demokrasya sa sinaunang Athens?",
+     "Sino ang puwedeng bumoto sa Athens?"
+    ]
+   },
+   "a": {
+    "en": "Democracy began in ancient Athens, Greece, around 508 BCE with the reforms of Cleisthenes. Citizens voted directly on laws in an assembly. But only free adult men born to Athenian parents were citizens; women, slaves and foreigners could not vote.",
+    "tl": "Nagsimula ang demokrasya sa sinaunang Athens, Greece, noong mga 508 BCE sa mga reporma ni Cleisthenes. Direktang bumoboto ang mga mamamayan sa batas sa isang asembleya. Pero malalayang lalaking may magulang na taga-Athens lang ang mamamayan; hindi bumoboto ang babae, alipin at dayuhan."
+   },
+   "keywords": [
+    "democracy",
+    "demokrasya",
+    "Athens",
+    "Greece",
+    "Cleisthenes",
+    "assembly",
+    "citizens"
+   ],
+   "years": [
+    -508
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh2.alexander_the_great.who",
+   "topic": "alexander_the_great",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Alexander the Great?",
+     "How big was Alexander's empire?",
+     "When did Alexander the Great die?"
+    ],
+    "tl": [
+     "Sino si Alexander the Great?",
+     "Gaano kalaki ang imperyo ni Alexander?"
+    ]
+   },
+   "a": {
+    "en": "Alexander the Great (356–323 BCE) was a king of Macedonia who conquered a huge empire from Greece and Egypt to Persia and northwest India in about 13 years. He died at 32 in Babylon. His conquests spread Greek culture across the region (the Hellenistic age).",
+    "tl": "Si Alexander the Great (356–323 BCE) ay hari ng Macedonia na sumakop ng napakalaking imperyo mula Greece at Egypt hanggang Persia at hilagang-kanlurang India sa loob ng mga 13 taon. Namatay siya sa edad na 32 sa Babylon. Ikinalat ng kanyang pananakop ang kulturang Griyego (Hellenistic age)."
+   },
+   "keywords": [
+    "Alexander the Great",
+    "Macedonia",
+    "Persia",
+    "empire",
+    "imperyo",
+    "Hellenistic"
+   ],
+   "years": [
+    -356,
+    -323
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh3.roman_empire.what",
+   "topic": "roman_empire",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Roman Empire?",
+     "When did the Roman Empire begin?",
+     "Who was the first Roman emperor?"
+    ],
+    "tl": [
+     "Ano ang Imperyong Romano?",
+     "Kailan nagsimula ang Imperyong Romano?",
+     "Sino ang unang emperador ng Roma?"
+    ]
+   },
+   "a": {
+    "en": "Rome grew from a city to a republic and then an empire. In 27 BCE, Augustus became the first emperor. At its height the empire ruled lands around the whole Mediterranean, and it left lasting roads, laws, Latin and architecture.",
+    "tl": "Lumaki ang Roma mula lungsod tungo sa republika at saka imperyo. Noong 27 BCE, si Augustus ang naging unang emperador. Sa kasagsagan nito, sakop ng imperyo ang mga lupain sa paligid ng buong Mediterranean, at nag-iwan ito ng kalsada, batas, wikang Latin at arkitektura."
+   },
+   "keywords": [
+    "Roman Empire",
+    "Imperyong Romano",
+    "Rome",
+    "Roma",
+    "Augustus",
+    "emperor",
+    "Latin",
+    "Mediterranean"
+   ],
+   "years": [
+    -27
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh3.fall_of_rome.when",
+   "topic": "fall_of_rome",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did the Roman Empire fall?",
+     "Why did the Western Roman Empire fall?",
+     "What happened in 476 CE?"
+    ],
+    "tl": [
+     "Kailan bumagsak ang Imperyong Romano?",
+     "Bakit bumagsak ang Imperyong Romano?"
+    ]
+   },
+   "a": {
+    "en": "The Western Roman Empire ended in 476 CE, when the Germanic leader Odoacer removed the last emperor, Romulus Augustulus. Causes included invasions, civil wars, economic trouble and a divided empire. The Eastern (Byzantine) Empire lasted until 1453.",
+    "tl": "Natapos ang Kanlurang Imperyong Romano noong 476 CE, nang patalsikin ng pinunong Aleman na si Odoacer ang huling emperador na si Romulus Augustulus. Kabilang sa mga sanhi ang pananakop, digmaang sibil, problema sa ekonomiya at hating imperyo. Tumagal ang Silangang (Byzantine) Imperyo hanggang 1453."
+   },
+   "keywords": [
+    "fall of Rome",
+    "476",
+    "Odoacer",
+    "Western Roman Empire",
+    "Byzantine",
+    "pagbagsak ng Roma",
+    "nawala ang imperyong romano",
+    "fall of rome"
+   ],
+   "years": [
+    476
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh3.byzantine_empire.what",
+   "topic": "byzantine_empire",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Byzantine Empire?",
+     "When did Constantinople fall?",
+     "What is Constantinople called today?"
+    ],
+    "tl": [
+     "Ano ang Imperyong Byzantine?",
+     "Kailan bumagsak ang Constantinople?"
+    ]
+   },
+   "a": {
+    "en": "The Byzantine Empire was the eastern half of the Roman Empire, ruled from Constantinople (now Istanbul, Türkiye). It lasted about a thousand years after the West fell, until the Ottoman Turks captured Constantinople in 1453.",
+    "tl": "Ang Imperyong Byzantine ay ang silangang bahagi ng Imperyong Romano, pinamunuan mula Constantinople (Istanbul, Türkiye ngayon). Tumagal ito nang mga isang libong taon matapos bumagsak ang Kanluran, hanggang sakupin ng mga Ottoman ang Constantinople noong 1453."
+   },
+   "keywords": [
+    "Byzantine",
+    "Constantinople",
+    "Istanbul",
+    "1453",
+    "Ottoman",
+    "Eastern Roman Empire"
+   ],
+   "years": [
+    330,
+    1453
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh3.islam_origins.when",
+   "topic": "islam_origins",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did Islam begin?",
+     "Who was the Prophet Muhammad?",
+     "What is the Hijra?"
+    ],
+    "tl": [
+     "Kailan nagsimula ang Islam?",
+     "Sino si Propeta Muhammad?",
+     "Ano ang Hijra?"
+    ]
+   },
+   "a": {
+    "en": "Islam began in Arabia in the early 600s CE. Muslims believe the Prophet Muhammad received revelations from God starting around 610 CE in Mecca. In 622 he moved to Medina — the Hijra — which marks year 1 of the Islamic calendar.",
+    "tl": "Nagsimula ang Islam sa Arabia noong unang bahagi ng 600s CE. Naniniwala ang mga Muslim na tumanggap si Propeta Muhammad ng rebelasyon mula sa Diyos simula noong mga 610 CE sa Mecca. Noong 622 lumipat siya sa Medina — ang Hijra — na simula ng kalendaryong Islamiko."
+   },
+   "keywords": [
+    "Islam",
+    "Muhammad",
+    "Mecca",
+    "Medina",
+    "Hijra",
+    "622",
+    "Muslim",
+    "Quran"
+   ],
+   "years": [
+    610,
+    622
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh3.charlemagne.who",
+   "topic": "charlemagne",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Charlemagne?",
+     "When was Charlemagne crowned emperor?",
+     "What did Charlemagne do?"
+    ],
+    "tl": [
+     "Sino si Charlemagne?",
+     "Kailan kinoronahan si Charlemagne?"
+    ]
+   },
+   "a": {
+    "en": "Charlemagne (about 742–814) was king of the Franks who united much of Western Europe. On Christmas Day in 800 CE, Pope Leo III crowned him emperor. He supported learning, schools and the copying of books.",
+    "tl": "Si Charlemagne (mga 742–814) ay hari ng mga Frank na nagbuklod sa malaking bahagi ng Kanlurang Europa. Noong Pasko ng 800 CE, kinoronahan siya ni Papa Leo III bilang emperador. Itinaguyod niya ang pag-aaral, paaralan at pagkopya ng mga libro."
+   },
+   "keywords": [
+    "Charlemagne",
+    "Franks",
+    "800",
+    "emperor",
+    "Holy Roman",
+    "Europe",
+    "Middle Ages"
+   ],
+   "years": [
+    800
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh3.magna_carta.what",
+   "topic": "magna_carta",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Magna Carta?",
+     "When was the Magna Carta signed?",
+     "Why is the Magna Carta important?"
+    ],
+    "tl": [
+     "Ano ang Magna Carta?",
+     "Kailan nilagdaan ang Magna Carta?",
+     "Bakit mahalaga ang Magna Carta?"
+    ]
+   },
+   "a": {
+    "en": "The Magna Carta (Great Charter) was agreed to by King John of England in 1215 under pressure from rebel barons. It said the king also had to follow the law and protected some rights, like the right to a fair trial. It became a symbol of limited government.",
+    "tl": "Ang Magna Carta (Dakilang Karta) ay sinang-ayunan ni Haring John ng England noong 1215 dahil sa panggigipit ng mga rebeldeng baron. Sinabi nitong dapat sumunod din sa batas ang hari at pinrotektahan ang ilang karapatan, gaya ng patas na paglilitis. Naging simbolo ito ng limitadong pamahalaan."
+   },
+   "keywords": [
+    "Magna Carta",
+    "1215",
+    "King John",
+    "England",
+    "rights",
+    "karapatan",
+    "rule of law"
+   ],
+   "years": [
+    1215
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh3.black_death.what",
+   "topic": "black_death",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Black Death?",
+     "When did the Black Death happen?",
+     "How many people died in the Black Death?"
+    ],
+    "tl": [
+     "Ano ang Black Death?",
+     "Kailan nangyari ang Black Death?",
+     "Ilan ang namatay sa Black Death?"
+    ]
+   },
+   "a": {
+    "en": "The Black Death was a plague pandemic that swept through Asia, Europe and North Africa, hitting Europe hardest in 1347–1351. It was caused by the bacterium Yersinia pestis, spread by fleas on rats and between people. It killed roughly a third or more of Europe's population.",
+    "tl": "Ang Black Death ay pandemya ng salot na kumalat sa Asya, Europa at Hilagang Africa, at pinakamatindi sa Europa noong 1347–1351. Sanhi ito ng bakteryang Yersinia pestis, ikinakalat ng pulgas ng daga at ng tao sa tao. Mga ikatlong bahagi o higit pa ng populasyon ng Europa ang namatay."
+   },
+   "keywords": [
+    "Black Death",
+    "plague",
+    "salot",
+    "1347",
+    "bubonic",
+    "Yersinia pestis",
+    "pandemic"
+   ],
+   "years": [
+    1347,
+    1351
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh5.renaissance.what",
+   "topic": "renaissance",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Renaissance?",
+     "When was the Renaissance?",
+     "Where did the Renaissance start?"
+    ],
+    "tl": [
+     "Ano ang Renaissance?",
+     "Kailan ang Renaissance?",
+     "Saan nagsimula ang Renaissance?"
+    ]
+   },
+   "a": {
+    "en": "The Renaissance (\"rebirth\") was a period of renewed interest in art, science and the learning of ancient Greece and Rome, starting in Italy in the 1300s and spreading across Europe through the 1500s. Famous figures include Leonardo da Vinci and Michelangelo.",
+    "tl": "Ang Renaissance (\"muling pagsilang\") ay panahon ng panibagong interes sa sining, agham at karunungan ng sinaunang Greece at Roma, nagsimula sa Italy noong 1300s at kumalat sa Europa hanggang 1500s. Kabilang sa mga kilala sina Leonardo da Vinci at Michelangelo."
+   },
+   "keywords": [
+    "Renaissance",
+    "rebirth",
+    "muling pagsilang",
+    "Italy",
+    "Leonardo da Vinci",
+    "Michelangelo",
+    "art"
+   ],
+   "years": [
+    1300,
+    1600
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh5.printing_press.who",
+   "topic": "printing_press",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who invented the printing press?",
+     "When was the printing press invented?",
+     "Why was the printing press important?"
+    ],
+    "tl": [
+     "Sino ang nag-imbento ng printing press?",
+     "Kailan naimbento ang palimbagan?",
+     "Bakit mahalaga ang printing press?"
+    ]
+   },
+   "a": {
+    "en": "Johannes Gutenberg developed a printing press with movable metal type in Germany around 1440–1450. It made books faster and cheaper to produce, spreading ideas, literacy and the Reformation. (Movable type had earlier been used in China and Korea.)",
+    "tl": "Binuo ni Johannes Gutenberg ang printing press na may movable metal type sa Germany noong mga 1440–1450. Napabilis at napamura nito ang paggawa ng libro, kaya kumalat ang ideya, pagbasa at ang Repormasyon. (Nauna nang ginamit ang movable type sa China at Korea.)"
+   },
+   "keywords": [
+    "printing press",
+    "palimbagan",
+    "Gutenberg",
+    "movable type",
+    "1440",
+    "books"
+   ],
+   "years": [
+    1440
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh5.columbus.when",
+   "topic": "columbus",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did Columbus reach the Americas?",
+     "What did Christopher Columbus do in 1492?",
+     "Did Columbus discover America?"
+    ],
+    "tl": [
+     "Kailan narating ni Columbus ang Amerika?",
+     "Ano ang ginawa ni Christopher Columbus noong 1492?"
+    ]
+   },
+   "a": {
+    "en": "Sailing for Spain, Christopher Columbus reached islands in the Caribbean in October 1492 while trying to find a sea route to Asia. Indigenous peoples already lived there, so historians say his voyages began lasting contact between Europe and the Americas, not a \"discovery\".",
+    "tl": "Naglayag para sa Espanya, narating ni Christopher Columbus ang mga isla sa Caribbean noong Oktubre 1492 habang naghahanap ng ruta pa-Asya. May katutubo nang nakatira roon, kaya sinasabi ng mga historyador na sinimulan nito ang tuloy-tuloy na ugnayan ng Europa at Amerika, hindi \"pagtuklas\"."
+   },
+   "keywords": [
+    "Columbus",
+    "1492",
+    "Americas",
+    "Amerika",
+    "Caribbean",
+    "Spain",
+    "voyage"
+   ],
+   "years": [
+    1492
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh5.circumnavigation.who",
+   "topic": "circumnavigation",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who first sailed around the world?",
+     "Did Magellan sail around the world?",
+     "Who was Juan Sebastián Elcano?"
+    ],
+    "tl": [
+     "Sino ang unang umikot sa mundo sakay ng barko?",
+     "Umikot ba si Magellan sa buong mundo?",
+     "Sino si Juan Sebastián Elcano?"
+    ]
+   },
+   "a": {
+    "en": "Magellan's expedition (1519–1522) made the first trip around the world, but Magellan died in Mactan in 1521. Juan Sebastián Elcano led the last ship, the Victoria, back to Spain in 1522 with only about 18 of the original crew.",
+    "tl": "Ang ekspedisyon ni Magellan (1519–1522) ang unang umikot sa mundo, pero namatay si Magellan sa Mactan noong 1521. Si Juan Sebastián Elcano ang nag-uwi ng huling barkong Victoria sa Espanya noong 1522 kasama ang mga 18 lang ng orihinal na tripulante."
+   },
+   "keywords": [
+    "circumnavigation",
+    "around the world",
+    "Magellan",
+    "Elcano",
+    "Victoria",
+    "1519",
+    "1522"
+   ],
+   "years": [
+    1519,
+    1522
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh5.reformation.what",
+   "topic": "reformation",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Protestant Reformation?",
+     "Who was Martin Luther?",
+     "When did the Reformation start?"
+    ],
+    "tl": [
+     "Ano ang Protestanteng Repormasyon?",
+     "Sino si Martin Luther?",
+     "Kailan nagsimula ang Repormasyon?"
+    ]
+   },
+   "a": {
+    "en": "The Protestant Reformation began in 1517 when Martin Luther, a German monk, published his 95 Theses criticizing practices of the Catholic Church, such as the sale of indulgences. It split Western Christianity and led to many Protestant churches.",
+    "tl": "Nagsimula ang Protestanteng Repormasyon noong 1517 nang ilathala ni Martin Luther, isang Aleman na monghe, ang 95 Theses na pumupuna sa mga gawain ng Simbahang Katoliko, gaya ng pagbebenta ng indulhensiya. Nahati nito ang Kristiyanismo sa Kanluran at nabuo ang maraming simbahang Protestante."
+   },
+   "keywords": [
+    "Reformation",
+    "Repormasyon",
+    "Martin Luther",
+    "95 Theses",
+    "1517",
+    "Protestant",
+    "indulgences"
+   ],
+   "years": [
+    1517
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh6.american_revolution.when",
+   "topic": "american_revolution",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was the American Revolution?",
+     "When did the US declare independence?",
+     "What happened on July 4, 1776?"
+    ],
+    "tl": [
+     "Kailan ang Rebolusyong Amerikano?",
+     "Kailan nagdeklara ng kalayaan ang Amerika?",
+     "Ano ang nangyari noong Hulyo 4, 1776?"
+    ]
+   },
+   "a": {
+    "en": "The American Revolution (1775–1783) was the war in which 13 British colonies won independence. Their Declaration of Independence was adopted on July 4, 1776. Britain recognized the United States in the Treaty of Paris of 1783.",
+    "tl": "Ang Rebolusyong Amerikano (1775–1783) ay digmaan kung saan nakamit ng 13 kolonya ng Britanya ang kalayaan. Pinagtibay ang kanilang Deklarasyon ng Kalayaan noong Hulyo 4, 1776. Kinilala ng Britanya ang Estados Unidos sa Kasunduan sa Paris noong 1783."
+   },
+   "keywords": [
+    "American Revolution",
+    "Rebolusyong Amerikano",
+    "1776",
+    "Declaration of Independence",
+    "July 4",
+    "thirteen colonies",
+    "independent from britain",
+    "July 4, 1776"
+   ],
+   "years": [
+    1775,
+    1783
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh6.french_revolution.what",
+   "topic": "french_revolution",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the French Revolution?",
+     "When did the French Revolution start?",
+     "What is the storming of the Bastille?"
+    ],
+    "tl": [
+     "Ano ang Rebolusyong Pranses?",
+     "Kailan nagsimula ang Rebolusyong Pranses?",
+     "Ano ang paglusob sa Bastille?"
+    ]
+   },
+   "a": {
+    "en": "The French Revolution began in 1789; on July 14, crowds stormed the Bastille prison in Paris. It ended absolute monarchy, spread ideas of \"liberty, equality, fraternity\" and the rights of citizens, but also brought violence like the Reign of Terror. It led to Napoleon's rise.",
+    "tl": "Nagsimula ang Rebolusyong Pranses noong 1789; noong Hulyo 14, nilusob ng mga tao ang bilangguang Bastille sa Paris. Tinapos nito ang absolutong monarkiya at ikinalat ang \"kalayaan, pagkakapantay-pantay, kapatiran\", pero may karahasan din (Reign of Terror). Sumunod ang pag-angat ni Napoleon."
+   },
+   "keywords": [
+    "French Revolution",
+    "Rebolusyong Pranses",
+    "1789",
+    "Bastille",
+    "liberty equality fraternity",
+    "France"
+   ],
+   "years": [
+    1789,
+    1799
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh6.industrial_revolution.what",
+   "topic": "industrial_revolution",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Industrial Revolution?",
+     "Where did the Industrial Revolution begin?",
+     "When was the Industrial Revolution?"
+    ],
+    "tl": [
+     "Ano ang Rebolusyong Industriyal?",
+     "Saan nagsimula ang Rebolusyong Industriyal?",
+     "Kailan ang Industrial Revolution?"
+    ]
+   },
+   "a": {
+    "en": "The Industrial Revolution was the shift from handmade goods to machine production, beginning in Britain in the late 1700s. Steam engines, factories, railways and coal power changed work and cities, then spread to Europe, the US and the world.",
+    "tl": "Ang Rebolusyong Industriyal ay ang paglipat mula gawang-kamay tungo sa produksyong makina, nagsimula sa Britanya noong huling bahagi ng 1700s. Binago ng steam engine, pabrika, riles at uling ang trabaho at lungsod, at kumalat ito sa Europa, Amerika at buong mundo."
+   },
+   "keywords": [
+    "Industrial Revolution",
+    "Rebolusyong Industriyal",
+    "steam engine",
+    "factories",
+    "pabrika",
+    "Britain",
+    "1700s"
+   ],
+   "years": [
+    1760,
+    1840
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh6.napoleon.who",
+   "topic": "napoleon",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Napoleon Bonaparte?",
+     "What was the Battle of Waterloo?",
+     "When did Napoleon rule France?"
+    ],
+    "tl": [
+     "Sino si Napoleon Bonaparte?",
+     "Ano ang Labanan sa Waterloo?"
+    ]
+   },
+   "a": {
+    "en": "Napoleon Bonaparte (1769–1821) was a French general who took power in 1799 and crowned himself emperor in 1804. He conquered much of Europe and spread the Napoleonic Code of laws. He was finally defeated at Waterloo in 1815 and exiled to Saint Helena.",
+    "tl": "Si Napoleon Bonaparte (1769–1821) ay heneral na Pranses na umagaw ng kapangyarihan noong 1799 at kinoronahan ang sarili bilang emperador noong 1804. Sinakop niya ang malaking bahagi ng Europa at ikinalat ang Napoleonic Code. Natalo siya sa Waterloo noong 1815 at ipinatapon sa Saint Helena."
+   },
+   "keywords": [
+    "Napoleon",
+    "Bonaparte",
+    "Waterloo",
+    "1815",
+    "emperor",
+    "France",
+    "Napoleonic Code"
+   ],
+   "years": [
+    1799,
+    1815
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh7.meiji_restoration.what",
+   "topic": "meiji_restoration",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Meiji Restoration?",
+     "How did Japan modernize?",
+     "When was the Meiji Restoration?"
+    ],
+    "tl": [
+     "Ano ang Meiji Restoration?",
+     "Paano naging moderno ang Japan?"
+    ]
+   },
+   "a": {
+    "en": "The Meiji Restoration began in 1868, when power returned to Japan's emperor after centuries of shogun rule. Japan then quickly modernized — building industry, railways, schools and a modern army — and became a major world power by the early 1900s.",
+    "tl": "Nagsimula ang Meiji Restoration noong 1868, nang bumalik ang kapangyarihan sa emperador ng Japan matapos ang daan-daang taon ng pamumuno ng shogun. Mabilis na naging moderno ang Japan — industriya, riles, paaralan at modernong hukbo — at naging makapangyarihan pagsapit ng unang bahagi ng 1900s."
+   },
+   "keywords": [
+    "Meiji Restoration",
+    "Japan",
+    "1868",
+    "modernization",
+    "shogun",
+    "emperor"
+   ],
+   "years": [
+    1868
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh7.world_war_1.when",
+   "topic": "world_war_1",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was World War I?",
+     "What started World War I?",
+     "Who fought in World War I?"
+    ],
+    "tl": [
+     "Kailan ang Unang Digmaang Pandaigdig?",
+     "Ano ang nagsimula ng World War I?",
+     "Sino ang naglaban sa World War I?"
+    ]
+   },
+   "a": {
+    "en": "World War I lasted from 1914 to 1918. It was triggered by the assassination of Archduke Franz Ferdinand of Austria-Hungary on June 28, 1914. The Allies (France, Britain, Russia, later the US) fought the Central Powers (Germany, Austria-Hungary, the Ottoman Empire). About 15–20 million died.",
+    "tl": "Tumagal ang Unang Digmaang Pandaigdig mula 1914 hanggang 1918. Pinasimulan ito ng pagpaslang kay Archduke Franz Ferdinand ng Austria-Hungary noong Hunyo 28, 1914. Naglaban ang Allies (France, Britain, Russia, saka US) at Central Powers (Germany, Austria-Hungary, Ottoman). 15–20 milyon ang nasawi."
+   },
+   "keywords": [
+    "World War I",
+    "WWI",
+    "Unang Digmaang Pandaigdig",
+    "1914",
+    "1918",
+    "Franz Ferdinand",
+    "Allies",
+    "Central Powers"
+   ],
+   "years": [
+    1914,
+    1918
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ],
+   "status": "estimate"
+  },
+  {
+   "id": "wh7.treaty_of_versailles.what",
+   "topic": "treaty_of_versailles",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Treaty of Versailles?",
+     "When was the Treaty of Versailles signed?",
+     "How did WWI end?"
+    ],
+    "tl": [
+     "Ano ang Kasunduan sa Versailles?",
+     "Kailan nilagdaan ang Treaty of Versailles?"
+    ]
+   },
+   "a": {
+    "en": "The Treaty of Versailles, signed on June 28, 1919, formally ended World War I between Germany and the Allies. It made Germany accept blame, pay reparations and give up land. Its harsh terms caused resentment that later helped Hitler rise.",
+    "tl": "Ang Kasunduan sa Versailles (Hunyo 28, 1919) ang pormal na nagtapos sa Unang Digmaang Pandaigdig sa pagitan ng Germany at Allies. Pinasisi nito ang Germany, pinagbayad ng danyos at pinabitaw ng lupain. Ang sama ng loob dito ay nakatulong sa pag-angat ni Hitler."
+   },
+   "keywords": [
+    "Treaty of Versailles",
+    "1919",
+    "Germany",
+    "reparations",
+    "World War I"
+   ],
+   "years": [
+    1919
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh7.russian_revolution.what",
+   "topic": "russian_revolution",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Russian Revolution?",
+     "When was the Russian Revolution?",
+     "Who were the Bolsheviks?"
+    ],
+    "tl": [
+     "Ano ang Rebolusyong Ruso?",
+     "Kailan ang Rebolusyong Ruso?",
+     "Sino ang mga Bolshevik?"
+    ]
+   },
+   "a": {
+    "en": "In 1917, revolutions in Russia ended the rule of Tsar Nicholas II. In October 1917, the Bolsheviks led by Vladimir Lenin seized power, leading to a civil war and, in 1922, the creation of the Soviet Union, the first communist state.",
+    "tl": "Noong 1917, tinapos ng mga rebolusyon sa Russia ang pamumuno ni Tsar Nicholas II. Noong Oktubre 1917, inagaw ng mga Bolshevik sa pamumuno ni Vladimir Lenin ang kapangyarihan, na humantong sa digmaang sibil at, noong 1922, sa pagkabuo ng Soviet Union, ang unang estadong komunista."
+   },
+   "keywords": [
+    "Russian Revolution",
+    "Rebolusyong Ruso",
+    "1917",
+    "Lenin",
+    "Bolsheviks",
+    "Tsar",
+    "Soviet Union",
+    "communism"
+   ],
+   "years": [
+    1917,
+    1922
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh8.great_depression.what",
+   "topic": "great_depression",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Great Depression?",
+     "When did the Great Depression start?",
+     "What caused the Great Depression?"
+    ],
+    "tl": [
+     "Ano ang Great Depression?",
+     "Kailan nagsimula ang Great Depression?",
+     "Ano ang sanhi ng Great Depression?"
+    ]
+   },
+   "a": {
+    "en": "The Great Depression was a severe worldwide economic downturn that began with the US stock market crash in October 1929 and lasted through the 1930s. Banks failed, trade collapsed and unemployment soared in many countries.",
+    "tl": "Ang Great Depression ay matinding pagbagsak ng ekonomiya sa buong mundo na nagsimula sa pagbagsak ng stock market ng Amerika noong Oktubre 1929 at tumagal hanggang 1930s. Nagsara ang mga bangko, bumagsak ang kalakalan at dumami nang husto ang walang trabaho."
+   },
+   "keywords": [
+    "Great Depression",
+    "1929",
+    "stock market crash",
+    "unemployment",
+    "economic crisis",
+    "1930s"
+   ],
+   "years": [
+    1929,
+    1939
+   ],
+   "src": [
+    "openstax_world_history_2",
+    "openstax_economics"
+   ]
+  },
+  {
+   "id": "wh8.world_war_2.when",
+   "topic": "world_war_2",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was World War II?",
+     "When did World War II start and end?",
+     "Who were the Axis and the Allies?"
+    ],
+    "tl": [
+     "Kailan ang Ikalawang Digmaang Pandaigdig?",
+     "Kailan nagsimula at natapos ang World War II?",
+     "Sino ang Axis at Allies?"
+    ]
+   },
+   "a": {
+    "en": "World War II lasted from 1939 to 1945. It began when Germany invaded Poland on September 1, 1939. The Axis (Germany, Italy, Japan) fought the Allies (including Britain, the Soviet Union, the US and China). It ended in Europe in May 1945 and in Asia in September 1945.",
+    "tl": "Tumagal ang World War II mula 1939 hanggang 1945. Nagsimula ito nang lusubin ng Germany ang Poland noong Setyembre 1, 1939. Naglaban ang Axis (Germany, Italy, Japan) at Allies (Britain, Soviet Union, US, China at iba pa). Natapos ito sa Europa noong Mayo 1945 at sa Asya noong Setyembre."
+   },
+   "keywords": [
+    "World War II",
+    "WWII",
+    "Ikalawang Digmaang Pandaigdig",
+    "1939",
+    "1945",
+    "Axis",
+    "Allies",
+    "Poland"
+   ],
+   "years": [
+    1939,
+    1945
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh8.pearl_harbor.when",
+   "topic": "pearl_harbor",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was the attack on Pearl Harbor?",
+     "Why did the US join World War II?",
+     "What happened at Pearl Harbor?"
+    ],
+    "tl": [
+     "Kailan inatake ang Pearl Harbor?",
+     "Bakit sumali ang Amerika sa World War II?"
+    ]
+   },
+   "a": {
+    "en": "Japan made a surprise air attack on the US naval base at Pearl Harbor, Hawaii, on December 7, 1941 (December 8 in Asia). More than 2,400 Americans were killed. The next day the US declared war on Japan and entered World War II.",
+    "tl": "Biglang inatake ng Japan mula sa himpapawid ang base-nabal ng Amerika sa Pearl Harbor, Hawaii, noong Disyembre 7, 1941 (Disyembre 8 sa Asya). Mahigit 2,400 Amerikano ang nasawi. Kinabukasan, nagdeklara ng digmaan ang Amerika laban sa Japan at pumasok sa World War II."
+   },
+   "keywords": [
+    "Pearl Harbor",
+    "1941",
+    "Hawaii",
+    "Japan",
+    "attack",
+    "December 7"
+   ],
+   "years": [
+    1941
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh8.holocaust.what",
+   "topic": "holocaust",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Holocaust?",
+     "How many Jews were killed in the Holocaust?",
+     "Who carried out the Holocaust?"
+    ],
+    "tl": [
+     "Ano ang Holocaust?",
+     "Ilang Hudyo ang pinatay sa Holocaust?"
+    ]
+   },
+   "a": {
+    "en": "The Holocaust was the systematic, state-sponsored murder of about six million European Jews by Nazi Germany and its collaborators between 1941 and 1945. Millions of others, including Roma, disabled people and political prisoners, were also killed.",
+    "tl": "Ang Holocaust ay ang sistematiko at itinaguyod ng estadong pagpatay sa mga anim na milyong Hudyo sa Europa ng Nazi Germany at mga kasabwat nito mula 1941 hanggang 1945. Milyon-milyong iba pa, kasama ang Roma, may kapansanan at bilanggong pulitikal, ang pinatay din."
+   },
+   "keywords": [
+    "Holocaust",
+    "Nazi",
+    "Jews",
+    "Hudyo",
+    "genocide",
+    "World War II",
+    "six million"
+   ],
+   "years": [
+    1941,
+    1945
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh8.d_day.when",
+   "topic": "d_day",
+   "type": "when",
+   "q": {
+    "en": [
+     "What was D-Day?",
+     "When was D-Day?",
+     "What happened at Normandy?"
+    ],
+    "tl": [
+     "Ano ang D-Day?",
+     "Kailan ang D-Day?",
+     "Ano ang nangyari sa Normandy?"
+    ]
+   },
+   "a": {
+    "en": "D-Day was June 6, 1944, when Allied forces landed on the beaches of Normandy, France, in the largest seaborne invasion in history. It opened a western front against Nazi Germany and led to the liberation of Western Europe.",
+    "tl": "Ang D-Day ay Hunyo 6, 1944, nang lumapag ang mga puwersa ng Allies sa mga dalampasigan ng Normandy, France, sa pinakamalaking paglusob mula sa dagat sa kasaysayan. Nagbukas ito ng labanan sa kanluran laban sa Nazi Germany at humantong sa pagpapalaya sa Kanlurang Europa."
+   },
+   "keywords": [
+    "D-Day",
+    "Normandy",
+    "1944",
+    "June 6",
+    "invasion",
+    "Allies"
+   ],
+   "years": [
+    1944
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh8.hiroshima_nagasaki.when",
+   "topic": "hiroshima_nagasaki",
+   "type": "when",
+   "q": {
+    "en": [
+     "When were the atomic bombs dropped?",
+     "What happened to Hiroshima and Nagasaki?",
+     "How did World War II end in Asia?"
+    ],
+    "tl": [
+     "Kailan ibinagsak ang atomic bomb?",
+     "Ano ang nangyari sa Hiroshima at Nagasaki?",
+     "Paano natapos ang World War II sa Asya?"
+    ]
+   },
+   "a": {
+    "en": "The US dropped atomic bombs on Hiroshima on August 6, 1945 and on Nagasaki on August 9, 1945, killing well over 100,000 people. Japan announced its surrender on August 15 and signed it on September 2, 1945, ending World War II.",
+    "tl": "Ibinagsak ng Amerika ang atomic bomb sa Hiroshima noong Agosto 6, 1945 at sa Nagasaki noong Agosto 9, 1945, na pumatay ng mahigit 100,000 katao. Inanunsyo ng Japan ang pagsuko noong Agosto 15 at nilagdaan ito noong Setyembre 2, 1945, na nagtapos sa World War II."
+   },
+   "keywords": [
+    "Hiroshima",
+    "Nagasaki",
+    "atomic bomb",
+    "1945",
+    "surrender",
+    "Japan",
+    "nuclear"
+   ],
+   "years": [
+    1945
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ],
+   "status": "estimate"
+  },
+  {
+   "id": "wh9.united_nations.when",
+   "topic": "united_nations",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was the United Nations founded?",
+     "What is the United Nations?",
+     "Was the Philippines a founding member of the UN?"
+    ],
+    "tl": [
+     "Kailan itinatag ang United Nations?",
+     "Ano ang United Nations?",
+     "Kasapi ba ang Pilipinas sa nagtatag ng UN?"
+    ]
+   },
+   "a": {
+    "en": "The United Nations was founded on October 24, 1945 to keep international peace after World War II, replacing the League of Nations. The Philippines was one of the 51 founding members and signed the UN Charter in 1945.",
+    "tl": "Itinatag ang United Nations noong Oktubre 24, 1945 para panatilihin ang kapayapaan sa mundo matapos ang World War II, kapalit ng League of Nations. Isa ang Pilipinas sa 51 bansang nagtatag nito at lumagda sa UN Charter noong 1945."
+   },
+   "keywords": [
+    "United Nations",
+    "UN",
+    "1945",
+    "October 24",
+    "UN Charter",
+    "founding members",
+    "League of Nations"
+   ],
+   "years": [
+    1945
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh9.cold_war.what",
+   "topic": "cold_war",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Cold War?",
+     "When was the Cold War?",
+     "Why was it called the Cold War?"
+    ],
+    "tl": [
+     "Ano ang Cold War?",
+     "Kailan ang Cold War?",
+     "Bakit tinawag itong Cold War?"
+    ]
+   },
+   "a": {
+    "en": "The Cold War (about 1947–1991) was a long rivalry between the United States and its allies and the Soviet Union and its allies. It was \"cold\" because the two superpowers never fought each other directly, but they competed through an arms race, the space race and proxy wars.",
+    "tl": "Ang Cold War (mga 1947–1991) ay matagal na tunggalian ng Estados Unidos at mga kaalyado nito laban sa Soviet Union at mga kaalyado nito. \"Malamig\" ito dahil hindi sila direktang naglaban, pero nagkumpetisyon sa armas, kalawakan at mga proxy war."
+   },
+   "keywords": [
+    "Cold War",
+    "United States",
+    "Soviet Union",
+    "USSR",
+    "arms race",
+    "space race",
+    "1947",
+    "1991"
+   ],
+   "years": [
+    1947,
+    1991
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh9.berlin_wall.when",
+   "topic": "berlin_wall",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was the Berlin Wall built?",
+     "When did the Berlin Wall fall?",
+     "Why was the Berlin Wall built?"
+    ],
+    "tl": [
+     "Kailan itinayo ang Berlin Wall?",
+     "Kailan bumagsak ang Berlin Wall?",
+     "Bakit itinayo ang Berlin Wall?"
+    ]
+   },
+   "a": {
+    "en": "East Germany built the Berlin Wall in 1961 to stop its people from escaping to West Berlin. It fell on November 9, 1989, when border crossings were opened, and Germany reunified on October 3, 1990.",
+    "tl": "Itinayo ng East Germany ang Berlin Wall noong 1961 para pigilan ang mga tao nito na tumakas papuntang West Berlin. Bumagsak ito noong Nobyembre 9, 1989, nang buksan ang mga tawiran, at muling nagkaisa ang Germany noong Oktubre 3, 1990."
+   },
+   "keywords": [
+    "Berlin Wall",
+    "1961",
+    "1989",
+    "November 9",
+    "East Germany",
+    "reunification",
+    "Germany"
+   ],
+   "years": [
+    1961,
+    1990
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh9.korean_war.when",
+   "topic": "korean_war",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was the Korean War?",
+     "Why was Korea divided?",
+     "Did the Philippines fight in the Korean War?"
+    ],
+    "tl": [
+     "Kailan ang Digmaang Koreano?",
+     "Bakit nahati ang Korea?",
+     "Lumaban ba ang Pilipinas sa Korean War?"
+    ]
+   },
+   "a": {
+    "en": "The Korean War began on June 25, 1950, when North Korea invaded South Korea, and fighting stopped with an armistice on July 27, 1953. No peace treaty was signed. The Philippines sent troops (PEFTOK) under the United Nations command.",
+    "tl": "Nagsimula ang Digmaang Koreano noong Hunyo 25, 1950, nang lusubin ng North Korea ang South Korea, at tumigil ang labanan sa armistice noong Hulyo 27, 1953. Walang nilagdaang kasunduang pangkapayapaan. Nagpadala ang Pilipinas ng sundalo (PEFTOK) sa ilalim ng United Nations."
+   },
+   "keywords": [
+    "Korean War",
+    "1950",
+    "1953",
+    "North Korea",
+    "South Korea",
+    "PEFTOK",
+    "armistice"
+   ],
+   "years": [
+    1950,
+    1953
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh9.vietnam_war.when",
+   "topic": "vietnam_war",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was the Vietnam War?",
+     "When did the Vietnam War end?",
+     "What was the Vietnam War about?"
+    ],
+    "tl": [
+     "Kailan ang Digmaang Vietnam?",
+     "Kailan natapos ang Vietnam War?"
+    ]
+   },
+   "a": {
+    "en": "The Vietnam War was fought mainly from the mid-1950s until 1975 between communist North Vietnam and South Vietnam, which was backed by the US. American combat troops left in 1973, and the war ended when Saigon fell on April 30, 1975. Vietnam was reunified under communist rule.",
+    "tl": "Ang Digmaang Vietnam ay pangunahing naganap mula kalagitnaan ng 1950s hanggang 1975 sa pagitan ng komunistang North Vietnam at South Vietnam na sinuportahan ng Amerika. Umalis ang mga sundalong Amerikano noong 1973, at natapos ang digmaan nang bumagsak ang Saigon noong Abril 30, 1975."
+   },
+   "keywords": [
+    "Vietnam War",
+    "1975",
+    "Saigon",
+    "North Vietnam",
+    "South Vietnam",
+    "communist"
+   ],
+   "years": [
+    1955,
+    1975
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh9.cuban_missile_crisis.what",
+   "topic": "cuban_missile_crisis",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Cuban Missile Crisis?",
+     "When was the Cuban Missile Crisis?",
+     "How close was the world to nuclear war in 1962?"
+    ],
+    "tl": [
+     "Ano ang Cuban Missile Crisis?",
+     "Kailan ang Cuban Missile Crisis?"
+    ]
+   },
+   "a": {
+    "en": "In October 1962, the US found Soviet nuclear missiles in Cuba. For 13 days, the two superpowers came close to nuclear war, until the Soviet Union agreed to remove the missiles and the US secretly agreed to remove its missiles from Turkey.",
+    "tl": "Noong Oktubre 1962, natuklasan ng Amerika ang mga nuclear missile ng Soviet sa Cuba. Sa loob ng 13 araw, muntik nang magka-digmaang nukleyar, hanggang pumayag ang Soviet Union na alisin ang mga missile at palihim namang pumayag ang Amerika na alisin ang mga missile nito sa Turkey."
+   },
+   "keywords": [
+    "Cuban Missile Crisis",
+    "1962",
+    "Cuba",
+    "Soviet",
+    "nuclear",
+    "missiles",
+    "Kennedy",
+    "Khrushchev"
+   ],
+   "years": [
+    1962
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh9.moon_landing.when",
+   "topic": "moon_landing",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did humans first land on the Moon?",
+     "Who was the first person on the Moon?",
+     "What was Apollo 11?"
+    ],
+    "tl": [
+     "Kailan unang nakatapak ang tao sa buwan?",
+     "Sino ang unang tao sa buwan?",
+     "Ano ang Apollo 11?"
+    ]
+   },
+   "a": {
+    "en": "On July 20, 1969, NASA's Apollo 11 mission landed on the Moon. Neil Armstrong was the first person to step onto the surface, followed by Buzz Aldrin, while Michael Collins orbited above. Six Apollo missions landed people on the Moon through 1972.",
+    "tl": "Noong Hulyo 20, 1969, lumapag sa buwan ang Apollo 11 ng NASA. Si Neil Armstrong ang unang taong tumapak sa ibabaw nito, sinundan ni Buzz Aldrin, habang umiikot sa itaas si Michael Collins. Anim na misyong Apollo ang nakapaglapag ng tao sa buwan hanggang 1972."
+   },
+   "keywords": [
+    "moon landing",
+    "Apollo 11",
+    "Neil Armstrong",
+    "1969",
+    "Buzz Aldrin",
+    "NASA",
+    "buwan"
+   ],
+   "years": [
+    1969
+   ],
+   "src": [
+    "openstax_world_history_2",
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "wh9.soviet_union_collapse.when",
+   "topic": "soviet_union_collapse",
+   "type": "when",
+   "q": {
+    "en": [
+     "When did the Soviet Union collapse?",
+     "Why did the USSR break up?",
+     "How did the Cold War end?"
+    ],
+    "tl": [
+     "Kailan bumagsak ang Soviet Union?",
+     "Bakit nahati ang USSR?",
+     "Paano natapos ang Cold War?"
+    ]
+   },
+   "a": {
+    "en": "The Soviet Union dissolved in December 1991 into 15 independent countries, including Russia and Ukraine. Economic problems, reforms under Mikhail Gorbachev and independence movements weakened it. Its collapse marked the end of the Cold War.",
+    "tl": "Nabuwag ang Soviet Union noong Disyembre 1991 at naging 15 malayang bansa, kasama ang Russia at Ukraine. Pinahina ito ng problema sa ekonomiya, reporma ni Mikhail Gorbachev at mga kilusan para sa kalayaan. Ang pagbagsak nito ang hudyat ng pagtatapos ng Cold War."
+   },
+   "keywords": [
+    "Soviet Union",
+    "USSR",
+    "1991",
+    "collapse",
+    "Gorbachev",
+    "Russia",
+    "end of the Cold War"
+   ],
+   "years": [
+    1991
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh9.gandhi_india.who",
+   "topic": "gandhi_india",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Mahatma Gandhi?",
+     "When did India become independent?",
+     "What is nonviolent resistance?"
+    ],
+    "tl": [
+     "Sino si Mahatma Gandhi?",
+     "Kailan lumaya ang India?"
+    ]
+   },
+   "a": {
+    "en": "Mohandas \"Mahatma\" Gandhi (1869–1948) led India's movement for independence from Britain using nonviolent resistance, such as peaceful protests, boycotts and the 1930 Salt March. India became independent on August 15, 1947, and Pakistan was created at the same time.",
+    "tl": "Pinamunuan ni Mohandas \"Mahatma\" Gandhi (1869–1948) ang kilusan ng India para lumaya sa Britanya gamit ang mapayapang paglaban, gaya ng protesta, boykot at ang Salt March noong 1930. Lumaya ang India noong Agosto 15, 1947, at kasabay na nabuo ang Pakistan."
+   },
+   "keywords": [
+    "Gandhi",
+    "Mahatma Gandhi",
+    "India",
+    "independence",
+    "1947",
+    "nonviolence",
+    "Salt March"
+   ],
+   "years": [
+    1869,
+    1948
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh9.mandela.who",
+   "topic": "mandela",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Nelson Mandela?",
+     "What was apartheid?",
+     "When did Nelson Mandela become president?"
+    ],
+    "tl": [
+     "Sino si Nelson Mandela?",
+     "Ano ang apartheid?"
+    ]
+   },
+   "a": {
+    "en": "Apartheid was South Africa's system of legal racial segregation (1948–early 1990s). Nelson Mandela (1918–2013) fought it and spent 27 years in prison. Freed in 1990, he became South Africa's first Black president in 1994 after its first all-race elections.",
+    "tl": "Ang apartheid ay sistema ng legal na paghihiwalay ng lahi sa South Africa (1948–unang bahagi ng 1990s). Nilabanan ito ni Nelson Mandela (1918–2013) at nakulong siya nang 27 taon. Nakalaya noong 1990, at naging unang Itim na pangulo ng South Africa noong 1994."
+   },
+   "keywords": [
+    "Nelson Mandela",
+    "apartheid",
+    "South Africa",
+    "1994",
+    "president",
+    "segregation"
+   ],
+   "years": [
+    1918,
+    2013
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh9.asean.when",
+   "topic": "asean",
+   "type": "when",
+   "q": {
+    "en": [
+     "When was ASEAN founded?",
+     "What is ASEAN?",
+     "Who were the founding members of ASEAN?"
+    ],
+    "tl": [
+     "Kailan itinatag ang ASEAN?",
+     "Ano ang ASEAN?",
+     "Sino ang mga nagtatag ng ASEAN?"
+    ]
+   },
+   "a": {
+    "en": "ASEAN (Association of Southeast Asian Nations) was founded on August 8, 1967 in Bangkok by five countries: Indonesia, Malaysia, the Philippines, Singapore and Thailand. It works for economic growth, peace and cooperation in the region.",
+    "tl": "Ang ASEAN (Association of Southeast Asian Nations) ay itinatag noong Agosto 8, 1967 sa Bangkok ng limang bansa: Indonesia, Malaysia, Pilipinas, Singapore at Thailand. Layunin nito ang paglago ng ekonomiya, kapayapaan at pagtutulungan sa rehiyon."
+   },
+   "keywords": [
+    "ASEAN",
+    "1967",
+    "Bangkok",
+    "Southeast Asia",
+    "Bangkok Declaration",
+    "founding members"
+   ],
+   "years": [
+    1967
+   ],
+   "src": [
+    "openstax_world_history_2",
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "wh10.european_union.what",
+   "topic": "european_union",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the European Union?",
+     "When was the EU created?",
+     "What is the euro?"
+    ],
+    "tl": [
+     "Ano ang European Union?",
+     "Kailan nabuo ang EU?",
+     "Ano ang euro?"
+    ]
+   },
+   "a": {
+    "en": "The European Union is a political and economic union of European countries. It grew from postwar cooperation in the 1950s and was formally created by the Maastricht Treaty, in force from 1993. Many members use a shared currency, the euro, launched in 1999.",
+    "tl": "Ang European Union ay samahang pampulitika at pang-ekonomiya ng mga bansa sa Europa. Lumago ito mula sa pagtutulungan matapos ang digmaan noong 1950s at pormal na nabuo sa Maastricht Treaty, na umiral mula 1993. Maraming kasapi ang gumagamit ng iisang pera, ang euro, inilunsad noong 1999."
+   },
+   "keywords": [
+    "European Union",
+    "EU",
+    "Maastricht",
+    "1993",
+    "euro",
+    "Europe"
+   ],
+   "years": [
+    1993
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh3.silk_road.what",
+   "topic": "silk_road",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Silk Road?",
+     "What was traded on the Silk Road?",
+     "Why was the Silk Road important?"
+    ],
+    "tl": [
+     "Ano ang Silk Road?",
+     "Ano ang ipinagpalit sa Silk Road?",
+     "Bakit mahalaga ang Silk Road?"
+    ]
+   },
+   "a": {
+    "en": "The Silk Road was a network of trade routes linking China with Central Asia, the Middle East and Europe from about the 100s BCE. Traders carried silk, spices, paper and other goods, and ideas, religions and diseases also spread along it.",
+    "tl": "Ang Silk Road ay network ng ruta ng kalakalan na nag-uugnay sa China, Gitnang Asya, Middle East at Europa mula mga 100s BCE. Nagdala ang mga mangangalakal ng seda, pampalasa, papel at iba pa, at kumalat din dito ang mga ideya, relihiyon at sakit."
+   },
+   "keywords": [
+    "Silk Road",
+    "trade routes",
+    "silk",
+    "seda",
+    "China",
+    "Central Asia",
+    "kalakalan"
+   ],
+   "years": [
+    -130
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh3.great_wall.what",
+   "topic": "great_wall",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Great Wall of China?",
+     "Why was the Great Wall of China built?",
+     "Who built the Great Wall?"
+    ],
+    "tl": [
+     "Ano ang Great Wall of China?",
+     "Bakit itinayo ang Great Wall?",
+     "Sino ang nagtayo ng Great Wall?"
+    ]
+   },
+   "a": {
+    "en": "The Great Wall of China is a series of walls and forts built over many centuries to protect Chinese states from northern invaders. Early walls were joined under the first emperor Qin Shi Huang (about 221 BCE); most of what stands today was built during the Ming dynasty (1368–1644).",
+    "tl": "Ang Great Wall of China ay serye ng pader at kuta na itinayo sa maraming siglo laban sa mananakop mula hilaga. Pinagdugtong ang mga naunang pader sa ilalim ng unang emperador na si Qin Shi Huang (mga 221 BCE); karamihan ng natitira ay mula sa dinastiyang Ming (1368–1644)."
+   },
+   "keywords": [
+    "Great Wall of China",
+    "Qin Shi Huang",
+    "Ming dynasty",
+    "wall",
+    "pader",
+    "China"
+   ],
+   "years": [
+    -221,
+    1644
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh4.mongol_empire.what",
+   "topic": "mongol_empire",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Mongol Empire?",
+     "Who was Genghis Khan?",
+     "How big was the Mongol Empire?"
+    ],
+    "tl": [
+     "Ano ang Imperyong Mongol?",
+     "Sino si Genghis Khan?"
+    ]
+   },
+   "a": {
+    "en": "The Mongol Empire was founded by Genghis Khan in 1206 and grew into the largest connected land empire in history, stretching from Korea and China to Eastern Europe by the late 1200s. It made trade along the Silk Road easier but its conquests were very destructive.",
+    "tl": "Itinatag ni Genghis Khan ang Imperyong Mongol noong 1206 at lumaki ito bilang pinakamalaking magkakadugtong na imperyong panlupa sa kasaysayan, mula Korea at China hanggang Silangang Europa pagsapit ng huling bahagi ng 1200s. Pinadali nito ang kalakalan sa Silk Road pero mapaminsala ang pananakop."
+   },
+   "keywords": [
+    "Mongol Empire",
+    "Genghis Khan",
+    "1206",
+    "Mongols",
+    "Kublai Khan",
+    "empire"
+   ],
+   "years": [
+    1206
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh4.ottoman_empire.what",
+   "topic": "ottoman_empire",
+   "type": "what",
+   "q": {
+    "en": [
+     "What was the Ottoman Empire?",
+     "When did the Ottoman Empire end?",
+     "Where was the Ottoman Empire?"
+    ],
+    "tl": [
+     "Ano ang Imperyong Ottoman?",
+     "Kailan natapos ang Imperyong Ottoman?"
+    ]
+   },
+   "a": {
+    "en": "The Ottoman Empire was a Turkish state founded around 1299 that captured Constantinople in 1453 and, at its height, ruled much of Southeast Europe, the Middle East and North Africa. It ended in 1922 after World War I, and the Republic of Türkiye was founded in 1923.",
+    "tl": "Ang Imperyong Ottoman ay estadong Turko na itinatag noong mga 1299, sumakop sa Constantinople noong 1453 at, sa kasagsagan, namuno sa malaking bahagi ng Timog-Silangang Europa, Middle East at Hilagang Africa. Natapos ito noong 1922; itinatag ang Republika ng Türkiye noong 1923."
+   },
+   "keywords": [
+    "Ottoman Empire",
+    "Turks",
+    "1299",
+    "1453",
+    "1922",
+    "Turkey",
+    "Türkiye",
+    "Constantinople"
+   ],
+   "years": [
+    1299,
+    1922
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  },
+  {
+   "id": "wh4.angkor_wat.what",
+   "topic": "angkor_wat",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is Angkor Wat?",
+     "Who built Angkor Wat?",
+     "Where is Angkor Wat?"
+    ],
+    "tl": [
+     "Ano ang Angkor Wat?",
+     "Sino ang nagtayo ng Angkor Wat?",
+     "Saan matatagpuan ang Angkor Wat?"
+    ]
+   },
+   "a": {
+    "en": "Angkor Wat is a huge temple complex in Cambodia, built in the early 1100s by the Khmer king Suryavarman II. First a Hindu temple to Vishnu, it later became Buddhist. It is one of the largest religious monuments in the world and appears on Cambodia's flag.",
+    "tl": "Ang Angkor Wat ay napakalaking templo sa Cambodia, itinayo noong unang bahagi ng 1100s ng haring Khmer na si Suryavarman II. Una itong templong Hindu para kay Vishnu, saka naging Budista. Isa ito sa pinakamalaking relihiyosong monumento sa mundo at nasa watawat ng Cambodia."
+   },
+   "keywords": [
+    "Angkor Wat",
+    "Cambodia",
+    "Khmer",
+    "Suryavarman II",
+    "temple",
+    "templo"
+   ],
+   "years": [
+    1113,
+    1150
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ]
+  },
+  {
+   "id": "wh4.srivijaya_majapahit.what",
+   "topic": "srivijaya_majapahit",
+   "type": "what",
+   "q": {
+    "en": [
+     "What were Srivijaya and Majapahit?",
+     "What were the ancient kingdoms of Southeast Asia?",
+     "Did Majapahit rule the Philippines?"
+    ],
+    "tl": [
+     "Ano ang Srivijaya at Majapahit?",
+     "Ano ang mga sinaunang kaharian sa Timog-Silangang Asya?"
+    ]
+   },
+   "a": {
+    "en": "Srivijaya (about 600s–1200s) was a sea-trading empire based in Sumatra that controlled key straits. Majapahit (1293–about 1500) was a Hindu-Buddhist kingdom based in Java. Both traded widely in the region; claims that they ruled the Philippines are not supported by strong evidence.",
+    "tl": "Ang Srivijaya (mga 600s–1200s) ay imperyong pangkalakalang pandagat na nakabase sa Sumatra at kumontrol sa mahahalagang kipot. Ang Majapahit (1293–mga 1500) ay kahariang Hindu-Budista na nakabase sa Java. Parehong malawak ang kalakalan; mahina ang ebidensya na sinakop nila ang Pilipinas."
+   },
+   "keywords": [
+    "Srivijaya",
+    "Majapahit",
+    "Sumatra",
+    "Java",
+    "Southeast Asia",
+    "kingdom",
+    "kaharian"
+   ],
+   "years": [
+    650,
+    1500
+   ],
+   "src": [
+    "openstax_world_history_1"
+   ],
+   "status": "disputed"
+  },
+  {
+   "id": "wh10.september_11.when",
+   "topic": "september_11",
+   "type": "when",
+   "q": {
+    "en": [
+     "What happened on September 11, 2001?",
+     "What were the 9/11 attacks?",
+     "Who carried out the 9/11 attacks?"
+    ],
+    "tl": [
+     "Ano ang nangyari noong Setyembre 11, 2001?",
+     "Ano ang 9/11 attacks?"
+    ]
+   },
+   "a": {
+    "en": "On September 11, 2001, al-Qaeda terrorists hijacked four planes in the US, crashing two into the World Trade Center in New York and one into the Pentagon; the fourth crashed in Pennsylvania. Nearly 3,000 people died. The US then launched a war in Afghanistan.",
+    "tl": "Noong Setyembre 11, 2001, nang-hijack ang mga teroristang al-Qaeda ng apat na eroplano sa Amerika; ibinangga ang dalawa sa World Trade Center sa New York at isa sa Pentagon; bumagsak ang ikaapat sa Pennsylvania. Halos 3,000 ang nasawi. Sumunod ang digmaan ng Amerika sa Afghanistan."
+   },
+   "keywords": [
+    "9/11",
+    "September 11",
+    "2001",
+    "World Trade Center",
+    "Pentagon",
+    "al-Qaeda",
+    "terrorism"
+   ],
+   "years": [
+    2001
+   ],
+   "src": [
+    "openstax_world_history_2"
+   ]
+  }
+ ]
+}

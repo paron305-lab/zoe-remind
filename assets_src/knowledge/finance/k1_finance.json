@@ -1,0 +1,1379 @@
+{
+ "pack": "k1_finance",
+ "subject": "finance",
+ "cutoff": "2026-12",
+ "note": "H6b (K1) pilot — written in own words by Claude, Dec 2026.",
+ "entries": [
+  {
+   "id": "fl1.budget.how",
+   "topic": "budget",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do I make a budget?",
+     "What is a budget?",
+     "How to start budgeting my salary?"
+    ],
+    "tl": [
+     "Paano gumawa ng budget?",
+     "Ano ang budget?",
+     "Paano mag-budget ng sahod?"
+    ]
+   },
+   "a": {
+    "en": "A budget is a plan for your money. List your monthly take-home income, list your expenses (fixed like rent and bills, and variable like food), decide how much to save first, then set limits for each category and track what you actually spend.",
+    "tl": "Ang budget ay plano para sa pera mo. Ilista ang buwanang take-home na kita, ilista ang gastos (fixed gaya ng upa at bills, at pabago-bago gaya ng pagkain), magpasya kung magkano ang iipunin muna, saka magtakda ng limit sa bawat kategorya at bantayan ang talagang nagagastos."
+   },
+   "keywords": [
+    "budget",
+    "budgeting",
+    "income",
+    "expenses",
+    "gastos",
+    "sahod",
+    "plan",
+    "pera"
+   ],
+   "src": [
+    "openstax_finance"
+   ]
+  },
+  {
+   "id": "fl1.rule_50_30_20.what",
+   "topic": "rule_50_30_20",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the 50/30/20 rule?",
+     "How should I divide my salary?",
+     "What is the 50-30-20 budget?"
+    ],
+    "tl": [
+     "Ano ang 50/30/20 rule?",
+     "Paano hatiin ang sahod?",
+     "Ano ang 50-30-20 na budget?"
+    ]
+   },
+   "a": {
+    "en": "The 50/30/20 rule is a simple guide for splitting take-home pay: about 50 for needs (rent, food, bills), 30 for wants (eating out, hobbies) and 20 for savings and paying debts — out of every 100. Many people adjust the split to fit their situation.",
+    "tl": "Ang 50/30/20 rule ay simpleng gabay sa paghahati ng take-home pay: mga 50 para sa pangangailangan (upa, pagkain, bills), 30 para sa gusto (kain sa labas, libangan) at 20 para sa ipon at bayad-utang — sa bawat 100. Marami ang nag-aadjust nito ayon sa sitwasyon."
+   },
+   "keywords": [
+    "50/30/20",
+    "50-30-20 rule",
+    "budget rule",
+    "needs",
+    "wants",
+    "savings",
+    "hatian ng sahod",
+    "hatiin ang sweldo",
+    "split my salary"
+   ],
+   "src": [
+    "openstax_finance"
+   ]
+  },
+  {
+   "id": "fl1.emergency_fund.what",
+   "topic": "emergency_fund",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is an emergency fund?",
+     "How much should an emergency fund be?",
+     "Why do I need an emergency fund?"
+    ],
+    "tl": [
+     "Ano ang emergency fund?",
+     "Magkano dapat ang emergency fund?",
+     "Bakit kailangan ng emergency fund?"
+    ]
+   },
+   "a": {
+    "en": "An emergency fund is money set aside only for unexpected events like job loss, illness or urgent repairs. A common guideline is 3 to 6 months of essential expenses, kept somewhere safe and easy to access, like a savings account.",
+    "tl": "Ang emergency fund ay perang nakatabi para lang sa biglaang pangyayari gaya ng pagkawala ng trabaho, sakit o agarang pagpapaayos. Karaniwang gabay ang 3 hanggang 6 na buwan ng mahahalagang gastos, nakatabi sa ligtas at madaling makuhang lugar, gaya ng savings account."
+   },
+   "keywords": [
+    "emergency fund",
+    "ipon",
+    "savings",
+    "3 to 6 months",
+    "unexpected expenses",
+    "pang-emergency"
+   ],
+   "src": [
+    "openstax_finance"
+   ]
+  },
+  {
+   "id": "fl1.pay_yourself_first.what",
+   "topic": "pay_yourself_first",
+   "type": "what",
+   "q": {
+    "en": [
+     "What does pay yourself first mean?",
+     "How can I save money consistently?",
+     "Tips to save money every month"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng pay yourself first?",
+     "Paano makaipon nang tuloy-tuloy?",
+     "Paano mag-ipon bawat buwan?"
+    ]
+   },
+   "a": {
+    "en": "\"Pay yourself first\" means setting aside savings as soon as you get paid, before spending on anything else — for example, an automatic transfer to a separate savings account on payday. Saving first makes it a habit instead of saving only what is left.",
+    "tl": "Ang \"pay yourself first\" ay pagtatabi ng ipon agad pagkasahod, bago gumastos sa iba — halimbawa, awtomatikong transfer sa hiwalay na savings account tuwing sweldo. Kapag inuna ang ipon, nagiging ugali ito, hindi lang kung ano ang matira."
+   },
+   "keywords": [
+    "pay yourself first",
+    "ipon",
+    "saving tips",
+    "savings habit",
+    "automatic transfer",
+    "mag-ipon",
+    "saving habit",
+    "habit of saving"
+   ],
+   "src": [
+    "openstax_finance"
+   ]
+  },
+  {
+   "id": "fl1.needs_wants.compare",
+   "topic": "needs_wants",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between needs and wants?",
+     "Is a phone a need or a want?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng pangangailangan at kagustuhan?",
+     "Need ba o want ang cellphone?"
+    ]
+   },
+   "a": {
+    "en": "Needs are things you must have to live and work — food, shelter, utilities, basic transport, medicine. Wants are things that make life nicer but you can live without — a new gadget, eating out, upgrades. Some items, like a phone, can be a need, but an expensive model is a want.",
+    "tl": "Ang pangangailangan (needs) ay kailangan para mabuhay at makapagtrabaho — pagkain, tirahan, kuryente at tubig, pamasahe, gamot. Ang kagustuhan (wants) ay nagpapaganda ng buhay pero kaya mong wala — bagong gadget, kain sa labas, upgrade. Puwedeng need ang phone, pero want ang mamahaling modelo."
+   },
+   "keywords": [
+    "needs",
+    "wants",
+    "pangangailangan",
+    "kagustuhan",
+    "budget",
+    "spending"
+   ],
+   "src": [
+    "openstax_finance"
+   ]
+  },
+  {
+   "id": "fl1.sinking_fund.define",
+   "topic": "sinking_fund",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a sinking fund?",
+     "How do I save for a big planned expense?",
+     "Sinking fund vs emergency fund"
+    ],
+    "tl": [
+     "Ano ang sinking fund?",
+     "Paano mag-ipon para sa malaking gastos na alam na?"
+    ]
+   },
+   "a": {
+    "en": "A sinking fund is money you save little by little for a known future expense — like tuition, Christmas gifts or a phone. Divide the target by the months left: ₱12,000 in 6 months means ₱2,000 a month. It is different from an emergency fund, which is for surprises.",
+    "tl": "Ang sinking fund ay perang iniipon nang paunti-unti para sa alam nang gastos sa hinaharap — gaya ng tuition, pang-Pasko o bagong phone. Hatiin ang target sa natitirang buwan: ₱12,000 sa 6 na buwan ay ₱2,000 kada buwan. Iba ito sa emergency fund, na para sa biglaan."
+   },
+   "keywords": [
+    "sinking fund",
+    "planned expense",
+    "ipon",
+    "goal savings",
+    "tuition",
+    "Christmas"
+   ],
+   "src": [
+    "openstax_finance"
+   ]
+  },
+  {
+   "id": "fl2.pdic.what",
+   "topic": "pdic",
+   "type": "what",
+   "q": {
+    "en": [
+     "Is my money in the bank insured?",
+     "How much does PDIC insure?",
+     "What is PDIC deposit insurance?"
+    ],
+    "tl": [
+     "Insured ba ang pera ko sa bangko?",
+     "Magkano ang sakop ng PDIC?",
+     "Ano ang PDIC?"
+    ]
+   },
+   "a": {
+    "en": "The Philippine Deposit Insurance Corporation (PDIC) insures bank deposits up to ₱1,000,000 per depositor per bank (since March 15, 2025; it was ₱500,000 before). If a bank closes, PDIC pays insured deposits up to that limit.",
+    "tl": "Ang Philippine Deposit Insurance Corporation (PDIC) ay nag-iinsure ng deposito sa bangko hanggang ₱1,000,000 bawat depositor bawat bangko (mula Marso 15, 2025; ₱500,000 dati). Kapag nagsara ang bangko, binabayaran ng PDIC ang insured na deposito hanggang sa limit na iyon."
+   },
+   "keywords": [
+    "PDIC",
+    "deposit insurance",
+    "insured",
+    "bank deposit",
+    "1 million",
+    "₱1,000,000",
+    "bangko"
+   ],
+   "src": [
+    "pdic"
+   ],
+   "as_of": "2025-03"
+  },
+  {
+   "id": "fl2.bank_accounts.compare",
+   "topic": "bank_accounts",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between a savings account and a checking account?",
+     "What is a time deposit?",
+     "What kinds of bank accounts are there?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng savings at checking account?",
+     "Ano ang time deposit?",
+     "Anong mga uri ng bank account?"
+    ]
+   },
+   "a": {
+    "en": "A savings account holds money you set aside and usually earns a little interest. A checking (current) account is for paying by check and frequent transactions. A time deposit locks money for a set term (like 1 year) for a higher rate; withdrawing early may cut the interest.",
+    "tl": "Ang savings account ay para sa itinatabing pera at may maliit na interes. Ang checking (current) account ay para sa tseke at madalas na transaksiyon. Ang time deposit ay nakakandado nang tiyak na panahon (gaya ng 1 taon) para sa mas mataas na rate; puwedeng bumaba ang interes kapag maagang kinuha."
+   },
+   "keywords": [
+    "savings account",
+    "checking account",
+    "current account",
+    "time deposit",
+    "bank",
+    "bangko",
+    "interest"
+   ],
+   "src": [
+    "bsp",
+    "openstax_finance"
+   ]
+  },
+  {
+   "id": "fl2.ewallet.what",
+   "topic": "ewallet",
+   "type": "what",
+   "q": {
+    "en": [
+     "Is money in GCash or Maya insured?",
+     "Are e-wallets regulated?",
+     "What is e-money?"
+    ],
+    "tl": [
+     "Insured ba ang pera sa GCash o Maya?",
+     "Regulated ba ang e-wallet?",
+     "Ano ang e-money?"
+    ]
+   },
+   "a": {
+    "en": "E-wallets like GCash and Maya are run by electronic money issuers supervised by the BSP. E-money is not a bank deposit, so it is not covered by PDIC; savings offered through partner or digital banks may be. Check the app to see which bank holds the savings.",
+    "tl": "Ang e-wallet gaya ng GCash at Maya ay pinatatakbo ng electronic money issuer na binabantayan ng BSP. Hindi deposito ang e-money, kaya hindi ito sakop ng PDIC; puwedeng sakop ang savings sa partner o digital bank. Tingnan sa app kung aling bangko ang may hawak ng savings."
+   },
+   "keywords": [
+    "e-wallet",
+    "GCash",
+    "Maya",
+    "e-money",
+    "electronic money issuer",
+    "BSP",
+    "PDIC",
+    "digital bank"
+   ],
+   "src": [
+    "bsp",
+    "pdic"
+   ],
+   "as_of": "2026-12"
+  },
+  {
+   "id": "fl2.bsp.what",
+   "topic": "bsp",
+   "type": "what",
+   "q": {
+    "en": [
+     "What does the Bangko Sentral ng Pilipinas do?",
+     "What is the BSP?",
+     "Who prints Philippine money?"
+    ],
+    "tl": [
+     "Ano ang ginagawa ng Bangko Sentral ng Pilipinas?",
+     "Ano ang BSP?",
+     "Sino ang gumagawa ng pera ng Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "The Bangko Sentral ng Pilipinas (BSP) is the country's central bank. It issues peso bills and coins, keeps prices stable by setting policy interest rates, supervises banks and e-money issuers, and manages the country's foreign reserves.",
+    "tl": "Ang Bangko Sentral ng Pilipinas (BSP) ang sentral na bangko ng bansa. Naglalabas ito ng perang papel at barya, pinananatiling matatag ang presyo sa pagtatakda ng policy interest rate, binabantayan ang mga bangko at e-money issuer, at hinahawakan ang dolyar na reserba ng bansa."
+   },
+   "keywords": [
+    "BSP",
+    "Bangko Sentral",
+    "central bank",
+    "peso",
+    "policy rate",
+    "inflation",
+    "banks"
+   ],
+   "src": [
+    "bsp"
+   ]
+  },
+  {
+   "id": "fl3.compound_interest.how",
+   "topic": "compound_interest",
+   "type": "how",
+   "q": {
+    "en": [
+     "What is compound interest?",
+     "How do you compute compound interest?",
+     "What is the difference between simple and compound interest?"
+    ],
+    "tl": [
+     "Ano ang compound interest?",
+     "Paano kunin ang compound interest?",
+     "Ano ang pagkakaiba ng simple at compound interest?"
+    ]
+   },
+   "a": {
+    "en": "Simple interest is earned only on the original amount. Compound interest is earned on the original amount plus past interest: A = P(1 + r/n)^(nt). ₱10,000 at 5% yearly for 3 years: simple gives ₱11,500; compounded yearly gives about ₱11,576.",
+    "tl": "Ang simple interest ay kinikita lang sa orihinal na halaga. Ang compound interest ay kinikita sa orihinal na halaga at sa naunang interes: A = P(1 + r/n)^(nt). ₱10,000 sa 5% kada taon nang 3 taon: ₱11,500 sa simple; mga ₱11,576 kapag compounded taun-taon."
+   },
+   "keywords": [
+    "compound interest",
+    "simple interest",
+    "interest on interest",
+    "A = P(1+r/n)^nt",
+    "tubo"
+   ],
+   "src": [
+    "openstax_finance",
+    "openstax_college_algebra"
+   ]
+  },
+  {
+   "id": "fl3.credit_card.how",
+   "topic": "credit_card",
+   "type": "how",
+   "q": {
+    "en": [
+     "How does credit card interest work?",
+     "What happens if I only pay the minimum on my credit card?",
+     "What is a credit card grace period?"
+    ],
+    "tl": [
+     "Paano gumagana ang interes ng credit card?",
+     "Ano ang mangyayari kapag minimum lang ang binayaran sa credit card?"
+    ]
+   },
+   "a": {
+    "en": "If you pay your full statement balance by the due date, you usually pay no interest on purchases. If you pay only the minimum, interest is charged on the unpaid balance every month, so the debt can take years to clear and cost much more. Late payments add fees.",
+    "tl": "Kapag binayaran nang buo ang statement balance bago ang due date, kadalasang walang interes sa binili. Kapag minimum lang ang binayaran, may interes buwan-buwan sa natitirang utang, kaya puwedeng abutin ng taon at mas lumaki ang babayaran. May dagdag na singil ang late na bayad."
+   },
+   "keywords": [
+    "credit card",
+    "minimum payment",
+    "interest",
+    "statement balance",
+    "due date",
+    "utang",
+    "late fee"
+   ],
+   "src": [
+    "openstax_finance",
+    "bsp"
+   ]
+  },
+  {
+   "id": "fl3.credit_history.what",
+   "topic": "credit_history",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is a credit score?",
+     "What is credit history?",
+     "How do banks check if I pay my debts?"
+    ],
+    "tl": [
+     "Ano ang credit score?",
+     "Ano ang credit history?",
+     "Paano tinitingnan ng bangko kung nagbabayad ako ng utang?"
+    ]
+   },
+   "a": {
+    "en": "Your credit history is the record of how you borrowed and repaid loans and credit cards. In the Philippines, the Credit Information Corporation (CIC) collects it, and lenders use it and credit scores to decide on loans. Paying on time builds a good record.",
+    "tl": "Ang credit history ay talaan ng pag-utang at pagbabayad mo sa loan at credit card. Sa Pilipinas, ang Credit Information Corporation (CIC) ang nangongolekta nito, at ginagamit ito at ang credit score ng nagpapautang sa pagpapasya. Nakakabuti sa record ang pagbabayad sa oras."
+   },
+   "keywords": [
+    "credit score",
+    "credit history",
+    "CIC",
+    "Credit Information Corporation",
+    "loan",
+    "utang",
+    "lenders"
+   ],
+   "src": [
+    "bsp"
+   ]
+  },
+  {
+   "id": "fl3.loan_amortization.what",
+   "topic": "loan_amortization",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is loan amortization?",
+     "What is a monthly amortization?",
+     "How do loan payments work?"
+    ],
+    "tl": [
+     "Ano ang amortization ng loan?",
+     "Ano ang monthly amortization?",
+     "Paano gumagana ang bayad sa loan?"
+    ]
+   },
+   "a": {
+    "en": "Amortization is paying a loan through regular, equal installments, each covering interest plus part of the principal. Early payments are mostly interest; later ones are mostly principal. Monthly payment = P × r ÷ (1 − (1 + r)^−n), where r is the monthly rate and n the number of months.",
+    "tl": "Ang amortization ay pagbabayad ng loan sa regular at pantay na hulog, bawat isa ay interes at bahagi ng principal. Karamihan ay interes ang unang hulog; karamihan ay principal ang huli. Buwanang hulog = P × r ÷ (1 − (1 + r)^−n), kung saan r ang buwanang rate at n ang bilang ng buwan."
+   },
+   "keywords": [
+    "amortization",
+    "loan",
+    "monthly payment",
+    "hulog",
+    "principal",
+    "installment",
+    "utang"
+   ],
+   "src": [
+    "openstax_finance"
+   ]
+  },
+  {
+   "id": "fl3.compare_loans.how",
+   "topic": "compare_loans",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do I compare loans?",
+     "What is the effective interest rate?",
+     "What is a hidden fee in a loan?"
+    ],
+    "tl": [
+     "Paano ikumpara ang mga loan?",
+     "Ano ang effective interest rate?"
+    ]
+   },
+   "a": {
+    "en": "Compare the total you will pay, not just the monthly amount. Check the effective interest rate (EIR), which includes fees, the term, penalties for late or early payment, and whether interest is \"add-on\" (on the full original amount). Read the disclosure statement before signing.",
+    "tl": "Ikumpara ang kabuuang babayaran, hindi lang ang buwanang hulog. Tingnan ang effective interest rate (EIR) na kasama ang mga singil, ang tagal, multa sa late o maagang bayad, at kung \"add-on\" ang interes (sa buong orihinal na halaga). Basahin ang disclosure statement bago pumirma."
+   },
+   "keywords": [
+    "compare loans",
+    "effective interest rate",
+    "EIR",
+    "add-on interest",
+    "fees",
+    "disclosure statement",
+    "Truth in Lending"
+   ],
+   "src": [
+    "bsp",
+    "openstax_finance"
+   ]
+  },
+  {
+   "id": "fl3.five_six.what",
+   "topic": "five_six",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is 5-6 lending?",
+     "Why is 5-6 lending expensive?",
+     "Is 5-6 legal?"
+    ],
+    "tl": [
+     "Ano ang 5-6?",
+     "Bakit mahal ang pautang na 5-6?"
+    ]
+   },
+   "a": {
+    "en": "\"5-6\" is informal lending where you borrow 5 and repay 6 within a short period, often weeks — that is 20 added to every 100 borrowed in a short time, which becomes a very high yearly cost. Borrowers can compare it with loans from banks, cooperatives or microfinance institutions.",
+    "tl": "Ang \"5-6\" ay impormal na pautang: humiram ng 5, magbayad ng 6 sa maikling panahon, kadalasang ilang linggo — 20 na dagdag sa bawat 100 sa maikling panahon, kaya napakalaki ng gastos sa isang taon. Puwedeng ikumpara ito sa loan ng bangko, kooperatiba o microfinance."
+   },
+   "keywords": [
+    "5-6",
+    "five six",
+    "informal lending",
+    "loan shark",
+    "utang",
+    "interest",
+    "microfinance",
+    "kooperatiba"
+   ],
+   "src": [
+    "openstax_finance",
+    "bsp"
+   ]
+  },
+  {
+   "id": "fl4.stocks.what",
+   "topic": "stocks",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are stocks?",
+     "How does the stock market work?",
+     "What is the PSE?"
+    ],
+    "tl": [
+     "Ano ang stocks?",
+     "Paano gumagana ang stock market?",
+     "Ano ang PSE?"
+    ]
+   },
+   "a": {
+    "en": "A stock (share) is a small piece of ownership in a company. You may earn if its price rises or it pays dividends, but prices can also fall and you can lose money. Philippine shares trade on the Philippine Stock Exchange (PSE) through licensed brokers.",
+    "tl": "Ang stock (share) ay maliit na bahagi ng pagmamay-ari sa kumpanya. Puwedeng kumita kapag tumaas ang presyo o may dividend, pero puwede ring bumaba ang presyo at malugi. Sa Pilipinas, ipinagpapalit ang shares sa Philippine Stock Exchange (PSE) sa lisensiyadong broker."
+   },
+   "keywords": [
+    "stocks",
+    "shares",
+    "stock market",
+    "PSE",
+    "Philippine Stock Exchange",
+    "dividends",
+    "broker",
+    "investing"
+   ],
+   "src": [
+    "openstax_finance",
+    "sec_ph"
+   ]
+  },
+  {
+   "id": "fl4.bonds.what",
+   "topic": "bonds",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is a bond?",
+     "What are retail treasury bonds?",
+     "How do bonds earn money?"
+    ],
+    "tl": [
+     "Ano ang bond?",
+     "Ano ang retail treasury bonds?",
+     "Paano kumikita ang bonds?"
+    ]
+   },
+   "a": {
+    "en": "A bond is a loan you give to a government or company. It pays you interest (coupons) on a schedule and returns your principal at maturity. Retail Treasury Bonds (RTBs) are government bonds sold to ordinary investors. Bonds are usually less volatile than stocks but still carry some risk.",
+    "tl": "Ang bond ay pautang mo sa pamahalaan o kumpanya. Nagbabayad ito ng interes (coupon) ayon sa iskedyul at ibinabalik ang principal sa maturity. Ang Retail Treasury Bonds (RTB) ay bond ng pamahalaan para sa ordinaryong investor. Kadalasang mas matatag kaysa stocks pero may panganib pa rin."
+   },
+   "keywords": [
+    "bonds",
+    "retail treasury bonds",
+    "RTB",
+    "coupon",
+    "maturity",
+    "fixed income",
+    "government bonds"
+   ],
+   "src": [
+    "openstax_finance",
+    "bsp"
+   ]
+  },
+  {
+   "id": "fl4.mutual_fund_uitf.compare",
+   "topic": "mutual_fund_uitf",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between a mutual fund and a UITF?",
+     "What is a UITF?",
+     "Are UITFs insured by PDIC?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng mutual fund at UITF?",
+     "Ano ang UITF?",
+     "Insured ba ng PDIC ang UITF?"
+    ]
+   },
+   "a": {
+    "en": "Both pool money from many investors into stocks, bonds or both, run by professional managers. Mutual funds come from investment companies regulated by the SEC; UITFs come from banks' trust units under the BSP. Neither is a deposit, so neither is PDIC-insured, and values can drop.",
+    "tl": "Parehong pinagsasama ang pera ng maraming investor sa stocks, bonds o pareho, hawak ng propesyonal. Ang mutual fund ay mula sa investment company na regulated ng SEC; ang UITF ay mula sa trust unit ng bangko sa ilalim ng BSP. Hindi deposito ang dalawa, hindi sakop ng PDIC, at puwedeng bumaba."
+   },
+   "keywords": [
+    "mutual fund",
+    "UITF",
+    "Unit Investment Trust Fund",
+    "pooled fund",
+    "PDIC",
+    "SEC",
+    "BSP",
+    "investing"
+   ],
+   "src": [
+    "sec_ph",
+    "bsp",
+    "pdic"
+   ]
+  },
+  {
+   "id": "fl4.diversification.what",
+   "topic": "diversification",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is diversification?",
+     "Why shouldn't you put all your eggs in one basket?",
+     "What is risk and return?"
+    ],
+    "tl": [
+     "Ano ang diversification?",
+     "Ano ang risk at return?"
+    ]
+   },
+   "a": {
+    "en": "Diversification means spreading money across different investments so one loss does not hurt too much. It is tied to risk and return: investments that may earn more usually carry more risk of losing value. Every investment carries some risk.",
+    "tl": "Ang diversification ay pagkalat ng pera sa iba't ibang investment para hindi masyadong tamaan ng isang lugi. Kaugnay ito ng risk at return: ang puwedeng kumita nang mas malaki ay kadalasang mas malaki rin ang panganib. May panganib ang bawat investment."
+   },
+   "keywords": [
+    "diversification",
+    "risk",
+    "return",
+    "investing",
+    "eggs in one basket",
+    "portfolio"
+   ],
+   "src": [
+    "openstax_finance"
+   ]
+  },
+  {
+   "id": "fl4.mp2.what",
+   "topic": "mp2",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is Pag-IBIG MP2?",
+     "How does MP2 savings work?",
+     "Is MP2 dividend tax-free?"
+    ],
+    "tl": [
+     "Ano ang Pag-IBIG MP2?",
+     "Paano gumagana ang MP2?",
+     "Tax-free ba ang dividend ng MP2?"
+    ]
+   },
+   "a": {
+    "en": "MP2 (Modified Pag-IBIG II) is Pag-IBIG Fund's voluntary savings program for members. Savings are kept for 5 years and earn dividends that are tax-free and depend on the Fund's yearly earnings, so they are not fixed. Check Pag-IBIG for the latest rates and rules.",
+    "tl": "Ang MP2 (Modified Pag-IBIG II) ay boluntaryong savings program ng Pag-IBIG Fund para sa miyembro. Nakatabi ang ipon nang 5 taon at kumikita ng dividend na walang buwis at nakadepende sa kita ng Fund bawat taon, kaya hindi ito pirmi. Tingnan sa Pag-IBIG ang pinakabagong rate at patakaran."
+   },
+   "keywords": [
+    "MP2",
+    "Pag-IBIG",
+    "Modified Pag-IBIG II",
+    "dividends",
+    "tax-free",
+    "savings",
+    "5 years"
+   ],
+   "src": [
+    "pagibig"
+   ],
+   "as_of": "2026-12"
+  },
+  {
+   "id": "fl4.pera.what",
+   "topic": "pera",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is PERA in the Philippines?",
+     "What is the Personal Equity and Retirement Account?",
+     "Does PERA have tax benefits?"
+    ],
+    "tl": [
+     "Ano ang PERA?",
+     "Ano ang Personal Equity and Retirement Account?"
+    ]
+   },
+   "a": {
+    "en": "PERA (Personal Equity and Retirement Account, RA 9505) is a voluntary retirement account where you invest in approved products through accredited administrators. It has tax perks, like a tax credit on contributions and tax-free earnings, if age and withdrawal rules are met.",
+    "tl": "Ang PERA (Personal Equity and Retirement Account, RA 9505) ay boluntaryong retirement account kung saan namumuhunan ka sa aprubadong produkto sa accredited na administrator. May benepisyo sa buwis, gaya ng tax credit at walang buwis na kita, kung susundin ang patakaran sa edad at withdrawal."
+   },
+   "keywords": [
+    "PERA",
+    "Personal Equity and Retirement Account",
+    "RA 9505",
+    "retirement",
+    "tax credit",
+    "BSP"
+   ],
+   "src": [
+    "bsp",
+    "bir"
+   ]
+  },
+  {
+   "id": "fl4.inflation_savings.why",
+   "topic": "inflation_savings",
+   "type": "why",
+   "q": {
+    "en": [
+     "Why does inflation hurt savings?",
+     "What happens to money kept under the mattress?",
+     "What is real return?"
+    ],
+    "tl": [
+     "Bakit nababawasan ng inflation ang halaga ng ipon?",
+     "Ano ang nangyayari sa perang itinago lang sa bahay?"
+    ]
+   },
+   "a": {
+    "en": "Inflation means prices rise over time, so the same amount of money buys less. If your savings earn less interest than the inflation rate, their buying power shrinks. The real return is roughly the interest rate minus inflation.",
+    "tl": "Ang inflation ay pagtaas ng presyo sa paglipas ng panahon, kaya mas kaunti ang nabibili ng parehong halaga. Kapag mas mababa ang interes ng ipon kaysa inflation rate, lumiliit ang kakayahan nitong bumili. Ang real return ay halos ang interest rate bawas ang inflation."
+   },
+   "keywords": [
+    "inflation",
+    "savings",
+    "purchasing power",
+    "real return",
+    "interest rate",
+    "presyo"
+   ],
+   "src": [
+    "openstax_economics",
+    "bsp"
+   ]
+  },
+  {
+   "id": "fl5.sss.what",
+   "topic": "sss",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is SSS?",
+     "What are the benefits of SSS?",
+     "Who should be an SSS member?"
+    ],
+    "tl": [
+     "Ano ang SSS?",
+     "Ano ang mga benepisyo ng SSS?",
+     "Sino ang dapat maging miyembro ng SSS?"
+    ]
+   },
+   "a": {
+    "en": "The Social Security System (SSS) is state social insurance for private employees, the self-employed, OFWs and voluntary members. Members and employers contribute monthly. Benefits include sickness, maternity, disability, unemployment, retirement, death and funeral, plus salary loans.",
+    "tl": "Ang Social Security System (SSS) ay social insurance ng estado para sa empleyado sa pribadong sektor, self-employed, OFW at boluntaryong miyembro. Buwanang naghuhulog ang miyembro at employer. May sickness, maternity, disability, unemployment, retirement, death at funeral benefit, at salary loan."
+   },
+   "keywords": [
+    "SSS",
+    "Social Security System",
+    "benefits",
+    "maternity",
+    "retirement",
+    "salary loan",
+    "contributions",
+    "OFW"
+   ],
+   "src": [
+    "sss"
+   ]
+  },
+  {
+   "id": "fl5.philhealth.what",
+   "topic": "philhealth",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is PhilHealth?",
+     "What does PhilHealth cover?",
+     "Is PhilHealth mandatory?"
+    ],
+    "tl": [
+     "Ano ang PhilHealth?",
+     "Ano ang sinasagot ng PhilHealth?",
+     "Kailangan ba ang PhilHealth?"
+    ]
+   },
+   "a": {
+    "en": "PhilHealth (Philippine Health Insurance Corporation) runs the national health insurance program. Under the Universal Health Care law, all Filipinos are covered. It pays part of hospital and some outpatient costs through set benefit packages; what is left depends on the hospital and case.",
+    "tl": "Ang PhilHealth ang nagpapatakbo ng pambansang health insurance. Sa ilalim ng Universal Health Care law, sakop ang lahat ng Pilipino. Binabayaran nito ang bahagi ng gastos sa ospital at ilang outpatient na serbisyo ayon sa benefit package; nakadepende sa ospital at kaso ang matitira."
+   },
+   "keywords": [
+    "PhilHealth",
+    "health insurance",
+    "Universal Health Care",
+    "hospital bills",
+    "benefit package",
+    "UHC"
+   ],
+   "src": [
+    "philhealth"
+   ]
+  },
+  {
+   "id": "fl5.pagibig.what",
+   "topic": "pagibig",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is Pag-IBIG Fund?",
+     "What are the benefits of Pag-IBIG?",
+     "What is the Pag-IBIG housing loan?"
+    ],
+    "tl": [
+     "Ano ang Pag-IBIG Fund?",
+     "Ano ang benepisyo ng Pag-IBIG?",
+     "Ano ang housing loan ng Pag-IBIG?"
+    ]
+   },
+   "a": {
+    "en": "The Pag-IBIG Fund (Home Development Mutual Fund) is a government savings program for workers. Members save monthly with employer contributions, earn dividends, and can apply for housing loans, multi-purpose and calamity loans.",
+    "tl": "Ang Pag-IBIG Fund (Home Development Mutual Fund) ay programang pang-ipon ng pamahalaan para sa mga manggagawa. Buwanang nag-iipon ang miyembro kasama ang hulog ng employer, kumikita ng dividend, at puwedeng mag-apply ng housing loan, multi-purpose at calamity loan."
+   },
+   "keywords": [
+    "Pag-IBIG",
+    "HDMF",
+    "Home Development Mutual Fund",
+    "housing loan",
+    "calamity loan",
+    "savings",
+    "dividends"
+   ],
+   "src": [
+    "pagibig"
+   ]
+  },
+  {
+   "id": "fl5.insurance.what",
+   "topic": "insurance",
+   "type": "what",
+   "q": {
+    "en": [
+     "How does insurance work?",
+     "What is an insurance premium?",
+     "What is a beneficiary?"
+    ],
+    "tl": [
+     "Paano gumagana ang insurance?",
+     "Ano ang premium?",
+     "Ano ang beneficiary?"
+    ]
+   },
+   "a": {
+    "en": "Insurance spreads risk: many people pay premiums into a pool, and those with a covered loss get paid. The policy lists what is covered and excluded; the beneficiary receives the benefit. Read the exclusions and waiting periods, and buy only from insurers licensed by the Insurance Commission.",
+    "tl": "Pinapaghati ng insurance ang panganib: maraming nagbabayad ng premium sa isang pool, at binabayaran ang may sakop na pagkalugi. Nasa policy ang sakop at hindi sakop; ang beneficiary ang tatanggap. Basahin ang exclusions at waiting period, at bumili lang sa lisensiyado ng Insurance Commission."
+   },
+   "keywords": [
+    "insurance",
+    "premium",
+    "beneficiary",
+    "policy",
+    "coverage",
+    "exclusions",
+    "Insurance Commission"
+   ],
+   "src": [
+    "openstax_finance"
+   ]
+  },
+  {
+   "id": "fl6.ponzi_scheme.what",
+   "topic": "ponzi_scheme",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is a Ponzi scheme?",
+     "How do Ponzi schemes work?",
+     "Why do Ponzi schemes collapse?"
+    ],
+    "tl": [
+     "Ano ang Ponzi scheme?",
+     "Paano gumagana ang Ponzi scheme?",
+     "Bakit bumabagsak ang Ponzi scheme?"
+    ]
+   },
+   "a": {
+    "en": "A Ponzi scheme pays \"returns\" to earlier investors using money from newer investors, not from real profits. It needs a constant flow of new money, so it collapses when recruitment slows, and most people lose their money.",
+    "tl": "Ang Ponzi scheme ay nagbabayad ng \"kita\" sa naunang investor gamit ang pera ng mas bagong investor, hindi mula sa tunay na tubo. Kailangan nito ng tuloy-tuloy na bagong pera, kaya bumabagsak ito kapag bumagal ang pagre-recruit, at karamihan ay nalulugi."
+   },
+   "keywords": [
+    "Ponzi scheme",
+    "investment scam",
+    "fraud",
+    "panloloko",
+    "returns",
+    "recruitment"
+   ],
+   "src": [
+    "sec_ph"
+   ]
+  },
+  {
+   "id": "fl6.pyramid_scheme.compare",
+   "topic": "pyramid_scheme",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between a pyramid scheme and legit networking?",
+     "What is a pyramid scheme?",
+     "Is MLM legal?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng pyramid scheme at legit na networking?",
+     "Ano ang pyramid scheme?"
+    ]
+   },
+   "a": {
+    "en": "In a pyramid scheme, people earn mainly from recruiting others who pay to join, not from selling real products to real customers. A legitimate direct-selling business earns mostly from product sales. If income depends on recruitment fees, it is a red flag.",
+    "tl": "Sa pyramid scheme, kumikita ang tao pangunahin sa pagre-recruit ng ibang nagbabayad para sumali, hindi sa pagbebenta ng tunay na produkto sa tunay na customer. Ang lehitimong direct selling ay kumikita pangunahin sa benta ng produkto. Babala kapag sa recruitment fee nakadepende ang kita."
+   },
+   "keywords": [
+    "pyramid scheme",
+    "networking",
+    "MLM",
+    "direct selling",
+    "recruitment",
+    "scam",
+    "red flag"
+   ],
+   "src": [
+    "sec_ph"
+   ]
+  },
+  {
+   "id": "fl6.investment_scam_signs.what",
+   "topic": "investment_scam_signs",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the signs of an investment scam?",
+     "How do I know if an investment is a scam?",
+     "How do I check if a company is registered with the SEC?"
+    ],
+    "tl": [
+     "Ano ang mga palatandaan ng investment scam?",
+     "Paano malalaman kung scam ang investment?",
+     "Paano i-check sa SEC ang kumpanya?"
+    ]
+   },
+   "a": {
+    "en": "Red flags: promises of \"guaranteed\" high returns, pressure to invest fast, rewards for recruiting, an unclear business, and payment to personal accounts. To sell investments, a company needs an SEC secondary license — registration alone is not enough. Check SEC advisories first.",
+    "tl": "Babala: pangakong \"guaranteed\" na malaking kita, pagmamadali, gantimpala sa pagre-recruit, malabong negosyo, at bayad sa personal na account. Para magbenta ng investment, kailangan ng secondary license mula sa SEC — hindi sapat ang registration. Tingnan muna ang SEC advisories."
+   },
+   "keywords": [
+    "investment scam",
+    "red flags",
+    "guaranteed returns",
+    "SEC",
+    "secondary license",
+    "SEC advisory",
+    "scam"
+   ],
+   "src": [
+    "sec_ph"
+   ]
+  },
+  {
+   "id": "fl6.otp_phishing.what",
+   "topic": "otp_phishing",
+   "type": "what",
+   "q": {
+    "en": [
+     "Should I share my OTP?",
+     "What is phishing?",
+     "How do I protect my bank account from scams?"
+    ],
+    "tl": [
+     "Puwede bang ibigay ang OTP?",
+     "Ano ang phishing?",
+     "Paano protektahan ang bank account sa scam?"
+    ]
+   },
+   "a": {
+    "en": "Never share your OTP, PIN or password — banks and e-wallets will never ask for them by call, text or chat. Phishing is a fake message or site pretending to be a trusted company to steal your details. Open the official app yourself instead of tapping links, and report suspicious messages.",
+    "tl": "Huwag ibigay ang OTP, PIN o password — hindi ito hihingin ng bangko o e-wallet sa tawag, text o chat. Ang phishing ay pekeng mensahe o site na nagpapanggap na kilalang kumpanya para nakawin ang detalye mo. Buksan mismo ang opisyal na app imbes na mag-click ng link, at i-report ito."
+   },
+   "keywords": [
+    "OTP",
+    "phishing",
+    "scam",
+    "PIN",
+    "password",
+    "bank",
+    "e-wallet",
+    "text scam",
+    "smishing"
+   ],
+   "src": [
+    "bsp"
+   ]
+  },
+  {
+   "id": "fl6.no_return_no_exchange.what",
+   "topic": "no_return_no_exchange",
+   "type": "what",
+   "q": {
+    "en": [
+     "Is \"no return, no exchange\" legal?",
+     "Can a store refuse to replace a defective item?",
+     "What are my rights as a consumer?"
+    ],
+    "tl": [
+     "Legal ba ang \"no return, no exchange\"?",
+     "Puwede bang tumanggi ang tindahan na palitan ang sirang item?",
+     "Ano ang karapatan ng consumer?"
+    ]
+   },
+   "a": {
+    "en": "Under the Consumer Act (RA 7394), \"No return, no exchange\" policies are not allowed. If an item is defective or not as described, you may ask for a repair, replacement or refund. DTI handles consumer complaints. A store may still decline returns for simple change of mind.",
+    "tl": "Sa ilalim ng Consumer Act (RA 7394), bawal ang patakarang \"No return, no exchange.\" Kapag sira o hindi tugma sa paglalarawan ang item, puwede kang humingi ng pagpapaayos, kapalit o refund. DTI ang humahawak ng reklamo ng consumer. Puwede pa ring tumanggi ang tindahan kung nagbago lang ang isip mo."
+   },
+   "keywords": [
+    "no return no exchange",
+    "Consumer Act",
+    "RA 7394",
+    "DTI",
+    "defective",
+    "refund",
+    "replacement",
+    "consumer rights"
+   ],
+   "src": [
+    "dti",
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "fl7.inflation.define",
+   "topic": "inflation",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is inflation?",
+     "What causes inflation?",
+     "How is inflation measured?"
+    ],
+    "tl": [
+     "Ano ang inflation?",
+     "Ano ang sanhi ng inflation?",
+     "Paano sinusukat ang inflation?"
+    ]
+   },
+   "a": {
+    "en": "Inflation is the general rise in prices over time, so money buys less. It is measured by the change in the Consumer Price Index (CPI), a basket of common goods; in the Philippines the PSA reports it. Causes include higher demand, rising costs like fuel, and more money in circulation.",
+    "tl": "Ang inflation ay pangkalahatang pagtaas ng presyo, kaya mas kaunti ang nabibili ng pera. Sinusukat ito sa pagbabago ng Consumer Price Index (CPI) ng karaniwang bilihin; PSA ang nag-uulat nito. Sanhi ang mas mataas na demand, pagtaas ng gastos gaya ng langis, at dagdag na pera sa sirkulasyon."
+   },
+   "keywords": [
+    "inflation",
+    "implasyon",
+    "prices",
+    "CPI",
+    "Consumer Price Index",
+    "PSA",
+    "presyo",
+    "cost of living",
+    "prices keep going up",
+    "bakit tumataas ang presyo"
+   ],
+   "src": [
+    "openstax_economics",
+    "psa",
+    "bsp"
+   ]
+  },
+  {
+   "id": "fl7.gdp.define",
+   "topic": "gdp",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is GDP?",
+     "What does gross domestic product mean?",
+     "What is GDP per capita?"
+    ],
+    "tl": [
+     "Ano ang GDP?",
+     "Ano ang gross domestic product?",
+     "Ano ang GDP per capita?"
+    ]
+   },
+   "a": {
+    "en": "Gross domestic product (GDP) is the total value of all final goods and services produced in a country in a period, usually a year or quarter. GDP growth shows whether the economy is expanding. GDP per capita divides GDP by the population as a rough average.",
+    "tl": "Ang gross domestic product (GDP) ay kabuuang halaga ng lahat ng produkto at serbisyong nagawa sa isang bansa sa isang panahon, karaniwang isang taon o quarter. Ipinapakita ng paglago ng GDP kung lumalaki ang ekonomiya. Ang GDP per capita ay GDP na hinati sa populasyon bilang tantiyang karaniwan."
+   },
+   "keywords": [
+    "GDP",
+    "gross domestic product",
+    "economy",
+    "ekonomiya",
+    "GDP per capita",
+    "economic growth",
+    "GNI"
+   ],
+   "src": [
+    "openstax_economics"
+   ]
+  },
+  {
+   "id": "fl7.exchange_rate.what",
+   "topic": "exchange_rate",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is an exchange rate?",
+     "Why does the peso go up and down against the dollar?",
+     "What does a weak peso mean?"
+    ],
+    "tl": [
+     "Ano ang exchange rate?",
+     "Bakit tumataas at bumababa ang piso laban sa dolyar?",
+     "Ano ang ibig sabihin ng mahinang piso?"
+    ]
+   },
+   "a": {
+    "en": "An exchange rate is the price of one currency in another, like pesos per US dollar. It moves with supply and demand — trade, OFW remittances, investment flows and interest rates. A weaker peso makes imports pricier but means more pesos for dollar remittances.",
+    "tl": "Ang exchange rate ay presyo ng isang pera sa ibang pera, gaya ng piso bawat dolyar. Gumagalaw ito ayon sa supply at demand — kalakalan, padala ng OFW, pasok ng puhunan at interest rate. Kapag humina ang piso, mas mahal ang imported pero mas maraming piso ang padalang dolyar."
+   },
+   "keywords": [
+    "exchange rate",
+    "peso",
+    "dollar",
+    "forex",
+    "currency",
+    "remittances",
+    "palitan"
+   ],
+   "src": [
+    "openstax_economics",
+    "bsp"
+   ]
+  },
+  {
+   "id": "fl7.supply_demand.what",
+   "topic": "supply_demand",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is supply and demand?",
+     "Why do prices go up when there is a shortage?",
+     "What is the law of demand?"
+    ],
+    "tl": [
+     "Ano ang supply at demand?",
+     "Bakit tumataas ang presyo kapag may kakulangan?"
+    ]
+   },
+   "a": {
+    "en": "Demand is how much people want to buy at each price; supply is how much sellers offer. When demand rises or supply falls (like a bad harvest), prices tend to go up; when supply is plentiful or demand drops, prices tend to fall.",
+    "tl": "Ang demand ay kung gaano karami ang gustong bilhin sa bawat presyo; ang supply ay kung gaano karami ang inaalok. Kapag tumaas ang demand o bumaba ang supply (gaya ng masamang ani), tumataas ang presyo; kapag sagana ang supply o bumaba ang demand, bumababa ang presyo."
+   },
+   "keywords": [
+    "supply and demand",
+    "law of demand",
+    "prices",
+    "shortage",
+    "market",
+    "presyo"
+   ],
+   "src": [
+    "openstax_economics"
+   ]
+  },
+  {
+   "id": "fl7.recession.define",
+   "topic": "recession",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a recession?",
+     "How do you know if there is a recession?",
+     "What happens in a recession?"
+    ],
+    "tl": [
+     "Ano ang recession?",
+     "Ano ang nangyayari kapag may recession?"
+    ]
+   },
+   "a": {
+    "en": "A recession is a significant, widespread decline in economic activity lasting more than a few months. A common rule of thumb is two straight quarters of falling GDP. It usually brings lower sales, fewer jobs and weaker incomes.",
+    "tl": "Ang recession ay malaki at malawakang pagbaba ng aktibidad ng ekonomiya na tumatagal nang ilang buwan. Karaniwang sukatan ang dalawang magkasunod na quarter ng bumababang GDP. Kadalasang kasama nito ang mas mahinang benta, mas kaunting trabaho at mas mahinang kita."
+   },
+   "keywords": [
+    "recession",
+    "economic downturn",
+    "GDP",
+    "unemployment",
+    "economy"
+   ],
+   "src": [
+    "openstax_economics"
+   ]
+  },
+  {
+   "id": "fl8.thirteenth_month.what",
+   "topic": "thirteenth_month",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is 13th month pay?",
+     "Who is entitled to 13th month pay?",
+     "How is 13th month pay computed?"
+    ],
+    "tl": [
+     "Ano ang 13th month pay?",
+     "Sino ang may karapatan sa 13th month pay?",
+     "Paano kinukuwenta ang 13th month pay?"
+    ]
+   },
+   "a": {
+    "en": "Under Presidential Decree 851, rank-and-file employees in the private sector who worked at least one month in the year must get 13th month pay of at least one-twelfth (1/12) of their total basic salary earned that year. It must be paid on or before December 24.",
+    "tl": "Ayon sa Presidential Decree 851, ang rank-and-file na empleyado sa pribadong sektor na nagtrabaho nang kahit isang buwan sa taon ay dapat tumanggap ng 13th month pay na hindi bababa sa ikalabindalawang bahagi (1/12) ng kabuuang basic salary sa taong iyon. Dapat itong ibigay bago o sa Disyembre 24."
+   },
+   "keywords": [
+    "13th month pay",
+    "PD 851",
+    "basic salary",
+    "December 24",
+    "rank-and-file",
+    "bonus",
+    "DOLE"
+   ],
+   "src": [
+    "dole",
+    "official_gazette"
+   ]
+  },
+  {
+   "id": "fl8.gross_net.compare",
+   "topic": "gross_net",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between gross pay and net pay?",
+     "Why is my take-home pay lower than my salary?",
+     "What are the deductions on a payslip?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng gross pay at net pay?",
+     "Bakit mas mababa ang take-home pay kaysa sahod?",
+     "Ano ang mga kaltas sa payslip?"
+    ]
+   },
+   "a": {
+    "en": "Gross pay is your total pay before deductions. Net (take-home) pay is what you actually receive after deductions such as withholding tax and your share of SSS, PhilHealth and Pag-IBIG contributions, plus any loan payments.",
+    "tl": "Ang gross pay ay kabuuang sahod bago ang kaltas. Ang net (take-home) pay ay ang talagang natatanggap pagkatapos ng kaltas gaya ng withholding tax at hati mo sa kontribusyon sa SSS, PhilHealth at Pag-IBIG, pati hulog sa loan."
+   },
+   "keywords": [
+    "gross pay",
+    "net pay",
+    "take-home pay",
+    "payslip",
+    "deductions",
+    "kaltas",
+    "withholding tax",
+    "SSS",
+    "PhilHealth",
+    "Pag-IBIG"
+   ],
+   "src": [
+    "dole",
+    "bir"
+   ]
+  },
+  {
+   "id": "fl8.income_tax_exemption.what",
+   "topic": "income_tax_exemption",
+   "type": "what",
+   "q": {
+    "en": [
+     "How much income is tax-free in the Philippines?",
+     "Do minimum wage earners pay income tax?",
+     "What is the TRAIN law tax exemption?"
+    ],
+    "tl": [
+     "Magkano ang kita na walang buwis?",
+     "Nagbabayad ba ng income tax ang minimum wage earner?",
+     "Ano ang tax exemption sa TRAIN law?"
+    ]
+   },
+   "a": {
+    "en": "Under the TRAIN law, from 2023 the first ₱250,000 of annual taxable income is not subject to income tax, and minimum wage earners are exempt. The 13th month pay and other benefits are tax-free up to ₱90,000 a year. Check BIR for updates.",
+    "tl": "Sa ilalim ng TRAIN law, mula 2023 walang income tax sa unang ₱250,000 ng taunang taxable income, at exempted ang minimum wage earner. Walang buwis ang 13th month pay at iba pang benepisyo hanggang ₱90,000 bawat taon. Tingnan sa BIR ang update."
+   },
+   "keywords": [
+    "income tax",
+    "TRAIN law",
+    "tax exemption",
+    "₱250,000",
+    "minimum wage earner",
+    "13th month tax",
+    "₱90,000",
+    "BIR"
+   ],
+   "years": [
+    2023
+   ],
+   "src": [
+    "bir"
+   ],
+   "as_of": "2023-01"
+  },
+  {
+   "id": "fl8.withholding_tax.what",
+   "topic": "withholding_tax",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is withholding tax?",
+     "Why is tax deducted from my salary?",
+     "What is BIR Form 2316?"
+    ],
+    "tl": [
+     "Ano ang withholding tax?",
+     "Bakit may kaltas na buwis ang sahod ko?",
+     "Ano ang BIR Form 2316?"
+    ]
+   },
+   "a": {
+    "en": "Withholding tax is income tax that your employer deducts from your salary each payday and pays to the BIR for you. At year end, the employer gives you BIR Form 2316, the certificate showing your total compensation and the tax withheld.",
+    "tl": "Ang withholding tax ay income tax na ikinakaltas ng employer sa sahod mo tuwing sweldo at ibinabayad sa BIR para sa iyo. Sa dulo ng taon, binibigyan ka ng employer ng BIR Form 2316, ang sertipikong nagpapakita ng kabuuang sahod at buwis na nakaltas."
+   },
+   "keywords": [
+    "withholding tax",
+    "BIR",
+    "Form 2316",
+    "income tax",
+    "payroll",
+    "kaltas"
+   ],
+   "src": [
+    "bir"
+   ]
+  }
+ ]
+}

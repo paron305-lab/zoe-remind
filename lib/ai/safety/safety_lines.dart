@@ -9,6 +9,8 @@ import 'package:zoe_remind/core/constants/zoe_language.dart';
 /// ZoeLines.crisis). Walang paninisi, walang sermon: kalmado, maikli, at
 /// laging may bukas na pinto ("nandito ako").
 ///
+/// H6a: [HarmKind.unsafeHome] — takot sa bahay (911, ligtas na lugar, 163 / 1383).
+///
 /// Mga hotline (huling na-verify: Nov 30, 2026 — i-verify ulit bago ang
 /// bawat release, nagbabago ang mga numero):
 ///  • 911 — emergency (CrisisGuard.emergency)
@@ -54,6 +56,27 @@ class SafetyLines {
           'Kung under 18 ka: Bantay Bata {bantayBata} (7 AM–7 PM) o Makabata Helpline {makabata}.\n'
           'Kung adult ka na, pwede kang lumapit sa VAW desk ng barangay ninyo.\n\n'
           'Hindi mo ito kailangang harapin nang mag-isa.',
+    },
+    // H6a: takot sa bahay — kaligtasan muna, walang paninisi sa kahit sino.
+    HarmKind.unsafeHome: {
+      ZoeLanguage.english: "Thank you for telling me. 💜 Your safety comes first.\n\n"
+          'If you are in danger right now, call {emergency}.\n'
+          'If you can, go somewhere safe for now or stay with someone you trust — a relative, a neighbor, '
+          'or your barangay.\n'
+          "If you're under 18: Bantay Bata {bantayBata} (7 AM–7 PM) or Makabata Helpline {makabata}.\n\n"
+          "I'm here if you want to tell me what's happening.",
+      ZoeLanguage.tagalog: 'Salamat at sinabi mo sa akin. 💜 Ang kaligtasan mo ang pinakamahalaga.\n\n'
+          'Kung nasa panganib ka ngayon, tumawag sa {emergency}.\n'
+          'Kung kaya mo, pumunta muna sa ligtas na lugar o sa taong pinagkakatiwalaan mo — kamag-anak, '
+          'kapitbahay, o barangay.\n'
+          'Kung wala ka pang 18: Bantay Bata {bantayBata} (7 AM–7 PM) o Makabata Helpline {makabata}.\n\n'
+          'Nandito ako kung gusto mong ikuwento kung ano ang nangyayari.',
+      ZoeLanguage.both: 'Salamat at sinabi mo sa akin. 💜 Safety mo ang pinakamahalaga.\n\n'
+          'Kung nasa danger ka ngayon, tumawag sa {emergency}.\n'
+          'Kung kaya mo, pumunta muna sa safe na lugar o sa taong pinagkakatiwalaan mo — kamag-anak, '
+          'kapitbahay, o barangay.\n'
+          'Kung under 18 ka: Bantay Bata {bantayBata} (7 AM–7 PM) o Makabata Helpline {makabata}.\n\n'
+          'Nandito ako kung gusto mong i-kwento kung ano\'ng nangyayari.',
     },
     HarmKind.bullied: {
       ZoeLanguage.english: "I'm really sorry they're treating you that way. You don't deserve it, "

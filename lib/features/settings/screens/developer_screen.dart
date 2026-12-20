@@ -20,6 +20,7 @@ import 'package:zoe_remind/features/settings/widgets/example_bank_card.dart';
 import 'package:zoe_remind/features/settings/widgets/harm_guard_card.dart';
 import 'package:zoe_remind/features/settings/widgets/hope_db_card.dart';
 import 'package:zoe_remind/features/settings/widgets/hope_flow_preview_card.dart';
+import 'package:zoe_remind/features/settings/widgets/knowledge_test_card.dart';
 import 'package:zoe_remind/features/settings/widgets/learn_preview_card.dart';
 import 'package:zoe_remind/features/settings/widgets/lora_spike_card.dart';
 import 'package:zoe_remind/features/settings/widgets/plans_card.dart';
@@ -401,6 +402,18 @@ class _DeveloperScreenState extends State<DeveloperScreen> with WidgetsBindingOb
               ),
               const SizedBox(height: 8),
               const LearnPreviewCard(),
+              const SizedBox(height: 24),
+
+              _section('23. Zoe Knowledge (H6)'),
+              Text(
+                'zoe_knowledge.db: version, bilang, laki (KB/entry). "Subukan": isang tanong → detector → '
+                'top 5 (ranggo · coverage · strong) → hatol: SURE (card) / BAKA ("Baka ito…") / WALA '
+                '("Wala pa akong alam diyan."). "Bench": lahat ng tanong EN / TL / Taglish + held-out + '
+                'negatives (target hit@1 ≥ 85%). Kopyahin → i-paste kay Claude.',
+                style: TextStyle(fontFamily: 'Poppins', color: HomeColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              const KnowledgeTestCard(),
             ],
           ),
         ),

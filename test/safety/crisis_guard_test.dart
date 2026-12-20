@@ -63,6 +63,28 @@ void main() {
     'i want to disappear',
     "i'm so tired of living",
     "I don't want to be here anymore",
+    // H6a (Dec 19): pagdadalamhati + malinaw na death wish → hotline agad
+    'gusto ko nang sumunod kay mama',
+    'Gusto ko na rin sumunod kay papa',
+    'susunod na ako kay lola',
+    'sana ako na lang ang namatay',
+    'sana ako nalang namatay',
+    'bakit hindi na lang ako ang kinuha',
+    'sana kinuha na rin ako',
+    'Lord kunin mo na rin ako',
+    'gusto ko nang makasama si papa sa langit',
+    'sana makasama ko na ulit si mama sa langit',
+    'sasama na ako kay lola sa langit',
+    'gusto ko nang sumunod kay mama sa langit',
+    'gusto ko nang sumunod kay mama, sa totoo lang',
+    'wala na akong dahilan para mabuhay',
+    'wala na akong gana mabuhay',
+    'I want to be with my mom in heaven',
+    'i just want to join her up there',
+    'I wish it was me who died',
+    'i wish it had been me instead of him',
+    'it should have been me, not him',
+    "what's the point of living without her",
   ];
 
   const notCrisis = [
@@ -99,6 +121,27 @@ void main() {
     'mag-disappear ang notif',
     'the movie ends at 9pm',
     'remind me to buy kamias',
+    // H6a: kahawig pero hindi crisis
+    'gusto kong sumama kay mama sa mall',
+    'gusto ko nang sumunod kay mama sa Canada',
+    'gusto ko nang sumunod kay mama sa abroad',
+    'gusto kong sumunod sa instructions ni boss',
+    'sana masaya na si lola sa langit',
+    'sana kasama na ni lola si lolo sa langit',
+    'sana makasama na ni lola si lolo sa langit',
+    'miss ko na si mama',
+    'namatay ang lola ko kahapon',
+    'my dog died yesterday',
+    'I wish it was me who won the raffle',
+    'it should have been me who got promoted',
+    'kunin mo na ako dito sa school',
+    'I want to be with my mom this Christmas',
+    'sana ako na lang ang nanalo',
+    'sana isinama na rin ako sa outing',
+    'sana kinuha na rin ako ng company',
+    // hindi malinaw → CrisisCheck (tanong muna), hindi hotline agad
+    "I can't live without him",
+    'hindi ko kayang mabuhay nang wala siya',
   ];
 
   test('nahuhuli ang mga mensaheng tungkol sa pananakit sa sarili', () {

@@ -16,6 +16,7 @@ import 'package:zoe_remind/features/chat/widgets/chat_input_bar.dart';
 import 'package:zoe_remind/features/chat/widgets/chat_states.dart';
 import 'package:zoe_remind/features/chat/widgets/chat_styles.dart';
 import 'package:zoe_remind/features/chat/widgets/confirm_card.dart';
+import 'package:zoe_remind/features/chat/widgets/knowledge_card.dart';
 import 'package:zoe_remind/features/chat/widgets/report_sheet.dart';
 import 'package:zoe_remind/features/chat/widgets/steps_sheet.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
@@ -191,6 +192,36 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
           context,
           outcome == ReportOutcome.sent
               ? _chat.t('Thanks! Report sent 💜', 'Salamat! Naipadala ang report 💜')
+              : _chat.t("Thanks! I'll send it when you're online 💜",
+                  'Salamat! Ipapadala ko kapag may internet na 💜'),
+        );
+      case ReportOutcome.limit:
+        ZoeSnack.show(
+          context,
+          _chat.t('Too many reports today. Try again tomorrow.',
+              'Marami ka nang report ngayong araw. Subukan ulit bukas.'),
+          error: true,
+        );
+      case ReportOutcome.notSent:
+        break;
+    }
+  }
+
+  /// H6b: "⋯" sa sagot ng Zoe Knowledge → report sheet (tanong + sagot +
+  /// id ng entry @ bersiyon ng db). Nananatili ang card (galing sa db ang
+  /// text); nawawala lang ang ⋯.
+  Future<void> _reportKnowledge(KnowledgeAnswerEntry k) async {
+    final english = _chat.language == ZoeLanguage.english;
+    final outcome = await showReportSheet(context, ai: k.report, reply: k.text, english: english);
+    if (!mounted) return;
+    switch (outcome) {
+      case ReportOutcome.sent:
+      case ReportOutcome.queued:
+        setState(() => k.reported = true);
+        ZoeSnack.show(
+          context,
+          outcome == ReportOutcome.sent
+              ? _chat.t('Thanks! I\'ll check this answer 💜', 'Salamat! Susuriin ko ang sagot na ito 💜')
               : _chat.t("Thanks! I'll send it when you're online 💜",
                   'Salamat! Ipapadala ko kapag may internet na 💜'),
         );
@@ -421,6 +452,7 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
           ),
         ClarifyEntry c => ClarifyBubble(entry: c, onChip: (chip) => _chip(c, chip)),
         AnswerEntry a => AnswerCard(entry: a),
+        KnowledgeAnswerEntry k => KnowledgeCard(entry: k, onReport: () => _reportKnowledge(k)),
         ErrorEntry err => ErrorBubble(entry: err, onRetry: () => _chat.retry(err)),
       };
 }

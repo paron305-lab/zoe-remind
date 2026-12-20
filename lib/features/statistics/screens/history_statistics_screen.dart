@@ -312,7 +312,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen> {
         _sectionTitle('Activity', 'Tasks completed / week'),
         WeekBarChart(values: weeks),
         const SizedBox(height: 18),
-        ZoeInsightCard(title: title, body: body, badge: 'Counted from SQLite'),
+        ZoeInsightCard(title: title, body: body, badge: 'Counted from Storage'),
         const SizedBox(height: 18),
         _askZoe(),
       ],

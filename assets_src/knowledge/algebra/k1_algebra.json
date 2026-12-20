@@ -1,0 +1,1140 @@
+{
+ "pack": "k1_algebra",
+ "subject": "algebra",
+ "cutoff": "2026-12",
+ "note": "H6b (K1) pilot — written in own words by Claude, Dec 2026.",
+ "entries": [
+  {
+   "id": "al1.variable.define",
+   "topic": "variable",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a variable in algebra?",
+     "What does x mean in math?",
+     "Why do we use letters in algebra?"
+    ],
+    "tl": [
+     "Ano ang variable sa algebra?",
+     "Ano ang ibig sabihin ng x sa math?",
+     "Bakit may letra sa algebra?"
+    ]
+   },
+   "a": {
+    "en": "A variable is a letter, like x or y, that stands for a number we do not know yet or a number that can change. In 3x + 2 = 11, x is the variable (here x = 3).",
+    "tl": "Ang variable ay letra, gaya ng x o y, na kumakatawan sa numerong hindi pa alam o puwedeng magbago. Sa 3x + 2 = 11, ang x ang variable (dito x = 3)."
+   },
+   "keywords": [
+    "variable",
+    "unknown",
+    "letter",
+    "x",
+    "y",
+    "algebra"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al1.expression_equation.compare",
+   "topic": "expression_equation",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between an expression and an equation?",
+     "Is 2x + 3 an equation?",
+     "What is an algebraic expression?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng expression at equation?",
+     "Equation ba ang 2x + 3?"
+    ]
+   },
+   "a": {
+    "en": "An expression is a math phrase with no equals sign, like 2x + 3; you simplify or evaluate it. An equation says two expressions are equal, like 2x + 3 = 9; you solve it to find x.",
+    "tl": "Ang expression ay math phrase na walang equal sign, gaya ng 2x + 3; sini-simplify o ine-evaluate ito. Ang equation ay nagsasabing magkapantay ang dalawang expression, gaya ng 2x + 3 = 9; sinosolve ito para makuha ang x."
+   },
+   "keywords": [
+    "expression",
+    "equation",
+    "equals sign",
+    "algebraic expression"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al1.like_terms.how",
+   "topic": "like_terms",
+   "type": "how",
+   "q": {
+    "en": [
+     "What are like terms?",
+     "How do you combine like terms?",
+     "Simplify 3x + 5x"
+    ],
+    "tl": [
+     "Ano ang like terms?",
+     "Paano pagsamahin ang like terms?"
+    ]
+   },
+   "a": {
+    "en": "Like terms have the same variable with the same exponent, like 3x and 5x, or 2y² and −y². Combine them by adding their coefficients: 3x + 5x = 8x. Unlike terms (3x and 3y) cannot be combined.",
+    "tl": "Ang like terms ay may parehong variable at parehong exponent, gaya ng 3x at 5x, o 2y² at −y². Pagsamahin sa pag-add ng coefficients: 3x + 5x = 8x. Hindi puwedeng pagsamahin ang unlike terms (3x at 3y)."
+   },
+   "keywords": [
+    "like terms",
+    "combine",
+    "coefficient",
+    "simplify",
+    "unlike terms",
+    "combining similar terms",
+    "combine like terms"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al1.coefficient.define",
+   "topic": "coefficient",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a coefficient?",
+     "What is a constant in algebra?",
+     "What is a term in algebra?"
+    ],
+    "tl": [
+     "Ano ang coefficient?",
+     "Ano ang constant sa algebra?"
+    ]
+   },
+   "a": {
+    "en": "In 4x + 7, the term 4x has coefficient 4 (the number multiplying the variable), and 7 is a constant (a number with no variable). Terms are the parts joined by + or −.",
+    "tl": "Sa 4x + 7, ang term na 4x ay may coefficient na 4 (ang numerong nagmu-multiply sa variable), at ang 7 ay constant (numerong walang variable). Ang terms ay mga bahaging pinagdudugtong ng + o −."
+   },
+   "keywords": [
+    "coefficient",
+    "constant",
+    "term",
+    "numerical coefficient"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al1.distributive_property.what",
+   "topic": "distributive_property",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the distributive property?",
+     "How do you expand 3(x + 4)?",
+     "What does distribute mean in math?"
+    ],
+    "tl": [
+     "Ano ang distributive property?",
+     "Paano i-expand ang 3(x + 4)?"
+    ]
+   },
+   "a": {
+    "en": "The distributive property says a(b + c) = ab + ac: multiply the outside number by each term inside. 3(x + 4) = 3x + 12, and −2(y − 5) = −2y + 10.",
+    "tl": "Sinasabi ng distributive property na a(b + c) = ab + ac: i-multiply ang nasa labas sa bawat term sa loob. 3(x + 4) = 3x + 12, at −2(y − 5) = −2y + 10."
+   },
+   "keywords": [
+    "distributive property",
+    "expand",
+    "parentheses",
+    "multiply out"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al2.linear_equation.how",
+   "topic": "linear_equation",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you solve a linear equation?",
+     "How to solve 2x + 5 = 13?",
+     "Steps to solve for x"
+    ],
+    "tl": [
+     "Paano mag-solve ng linear equation?",
+     "Paano i-solve ang 2x + 5 = 13?",
+     "Paano hanapin ang x?"
+    ]
+   },
+   "a": {
+    "en": "Get x alone by doing the same thing to both sides. 2x + 5 = 13 → subtract 5: 2x = 8 → divide by 2: x = 4. Check: 2(4) + 5 = 13. ✓",
+    "tl": "Ihiwalay ang x sa pamamagitan ng paggawa ng parehong operasyon sa magkabilang panig. 2x + 5 = 13 → bawasan ng 5: 2x = 8 → hatiin sa 2: x = 4. Check: 2(4) + 5 = 13. ✓"
+   },
+   "more": {
+    "en": "If x is on both sides, move all x terms to one side first: 5x − 3 = 2x + 9 → 3x − 3 = 9 → 3x = 12 → x = 4. If there are fractions, multiply both sides by the LCD to clear them.",
+    "tl": "Kung may x sa magkabilang panig, ilipat muna lahat ng x sa isang panig: 5x − 3 = 2x + 9 → 3x − 3 = 9 → 3x = 12 → x = 4. Kung may fractions, i-multiply ang magkabilang panig sa LCD para mawala ang mga ito."
+   },
+   "keywords": [
+    "linear equation",
+    "solve for x",
+    "both sides",
+    "isolate",
+    "one variable",
+    "value ng x",
+    "solve for x",
+    "kukunin ang x"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al2.inequality.what",
+   "topic": "inequality",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is an inequality?",
+     "How do you solve an inequality?",
+     "When do you flip the inequality sign?"
+    ],
+    "tl": [
+     "Ano ang inequality?",
+     "Paano mag-solve ng inequality?",
+     "Kailan binabaligtad ang inequality sign?"
+    ]
+   },
+   "a": {
+    "en": "An inequality compares with <, >, ≤ or ≥. Solve it like an equation, but flip the sign when you multiply or divide both sides by a negative number: −2x > 6 → x < −3.",
+    "tl": "Ang inequality ay paghahambing gamit ang <, >, ≤ o ≥. I-solve na parang equation, pero baligtarin ang sign kapag nag-multiply o nag-divide sa negative na numero: −2x > 6 → x < −3."
+   },
+   "keywords": [
+    "inequality",
+    "greater than",
+    "less than",
+    "flip sign",
+    "negative",
+    "reverse the sign",
+    "flip the inequality",
+    "dividing by a negative"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al3.slope.what",
+   "topic": "slope",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is slope?",
+     "How do you find the slope of a line?",
+     "What is rise over run?"
+    ],
+    "tl": [
+     "Ano ang slope?",
+     "Paano kunin ang slope ng linya?",
+     "Ano ang rise over run?"
+    ]
+   },
+   "a": {
+    "en": "Slope tells how steep a line is: m = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁). Through (1, 2) and (3, 8): m = (8 − 2) ÷ (3 − 1) = 3. Positive slope goes up to the right; negative goes down.",
+    "tl": "Ang slope ay kung gaano katarik ang linya: m = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁). Sa (1, 2) at (3, 8): m = (8 − 2) ÷ (3 − 1) = 3. Positive na slope ay pataas pakanan; negative ay pababa."
+   },
+   "keywords": [
+    "slope",
+    "rise over run",
+    "gradient",
+    "steepness",
+    "two points",
+    "m"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al3.slope_intercept.what",
+   "topic": "slope_intercept",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is slope-intercept form?",
+     "What does y = mx + b mean?",
+     "What is the y-intercept?"
+    ],
+    "tl": [
+     "Ano ang slope-intercept form?",
+     "Ano ang ibig sabihin ng y = mx + b?",
+     "Ano ang y-intercept?"
+    ]
+   },
+   "a": {
+    "en": "In y = mx + b, m is the slope and b is the y-intercept, where the line crosses the y-axis (at x = 0). y = 2x + 1 has slope 2 and crosses the y-axis at (0, 1).",
+    "tl": "Sa y = mx + b, ang m ang slope at ang b ang y-intercept, kung saan tumatawid ang linya sa y-axis (sa x = 0). Ang y = 2x + 1 ay may slope na 2 at tumatawid sa y-axis sa (0, 1)."
+   },
+   "keywords": [
+    "slope-intercept",
+    "y = mx + b",
+    "y-intercept",
+    "linear equation",
+    "graph a line"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al3.point_slope.how",
+   "topic": "point_slope",
+   "type": "how",
+   "q": {
+    "en": [
+     "What is point-slope form?",
+     "How do you write the equation of a line through a point?",
+     "Equation of a line given slope and a point"
+    ],
+    "tl": [
+     "Ano ang point-slope form?",
+     "Paano isulat ang equation ng linya kung alam ang slope at isang point?"
+    ]
+   },
+   "a": {
+    "en": "Point-slope form: y − y₁ = m(x − x₁). For slope 2 through (3, 5): y − 5 = 2(x − 3), which simplifies to y = 2x − 1.",
+    "tl": "Point-slope form: y − y₁ = m(x − x₁). Para sa slope na 2 na dumadaan sa (3, 5): y − 5 = 2(x − 3), na nagiging y = 2x − 1."
+   },
+   "keywords": [
+    "point-slope form",
+    "equation of a line",
+    "slope and point"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al3.parallel_perpendicular.what",
+   "topic": "parallel_perpendicular",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the slopes of parallel lines?",
+     "What is the slope of a perpendicular line?",
+     "How do you know if lines are perpendicular?"
+    ],
+    "tl": [
+     "Ano ang slope ng parallel lines?",
+     "Ano ang slope ng perpendicular na linya?"
+    ]
+   },
+   "a": {
+    "en": "Parallel lines have the same slope. Perpendicular lines have slopes that are negative reciprocals: if one is 2, the other is −1/2 (their product is −1).",
+    "tl": "Ang parallel lines ay may parehong slope. Ang perpendicular lines ay may slope na negative reciprocal ng isa't isa: kung 2 ang isa, −1/2 ang isa pa (−1 ang product nila)."
+   },
+   "keywords": [
+    "parallel",
+    "perpendicular",
+    "negative reciprocal",
+    "slope"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al4.system_of_equations.how",
+   "topic": "system_of_equations",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you solve a system of equations?",
+     "What is the substitution method?",
+     "What is the elimination method?"
+    ],
+    "tl": [
+     "Paano mag-solve ng system of equations?",
+     "Ano ang substitution method?",
+     "Ano ang elimination method?"
+    ]
+   },
+   "a": {
+    "en": "A system is two or more equations solved together. Substitution: solve one equation for a variable and plug it into the other. Elimination: add or subtract the equations to cancel a variable. x + y = 10 and x − y = 2 → add: 2x = 12, x = 6, y = 4.",
+    "tl": "Ang system ay dalawa o higit pang equation na sabay sinosolve. Substitution: i-solve ang isa para sa isang variable at ipasok sa kabila. Elimination: i-add o i-subtract ang equations para mawala ang isang variable. x + y = 10 at x − y = 2 → i-add: 2x = 12, x = 6, y = 4."
+   },
+   "keywords": [
+    "system of equations",
+    "substitution",
+    "elimination",
+    "two equations",
+    "simultaneous"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al5.exponent_rules.what",
+   "topic": "exponent_rules",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the laws of exponents?",
+     "What is x squared times x cubed?",
+     "Product rule of exponents"
+    ],
+    "tl": [
+     "Ano ang laws of exponents?",
+     "Ano ang x² times x³?",
+     "Ano ang rules ng exponents?"
+    ]
+   },
+   "a": {
+    "en": "Product: xᵃ · xᵇ = xᵃ⁺ᵇ (x²·x³ = x⁵). Quotient: xᵃ ÷ xᵇ = xᵃ⁻ᵇ. Power: (xᵃ)ᵇ = xᵃᵇ. Zero: x⁰ = 1 (x ≠ 0). Negative: x⁻ⁿ = 1/xⁿ.",
+    "tl": "Product: xᵃ · xᵇ = xᵃ⁺ᵇ (x²·x³ = x⁵). Quotient: xᵃ ÷ xᵇ = xᵃ⁻ᵇ. Power: (xᵃ)ᵇ = xᵃᵇ. Zero: x⁰ = 1 (x ≠ 0). Negative: x⁻ⁿ = 1/xⁿ."
+   },
+   "keywords": [
+    "exponent rules",
+    "laws of exponents",
+    "product rule",
+    "quotient rule",
+    "power rule",
+    "zero exponent",
+    "negative exponent",
+    "multiplying powers same base",
+    "laws of exponents"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al5.zero_exponent.why",
+   "topic": "zero_exponent",
+   "type": "why",
+   "q": {
+    "en": [
+     "Why is anything to the power of zero equal to 1?",
+     "What is x to the zero power?",
+     "Why is 5^0 = 1?"
+    ],
+    "tl": [
+     "Bakit 1 ang kahit anong numero na may exponent na zero?",
+     "Ano ang x to the zero?"
+    ]
+   },
+   "a": {
+    "en": "Because of the quotient rule: x³ ÷ x³ = x³⁻³ = x⁰, and any nonzero number divided by itself is 1. So x⁰ = 1 for any x ≠ 0. (0⁰ is treated separately.)",
+    "tl": "Dahil sa quotient rule: x³ ÷ x³ = x³⁻³ = x⁰, at ang kahit anong hindi-zero na numero na hinati sa sarili ay 1. Kaya x⁰ = 1 para sa kahit anong x ≠ 0. (Hiwalay na usapan ang 0⁰.)"
+   },
+   "keywords": [
+    "zero exponent",
+    "power of zero",
+    "x to the 0"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al5.scientific_notation.what",
+   "topic": "scientific_notation",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is scientific notation?",
+     "How do you write 3,500,000 in scientific notation?",
+     "What is 4.2 × 10^-3?"
+    ],
+    "tl": [
+     "Ano ang scientific notation?",
+     "Paano isulat ang 3,500,000 sa scientific notation?"
+    ]
+   },
+   "a": {
+    "en": "Scientific notation writes a number as a × 10ⁿ with 1 ≤ a < 10. 3,500,000 = 3.5 × 10⁶ and 0.0042 = 4.2 × 10⁻³. It is handy for very big or very small numbers.",
+    "tl": "Isinusulat ng scientific notation ang numero bilang a × 10ⁿ kung saan 1 ≤ a < 10. 3,500,000 = 3.5 × 10⁶ at 0.0042 = 4.2 × 10⁻³. Magagamit ito sa sobrang laki o liit na numero."
+   },
+   "keywords": [
+    "scientific notation",
+    "powers of ten",
+    "standard form",
+    "exponent"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al5.polynomial.define",
+   "topic": "polynomial",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a polynomial?",
+     "What are monomials, binomials and trinomials?",
+     "What is the degree of a polynomial?"
+    ],
+    "tl": [
+     "Ano ang polynomial?",
+     "Ano ang monomial, binomial at trinomial?",
+     "Ano ang degree ng polynomial?"
+    ]
+   },
+   "a": {
+    "en": "A polynomial is a sum of terms with whole-number exponents, like 3x² − 2x + 5. One term: monomial; two: binomial; three: trinomial. The degree is the highest exponent (here 2).",
+    "tl": "Ang polynomial ay suma ng mga term na whole number ang exponent, gaya ng 3x² − 2x + 5. Isang term: monomial; dalawa: binomial; tatlo: trinomial. Ang degree ay ang pinakamataas na exponent (dito 2)."
+   },
+   "keywords": [
+    "polynomial",
+    "monomial",
+    "binomial",
+    "trinomial",
+    "degree",
+    "terms"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al5.foil.how",
+   "topic": "foil",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you multiply two binomials?",
+     "What is the FOIL method?",
+     "Expand (x + 2)(x + 3)"
+    ],
+    "tl": [
+     "Paano mag-multiply ng dalawang binomial?",
+     "Ano ang FOIL method?"
+    ]
+   },
+   "a": {
+    "en": "FOIL: multiply First, Outer, Inner, Last terms, then combine. (x + 2)(x + 3) = x² + 3x + 2x + 6 = x² + 5x + 6.",
+    "tl": "FOIL: i-multiply ang First, Outer, Inner, Last na terms, saka pagsamahin. (x + 2)(x + 3) = x² + 3x + 2x + 6 = x² + 5x + 6."
+   },
+   "keywords": [
+    "FOIL",
+    "binomials",
+    "multiply",
+    "expand",
+    "first outer inner last",
+    "(x+2)(x+3)",
+    "multiply binomials"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al5.factoring.how",
+   "topic": "factoring",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you factor a trinomial?",
+     "How to factor x² + 5x + 6?",
+     "What is factoring in algebra?"
+    ],
+    "tl": [
+     "Paano mag-factor ng trinomial?",
+     "Paano i-factor ang x² + 5x + 6?",
+     "Ano ang factoring?"
+    ]
+   },
+   "a": {
+    "en": "Factoring writes a polynomial as a product. Take out the GCF first. For x² + bx + c, find two numbers that multiply to c and add to b: x² + 5x + 6 → 2 and 3 → (x + 2)(x + 3).",
+    "tl": "Ang factoring ay pagsulat ng polynomial bilang product. Kunin muna ang GCF. Sa x² + bx + c, humanap ng dalawang numerong ang product ay c at ang sum ay b: x² + 5x + 6 → 2 at 3 → (x + 2)(x + 3)."
+   },
+   "keywords": [
+    "factoring",
+    "factor",
+    "trinomial",
+    "GCF",
+    "product",
+    "sum"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al5.difference_of_squares.what",
+   "topic": "difference_of_squares",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the difference of two squares?",
+     "How do you factor x² − 9?",
+     "Factor a² − b²"
+    ],
+    "tl": [
+     "Ano ang difference of two squares?",
+     "Paano i-factor ang x² − 9?"
+    ]
+   },
+   "a": {
+    "en": "a² − b² = (a + b)(a − b). So x² − 9 = (x + 3)(x − 3) and 4y² − 25 = (2y + 5)(2y − 5). A sum of squares like x² + 9 does not factor this way.",
+    "tl": "a² − b² = (a + b)(a − b). Kaya x² − 9 = (x + 3)(x − 3) at 4y² − 25 = (2y + 5)(2y − 5). Ang sum of squares gaya ng x² + 9 ay hindi nafa-factor sa ganitong paraan."
+   },
+   "keywords": [
+    "difference of squares",
+    "a² − b²",
+    "factor",
+    "special products"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al5.perfect_square_trinomial.what",
+   "topic": "perfect_square_trinomial",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is a perfect square trinomial?",
+     "What is (a + b) squared?",
+     "Expand (x + 4)²"
+    ],
+    "tl": [
+     "Ano ang perfect square trinomial?",
+     "Ano ang (a + b)²?"
+    ]
+   },
+   "a": {
+    "en": "(a + b)² = a² + 2ab + b² and (a − b)² = a² − 2ab + b². So (x + 4)² = x² + 8x + 16. Note: (a + b)² is NOT a² + b².",
+    "tl": "(a + b)² = a² + 2ab + b² at (a − b)² = a² − 2ab + b². Kaya (x + 4)² = x² + 8x + 16. Tandaan: ang (a + b)² ay HINDI a² + b²."
+   },
+   "keywords": [
+    "perfect square trinomial",
+    "square of a binomial",
+    "special products",
+    "(a+b)²"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al6.quadratic_equation.define",
+   "topic": "quadratic_equation",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a quadratic equation?",
+     "What is the standard form of a quadratic equation?",
+     "What is ax² + bx + c = 0?"
+    ],
+    "tl": [
+     "Ano ang quadratic equation?",
+     "Ano ang standard form ng quadratic equation?"
+    ]
+   },
+   "a": {
+    "en": "A quadratic equation has a squared variable as its highest power: ax² + bx + c = 0 with a ≠ 0. Its graph is a U-shaped curve called a parabola, and it can have 0, 1 or 2 real solutions.",
+    "tl": "Ang quadratic equation ay may variable na naka-squared bilang pinakamataas na power: ax² + bx + c = 0 kung saan a ≠ 0. Parabola (hugis U) ang graph nito, at puwedeng 0, 1 o 2 ang real na sagot."
+   },
+   "keywords": [
+    "quadratic equation",
+    "ax² + bx + c",
+    "parabola",
+    "second degree",
+    "standard form"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al6.quadratic_formula.how",
+   "topic": "quadratic_formula",
+   "type": "how",
+   "q": {
+    "en": [
+     "What is the quadratic formula?",
+     "How do you use the quadratic formula?",
+     "Solve x² − 5x + 6 = 0"
+    ],
+    "tl": [
+     "Ano ang quadratic formula?",
+     "Paano gamitin ang quadratic formula?"
+    ]
+   },
+   "a": {
+    "en": "For ax² + bx + c = 0: x = (−b ± √(b² − 4ac)) ÷ 2a. For x² − 5x + 6 = 0: a = 1, b = −5, c = 6 → x = (5 ± √1) ÷ 2 → x = 3 or x = 2.",
+    "tl": "Para sa ax² + bx + c = 0: x = (−b ± √(b² − 4ac)) ÷ 2a. Sa x² − 5x + 6 = 0: a = 1, b = −5, c = 6 → x = (5 ± √1) ÷ 2 → x = 3 o x = 2."
+   },
+   "keywords": [
+    "quadratic formula",
+    "roots",
+    "solve quadratic",
+    "b² − 4ac",
+    "plus minus"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al6.discriminant.what",
+   "topic": "discriminant",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the discriminant?",
+     "What does b² − 4ac tell you?",
+     "How many solutions does a quadratic have?"
+    ],
+    "tl": [
+     "Ano ang discriminant?",
+     "Ano ang sinasabi ng b² − 4ac?",
+     "Ilan ang sagot ng quadratic equation?"
+    ]
+   },
+   "a": {
+    "en": "The discriminant is D = b² − 4ac. If D > 0, there are two real roots; if D = 0, one real root (a repeated root); if D < 0, no real roots (two complex roots).",
+    "tl": "Ang discriminant ay D = b² − 4ac. Kung D > 0, dalawang real roots; kung D = 0, isang real root (paulit); kung D < 0, walang real roots (dalawang complex roots)."
+   },
+   "keywords": [
+    "discriminant",
+    "b² − 4ac",
+    "nature of roots",
+    "real roots",
+    "complex roots"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al6.completing_square.how",
+   "topic": "completing_square",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you complete the square?",
+     "What is completing the square?",
+     "Solve x² + 6x = 7 by completing the square"
+    ],
+    "tl": [
+     "Paano mag-complete the square?",
+     "Ano ang completing the square?"
+    ]
+   },
+   "a": {
+    "en": "Move c to the right, then add (b/2)² to both sides. x² + 6x = 7 → add 9: x² + 6x + 9 = 16 → (x + 3)² = 16 → x + 3 = ±4 → x = 1 or x = −7.",
+    "tl": "Ilipat ang c sa kanan, saka i-add ang (b/2)² sa magkabilang panig. x² + 6x = 7 → i-add ang 9: x² + 6x + 9 = 16 → (x + 3)² = 16 → x + 3 = ±4 → x = 1 o x = −7."
+   },
+   "keywords": [
+    "completing the square",
+    "perfect square",
+    "quadratic",
+    "(b/2)²"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al6.vertex.what",
+   "topic": "vertex",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the vertex of a parabola?",
+     "How do you find the vertex?",
+     "What is the axis of symmetry?"
+    ],
+    "tl": [
+     "Ano ang vertex ng parabola?",
+     "Paano kunin ang vertex?",
+     "Ano ang axis of symmetry?"
+    ]
+   },
+   "a": {
+    "en": "For y = ax² + bx + c, the vertex (top or bottom point) has x = −b ÷ 2a; put that x back in to get y. The axis of symmetry is the vertical line through it. If a > 0 the parabola opens up; if a < 0, down.",
+    "tl": "Para sa y = ax² + bx + c, ang vertex (pinakamataas o pinakamababang punto) ay may x = −b ÷ 2a; ibalik ang x para makuha ang y. Ang axis of symmetry ay patayong linya na dumadaan dito. Kung a > 0, pataas ang bukas; kung a < 0, pababa."
+   },
+   "keywords": [
+    "vertex",
+    "parabola",
+    "axis of symmetry",
+    "maximum",
+    "minimum",
+    "-b/2a"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al7.function.define",
+   "topic": "function",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a function in math?",
+     "What does f(x) mean?",
+     "What is the domain and range?"
+    ],
+    "tl": [
+     "Ano ang function sa math?",
+     "Ano ang ibig sabihin ng f(x)?",
+     "Ano ang domain at range?"
+    ]
+   },
+   "a": {
+    "en": "A function gives exactly one output for each input. f(x) means \"the output of f when the input is x\": if f(x) = 2x + 1, then f(3) = 7. The domain is all allowed inputs; the range is all possible outputs.",
+    "tl": "Ang function ay nagbibigay ng iisang output sa bawat input. Ang f(x) ay \"ang output ng f kapag x ang input\": kung f(x) = 2x + 1, f(3) = 7. Ang domain ay lahat ng puwedeng input; ang range ay lahat ng posibleng output."
+   },
+   "keywords": [
+    "function",
+    "f(x)",
+    "domain",
+    "range",
+    "input",
+    "output",
+    "f of x",
+    "f(x)"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al7.vertical_line_test.what",
+   "topic": "vertical_line_test",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the vertical line test?",
+     "How do you know if a graph is a function?",
+     "Is a circle a function?"
+    ],
+    "tl": [
+     "Ano ang vertical line test?",
+     "Paano malalaman kung function ang graph?"
+    ]
+   },
+   "a": {
+    "en": "If any vertical line touches a graph more than once, the graph is not a function (one input would have two outputs). A circle fails the test; a non-vertical straight line passes it.",
+    "tl": "Kung may patayong linya na tumatama sa graph nang higit sa isang beses, hindi function ang graph (may input na dalawa ang output). Hindi pasado ang bilog; pasado ang tuwid na linyang hindi patayo."
+   },
+   "keywords": [
+    "vertical line test",
+    "function",
+    "graph",
+    "relation"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al7.absolute_value.define",
+   "topic": "absolute_value",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is absolute value?",
+     "What is the absolute value of −5?",
+     "How do you solve absolute value equations?"
+    ],
+    "tl": [
+     "Ano ang absolute value?",
+     "Ano ang absolute value ng −5?"
+    ]
+   },
+   "a": {
+    "en": "Absolute value is a number's distance from 0, so it is never negative: |−5| = 5 and |5| = 5. Solving |x| = 4 gives x = 4 or x = −4.",
+    "tl": "Ang absolute value ay layo ng numero mula sa 0, kaya hindi ito kailanman negative: |−5| = 5 at |5| = 5. Sa |x| = 4, x = 4 o x = −4."
+   },
+   "keywords": [
+    "absolute value",
+    "distance from zero",
+    "modulus",
+    "bars"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al7.word_problem.how",
+   "topic": "word_problem",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you solve word problems in algebra?",
+     "How do you turn a word problem into an equation?",
+     "Tips for algebra word problems"
+    ],
+    "tl": [
+     "Paano mag-solve ng word problem sa algebra?",
+     "Paano gawing equation ang word problem?"
+    ]
+   },
+   "a": {
+    "en": "Read it twice, name the unknown (let x = …), translate key words (sum → +, difference → −, product → ×, \"is\" → =), write and solve the equation, then check the answer against the story.",
+    "tl": "Basahin nang dalawang beses, pangalanan ang hindi alam (let x = …), isalin ang mga salita (sum → +, difference → −, product → ×, \"ay / is\" → =), isulat at i-solve ang equation, saka i-check kung tugma sa kuwento."
+   },
+   "keywords": [
+    "word problem",
+    "translate",
+    "let x",
+    "equation",
+    "story problem"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al7.consecutive_integers.how",
+   "topic": "consecutive_integers",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you solve consecutive integer problems?",
+     "Three consecutive numbers add up to 72",
+     "What are consecutive even integers?"
+    ],
+    "tl": [
+     "Paano mag-solve ng consecutive integers?",
+     "Tatlong magkakasunod na numero na ang sum ay 72"
+    ]
+   },
+   "a": {
+    "en": "Call them x, x + 1, x + 2 (for even or odd: x, x + 2, x + 4). If three consecutive integers add to 72: 3x + 3 = 72 → x = 23, so the numbers are 23, 24 and 25.",
+    "tl": "Tawagin silang x, x + 1, x + 2 (kung even o odd: x, x + 2, x + 4). Kung ang tatlong magkakasunod na integer ay may sum na 72: 3x + 3 = 72 → x = 23, kaya 23, 24 at 25."
+   },
+   "keywords": [
+    "consecutive integers",
+    "consecutive even",
+    "consecutive odd",
+    "word problem"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al7.radicals.how",
+   "topic": "radicals",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you simplify a square root?",
+     "Simplify √50",
+     "How do you simplify radicals?"
+    ],
+    "tl": [
+     "Paano i-simplify ang square root?",
+     "Paano i-simplify ang √50?"
+    ]
+   },
+   "a": {
+    "en": "Pull out the biggest perfect-square factor: √50 = √(25 × 2) = 5√2, and √72 = √(36 × 2) = 6√2. You can only add radicals with the same inside: 3√2 + 5√2 = 8√2.",
+    "tl": "Ilabas ang pinakamalaking perfect-square factor: √50 = √(25 × 2) = 5√2, at √72 = √(36 × 2) = 6√2. Ang radicals na pareho ang nasa loob lang ang puwedeng pagsamahin: 3√2 + 5√2 = 8√2."
+   },
+   "keywords": [
+    "radicals",
+    "simplify square root",
+    "perfect square",
+    "surd",
+    "√"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al7.linear_function_graph.how",
+   "topic": "linear_function_graph",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you graph a linear equation?",
+     "How to graph y = 2x − 1?",
+     "How do you plot a line?"
+    ],
+    "tl": [
+     "Paano i-graph ang linear equation?",
+     "Paano i-plot ang y = 2x − 1?"
+    ]
+   },
+   "a": {
+    "en": "Make a small table: pick x values, compute y, plot the points and draw a straight line. For y = 2x − 1: (0, −1), (1, 1), (2, 3). Or start at the y-intercept and use the slope (up 2, right 1).",
+    "tl": "Gumawa ng maliit na table: pumili ng x, kunin ang y, i-plot ang points at gumuhit ng tuwid na linya. Para sa y = 2x − 1: (0, −1), (1, 1), (2, 3). O magsimula sa y-intercept at gamitin ang slope (taas 2, kanan 1)."
+   },
+   "keywords": [
+    "graph",
+    "plot",
+    "linear equation",
+    "table of values",
+    "line"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al7.x_intercept.how",
+   "topic": "x_intercept",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you find the x-intercept?",
+     "How do you find where a graph crosses the x-axis?",
+     "What are the roots of a function?"
+    ],
+    "tl": [
+     "Paano kunin ang x-intercept?",
+     "Saan tumatawid ang graph sa x-axis?"
+    ]
+   },
+   "a": {
+    "en": "Set y = 0 and solve for x. For y = 2x − 6: 0 = 2x − 6 → x = 3, so the x-intercept is (3, 0). For a quadratic, the x-intercepts are its real roots.",
+    "tl": "Gawing 0 ang y at i-solve ang x. Para sa y = 2x − 6: 0 = 2x − 6 → x = 3, kaya ang x-intercept ay (3, 0). Sa quadratic, ang x-intercepts ay ang real roots nito."
+   },
+   "keywords": [
+    "x-intercept",
+    "roots",
+    "zeros",
+    "crosses x-axis",
+    "set y to zero"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  },
+  {
+   "id": "al7.rational_expression.how",
+   "topic": "rational_expression",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you simplify a rational expression?",
+     "Simplify (x² − 4)/(x − 2)",
+     "What is a rational expression?"
+    ],
+    "tl": [
+     "Paano i-simplify ang rational expression?",
+     "Paano i-simplify ang (x² − 4)/(x − 2)?"
+    ]
+   },
+   "a": {
+    "en": "A rational expression is a fraction of polynomials. Factor the top and bottom, then cancel common factors: (x² − 4)/(x − 2) = (x + 2)(x − 2)/(x − 2) = x + 2, for x ≠ 2.",
+    "tl": "Ang rational expression ay fraction ng polynomials. I-factor ang taas at baba, saka i-cancel ang magkaparehong factor: (x² − 4)/(x − 2) = (x + 2)(x − 2)/(x − 2) = x + 2, kung x ≠ 2."
+   },
+   "keywords": [
+    "rational expression",
+    "algebraic fraction",
+    "cancel",
+    "factor",
+    "simplify"
+   ],
+   "src": [
+    "openstax_int_algebra"
+   ]
+  },
+  {
+   "id": "al7.logarithm.define",
+   "topic": "logarithm",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a logarithm?",
+     "What does log base 10 of 100 mean?",
+     "What is log in math?"
+    ],
+    "tl": [
+     "Ano ang logarithm?",
+     "Ano ang ibig sabihin ng log?"
+    ]
+   },
+   "a": {
+    "en": "A logarithm asks \"what power?\" log_b(x) = y means bʸ = x. So log₁₀(100) = 2 because 10² = 100, and log₂(8) = 3 because 2³ = 8.",
+    "tl": "Ang logarithm ay sagot sa \"anong power?\" Ang log_b(x) = y ay nangangahulugang bʸ = x. Kaya log₁₀(100) = 2 dahil 10² = 100, at log₂(8) = 3 dahil 2³ = 8."
+   },
+   "keywords": [
+    "logarithm",
+    "log",
+    "exponent",
+    "base 10",
+    "natural log"
+   ],
+   "src": [
+    "openstax_college_algebra"
+   ]
+  },
+  {
+   "id": "al7.exponential_growth.what",
+   "topic": "exponential_growth",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is exponential growth?",
+     "What is the difference between linear and exponential growth?",
+     "What is the exponential function?"
+    ],
+    "tl": [
+     "Ano ang exponential growth?",
+     "Ano ang pagkakaiba ng linear at exponential growth?"
+    ]
+   },
+   "a": {
+    "en": "Linear growth adds the same amount each step (2, 4, 6, 8…). Exponential growth multiplies by the same factor each step (2, 4, 8, 16…), as in y = a·bˣ. Compound interest and population growth are examples.",
+    "tl": "Ang linear growth ay nadadagdagan ng parehong dami bawat hakbang (2, 4, 6, 8…). Ang exponential growth ay nami-multiply sa parehong factor bawat hakbang (2, 4, 8, 16…), gaya ng y = a·bˣ. Halimbawa ang compound interest at paglaki ng populasyon."
+   },
+   "keywords": [
+    "exponential growth",
+    "linear growth",
+    "exponential function",
+    "doubling",
+    "compound"
+   ],
+   "src": [
+    "openstax_college_algebra"
+   ]
+  },
+  {
+   "id": "al7.inverse_variation.what",
+   "topic": "inverse_variation",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is direct variation?",
+     "What is inverse variation?",
+     "What does y varies directly with x mean?"
+    ],
+    "tl": [
+     "Ano ang direct variation?",
+     "Ano ang inverse variation?"
+    ]
+   },
+   "a": {
+    "en": "Direct variation: y = kx — when x doubles, y doubles (pay vs hours worked). Inverse variation: y = k/x — when x doubles, y is halved (workers vs days to finish a job).",
+    "tl": "Direct variation: y = kx — kapag dumoble ang x, dodoble ang y (sahod at oras ng trabaho). Inverse variation: y = k/x — kapag dumoble ang x, mahahati ang y (bilang ng manggagawa at araw para matapos)."
+   },
+   "keywords": [
+    "direct variation",
+    "inverse variation",
+    "constant of variation",
+    "proportional"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1443 @@
+{
+ "pack": "k1_language",
+ "subject": "language",
+ "cutoff": "2026-12",
+ "note": "H6b (K1) pilot — written in own words by Claude, Dec 2026.",
+ "entries": [
+  {
+   "id": "la2.ng_nang.compare",
+   "topic": "ng_nang",
+   "type": "compare",
+   "q": {
+    "en": [
+     "When do you use ng and nang?",
+     "What is the difference between ng and nang?",
+     "Ng or nang in Filipino?"
+    ],
+    "tl": [
+     "Kailan ginagamit ang ng at nang?",
+     "Ano ang pagkakaiba ng ng at nang?",
+     "Ng ba o nang?"
+    ]
+   },
+   "a": {
+    "en": "\"Ng\" comes before nouns — as object or owner: \"kumain ng kanin\", \"bahay ng lola\". \"Nang\" works like \"when\" (\"nang dumating siya\"), \"so that\" (\"mag-aral ka nang pumasa\"), shows how (\"tumakbo nang mabilis\") and links repeated verbs (\"takbo nang takbo\").",
+    "tl": "Ginagamit ang \"ng\" bago ang pangngalan — bilang layon o may-ari: \"kumain ng kanin\", \"bahay ng lola\". Ang \"nang\" ay parang \"noong\" (\"nang dumating siya\"), \"upang\" (\"mag-aral ka nang pumasa\"), nagsasabi kung paano (\"tumakbo nang mabilis\") at nag-uugnay ng inuulit na pandiwa (\"takbo nang takbo\")."
+   },
+   "keywords": [
+    "ng",
+    "nang",
+    "grammar",
+    "balarila",
+    "KWF",
+    "wastong gamit",
+    "ng vs nang rules",
+    "tumakbo ng mabilis"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la2.din_rin.compare",
+   "topic": "din_rin",
+   "type": "compare",
+   "q": {
+    "en": [
+     "When do you use din and rin?",
+     "What is the rule for din and rin?",
+     "Raw or daw?"
+    ],
+    "tl": [
+     "Kailan ginagamit ang din at rin?",
+     "Ano ang tuntunin sa din at rin?",
+     "Raw ba o daw?"
+    ]
+   },
+   "a": {
+    "en": "Use \"rin\", \"raw\", \"rito\" and \"roon\" after words ending in a vowel or in w or y: \"ikaw rin\", \"bahay raw\". Use \"din\", \"daw\", \"dito\" and \"doon\" after consonants: \"pinsan din\", \"aklat daw\".",
+    "tl": "Gamitin ang \"rin\", \"raw\", \"rito\" at \"roon\" pagkatapos ng salitang nagtatapos sa patinig o sa w at y: \"ikaw rin\", \"bahay raw\". Gamitin ang \"din\", \"daw\", \"dito\" at \"doon\" pagkatapos ng katinig: \"pinsan din\", \"aklat daw\"."
+   },
+   "keywords": [
+    "din",
+    "rin",
+    "daw",
+    "raw",
+    "dito",
+    "rito",
+    "doon",
+    "roon",
+    "grammar",
+    "KWF",
+    "rin vs din",
+    "ikaw din"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la2.may_mayroon.compare",
+   "topic": "may_mayroon",
+   "type": "compare",
+   "q": {
+    "en": [
+     "When do you use may and mayroon?",
+     "What is the difference between may and mayroon?"
+    ],
+    "tl": [
+     "Kailan ginagamit ang may at mayroon?",
+     "Ano ang pagkakaiba ng may at mayroon?"
+    ]
+   },
+   "a": {
+    "en": "\"May\" comes right before a noun, verb, adjective or \"mga\": \"May aklat ako\", \"May kumakain\". \"Mayroon\" comes before a particle or pronoun, or stands alone: \"Mayroon ba?\", \"Mayroon siyang kotse\", \"Mayroon.\"",
+    "tl": "Ginagamit ang \"may\" bago mismo ng pangngalan, pandiwa, pang-uri o \"mga\": \"May aklat ako\", \"May kumakain\". Ginagamit ang \"mayroon\" bago ang kataga o panghalip, o mag-isa: \"Mayroon ba?\", \"Mayroon siyang kotse\", \"Mayroon.\""
+   },
+   "keywords": [
+    "may",
+    "mayroon",
+    "meron",
+    "grammar",
+    "KWF"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la2.pinto_pintuan.compare",
+   "topic": "pinto_pintuan",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between pinto and pintuan?",
+     "Hagdan or hagdanan?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng pinto at pintuan?",
+     "Hagdan ba o hagdanan?"
+    ]
+   },
+   "a": {
+    "en": "\"Pinto\" is the door itself — what you open and close. \"Pintuan\" is the doorway, the opening where the door is. Likewise, \"hagdan\" is the stairs you climb, while \"hagdanan\" is the place or structure where the stairs are.",
+    "tl": "Ang \"pinto\" ay ang mismong pinto — binubuksan at isinasara. Ang \"pintuan\" ay ang daanan o butas kung saan nakalagay ang pinto. Ganoon din, ang \"hagdan\" ay ang inaakyat, habang ang \"hagdanan\" ay ang lugar o istrukturang kinalalagyan ng hagdan."
+   },
+   "keywords": [
+    "pinto",
+    "pintuan",
+    "hagdan",
+    "hagdanan",
+    "wastong gamit",
+    "KWF"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la2.alphabet.what",
+   "topic": "alphabet",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many letters are in the Filipino alphabet?",
+     "What are the letters of the Filipino alphabet?",
+     "Is ng a letter in Filipino?"
+    ],
+    "tl": [
+     "Ilan ang titik sa alpabetong Filipino?",
+     "Ano ang mga titik ng alpabetong Filipino?",
+     "Titik ba ang ng?"
+    ]
+   },
+   "a": {
+    "en": "The modern Filipino alphabet has 28 letters: the 26 English letters plus Ñ and NG. It follows A, B, C, D, E, F, G, H, I, J, K, L, M, N, Ñ, NG, O, P, Q, R, S, T, U, V, W, X, Y, Z.",
+    "tl": "May 28 titik ang makabagong alpabetong Filipino: ang 26 na titik ng Ingles at ang Ñ at NG. Ganito ang ayos: A, B, C, D, E, F, G, H, I, J, K, L, M, N, Ñ, NG, O, P, Q, R, S, T, U, V, W, X, Y, Z."
+   },
+   "keywords": [
+    "alpabeto",
+    "Filipino alphabet",
+    "28 letters",
+    "titik",
+    "Ñ",
+    "NG",
+    "KWF"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la2.parts_of_speech_tl.what",
+   "topic": "parts_of_speech_tl",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the parts of speech in Filipino?",
+     "What is pangngalan?",
+     "What is pandiwa?"
+    ],
+    "tl": [
+     "Ano ang mga bahagi ng pananalita?",
+     "Ano ang pangngalan?",
+     "Ano ang pandiwa?"
+    ]
+   },
+   "a": {
+    "en": "Main parts of speech in Filipino: pangngalan (noun), panghalip (pronoun), pandiwa (verb), pang-uri (adjective), pang-abay (adverb), pang-ukol (preposition), pangatnig (conjunction), pang-angkop (linker: na, -ng, -g) and pantukoy (article: si, ang).",
+    "tl": "Pangunahing bahagi ng pananalita: pangngalan (ngalan ng tao, bagay, lugar), panghalip (pamalit sa pangngalan), pandiwa (kilos), pang-uri (naglalarawan), pang-abay (naglalarawan sa pandiwa o pang-uri), pang-ukol, pangatnig, pang-angkop (na, -ng, -g) at pantukoy (si, ang)."
+   },
+   "keywords": [
+    "bahagi ng pananalita",
+    "pangngalan",
+    "panghalip",
+    "pandiwa",
+    "pang-uri",
+    "pang-abay",
+    "pangatnig",
+    "pang-ukol",
+    "pang-angkop",
+    "parts of speech in tagalog"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la2.aspekto.what",
+   "topic": "aspekto",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the verb aspects in Filipino?",
+     "What is perpektibo, imperpektibo and kontemplatibo?",
+     "How do Filipino verb tenses work?"
+    ],
+    "tl": [
+     "Ano ang aspekto ng pandiwa?",
+     "Ano ang perpektibo, imperpektibo at kontemplatibo?"
+    ]
+   },
+   "a": {
+    "en": "Filipino verbs show aspect: perpektibo (done: kumain), imperpektibo (ongoing or habitual: kumakain), kontemplatibo (not yet started: kakain). There is also perpektibong katatapos for something just finished: kakakain.",
+    "tl": "May aspekto ang pandiwang Filipino: perpektibo (naganap na: kumain), imperpektibo (nagaganap o nakagawian: kumakain), kontemplatibo (magaganap pa lang: kakain). May perpektibong katatapos din para sa kagagawa lang: kakakain."
+   },
+   "keywords": [
+    "aspekto",
+    "pandiwa",
+    "perpektibo",
+    "imperpektibo",
+    "kontemplatibo",
+    "katatapos",
+    "verb tense",
+    "verb tenses in tagalog"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la2.panlapi.what",
+   "topic": "panlapi",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are panlapi in Filipino?",
+     "What is unlapi, gitlapi and hulapi?",
+     "What are Filipino affixes?"
+    ],
+    "tl": [
+     "Ano ang panlapi?",
+     "Ano ang unlapi, gitlapi at hulapi?",
+     "Ano ang kabilaan?"
+    ]
+   },
+   "a": {
+    "en": "Panlapi are affixes added to a root word. Unlapi go before (mag-aral), gitlapi go inside (s-um-ulat, s-in-ulat), hulapi go after (sulat-an). Kabilaan use both front and back (ka-buhay-an), and laguhan use front, middle and back.",
+    "tl": "Ang panlapi ay idinidikit sa salitang-ugat. Ang unlapi ay nasa unahan (mag-aral), ang gitlapi ay nasa loob (s-um-ulat, s-in-ulat), ang hulapi ay nasa hulihan (sulat-an). Ang kabilaan ay sa unahan at hulihan (ka-buhay-an), at ang laguhan ay sa unahan, gitna at hulihan."
+   },
+   "keywords": [
+    "panlapi",
+    "unlapi",
+    "gitlapi",
+    "hulapi",
+    "kabilaan",
+    "laguhan",
+    "salitang-ugat",
+    "affix"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la2.pantig.what",
+   "topic": "pantig",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is a syllable in Filipino?",
+     "How do you divide words into syllables?",
+     "What is pantig?"
+    ],
+    "tl": [
+     "Ano ang pantig?",
+     "Paano pantigin ang salita?"
+    ]
+   },
+   "a": {
+    "en": "A pantig (syllable) is a group of sounds said in one push of breath, and each one has a vowel. Common patterns: P (a-so), KP (ba-ta), PK (ak-lat), KPK (bun-dok). Example: \"kalabaw\" → ka-la-baw.",
+    "tl": "Ang pantig ay pangkat ng tunog na binibigkas sa isang bugso ng hininga, at bawat isa ay may patinig. Karaniwang kayarian: P (a-so), KP (ba-ta), PK (ak-lat), KPK (bun-dok). Halimbawa: \"kalabaw\" → ka-la-baw."
+   },
+   "keywords": [
+    "pantig",
+    "syllable",
+    "kayarian ng pantig",
+    "patinig",
+    "katinig",
+    "pagpapantig"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la1.parts_of_speech.what",
+   "topic": "parts_of_speech",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the eight parts of speech?",
+     "What is a noun?",
+     "What is an adverb?"
+    ],
+    "tl": [
+     "Ano ang walong parts of speech sa English?",
+     "Ano ang noun?",
+     "Ano ang adverb?"
+    ]
+   },
+   "a": {
+    "en": "English has eight parts of speech: noun (person, place, thing), pronoun (replaces a noun), verb (action or state), adjective (describes a noun), adverb (describes a verb, adjective or adverb), preposition (in, on, at), conjunction (and, but, or) and interjection (wow!).",
+    "tl": "Walo ang parts of speech sa English: noun (tao, lugar, bagay), pronoun (pamalit sa noun), verb (kilos o kalagayan), adjective (naglalarawan sa noun), adverb (naglalarawan sa verb, adjective o adverb), preposition (in, on, at), conjunction (and, but, or) at interjection (wow!)."
+   },
+   "keywords": [
+    "parts of speech",
+    "noun",
+    "pronoun",
+    "verb",
+    "adjective",
+    "adverb",
+    "preposition",
+    "conjunction",
+    "interjection"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.its_its.compare",
+   "topic": "its_its",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between its and it's?",
+     "When do you use its?",
+     "Is it its or it's?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng its at it's?",
+     "Kailan ginagamit ang its?"
+    ]
+   },
+   "a": {
+    "en": "\"It's\" is short for \"it is\" or \"it has\" (It's raining). \"Its\" shows possession, with no apostrophe (The dog wagged its tail). Test: if \"it is\" fits, use \"it's\".",
+    "tl": "Ang \"it's\" ay pinaikling \"it is\" o \"it has\" (It's raining). Ang \"its\" ay nagpapakita ng pag-aari at walang apostrophe (The dog wagged its tail). Subok: kung babagay ang \"it is\", gamitin ang \"it's\"."
+   },
+   "keywords": [
+    "its",
+    "it's",
+    "apostrophe",
+    "possessive",
+    "grammar",
+    "common errors"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.your_youre.compare",
+   "topic": "your_youre",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between your and you're?",
+     "Your or you're?",
+     "When do you use you're?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng your at you're?",
+     "Your ba o you're?"
+    ]
+   },
+   "a": {
+    "en": "\"You're\" means \"you are\" (You're welcome). \"Your\" shows that something belongs to you (Your bag is here). If you can say \"you are\", use \"you're\".",
+    "tl": "Ang \"you're\" ay \"you are\" (You're welcome). Ang \"your\" ay nagsasabing sa iyo ang isang bagay (Your bag is here). Kung puwedeng sabihing \"you are\", gamitin ang \"you're\"."
+   },
+   "keywords": [
+    "your",
+    "you're",
+    "you are",
+    "grammar",
+    "common errors"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.there_their_theyre.compare",
+   "topic": "there_their_theyre",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between there, their and they're?",
+     "When do you use their?",
+     "There or their?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng there, their at they're?",
+     "Kailan ginagamit ang their?"
+    ]
+   },
+   "a": {
+    "en": "\"There\" refers to a place or existence (over there; there is a cat). \"Their\" means belonging to them (their house). \"They're\" means \"they are\" (They're late).",
+    "tl": "Ang \"there\" ay tumutukoy sa lugar o pag-iral (over there; there is a cat). Ang \"their\" ay pag-aari nila (their house). Ang \"they're\" ay \"they are\" (They're late)."
+   },
+   "keywords": [
+    "there",
+    "their",
+    "they're",
+    "homophones",
+    "grammar",
+    "common errors"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.affect_effect.compare",
+   "topic": "affect_effect",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between affect and effect?",
+     "Affect or effect?",
+     "Is effect a noun or a verb?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng affect at effect?",
+     "Affect ba o effect?"
+    ]
+   },
+   "a": {
+    "en": "Usually \"affect\" is a verb meaning to influence (The rain affected the game), and \"effect\" is a noun meaning a result (The rain had an effect). Tip: Affect = Action, Effect = End result.",
+    "tl": "Kadalasan, verb ang \"affect\" na ibig sabihin ay makaimpluwensiya (The rain affected the game), at noun ang \"effect\" na ibig sabihin ay resulta (The rain had an effect). Tip: Affect = Action, Effect = End result."
+   },
+   "keywords": [
+    "affect",
+    "effect",
+    "verb",
+    "noun",
+    "common errors",
+    "effect vs affect"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.then_than.compare",
+   "topic": "then_than",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between then and than?",
+     "Then or than?",
+     "When do you use than?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng then at than?",
+     "Then ba o than?"
+    ]
+   },
+   "a": {
+    "en": "\"Than\" is for comparing (She is taller than me). \"Then\" is about time or order (We ate, then we left) or a result (If it rains, then we stay).",
+    "tl": "Ang \"than\" ay para sa paghahambing (She is taller than me). Ang \"then\" ay tungkol sa oras o pagkakasunod (We ate, then we left) o resulta (If it rains, then we stay)."
+   },
+   "keywords": [
+    "then",
+    "than",
+    "compare",
+    "grammar",
+    "common errors"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.a_an.compare",
+   "topic": "a_an",
+   "type": "compare",
+   "q": {
+    "en": [
+     "When do you use a or an?",
+     "Is it an hour or a hour?",
+     "Is it a university or an university?"
+    ],
+    "tl": [
+     "Kailan ginagamit ang a at an?",
+     "An hour ba o a hour?"
+    ]
+   },
+   "a": {
+    "en": "Choose by the first SOUND, not letter: \"an\" before a vowel sound (an apple, an hour, an MRI) and \"a\" before a consonant sound (a book, a university, a one-time offer).",
+    "tl": "Pumili ayon sa unang TUNOG, hindi titik: \"an\" bago ang tunog-patinig (an apple, an hour, an MRI) at \"a\" bago ang tunog-katinig (a book, a university, a one-time offer)."
+   },
+   "keywords": [
+    "a",
+    "an",
+    "articles",
+    "vowel sound",
+    "grammar",
+    "an vs a",
+    "a hour or an hour"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.fewer_less.compare",
+   "topic": "fewer_less",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between fewer and less?",
+     "Fewer or less?",
+     "Is it less people or fewer people?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng fewer at less?",
+     "Fewer ba o less?"
+    ]
+   },
+   "a": {
+    "en": "Use \"fewer\" for things you can count (fewer people, fewer apples) and \"less\" for things you measure but do not count one by one (less water, less time, less money).",
+    "tl": "Gamitin ang \"fewer\" sa mga bagay na nabibilang (fewer people, fewer apples) at ang \"less\" sa sinusukat pero hindi isa-isang binibilang (less water, less time, less money)."
+   },
+   "keywords": [
+    "fewer",
+    "less",
+    "countable",
+    "uncountable",
+    "grammar"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.subject_verb_agreement.what",
+   "topic": "subject_verb_agreement",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is subject-verb agreement?",
+     "Is it he go or he goes?",
+     "Is everyone singular or plural?"
+    ],
+    "tl": [
+     "Ano ang subject-verb agreement?",
+     "He go ba o he goes?"
+    ]
+   },
+   "a": {
+    "en": "The verb must match its subject in number. Singular subjects take singular verbs (She goes, The list is long); plural subjects take plural verbs (They go). Words like everyone, each and nobody are singular: Everyone is here.",
+    "tl": "Dapat tugma ang verb sa subject sa bilang. Ang isahang subject ay may isahang verb (She goes, The list is long); ang maramihan ay may maramihang verb (They go). Isahan ang everyone, each at nobody: Everyone is here."
+   },
+   "keywords": [
+    "subject-verb agreement",
+    "singular",
+    "plural",
+    "verb",
+    "grammar"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.active_passive.compare",
+   "topic": "active_passive",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between active and passive voice?",
+     "What is passive voice?",
+     "How do you change active to passive?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng active at passive voice?",
+     "Ano ang passive voice?"
+    ]
+   },
+   "a": {
+    "en": "In active voice, the subject does the action: \"The cat chased the mouse.\" In passive voice, the subject receives the action: \"The mouse was chased by the cat.\" Active is usually clearer; passive is useful when the doer is unknown or unimportant.",
+    "tl": "Sa active voice, ang subject ang gumagawa: \"The cat chased the mouse.\" Sa passive voice, ang subject ang tumatanggap ng kilos: \"The mouse was chased by the cat.\" Mas malinaw kadalasan ang active; nakakatulong ang passive kapag hindi kilala o hindi mahalaga ang gumawa."
+   },
+   "keywords": [
+    "active voice",
+    "passive voice",
+    "grammar",
+    "sentence"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.sentence_types.what",
+   "topic": "sentence_types",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are simple, compound and complex sentences?",
+     "What is a compound sentence?",
+     "What is a complex sentence?"
+    ],
+    "tl": [
+     "Ano ang simple, compound at complex sentence?",
+     "Ano ang compound sentence?"
+    ]
+   },
+   "a": {
+    "en": "A simple sentence has one independent clause (I studied). A compound sentence joins two independent clauses with a conjunction like and, but, so (I studied, so I passed). A complex sentence has one independent clause and at least one dependent clause (Because I studied, I passed).",
+    "tl": "Ang simple sentence ay may isang independent clause (I studied). Ang compound ay pinagdurugtong ang dalawang independent clause gamit ang and, but, so (I studied, so I passed). Ang complex ay may isang independent at kahit isang dependent clause (Because I studied, I passed)."
+   },
+   "keywords": [
+    "simple sentence",
+    "compound sentence",
+    "complex sentence",
+    "clause",
+    "conjunction"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.irregular_verbs.what",
+   "topic": "irregular_verbs",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are irregular verbs?",
+     "What is the past tense of go?",
+     "What is the past tense of buy?"
+    ],
+    "tl": [
+     "Ano ang irregular verbs?",
+     "Ano ang past tense ng go?",
+     "Ano ang past tense ng buy?"
+    ]
+   },
+   "a": {
+    "en": "Regular verbs add -ed for the past (walk → walked). Irregular verbs change in other ways and must be memorized: go → went → gone, buy → bought, eat → ate → eaten, see → saw → seen, take → took → taken.",
+    "tl": "Nagdadagdag ng -ed ang regular verbs para sa past (walk → walked). Iba ang pagbabago ng irregular verbs at dapat kabisaduhin: go → went → gone, buy → bought, eat → ate → eaten, see → saw → seen, take → took → taken."
+   },
+   "keywords": [
+    "irregular verbs",
+    "past tense",
+    "past participle",
+    "went",
+    "bought",
+    "grammar"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la1.since_for.compare",
+   "topic": "since_for",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between since and for?",
+     "Since or for with present perfect?",
+     "I have lived here since or for 5 years?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng since at for?",
+     "Since ba o for?"
+    ]
+   },
+   "a": {
+    "en": "Use \"for\" with a length of time (for 5 years, for two hours) and \"since\" with a starting point (since 2019, since Monday). Both often go with the present perfect: \"I have lived here for 5 years / since 2019.\"",
+    "tl": "Gamitin ang \"for\" sa haba ng panahon (for 5 years, for two hours) at ang \"since\" sa simula ng panahon (since 2019, since Monday). Madalas silang kasama ng present perfect: \"I have lived here for 5 years / since 2019.\""
+   },
+   "keywords": [
+    "since",
+    "for",
+    "present perfect",
+    "time",
+    "grammar"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la3.kilig.define",
+   "topic": "kilig",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does kilig mean?",
+     "What is kilig in English?",
+     "How do you translate kilig?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng kilig?",
+     "Ano ang kilig sa English?"
+    ]
+   },
+   "a": {
+    "en": "\"Kilig\" is the giddy, fluttery thrill you feel from romance or a sweet moment — like butterflies in the stomach. There is no exact English word; it has even been added to the Oxford English Dictionary.",
+    "tl": "Ang \"kilig\" ay ang masaya at parang kinikiliting pakiramdam dahil sa romansa o sweet na sandali — parang may paru-paro sa tiyan. Walang eksaktong salita sa English; naisama na nga ito sa Oxford English Dictionary."
+   },
+   "keywords": [
+    "kilig",
+    "meaning",
+    "kahulugan",
+    "butterflies",
+    "Filipino word",
+    "Oxford"
+   ],
+   "src": [
+    "kwf",
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la3.bayanihan.define",
+   "topic": "bayanihan",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is bayanihan?",
+     "What does bayanihan mean?",
+     "What is the bayanihan spirit?"
+    ],
+    "tl": [
+     "Ano ang bayanihan?",
+     "Ano ang ibig sabihin ng bayanihan?"
+    ]
+   },
+   "a": {
+    "en": "Bayanihan is the Filipino spirit of community cooperation — neighbors helping one another without expecting payment. The classic image is a group carrying a whole nipa hut (bahay kubo) on bamboo poles to move it.",
+    "tl": "Ang bayanihan ay diwa ng pagtutulungan sa komunidad — nagtutulungan ang magkakapitbahay nang walang hinihintay na bayad. Klasikong larawan nito ang grupong bumubuhat ng buong bahay kubo gamit ang kawayan para ilipat ito."
+   },
+   "keywords": [
+    "bayanihan",
+    "community",
+    "pagtutulungan",
+    "bahay kubo",
+    "Filipino values"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la3.pasalubong.define",
+   "topic": "pasalubong",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is pasalubong?",
+     "What does pasalubong mean?",
+     "Why do Filipinos bring pasalubong?"
+    ],
+    "tl": [
+     "Ano ang pasalubong?",
+     "Ano ang ibig sabihin ng pasalubong?"
+    ]
+   },
+   "a": {
+    "en": "Pasalubong is a gift, often food or local products, that a person brings home for family or friends after a trip. It shows that they were remembered while you were away.",
+    "tl": "Ang pasalubong ay regalong dala pag-uwi galing sa biyahe, kadalasang pagkain o lokal na produkto, para sa pamilya o kaibigan. Ipinapakita nitong naaalala mo sila habang wala ka."
+   },
+   "keywords": [
+    "pasalubong",
+    "gift",
+    "regalo",
+    "travel",
+    "Filipino culture"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la3.tampo.define",
+   "topic": "tampo",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does tampo mean?",
+     "What is tampo in English?",
+     "What is nagtatampo?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng tampo?",
+     "Ano ang tampo sa English?"
+    ]
+   },
+   "a": {
+    "en": "\"Tampo\" is a mild, quiet sulking or hurt feeling toward someone close, usually shown by withdrawing a little and waiting to be comforted (sinusuyo). It is milder than anger and is common in close relationships.",
+    "tl": "Ang \"tampo\" ay banayad at tahimik na pagdaramdam sa taong malapit, kadalasang ipinapakita sa bahagyang paglayo at paghihintay na suyuin. Mas magaan ito kaysa galit at karaniwan sa malapit na ugnayan."
+   },
+   "keywords": [
+    "tampo",
+    "nagtatampo",
+    "sulk",
+    "suyuin",
+    "feelings",
+    "Filipino word"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la3.gigil.define",
+   "topic": "gigil",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does gigil mean?",
+     "What is gigil in English?",
+     "Why do people pinch cute babies?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng gigil?",
+     "Ano ang gigil sa English?"
+    ]
+   },
+   "a": {
+    "en": "\"Gigil\" is the overwhelming urge to squeeze or pinch something unbearably cute, like a baby's cheeks, or the trembling feeling of strong emotion. Researchers call a similar feeling \"cute aggression\".",
+    "tl": "Ang \"gigil\" ay ang matinding udyok na pisilin o kurutin ang sobrang cute na bagay, gaya ng pisngi ng sanggol, o ang nanginginig na pakiramdam dahil sa matinding damdamin. \"Cute aggression\" ang tawag ng mga mananaliksik sa katulad na pakiramdam."
+   },
+   "keywords": [
+    "gigil",
+    "cute aggression",
+    "Filipino word",
+    "feelings",
+    "meaning"
+   ],
+   "src": [
+    "kwf",
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la3.diskarte.define",
+   "topic": "diskarte",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does diskarte mean?",
+     "What is diskarte in English?",
+     "What is madiskarte?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng diskarte?",
+     "Ano ang madiskarte?"
+    ]
+   },
+   "a": {
+    "en": "\"Diskarte\" means your own clever way or strategy of handling a situation, often using resourcefulness. A \"madiskarte\" person is street-smart and good at finding solutions with what is available.",
+    "tl": "Ang \"diskarte\" ay sariling matalinong paraan o estratehiya sa pagharap sa sitwasyon, kadalasang gamit ang pagiging maparaan. Ang taong \"madiskarte\" ay maabilidad at magaling humanap ng solusyon sa kung ano ang meron."
+   },
+   "keywords": [
+    "diskarte",
+    "madiskarte",
+    "strategy",
+    "resourceful",
+    "Filipino word"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la3.resilient_tl.define",
+   "topic": "resilient_tl",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is resilient in Tagalog?",
+     "How do you say resilient in Filipino?",
+     "Tagalog of resilience"
+    ],
+    "tl": [
+     "Ano ang Tagalog ng resilient?",
+     "Paano sabihin ang resilient sa Filipino?"
+    ]
+   },
+   "a": {
+    "en": "\"Resilient\" can be translated as \"matatag\" or \"matibay ang loob\" — able to recover from hardship. \"Resilience\" can be \"katatagan\". In casual talk, people also say \"palaban\" for someone who keeps fighting.",
+    "tl": "Ang \"resilient\" ay maisasalin bilang \"matatag\" o \"matibay ang loob\" — kayang bumangon mula sa hirap. Ang \"resilience\" ay \"katatagan\". Sa karaniwang usapan, \"palaban\" din ang tawag sa taong patuloy na lumalaban."
+   },
+   "keywords": [
+    "resilient",
+    "resilience",
+    "matatag",
+    "katatagan",
+    "translation",
+    "Tagalog"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la3.grateful_tl.define",
+   "topic": "grateful_tl",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is grateful in Tagalog?",
+     "How do you say thank you very much in Filipino?",
+     "Tagalog of gratitude"
+    ],
+    "tl": [
+     "Ano ang Tagalog ng grateful?",
+     "Paano sabihin ang thank you very much sa Filipino?"
+    ]
+   },
+   "a": {
+    "en": "\"Grateful\" is \"nagpapasalamat\" or \"mapagpasalamat\", and \"gratitude\" is \"pasasalamat\". \"Thank you very much\" is \"Maraming salamat\" (\"po\" adds respect: \"Maraming salamat po\").",
+    "tl": "Ang \"grateful\" ay \"nagpapasalamat\" o \"mapagpasalamat\", at ang \"gratitude\" ay \"pasasalamat\". Ang \"thank you very much\" ay \"Maraming salamat\" (dagdag na paggalang ang \"po\": \"Maraming salamat po\")."
+   },
+   "keywords": [
+    "grateful",
+    "gratitude",
+    "pasasalamat",
+    "thank you",
+    "salamat",
+    "translation"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la3.po_opo.what",
+   "topic": "po_opo",
+   "type": "what",
+   "q": {
+    "en": [
+     "What does po mean in Filipino?",
+     "When do you use po and opo?",
+     "Why do Filipinos say po?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng po?",
+     "Kailan ginagamit ang po at opo?"
+    ]
+   },
+   "a": {
+    "en": "\"Po\" and \"opo\" are markers of respect. \"Po\" is added to sentences when talking to elders, strangers or people in authority (\"Salamat po\"), and \"opo\" is the respectful \"yes\". They have no direct English equivalent.",
+    "tl": "Ang \"po\" at \"opo\" ay tanda ng paggalang. Idinadagdag ang \"po\" sa pangungusap kapag kausap ang nakatatanda, hindi kakilala o may awtoridad (\"Salamat po\"), at ang \"opo\" ay magalang na \"oo\". Walang direktang katumbas sa English."
+   },
+   "keywords": [
+    "po",
+    "opo",
+    "respect",
+    "paggalang",
+    "politeness",
+    "Filipino"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la4.butas_ang_bulsa.define",
+   "topic": "butas_ang_bulsa",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does butas ang bulsa mean?",
+     "What is the meaning of the idiom butas ang bulsa?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng butas ang bulsa?",
+     "Ano ang kahulugan ng sawikaing butas ang bulsa?"
+    ]
+   },
+   "a": {
+    "en": "\"Butas ang bulsa\" (literally \"pocket has a hole\") is an idiom meaning someone has no money or is broke.",
+    "tl": "Ang \"butas ang bulsa\" ay sawikain na ang ibig sabihin ay walang pera o gipit."
+   },
+   "keywords": [
+    "butas ang bulsa",
+    "sawikain",
+    "idiom",
+    "walang pera",
+    "broke"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la4.balat_sibuyas.define",
+   "topic": "balat_sibuyas",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does balat-sibuyas mean?",
+     "What is a balat-sibuyas person?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng balat-sibuyas?",
+     "Ano ang kahulugan ng balat-sibuyas?"
+    ]
+   },
+   "a": {
+    "en": "\"Balat-sibuyas\" (literally \"onion skin\") describes a very sensitive person who gets hurt or offended easily.",
+    "tl": "Ang \"balat-sibuyas\" ay naglalarawan sa taong sobrang maramdamin — madaling masaktan o mainsulto."
+   },
+   "keywords": [
+    "balat-sibuyas",
+    "sawikain",
+    "idiom",
+    "sensitive",
+    "maramdamin"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la4.ilaw_haligi.define",
+   "topic": "ilaw_haligi",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is ilaw ng tahanan?",
+     "What is haligi ng tahanan?",
+     "Who is the light of the home?"
+    ],
+    "tl": [
+     "Ano ang ilaw ng tahanan?",
+     "Ano ang haligi ng tahanan?"
+    ]
+   },
+   "a": {
+    "en": "\"Ilaw ng tahanan\" (light of the home) traditionally refers to the mother, and \"haligi ng tahanan\" (pillar of the home) refers to the father.",
+    "tl": "Ang \"ilaw ng tahanan\" ay tradisyonal na tumutukoy sa ina, at ang \"haligi ng tahanan\" ay tumutukoy sa ama."
+   },
+   "keywords": [
+    "ilaw ng tahanan",
+    "haligi ng tahanan",
+    "sawikain",
+    "ina",
+    "ama",
+    "mother",
+    "father"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la4.bukas_palad.define",
+   "topic": "bukas_palad",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does bukas-palad mean?",
+     "What is a bukas-palad person?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng bukas-palad?",
+     "Ano ang kahulugan ng bukas-palad?"
+    ]
+   },
+   "a": {
+    "en": "\"Bukas-palad\" (literally \"open palm\") describes a generous person who gives freely.",
+    "tl": "Ang \"bukas-palad\" ay naglalarawan sa taong mapagbigay o handang tumulong."
+   },
+   "keywords": [
+    "bukas-palad",
+    "sawikain",
+    "generous",
+    "mapagbigay",
+    "idiom"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la4.nagbibilang_ng_poste.define",
+   "topic": "nagbibilang_ng_poste",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does nagbibilang ng poste mean?",
+     "What is the idiom for unemployed in Tagalog?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng nagbibilang ng poste?",
+     "Ano ang sawikain para sa walang trabaho?"
+    ]
+   },
+   "a": {
+    "en": "\"Nagbibilang ng poste\" (literally \"counting lamp posts\") is an idiom for someone who is unemployed.",
+    "tl": "Ang \"nagbibilang ng poste\" ay sawikain para sa taong walang trabaho."
+   },
+   "keywords": [
+    "nagbibilang ng poste",
+    "sawikain",
+    "unemployed",
+    "walang trabaho",
+    "idiom"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la4.suntok_sa_buwan.define",
+   "topic": "suntok_sa_buwan",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does suntok sa buwan mean?",
+     "What is the meaning of suntok sa buwan?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng suntok sa buwan?",
+     "Ano ang kahulugan ng suntok sa buwan?"
+    ]
+   },
+   "a": {
+    "en": "\"Suntok sa buwan\" (literally \"a punch at the moon\") means something very unlikely or nearly impossible to happen.",
+    "tl": "Ang \"suntok sa buwan\" ay nangangahulugang malabong mangyari o halos imposible."
+   },
+   "keywords": [
+    "suntok sa buwan",
+    "sawikain",
+    "impossible",
+    "malabo",
+    "idiom"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la4.lumingon_sa_pinanggalingan.define",
+   "topic": "lumingon_sa_pinanggalingan",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does \"ang hindi lumingon sa pinanggalingan\" mean?",
+     "What is a famous Filipino proverb about remembering your roots?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng ang hindi marunong lumingon sa pinanggalingan?",
+     "Ano ang salawikain tungkol sa pinagmulan?"
+    ]
+   },
+   "a": {
+    "en": "The proverb \"Ang hindi marunong lumingon sa pinanggalingan ay hindi makararating sa paroroonan\" means that a person who forgets where they came from will not reach their goal. It teaches gratitude and remembering one's roots.",
+    "tl": "Ang salawikaing \"Ang hindi marunong lumingon sa pinanggalingan ay hindi makararating sa paroroonan\" ay nangangahulugang hindi magtatagumpay ang taong lumilimot sa pinagmulan. Itinuturo nito ang pasasalamat at pag-alala sa pinagmulan."
+   },
+   "keywords": [
+    "salawikain",
+    "proverb",
+    "lumingon sa pinanggalingan",
+    "paroroonan",
+    "roots",
+    "pinagmulan"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la4.may_tiyaga_may_nilaga.define",
+   "topic": "may_tiyaga_may_nilaga",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does \"kapag may tiyaga, may nilaga\" mean?",
+     "Filipino proverb about patience and hard work"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng kapag may tiyaga may nilaga?",
+     "Ano ang salawikain tungkol sa tiyaga?"
+    ]
+   },
+   "a": {
+    "en": "The saying \"Kapag may tiyaga, may nilaga\" means that patience and hard work will be rewarded — if you persevere, you will have something to enjoy (\"nilaga\" is a boiled meat dish).",
+    "tl": "Ang kasabihang \"Kapag may tiyaga, may nilaga\" ay nangangahulugang may gantimpala ang tiyaga at sipag — kapag nagpursige ka, may mapapala ka (\"nilaga\" ay putaheng pinakuluang karne)."
+   },
+   "keywords": [
+    "may tiyaga may nilaga",
+    "salawikain",
+    "kasabihan",
+    "patience",
+    "tiyaga",
+    "hard work"
+   ],
+   "src": [
+    "kwf"
+   ]
+  },
+  {
+   "id": "la4.english_idioms.define",
+   "topic": "english_idioms",
+   "type": "define",
+   "q": {
+    "en": [
+     "What does break a leg mean?",
+     "What does piece of cake mean?",
+     "What does under the weather mean?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng break a leg?",
+     "Ano ang piece of cake?",
+     "Ano ang under the weather?"
+    ]
+   },
+   "a": {
+    "en": "\"Break a leg\" means good luck (often said before a performance). \"Piece of cake\" means very easy. \"Under the weather\" means feeling a little sick. \"Spill the beans\" means reveal a secret. \"Hit the books\" means study hard.",
+    "tl": "Ang \"break a leg\" ay good luck (kadalasan bago magtanghal). Ang \"piece of cake\" ay napakadali. Ang \"under the weather\" ay medyo masama ang pakiramdam. Ang \"spill the beans\" ay ibunyag ang sikreto. Ang \"hit the books\" ay mag-aral nang mabuti."
+   },
+   "keywords": [
+    "idioms",
+    "break a leg",
+    "piece of cake",
+    "under the weather",
+    "spill the beans",
+    "hit the books",
+    "English"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la5.formal_email.how",
+   "topic": "formal_email",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you write a formal email?",
+     "What is the format of a professional email?",
+     "How to start a formal email?"
+    ],
+    "tl": [
+     "Paano sumulat ng pormal na email?",
+     "Ano ang format ng professional na email?"
+    ]
+   },
+   "a": {
+    "en": "Use a clear subject line, a polite greeting (Dear Ms. Santos,), a short first line stating your purpose, the details in short paragraphs, a clear request or next step, a closing (Thank you, / Respectfully,) and your full name and contact details.",
+    "tl": "Gumamit ng malinaw na subject, magalang na pagbati (Dear Ms. Santos,), maikling unang linya ng layunin, ang detalye sa maiikling talata, malinaw na hiling o susunod na hakbang, pangwakas (Thank you, / Respectfully,) at buong pangalan at contact details."
+   },
+   "keywords": [
+    "formal email",
+    "professional email",
+    "subject line",
+    "greeting",
+    "closing",
+    "letter writing"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la5.letter_parts.what",
+   "topic": "letter_parts",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the parts of a letter?",
+     "What is the format of a formal letter?",
+     "What is a salutation?"
+    ],
+    "tl": [
+     "Ano ang mga bahagi ng liham?",
+     "Ano ang pormat ng pormal na liham?"
+    ]
+   },
+   "a": {
+    "en": "A formal letter has: heading (your address and date), inside address (the recipient), salutation or greeting (Dear Sir/Madam:), body (your message), complimentary close (Respectfully yours,) and signature with your printed name.",
+    "tl": "Ang pormal na liham ay may: pamuhatan (address at petsa mo), patunguhan (ang padadalhan), bating panimula (Mahal na Ginoo/Ginang:), katawan (mensahe), bating pangwakas (Lubos na gumagalang,) at lagda kasama ang pangalan."
+   },
+   "keywords": [
+    "parts of a letter",
+    "bahagi ng liham",
+    "salutation",
+    "pamuhatan",
+    "bating panimula",
+    "formal letter"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la5.essay_structure.what",
+   "topic": "essay_structure",
+   "type": "what",
+   "q": {
+    "en": [
+     "How do you structure an essay?",
+     "What are the parts of an essay?",
+     "What is a thesis statement?"
+    ],
+    "tl": [
+     "Paano ayusin ang isang sanaysay?",
+     "Ano ang mga bahagi ng sanaysay?",
+     "Ano ang thesis statement?"
+    ]
+   },
+   "a": {
+    "en": "An essay has an introduction (hook, background and a thesis statement — your main point in one sentence), body paragraphs (each with a topic sentence and supporting details) and a conclusion that restates the thesis and wraps up.",
+    "tl": "May panimula ang sanaysay (pang-akit, konteksto at thesis statement — ang pangunahing punto sa isang pangungusap), katawan (bawat talata may topic sentence at patunay) at wakas na inuulit ang thesis at nagbubuod."
+   },
+   "keywords": [
+    "essay",
+    "sanaysay",
+    "thesis statement",
+    "introduction",
+    "body",
+    "conclusion",
+    "paragraph"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la5.summary.how",
+   "topic": "summary",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do you write a summary?",
+     "How to summarize an article?",
+     "What is the difference between a summary and a paraphrase?"
+    ],
+    "tl": [
+     "Paano sumulat ng buod?",
+     "Paano ibuod ang isang artikulo?"
+    ]
+   },
+   "a": {
+    "en": "Read the text, find the main idea and key points, then write them briefly in your own words without your opinion — usually much shorter than the original. A paraphrase restates one passage in your own words at about the same length; always cite the source.",
+    "tl": "Basahin ang teksto, hanapin ang pangunahing ideya at mahahalagang punto, saka isulat nang maikli sa sariling salita nang walang opinyon — mas maikli kaysa orihinal. Ang paraphrase ay muling pagsasabi ng isang bahagi sa sariling salita sa halos parehong haba; laging banggitin ang pinagkunan."
+   },
+   "keywords": [
+    "summary",
+    "buod",
+    "summarize",
+    "paraphrase",
+    "main idea",
+    "own words"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la5.plagiarism.define",
+   "topic": "plagiarism",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is plagiarism?",
+     "How do you avoid plagiarism?",
+     "Is paraphrasing plagiarism?"
+    ],
+    "tl": [
+     "Ano ang plagiarism?",
+     "Paano iiwasan ang plagiarism?"
+    ]
+   },
+   "a": {
+    "en": "Plagiarism is presenting someone else's words or ideas as your own. Avoid it by quoting exact words in quotation marks, paraphrasing in your own words, and always citing the source. Paraphrasing without citing can still be plagiarism.",
+    "tl": "Ang plagiarism ay pag-angkin sa salita o ideya ng iba bilang sa iyo. Iwasan ito sa paglalagay ng eksaktong salita sa panipi, pag-paraphrase sa sariling salita, at laging pagbanggit sa pinagkunan. Puwede pa ring plagiarism ang paraphrase na walang citation."
+   },
+   "keywords": [
+    "plagiarism",
+    "citation",
+    "cite",
+    "paraphrase",
+    "quotation",
+    "sources"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  },
+  {
+   "id": "la5.resume_tips.how",
+   "topic": "resume_tips",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do I write a resume?",
+     "What should a resume include?",
+     "What is the difference between a CV and a resume?"
+    ],
+    "tl": [
+     "Paano gumawa ng resume?",
+     "Ano ang dapat ilagay sa resume?",
+     "Ano ang pagkakaiba ng CV at resume?"
+    ]
+   },
+   "a": {
+    "en": "A resume is a short (often 1–2 page) summary of your skills, work experience, education and contact details, tailored to the job. Use clear headings, action verbs and results. A CV is usually longer and fuller, often used for academic or international jobs.",
+    "tl": "Ang resume ay maikling (kadalasang 1–2 pahina) buod ng iyong kakayahan, karanasan sa trabaho, pinag-aralan at contact details, iniaangkop sa trabaho. Gumamit ng malinaw na heading, action verbs at resulta. Mas mahaba at kumpleto kadalasan ang CV, ginagamit sa akademya o ibang bansa."
+   },
+   "keywords": [
+    "resume",
+    "CV",
+    "curriculum vitae",
+    "job application",
+    "work experience",
+    "skills"
+   ],
+   "src": [
+    "wikipedia"
+   ]
+  }
+ ]
+}

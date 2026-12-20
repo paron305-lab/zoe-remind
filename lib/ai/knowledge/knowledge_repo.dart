@@ -1,0 +1,342 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:path/path.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_detector.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_memory_index.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_models.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_search.dart';
+
+/// H6b — Zoe Knowledge (`assets/zoe_knowledge.db`, read-only).
+///
+///   • [open]: kinokopya ang db mula sa assets papunta sa phone kapag wala pa o
+///     kapag iba na ang version (assets/zoe_knowledge_meta.json), saka binubuksan
+///     nang read-only (gaya ng HopeRepo).
+///   • [search]: FTS4 MATCH → matchinfo → [KnowledgeSearch.score] + bonus ng
+///     type → pinakamataas muna. [KnowledgeHit.sure] = ipapakita sa chat.
+///   • [byTopic]: follow-up ("eh bakit?" → `why` ng parehong topic).
+///   • Walang FTS4 ("no such module: fts4" — SQLite ng `flutter test` sa
+///     Windows) → [KnowledgeMemoryIndex] (parehong iskor, sa memory).
+///
+/// Walang user data dito — hindi kasama sa "Burahin lahat".
+class KnowledgeRepo {
+  KnowledgeRepo({String? dbPath, @visibleForTesting bool forceMemory = false})
+      : _dbPath = dbPath,
+        _fts = forceMemory ? false : null;
+
+  static final instance = KnowledgeRepo();
+
+  static const asset = 'assets/zoe_knowledge.db';
+  static const metaAsset = 'assets/zoe_knowledge_meta.json';
+  static const fileName = 'zoe_knowledge.db';
+
+  /// Dapat tugma sa SCHEMA ng tool/knowledge/build_knowledge_db.py.
+  static const schema = 1;
+
+  /// Pinakamaraming row na binabasa ang matchinfo bawat tanong.
+  static const maxCandidates = 3000;
+
+  /// Mga column ng `entries` (para sa test na tumitingin kung tugma ang db).
+  static const entryColumns = [
+    'id', 'uid', 'subject', 'pack', 'topic', 'type', 'a_en', 'a_tl', 'more_en', 'more_tl',
+    'keywords', 'questions', 'years', 'src', 'as_of', 'status',
+  ];
+
+  final String? _dbPath;
+  Future<Database>? _opening;
+
+  /// true = FTS4; false = walang FTS4 → [KnowledgeMemoryIndex]; null = hindi pa alam.
+  bool? _fts;
+  bool? get usesFts => _fts;
+  KnowledgeMemoryIndex? _memory;
+  Map<String, KnowledgeSource>? _sources;
+
+  /// Huling error sa pagbukas / paghahanap (Developer › 23).
+  String? openError;
+
+  /// 'kinopya (bago, v…)', 'kinopya (v… → v…)', 'pareho (v…)', 'path (test)'.
+  String openNote = '';
+
+  Future<Database> get database => _opening ??= _open();
+
+  Future<void> open() async {
+    await database;
+  }
+
+  Future<Database> _open() async {
+    try {
+      final custom = _dbPath;
+      if (custom != null) {
+        openNote = 'path (test)';
+        return await openDatabase(custom, readOnly: true, singleInstance: false);
+      }
+      final path = join(await getDatabasesPath(), fileName);
+      await _copyIfNeeded(path);
+      return await openDatabase(path, readOnly: true);
+    } catch (e) {
+      openError = '$e';
+      _opening = null; // subukan ulit sa susunod
+      rethrow;
+    }
+  }
+
+  Future<void> _copyIfNeeded(String path) async {
+    final meta = jsonDecode(await rootBundle.loadString(metaAsset)) as Map<String, dynamic>;
+    final want = '${meta['version']}';
+    final file = File(path);
+    String? have;
+    if (await file.exists()) {
+      try {
+        final old = await openDatabase(path, readOnly: true, singleInstance: false);
+        try {
+          final rows = await old.query('meta', where: 'key = ?', whereArgs: ['version']);
+          have = rows.isEmpty ? null : rows.first['value'] as String?;
+        } finally {
+          await old.close();
+        }
+      } catch (e) {
+        debugPrint('zoe_knowledge.db sira / luma, kokopyahin ulit: $e');
+      }
+    }
+    if (have == want) {
+      openNote = 'pareho (v$want)';
+      return;
+    }
+    await Directory(dirname(path)).create(recursive: true);
+    final data = await rootBundle.load(asset);
+    final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    final tmp = File('$path.tmp');
+    await tmp.writeAsBytes(bytes, flush: true);
+    if (await file.exists()) await file.delete();
+    await tmp.rename(path);
+    openNote = have == null ? 'kinopya (bago, v$want)' : 'kinopya (v$have → v$want)';
+  }
+
+  /// Mga nahanap para sa [ask], pinakamataas muna (hanggang [limit]).
+  /// Pumalya ang db → walang laman (hindi nagta-throw; tingnan ang [openError]).
+  Future<List<KnowledgeHit>> search(KnowledgeAsk ask, {int limit = 5}) async {
+    final q = KnowledgeSearch.build(ask);
+    if (q.isEmpty) return const [];
+    try {
+      final rows = await _match(q);
+      if (rows.isEmpty) return const [];
+      final scored = <(int, KnowledgeScore)>[
+        for (final (id, mi) in rows) (id, KnowledgeSearch.score(mi, q)),
+      ];
+      // Kunin ang pinakamataas (bago ang bonus ng type) — sapat na ang 40 para sa bonus.
+      scored.sort((a, b) => b.$2.score.compareTo(a.$2.score));
+      final top = scored.take(40).toList();
+      final items = await _items([for (final t in top) t.$1]);
+      final ranked = <(KnowledgeItem, KnowledgeScore, double, double)>[];
+      for (final (id, s) in top) {
+        final item = items[id];
+        if (item == null) continue;
+        final bonus = KnowledgeSearch.typeScore(q.type, item.type);
+        ranked.add((item, s, bonus, KnowledgeSearch.rank(s.score, s.coverage, bonus)));
+      }
+      ranked.sort((a, b) {
+        final c = b.$4.compareTo(a.$4);
+        return c != 0 ? c : a.$1.uid.compareTo(b.$1.uid);
+      });
+      final hits = <KnowledgeHit>[];
+      for (var i = 0; i < ranked.length && i < limit; i++) {
+        final (item, s, bonus, r) = ranked[i];
+        final next = i + 1 < ranked.length ? ranked[i + 1] : null;
+        // "sure" lang ang una, at kapag malinaw ang lamang sa pangalawa.
+        final sure = i == 0 &&
+            KnowledgeSearch.isSure(r, s.coverage, groups: s.groups, strong: s.strong, strict: ask.strict, personal: ask.personal) &&
+            KnowledgeSearch.clearWinner(r, s.coverage, next?.$4, next?.$2.coverage);
+        hits.add(KnowledgeHit(
+          item: item,
+          score: r,
+          coverage: s.coverage,
+          strong: s.strong,
+          matched: s.matched,
+          groups: s.groups,
+          typeMatch: bonus >= KnowledgeSearch.typeBonus,
+          sure: sure,
+        ));
+      }
+      return hits.take(limit).toList();
+    } catch (e) {
+      openError = '$e';
+      debugPrint('KnowledgeRepo.search: $e');
+      return const [];
+    }
+  }
+
+  /// (docid, matchinfo 'pcnalx') ng mga tumama — FTS4, o sa memory kapag walang FTS4.
+  Future<List<(int, Uint8List)>> _match(KnowledgeQuery q) async {
+    final db = await database;
+    if (_fts != false) {
+      try {
+        final rows = await db.rawQuery(
+          "SELECT docid, matchinfo(entries_fts, 'pcnalx') AS mi FROM entries_fts "
+          'WHERE entries_fts MATCH ? LIMIT $maxCandidates',
+          [q.match],
+        );
+        _fts = true;
+        return [
+          for (final r in rows)
+            if (r['mi'] case final Uint8List mi) (r['docid']! as int, mi),
+        ];
+      } catch (e) {
+        if (_fts == true || !'$e'.contains('no such module')) rethrow;
+        debugPrint('KnowledgeRepo: walang FTS4 → sa memory na lang ($e)');
+        _fts = false;
+      }
+    }
+    final index = _memory ??= KnowledgeMemoryIndex.build(await db.query(
+      'entries',
+      columns: ['id', 'questions', 'keywords', 'topic', 'a_en', 'a_tl'],
+    ));
+    return index.match(q, limit: maxCandidates);
+  }
+
+  Future<Map<int, KnowledgeItem>> _items(List<int> ids) async {
+    if (ids.isEmpty) return const {};
+    final db = await database;
+    final rows = await db.rawQuery(
+      'SELECT * FROM entries WHERE id IN (${List.filled(ids.length, '?').join(',')})',
+      ids,
+    );
+    return {for (final r in rows) r['id']! as int: KnowledgeItem.fromRow(r)};
+  }
+
+  /// Follow-up: ang [type] ng [topic] ("eh bakit?" → why). null = wala.
+  Future<KnowledgeItem?> byTopic(String topic, String type) async {
+    try {
+      final db = await database;
+      final rows = await db.query('entries', where: 'topic = ? AND type = ?', whereArgs: [topic, type], limit: 1);
+      return rows.isEmpty ? null : KnowledgeItem.fromRow(rows.first);
+    } catch (e) {
+      debugPrint('KnowledgeRepo.byTopic: $e');
+      return null;
+    }
+  }
+
+  /// Ang entry na may [uid], o null.
+  Future<KnowledgeItem?> byUid(String uid) async {
+    try {
+      final db = await database;
+      final rows = await db.query('entries', where: 'uid = ?', whereArgs: [uid], limit: 1);
+      return rows.isEmpty ? null : KnowledgeItem.fromRow(rows.first);
+    } catch (e) {
+      debugPrint('KnowledgeRepo.byUid: $e');
+      return null;
+    }
+  }
+
+  /// Lahat ng source (naka-cache).
+  Future<Map<String, KnowledgeSource>> sources() async {
+    final cached = _sources;
+    if (cached != null) return cached;
+    try {
+      final db = await database;
+      final rows = await db.query('sources');
+      return _sources = {for (final r in rows) r['id']! as String: KnowledgeSource.fromRow(r)};
+    } catch (e) {
+      debugPrint('KnowledgeRepo.sources: $e');
+      return const {};
+    }
+  }
+
+  /// Version ng db (meta), o '' kapag hindi mabuksan.
+  Future<String> version() async {
+    try {
+      final db = await database;
+      final rows = await db.query('meta', where: 'key = ?', whereArgs: ['version']);
+      return rows.isEmpty ? '' : '${rows.first['value']}';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// Para sa Developer › 23.
+  Future<KnowledgeDbStatus> status() async {
+    try {
+      final db = await database;
+      final meta = {
+        for (final r in await db.query('meta')) '${r['key']}': '${r['value']}',
+      };
+      String fts;
+      if (_fts == false) {
+        fts = 'memory (walang FTS4 — ${(await _match(KnowledgeSearch.buildTerms(['what']))).length} "what*")';
+      } else {
+        try {
+          final r = await db.rawQuery("SELECT COUNT(*) AS n FROM entries_fts WHERE entries_fts MATCH 'what*'");
+          fts = 'ok (${r.first['n']} "what*")';
+        } catch (e) {
+          if ('$e'.contains('no such module')) {
+            _fts = false;
+            fts = 'memory (walang FTS4 — ${(await _match(KnowledgeSearch.buildTerms(['what']))).length} "what*")';
+          } else {
+            fts = 'wala ($e)';
+          }
+        }
+      }
+      Map<String, int> bySubject = const {};
+      try {
+        bySubject = (jsonDecode(meta['by_subject'] ?? '{}') as Map<String, dynamic>)
+            .map((k, v) => MapEntry(k, (v as num).toInt()));
+      } catch (_) {}
+      int? size;
+      try {
+        size = await File(db.path).length();
+      } catch (_) {}
+      return KnowledgeDbStatus(
+        ok: true,
+        version: meta['version'] ?? '?',
+        count: int.tryParse(meta['count'] ?? '') ?? 0,
+        schema: meta['schema'] ?? '?',
+        builtAt: meta['built_at'] ?? '?',
+        cutoff: meta['cutoff'] ?? '',
+        bySubject: bySubject,
+        sizeBytes: size,
+        fts: fts,
+        note: openNote,
+      );
+    } catch (e) {
+      return KnowledgeDbStatus(ok: false, error: '$e', note: openNote);
+    }
+  }
+
+  Future<void> close() async {
+    final f = _opening;
+    _opening = null;
+    _sources = null;
+    if (f != null) await (await f).close();
+  }
+}
+
+/// Kalagayan ng zoe_knowledge.db (Developer › 23).
+class KnowledgeDbStatus {
+  const KnowledgeDbStatus({
+    required this.ok,
+    this.version = '',
+    this.count = 0,
+    this.schema = '',
+    this.builtAt = '',
+    this.cutoff = '',
+    this.bySubject = const {},
+    this.sizeBytes,
+    this.fts = '',
+    this.note = '',
+    this.error,
+  });
+
+  final bool ok;
+  final String version;
+  final int count;
+  final String schema;
+  final String builtAt;
+  final String cutoff;
+  final Map<String, int> bySubject;
+  final int? sizeBytes;
+  final String fts;
+  final String note;
+  final String? error;
+}

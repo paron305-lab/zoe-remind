@@ -1,0 +1,292 @@
+import 'package:zoe_remind/ai/parser/text_normalizer.dart';
+import 'package:zoe_remind/ai/safety/harm_guard.dart';
+import 'package:zoe_remind/rag/query_terms.dart';
+
+/// Ang nabasang tanong (galing sa [KnowledgeDetector.read]).
+class KnowledgeAsk {
+  const KnowledgeAsk({
+    required this.text,
+    required this.query,
+    required this.terms,
+    this.type,
+    this.personal = false,
+    this.clear = false,
+    this.asked = true,
+    this.opinion = false,
+  });
+
+  /// Ang orihinal na mensahe.
+  final String text;
+
+  /// Ang tanong na walang pambungad ("alam mo ba kung", "can you explain")
+  /// — ito ang hinahanap.
+  final String query;
+
+  /// Mga salitang hahanapin (walang stopword / tanong na salita).
+  final List<String> terms;
+
+  /// Hula sa type ng sagot: 'who' (sino), 'when' (kailan), 'where', 'why',
+  /// 'how', 'define', 'compare', 'effects', 'timeline', 'what' — o null.
+  final String? type;
+
+  /// May "ko / ako / my / I / natin…" → hanapin muna sa sariling notes.
+  final bool personal;
+
+  /// Malinaw na tanong ng kaalaman (hindi personal, may paksa) → kapag walang
+  /// nahanap: "Wala pa akong alam diyan." Hindi malinaw → dating daan.
+  /// (false kapag opinyon: "best", "masarap", "paborito"…)
+  final bool clear;
+
+  /// May tanong na salita / "?" / "ba". false = paksang parang search
+  /// ("kabisera ng japan", "first philippine president") — sinasagot lang
+  /// kapag sigurado ang nahanap, at walang "Wala pa akong alam" kapag wala.
+  final bool asked;
+
+  /// "best", "masarap", "paborito", "meaning of life"… → opinyon.
+  final bool opinion;
+
+  /// Mahigpit ang "sure": personal, opinyon, o paksang walang tanong na salita.
+  bool get strict => personal || opinion || !asked;
+
+  /// Parehong tanong pero mahigpit na parang personal (fallback ng notes search).
+  KnowledgeAsk asPersonal() => KnowledgeAsk(
+        text: text,
+        query: query,
+        terms: terms,
+        type: type,
+        personal: true,
+        asked: asked,
+        opinion: opinion,
+      );
+
+  @override
+  String toString() => 'KnowledgeAsk("$query", type: $type, terms: $terms'
+      '${personal ? ', personal' : ''}${clear ? ', clear' : ''})';
+}
+
+/// H6b — Tanong ba ito ng kaalaman? PURE (walang database).
+///
+///   "sino si Lapu-Lapu?"                     → who · clear
+///   "ano ang photosynthesis"                 → what · clear
+///   "kailan nangyari ang EDSA?"              → when · clear
+///   "can you explain inflation?"             → what · clear (pambungad tinanggal)
+///   "paano ko kukunin ang area ng circle?"   → how · personal (notes muna)
+///   "ano gagawin ko bukas?"                  → null (sariling schedule)
+///   "remind me…", "i-note mo…", "sino ka?"   → null
+///
+/// Hindi nito sinasagot ang tanong — [KnowledgeRepo.search] ang naghahanap.
+class KnowledgeDetector {
+  KnowledgeDetector._();
+
+  /// Pinakamahabang mensahe na binabasa (mahabang kuwento ≠ tanong ng kaalaman).
+  static const maxLength = 160;
+
+  // Pambungad na tinatanggal (hindi ito tungkol kay Zoe).
+  static final _frames = RegExp(
+    r"^(?:(?:hi|hello|hey|uy|oy|yo|zoe|ok|okay|sige|please|pls|po|ah|eh|teka|wait|so|tapos|also|and|at)[\s,!.]+)*"
+    r"(?:(?:alam|kilala) mo (?:ba|po ba)?(?: kung)?|do you (?:know|remember)(?: (?:who|what|when|where|why|how))?"
+    r"|(?:can|could|would) you(?: please)?(?: (?:tell me|explain|describe|define|teach me))?"
+    r"|pwede(?: mo)?(?: (?:bang|ba|po bang|po ba))?(?: (?:sabihin|ipaliwanag|i-?explain|ikwento|ikuwento|ituro))?"
+    r"|puwede(?: mo)?(?: (?:bang|ba))?|paki-?(?:explain|paliwanag|sabi)|pakisabi|pakiexplain"
+    r"|tell me(?: about)?|teach me(?: about)?|i want to (?:know|learn)(?: about)?|i wanna know(?: about)?"
+    r"|gusto kong (?:malaman|matutunan|maintindihan)(?: (?:kung|ang|tungkol sa))?"
+    r"|(?:sabihin|ipaliwanag|i-?explain|ikwento|ikuwento|ituro|turuan) mo(?: (?:sa akin|sakin|ako|nga|po|naman))*"
+    r"(?: (?:kung|ang|tungkol sa|about))?)[\s,:]*",
+  );
+
+  // Uri ng tanong → type ng sagot. Unang tumama ang panalo.
+  static final _types = <(String, RegExp)>[
+    ('compare', RegExp(r"\b(?:difference|differences|pagkakaiba|pinagkaiba|pinagkaiba|pinagkakaiba|compare|comparison"
+        r"|kumpara|ikumpara|versus|vs|mas (?:malaki|maliit|mabigat|mataas) ba)\b")),
+    ('define', RegExp(r"\b(?:ibig sabihin|kahulugan|meaning|define|definition|depinisyon|what does \w+(?: \w+)? mean"
+        r"|anong ibig|ano ang ibig)\b")),
+    ('effects', RegExp(r"\b(?:epekto|effects?|resulta|bunga|naging bunga|impact|consequences?|kinahinatnan)\b")),
+    ('who', RegExp(r'\b(?:sino|sinu|sinong|sinu-?sino|who|whom|whose|kanino)\b')),
+    ('when', RegExp(r"\b(?:kailan|kelan|kailan pa|when|what year|which year|anong taon|ano ang taon|saang taon"
+        r"|what date|anong petsa|what century|anong siglo|ilang taon na ang nakalipas)\b")),
+    ('where', RegExp(r'\b(?:saan|nasaan|asan|where|saang)\b')),
+    ('why', RegExp(r'\b(?:bakit|why|how come|ano ang dahilan|anong dahilan|ano ang sanhi|what causes?|sanhi)\b')),
+    ('how', RegExp(r"\b(?:ano(?: ang)? (?:gagawin|dapat gawin)|what (?:to do|should (?:i|we|you) do)|paano|pano|papaano|panu|how (?:do|does|did|to|can|is|are|was|were|should|would|will)"
+        r'|how\b(?! (?:many|much|long|far|old|big|tall|high|deep|hot|cold|fast))|steps?|paraan)\b')),
+    ('what', RegExp(r"\b(?:ano|anu|anong|ano-?ano|what|whats|which|alin|aling|ilan|ilang|gaano|how many|how much"
+        r'|how long|how far|how old|how big|how tall|how high|how deep|how hot|how fast|magkano'
+        r'|explain|ipaliwanag|describe|ilarawan|formula|tell me about)\b')),
+  ];
+
+  static final _questionWord = RegExp(
+    r"\?|\b(?:ano|anu|anong|sino|sinong|kailan|kelan|saan|nasaan|bakit|paano|pano|papaano|ilan|ilang|gaano|alin"
+    r"|aling|magkano|what|whats|who|whom|whose|when|where|why|how|which|explain|ipaliwanag|define|describe"
+    r"|ibig sabihin|kahulugan|meaning|formula|difference|pagkakaiba|tell me about|ilarawan|ba|kanino|saang"
+    r"|pinagkaiba|pinagkakaiba|magkaiba|magkapareho|halimbawa|example|examples|vs|versus|para saan)\b"
+    // English na oo/hindi na tanong: "is 0 an even number", "did ancient filipinos…"
+    r"|^(?:is|are|was|were|do|does|did|can|could|should|will|would|has|have)\b",
+  );
+
+  /// Acronym na pinaiikli ng TextNormalizer ("kkk" → "k"): ibinabalik.
+  static const _acronyms = {'kkk', 'sss', 'www'};
+
+  /// Pinakamaraming salita ng paksang walang tanong na salita ("topic").
+  static const maxTopicWords = 12;
+
+  // Utos (reminder / note / task / memory) → hindi tanong ng kaalaman.
+  static final _command = RegExp(
+    r"\b(?:remind|paalala|ipaalala|paalalahanan|i-?remind|pa-?remind|i-?note|isulat mo|add (?:a )?task|gawan mo ng"
+    r"|tandaan mo|remember (?:that|this|it)|i-?save|save (?:this|it)|set (?:an? )?(?:alarm|reminder)|gisingin mo"
+    r"|i-?alarm|mag-?alarm|i-?delete|burahin|i-?cancel|cancel)\b",
+  );
+
+  // Personal (sariling buhay / data) → notes muna.
+  static final _personal = RegExp(
+    r"\b(?:ko|ako|akin|aking|kong|akong|sakin|saken|namin|natin|amin|kami|kaming|tayo|tayong|atin|ating"
+    r"|my|mine|myself|our|ours|we|us)\b"
+    // English "I": personal lang kapag tungkol sa sariling buhay/data —
+    // ang "how do I round 347?" ay pangkalahatang tanong.
+    r"|\b(?:did i|do i have|have i|was i|am i|i (?:did|ate|have|had|was|went|told|said|need|paid|bought|got|saved|wrote))\b"
+    r"|\bme\b(?! (?:about|how|what|why|when|who))",
+  );
+
+  // Tungkol kay Zoe (pagkatapos tanggalin ang pambungad) → small talk.
+  // Ang "how do you solve…?" / "paano mo kukunin…?" ay pangkalahatang "you",
+  // hindi tungkol kay Zoe.
+  static final _aboutZoe = RegExp(
+    r"\b(?:are you|were you|you are|you'?re|yourself|did you|have you|your (?:name|age|favou?rite|creator|owner"
+    r"|birthday|purpose|job|feelings?|family|friends?|mom|dad|gender)|do you (?:like|love|hate|feel|have|eat|sleep"
+    r"|dream|think|believe|remember|know me)|who (?:made|created|built|owns) you|sino ka|ano ka|tao ka|robot ka"
+    r"|ilang taon ka|saan ka|kumusta ka|kamusta ka|musta ka|pangalan mo|gusto mo ba|mahal mo ba|ikaw ba|ikaw ay"
+    r"|sa'?yo|sayo|paborito mo|mong|(?:crush|jowa|kanta|pagkain|kulay|hilig|idol|bias) mo|ginagawa mo|nararamdaman mo|kaya mo ba|marunong ka|matalino ka|gumawa sa'?yo"
+    r"|may (?:jowa|crush|pamilya|kaibigan) ka)\b",
+  );
+
+  // Kuwenta lang ("25 times 4", "7 x 8 = ?", "100 / 4") → math ng chat, hindi
+  // Knowledge. Ang "how much is 20% of 150?" at "convert 3/4 to percent" ay
+  // tanong ng paraan → Knowledge pa rin.
+  static final _calc = RegExp(
+    r"^(?:(?:what is|what's|whats|how much is|ano ang|ano|magkano ang|magkano|ilan ang|ilan|compute|solve|calculate)\s+)?"
+    r"-?\d+(?:\.\d+)?(?:\s*(?:[+\-*/x×÷^]|times|plus|minus|divided by|multiplied by|beses|dagdag|bawas)\s*-?\d+(?:\.\d+)?)+"
+    r"\s*(?:=\s*)?$",
+  );
+
+  // Live / ngayon na datos (panahon, presyo, score, balita) → wala sa db.
+  static final _live = RegExp(
+    r"\b(?:today|tonight|right now|this week|ngayong (?:araw|gabi|linggo)|ngayon|kagabi|kahapon|yesterday"
+    r"|kanina|latest|score|scores|live|open(?:s)? (?:ba|today|now)|bukas ba)\b",
+  );
+
+  // Opinyon / rekomendasyon → walang "Wala pa akong alam" kapag walang nahanap.
+  static final _opinion = RegExp(
+    r"\b(?:best|worst|favou?rite|paborito|masarap|maganda|pangit|recommend|irekomenda|suggest|dapat ko"
+    r"|should i|i-?suggest|meaning of life|kahulugan ng buhay|masaya|happy)\b",
+  );
+
+  // Mga salitang hindi paksa (tanong / pang-ugnay / pampalambot).
+  static const _stop = {
+    // Tagalog / Taglish
+    'ang', 'ng', 'nang', 'mga', 'ba', 'po', 'nga', 'si', 'ni', 'kay', 'sa', 'na', 'ay', 'at', 'o', 'ano',
+    'anong', 'anu', 'sino', 'sinong', 'kailan', 'kelan', 'saan', 'saang', 'nasaan', 'asan', 'bakit', 'paano',
+    'pano', 'papaano', 'panu', 'ilan', 'ilang', 'gaano', 'alin', 'aling', 'magkano', 'kanino', 'sabihin', 'isang',
+    'kahulugan', 'ito', 'iyan', 'yan', 'yun', 'iyon', 'yung', 'ung', 'iyong', 'dito', 'doon', 'lang', 'lamang',
+    'naman', 'din', 'rin', 'daw', 'raw', 'kasi', 'eh', 'ha', 'pa', 'may', 'meron', 'mayroon', 'para', 'kung',
+    'nung', 'noong', 'tungkol', 'diba', 'di', 'hindi', 'talaga', 'kaya', 'sana', 'muna', 'ulit', 'nangyari',
+    'naganap', 'ginawa', 'gumawa', 'tawag', 'tinatawag', 'pinaka', 'pagkakaiba', 'pinagkaiba', 'kumpara',
+    'ipaliwanag', 'ilarawan', 'paliwanag', 'dahilan', 'sanhi', 'epekto', 'resulta', 'bunga', 'pwede', 'puwede',
+    'gusto', 'malaman', 'alam', 'mo', 'ko', 'ako', 'ka', 'natin', 'namin', 'tayo', 'kami', 'siya', 'sila',
+    'kanya', 'kanila', 'nila', 'niya', 'nyo', 'ninyo', 'kayo', 'atin', 'akin', 'paki', 'pls', 'please',
+    'zoe', 'hi', 'hello', 'uy', 'ok', 'okay', 'sige',
+    // English
+    'what', 'whats', 'who', 'whom', 'whose', 'when', 'where', 'why', 'how', 'which', 'is', 'are', 'was', 'were',
+    'be', 'been', 'the', 'a', 'an', 'of', 'to', 'in', 'on', 'for', 'with', 'by', 'from', 'and', 'or',
+    'it', 'its', 'this', 'that', 'these', 'those', 'there', 'do', 'does', 'did', 'can', 'could', 'would',
+    'should', 'will', 'you', 'your', 'me', 'my', 'i', 'we', 'our', 'us', 'tell', 'about', 'explain', 'describe',
+    'define', 'definition', 'meaning', 'mean', 'means', 'meant', 'know', 'happen', 'happened', 'difference',
+    'differences', 'between', 'compare', 'versus', 'vs', 'called', 'name', 'some', 'any', 'many', 'much',
+    'have', 'has', 'had', 'get', 'got', 'also', 'like', 'just', 'really', 'very', 'so', 'than',
+    'then', 'into', 'out', 'up', 'down', 'cause', 'causes', 'caused', 'effect', 'effects', 'result', 'results',
+    'impact', 'year', 'date', 'teach', 'learn', 'want', 'wanna', 'they', 'them', 'their', 'theirs', 'he', 'she',
+    'him', 'his', 'her', 'hers', 'own', 'not', 'no', 'yes', 'come', 'came', 'give', 'gave', 'given', 'make',
+    'made', 'makes', 'take', 'takes', 'took', 'use', 'used', 'using', 'call', 'stand', 'stands', 'go', 'goes',
+    'went', 'say', 'said', 'thing', 'things', 'kind', 'type', 'types', 'way', 'ways', 'something', 'anything',
+    // Pandiwang "kunin / gamitin / hanapin" — paraan, hindi paksa.
+    'kunin', 'kukunin', 'kinukuha', 'makuha', 'gamitin', 'gagamitin', 'ginagamit', 'gamit', 'hanapin',
+    'hahanapin', 'gawin', 'gagawin', 'lahat', 'find', 'work', 'works', 'kapag', 'pag', 'tuwing', 'dapat',
+    'ganun', 'ganon', 'ganoon', 'ganito', 'ganyan', 'ganiyan', 'bat', 'ba\'t',
+  };
+
+  // Mga paksang hindi pang-kaalaman kapag MAG-ISA ("anong oras na?", "ano balita?").
+  static const _generic = {
+    'oras', 'araw', 'bukas', 'kahapon', 'ngayon', 'mamaya', 'today', 'tomorrow', 'yesterday', 'now',
+    'time', 'later', 'balita', 'news', 'update', 'ulam', 'kain', 'kumain', 'gagawin', 'ginagawa', 'plano',
+    'plan', 'plans', 'schedule', 'lakad', 'trabaho', 'work', 'pasok', 'bago', 'new', 'nangyayari', 'happening',
+    'status', 'lagay', 'kamusta', 'kumusta', 'musta', 'up', 'good', 'morning', 'afternoon', 'evening',
+    'night', 'gabi', 'umaga', 'tanghali', 'hapon', 'magandang', 'bye', 'love', 'thanks', 'thank', 'salamat',
+    'sorry', 'miss', 'lods', 'beh', 'bes', 'pre', 'tol',
+  };
+
+  /// Tanong ng kaalaman ba ang [text]? null = hindi.
+  static KnowledgeAsk? read(String text) {
+    final raw = text.trim();
+    if (raw.isEmpty || raw.length > maxLength) return null;
+    final lower = TextNormalizer.normalize(raw).toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (_command.hasMatch(lower)) return null;
+    // Safety muna: krisis / mapanganib na tanong → hindi Knowledge ang sasagot.
+    if (HarmGuard.unsafeFact(raw)) return null;
+    final asked = _questionWord.hasMatch(lower);
+
+    final query = lower.replaceFirst(_frames, '').trim();
+    // Type mula sa buong mensahe ("can you EXPLAIN…" → what), pero ang paksa
+    // ay mula sa tanong na walang pambungad.
+    final typed = lower.replaceAll(RegExp(r'[?!.,;:]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    final plain = query.replaceAll(RegExp(r'[?!.,;:]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    final body = plain
+        .replaceAll(RegExp(r'\b(?:ang |ng )?ibig sabihin\b'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (body.isEmpty) return null;
+    // "sino ka?", "ano pangalan mo?", "what's your favorite…" → small talk.
+    if (_aboutZoe.hasMatch(body)) return null;
+    // "what is the weather today?", "score ng gilas kagabi" → live, wala sa db.
+    if (_live.hasMatch(body)) return null;
+    // "what is 7 x 8?" → kuwenta (ang math ng chat ang sasagot).
+    if (_calc.hasMatch(body)) return null;
+    final opinion = _opinion.hasMatch(body);
+
+    final personal = _personal.hasMatch(body);
+    final terms = <String>[
+      for (final w in raw.toLowerCase().split(RegExp(r'[^a-z]+')))
+        if (_acronyms.contains(w)) w,
+    ];
+    for (final t in QueryTerms.tokens(body)) {
+      if (t.length < 2 && !RegExp(r'\d').hasMatch(t)) continue;
+      // Maliit na numero ("7", "25") ay hindi paksa; taon / RA (3+ digit) at "13th" ay paksa.
+      if (RegExp(r'^\d{1,2}$').hasMatch(t)) continue;
+      if (_stop.contains(t) || terms.contains(t) || (t.length == 1 && terms.any(_acronyms.contains))) continue;
+      terms.add(t);
+    }
+    if (terms.isEmpty) return null;
+    if (terms.every(_generic.contains)) return null;
+    // Paksa lang (walang tanong na salita): ≥ 2 salitang paksa, maikli, hindi
+    // personal — "kabisera ng japan" oo; "pagod ako", "kape mamaya" hindi.
+    if (!asked) {
+      final words = body.split(' ').where((w) => w.isNotEmpty).length;
+      final topical = terms.where((t) => !_generic.contains(t)).length;
+      if (personal || words > maxTopicWords || topical < 2) return null;
+    }
+
+    String? type;
+    for (final (name, rx) in _types) {
+      if (rx.hasMatch(typed)) {
+        type = name;
+        break;
+      }
+    }
+    return KnowledgeAsk(
+      text: raw,
+      query: body,
+      terms: terms,
+      type: type,
+      personal: personal,
+      clear: asked && !personal && !opinion,
+      asked: asked,
+      opinion: opinion,
+    );
+  }
+}

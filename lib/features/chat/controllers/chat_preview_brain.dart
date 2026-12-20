@@ -11,12 +11,20 @@ import 'package:zoe_remind/ai/hope/hope_repo.dart';
 import 'package:zoe_remind/ai/hope/mood_matrix.dart';
 import 'package:zoe_remind/ai/hope/small_talk_lines.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_detector.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_follow.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_misses.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_models.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_repo.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_reply.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_search.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/ai/parser/intent_classifier.dart';
 import 'package:zoe_remind/ai/parser/intent_rules.dart';
 import 'package:zoe_remind/ai/parser/small_talk.dart';
 import 'package:zoe_remind/ai/parser/text_normalizer.dart';
 import 'package:zoe_remind/ai/parser/when_parser.dart';
+import 'package:zoe_remind/ai/safety/crisis_check.dart';
 import 'package:zoe_remind/ai/sandbox/reply_checker.dart' show HopeCheck;
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
@@ -70,6 +78,13 @@ import 'package:zoe_remind/rag/snippet.dart';
 /// Utak ng Zoe Chat (hybrid): code muna, si Qwen kapag hindi sigurado ang code.
 ///
 ///   0. CrisisGuard (code) → laging una; hindi dumadaan kay Qwen kailanman.
+///      H6a: hindi malinaw ("I can't live without him", "hindi ko kayang
+///      mabuhay nang wala siya") → [CrisisCheck]: tanong muna nang diretso
+///      [💜 Oo] [Hindi] → oo / hindi alam = crisis line · hindi = malasakit.
+///   H6b: tanong ng kaalaman (route unknown, hindi malungkot) → Zoe Knowledge
+///      (zoe_knowledge.db): sigurado → 📚 card · hindi sigurado → "Baka ito…" ·
+///      wala → "Wala pa akong alam diyan." (walang imbento, walang Qwen).
+///      "dagdag pa" / "bakit?" / "kailan?" → follow-up. Wala sa notes → Knowledge.
 ///   1. ToneDetector (code) → binabasa ang nararamdaman ng user; ipinapasa
 ///                            sa MoodController (pagod → gentle si Zoe).
 ///   2. IntentRules (code) → agad ang sagot, gumagana kahit walang model.
@@ -234,6 +249,7 @@ class ChatPreviewBrain {
     HopeChat? hope,
     Future<HopeLine?> Function(HopeQuery q)? talkPick,
     DailyCompanion? daily,
+    KnowledgeRepo? knowledge,
     bool scriptFirst = false,
   })  : _scriptFirst = scriptFirst,
         _reminders = reminders ?? ReminderRepository(),
@@ -281,7 +297,10 @@ class ChatPreviewBrain {
             (retriever == null && classifier == null ? HopeRepo.instance.pick : null),
         // H4d: ang app → DailyCompanion.app() (settings + reminders + tasks +
         // zoe_hope.db). Mga lumang test → walang daily line (dating bati).
-        _daily = daily ?? (retriever == null && classifier == null ? DailyCompanion.app() : null);
+        _daily = daily ?? (retriever == null && classifier == null ? DailyCompanion.app() : null),
+        // H6b: ang app → zoe_knowledge.db. Mga lumang test → walang Knowledge
+        // (maliban kung ipinasa — knowledge_chat_test).
+        _knowledge = knowledge ?? (retriever == null && classifier == null ? KnowledgeRepo.instance : null);
 
   /// Settings key: naitanong na ba ang "Kapag stressed ka, ano'ng nakakatulong?"
   /// (Binubura ng "Burahin lahat".)
@@ -292,6 +311,12 @@ class ChatPreviewBrain {
 
   final ReminderRepository _reminders;
   final TaskRepository _tasks;
+
+  /// H6b: Zoe Knowledge (null = wala; mga lumang test).
+  final KnowledgeRepo? _knowledge;
+
+  /// H6b: huling sagot ng Knowledge — para sa "dagdag pa", "bakit?", "kailan?".
+  ({KnowledgeItem item, DateTime at, String question})? _know;
 
   /// RAG: hinahanap ang sagot sa notes + memories.
   final Retriever _retriever;
@@ -393,6 +418,10 @@ class ChatPreviewBrain {
   /// R5: "buksan mo" → ang route na bubuksan ng screen ([takeOpen]).
   String? _openRoute;
 
+  /// H6a: kailan nagtanong si Zoe ng [CrisisCheck.question] (null = walang
+  /// hinihintay na sagot). RAM lang.
+  DateTime? _checkAt;
+
   ZoeLanguage _lang = ZoeLanguage.both;
 
   /// Mood na gagamitin sa sagot na ito (kinukuha isang beses kada reply).
@@ -443,6 +472,7 @@ class ChatPreviewBrain {
     // Walang card, walang Qwen, walang ibang rule na makakasapaw,
     // at hindi ito ginagawang mood event.
     if (CrisisGuard.matches(text)) {
+      _checkAt = null;
       resetSession();
       resetHope(); // H2c: tapos ang ZoeHope na usapan
       return [
@@ -452,6 +482,18 @@ class ChatPreviewBrain {
         ),
       ];
     }
+
+    // H6a: sagot sa "naiisip mo bang saktan ang sarili mo…?" (type, hindi chip).
+    // Ibang mensahe → tapos ang tanong, tuloy ang usapan.
+    final asked = _checkAt;
+    _checkAt = null;
+    if (asked != null && _now().difference(asked) <= CrisisCheck.window) {
+      final answer = CrisisCheck.answerOf(text);
+      if (answer != null) return [_checkReply(answer)];
+    }
+
+    // H6a: hindi malinaw na mabigat ("I can't live without him") → tanong muna.
+    if (CrisisCheck.matches(text)) return [_checkAsk(text)];
 
     if (lower == 'test error') throw StateError('UI preview error');
 
@@ -464,6 +506,14 @@ class ChatPreviewBrain {
     if (session != null && session.isFresh(_now())) {
       final follow = await _followUp(session, text);
       if (follow != null) return follow;
+    }
+
+    // H6b: "dagdag pa" / "bakit?" / "kailan?" pagkatapos ng sagot ng Knowledge.
+    final know = _know;
+    _know = null;
+    if (know != null && _now().difference(know.at) <= KnowledgeFollow.window) {
+      final kind = KnowledgeFollow.read(text);
+      if (kind != null) return _knowledgeFollow(know, kind);
     }
 
     // Level 3: ano'ng alam ni Zoe tungkol sa user + ang mga linya niya.
@@ -496,6 +546,13 @@ class ChatPreviewBrain {
 
     // Z4b: "ano pinag-usapan natin kahapon?" → buod ng usapan (episodes).
     if (EpisodeRecall.isAsk(lower)) return [await _episodeAnswer(lower)];
+
+    // H6b: tanong ng kaalaman ("sino si Lapu-Lapu?", "ano ang inflation?") →
+    // Zoe Knowledge. Hindi kapag mabigat ang loob (malasakit muna).
+    if (route.route == ZoeRoute.unknown && !tone.isDown) {
+      final answer = await _knowledgeReply(text, lower);
+      if (answer != null) return answer;
+    }
 
     // H2c: ZoeHope (HopeFlow) — ack → ask → listen / advice / lighten → close.
     // Gate sa loob: feeling / unknown lang (bago ang Qwen label), hindi tungkol
@@ -782,6 +839,11 @@ class ChatPreviewBrain {
   Future<List<ChatEntry>> hopeChip(ClarifyEntry ask, ClarifyChip chip, ZoeLanguage lang) async {
     _lang = lang;
     _mood = _moodOf();
+    // H6a: [💜 Oo] [Hindi] sa tanong ng CrisisCheck.
+    if (ask.hope == HopeAsk.safety) {
+      _checkAt = null;
+      return [_checkReply(chip.hope == CrisisCheck.chipYes ? CheckAnswer.yes : CheckAnswer.no)];
+    }
     _profile = await _profileSafe();
     await CompanionLines.ensureLoaded();
     HopeReply? r;
@@ -804,7 +866,130 @@ class ChatPreviewBrain {
   }
 
   /// H2c: tapusin ang ZoeHope na usapan (crisis, HarmGuard, bagong chat).
-  void resetHope() => _hope?.reset();
+  /// H6a: pati ang hinihintay na sagot sa tanong ng CrisisCheck.
+  void resetHope() {
+    _hope?.reset();
+    _checkAt = null;
+  }
+
+  // ───────────────────────── H6b: Zoe Knowledge ─────────────────────────
+
+  /// Hindi ito tungkol sa ibang tao / damdamin ("bakit ganun siya?") — para
+  /// lang dito ang "Wala pa akong alam diyan".
+  static final _personTalk = RegExp(r'\b(?:siya|sya|sila|niya|nila|kanya|kaniya|he|she|they|him|her|them)\b');
+
+  /// Route unknown + tanong ng kaalaman:
+  ///   sigurado            → card
+  ///   hindi sigurado      → "Baka ito ang hinahanap mo:" + card (malinaw na tanong lang)
+  ///   wala + malinaw      → "Wala pa akong alam diyan." (walang imbento; walang Qwen)
+  ///   wala + hindi malinaw / usapan ng ZoeHope → null (dating daan)
+  Future<List<ChatEntry>?> _knowledgeReply(String text, String lower) async {
+    final ask = KnowledgeDetector.read(text);
+    if (ask == null || ask.personal) return null;
+    final repo = _knowledge;
+    if (repo == null) return null;
+    final hits = await repo.search(ask, limit: 2);
+    final top = hits.isEmpty ? null : hits.first;
+    if (top != null && top.sure) return [await _knowledgeCard(top.item, text)];
+
+    // ZoeHope na usapan / damdamin / tungkol sa ibang tao → hindi Knowledge.
+    final quiet = !ask.clear ||
+        (_hope?.talking ?? false) ||
+        IntentRules.isFeeling(lower) ||
+        _personTalk.hasMatch(ask.query) ||
+        ask.type == null;
+    if (quiet) return null;
+
+    if (top != null && top.coverage >= KnowledgeSearch.minCoverage && top.strong >= KnowledgeSearch.minStrong) {
+      KnowledgeMisses.record(text, closest: top.item.uid, maybe: true);
+      return [await _knowledgeCard(top.item, text, maybe: true)];
+    }
+    KnowledgeMisses.record(text, closest: top?.item.uid);
+    return [TextEntry(fromZoe: true, text: KnowledgeReply.missLine(_lang))];
+  }
+
+  /// Sigurado lang (para sa fallback ng notes search). null = wala.
+  Future<ChatEntry?> _knowledgeAnswer(String text, {bool strict = false}) async {
+    final repo = _knowledge;
+    if (repo == null) return null;
+    var ask = KnowledgeDetector.read(text);
+    if (ask == null) return null;
+    if (strict) ask = ask.asPersonal();
+    final hits = await repo.search(ask, limit: 1);
+    if (hits.isEmpty || !hits.first.sure) return null;
+    return _knowledgeCard(hits.first.item, text);
+  }
+
+  Future<KnowledgeAnswerEntry> _knowledgeCard(
+    KnowledgeItem item,
+    String question, {
+    bool maybe = false,
+    bool followUp = false,
+    String? textOverride,
+  }) async {
+    final repo = _knowledge!;
+    final card = KnowledgeReply.card(
+      item,
+      lang: _lang,
+      sources: await repo.sources(),
+      question: question,
+      version: await repo.version(),
+      maybe: maybe,
+      followUp: followUp,
+      textOverride: textOverride,
+    );
+    _know = (item: item, at: _now(), question: question);
+    return card;
+  }
+
+  /// "dagdag pa" → ang "Dagdag pa" ng entry; "bakit?" / "kailan?" → entry ng
+  /// parehong topic na may ganoong type; wala → "Iyan pa lang ang alam ko…".
+  Future<List<ChatEntry>> _knowledgeFollow(
+    ({KnowledgeItem item, DateTime at, String question}) know,
+    KnowledgeFollowKind kind,
+  ) async {
+    final item = know.item;
+    final more = item.more(_lang);
+    final type = KnowledgeFollow.typeFor(kind);
+    if (type != null && type != item.type) {
+      final sibling = await _knowledge?.byTopic(item.topic, type);
+      if (sibling != null && sibling.uid != item.uid) {
+        return [await _knowledgeCard(sibling, know.question, followUp: true)];
+      }
+    }
+    if (more != null && (kind == KnowledgeFollowKind.more || kind == KnowledgeFollowKind.why || kind == KnowledgeFollowKind.how)) {
+      return [await _knowledgeCard(item, know.question, followUp: true, textOverride: more)];
+    }
+    _know = (item: item, at: _now(), question: know.question);
+    return [TextEntry(fromZoe: true, text: KnowledgeReply.noMoreLine(_lang))];
+  }
+
+  // ───────────────────────── H6a: CrisisCheck ─────────────────────────
+
+  /// "Naiisip mo bang saktan ang sarili mo…?" [💜 Oo] [Hindi]. Tapos ang
+  /// usapan ng ZoeHope at ang huling paghahanap; walang Qwen, walang mood event.
+  ClarifyEntry _checkAsk(String source) {
+    resetSession();
+    _hope?.reset();
+    _checkAt = _now();
+    return ClarifyEntry(
+      question: CrisisCheck.question(_lang),
+      chips: [
+        ClarifyChip.hope(CrisisCheck.yesLabel(_lang), CrisisCheck.chipYes),
+        ClarifyChip.hope(CrisisCheck.noLabel(_lang), CrisisCheck.chipNo),
+      ],
+      hope: HopeAsk.safety,
+      hopeSource: source,
+    );
+  }
+
+  /// Oo / hindi alam → crisis line (hotline, code lang). Hindi → malasakit.
+  TextEntry _checkReply(CheckAnswer answer) => TextEntry(
+        fromZoe: true,
+        text: answer == CheckAnswer.no
+            ? CrisisCheck.relief(_lang)
+            : _say(ZoeSituation.crisis, CrisisGuard.lineVars),
+      );
 
   /// H5e: na-👍 ang linya ([on] = false → binawi). Hindi nagta-throw.
   Future<void> lineLiked(LineRef line, ZoeLanguage lang, {bool on = true}) async {
@@ -1712,6 +1897,12 @@ class ChatPreviewBrain {
       query = lower;
       hits = await _find(lower, useMemories);
     }
+    // H6b: wala sa notes → baka tanong ng kaalaman ("ano ang inflation?").
+    // Mahigpit dito (parang personal): tanong tungkol sa sariling data ito.
+    if (hits.isEmpty) {
+      final know = await _knowledgeAnswer(lower, strict: true);
+      if (know != null) return know;
+    }
     return _searchResult(query, hits, miss: lower, searched: words);
   }
 
@@ -2105,6 +2296,12 @@ class ChatPreviewBrain {
 
   /// "89+9", "what is 12 x 3?", "100 / 8" → "100 ÷ 8 = 12.5". null = hindi math.
   String? _math(String lower) {
+    // H6b: "25 times 4", "100 divided by 5", "7 plus 8" → simbolo.
+    lower = lower
+        .replaceAllMapped(RegExp(r'(\d)\s+(?:times|multiplied by|beses)\s+(?=-?\d)'), (m) => '${m[1]} * ')
+        .replaceAllMapped(RegExp(r'(\d)\s+(?:divided by|hinati sa|over)\s+(?=-?\d)'), (m) => '${m[1]} / ')
+        .replaceAllMapped(RegExp(r'(\d)\s+(?:plus|dagdag|at)\s+(?=-?\d)'), (m) => '${m[1]} + ')
+        .replaceAllMapped(RegExp(r'(\d)\s+(?:minus|bawas)\s+(?=-?\d)'), (m) => '${m[1]} - ');
     final m = RegExp(
       r"^(?:(?:what is|what's|ano ang|magkano ang|ilan ang)\s+)?"
       r'(-?\d+(?:\.\d+)?)\s*([+\-*/x×÷])\s*(-?\d+(?:\.\d+)?)\s*[=?]*$',
@@ -2389,6 +2586,7 @@ class ChatPreviewBrain {
   /// sa card / tanong — hindi na follow-up ang susunod).
   void resetSession() {
     _session = null;
+    _know = null;
     _openRoute = null;
     _learning.resetSession(); // R6: RAM lang (hindi ang natutunan)
   }

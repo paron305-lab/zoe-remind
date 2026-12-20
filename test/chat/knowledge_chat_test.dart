@@ -1,0 +1,220 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_misses.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_repo.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_reply.dart';
+import 'package:zoe_remind/ai/parser/crisis_guard.dart';
+import 'package:zoe_remind/ai/parser/intent_classifier.dart';
+import 'package:zoe_remind/core/constants/zoe_language.dart';
+import 'package:zoe_remind/database/repositories/search_repository.dart';
+import 'package:zoe_remind/features/chat/controllers/chat_preview_brain.dart';
+import 'package:zoe_remind/features/chat/models/chat_entry.dart';
+import 'package:zoe_remind/features/companion/controllers/companion_lines.dart';
+import 'package:zoe_remind/features/companion/models/mood_state.dart';
+import 'package:zoe_remind/memory/companion_profile.dart';
+import 'package:zoe_remind/rag/query_terms.dart';
+import 'package:zoe_remind/rag/rag_models.dart';
+import 'package:zoe_remind/rag/retriever.dart';
+
+/// Takbuhin:  flutter test test/chat/knowledge_chat_test.dart
+///
+/// H6b sa Zoe Chat (ChatPreviewBrain) gamit ang TOTOONG zoe_knowledge.db:
+///   "ano ang photosynthesis?"      → 📚 card (Agham, Batay sa: …)
+///   "sino si Kim Taehyung?"         → "Wala pa akong alam diyan." (walang imbento)
+///   "dagdag pa" / "kailan?"         → follow-up
+///   pera / kalusugan                → paalala + "Datos noong …"
+///   crisis / personal / malungkot   → hindi Knowledge
+
+class _NoQwen extends IntentClassifier {
+  @override
+  Future<void> warmUp() async {}
+
+  @override
+  Future<ZoeLabel?> label(String text) async => null;
+}
+
+class _NoSearch extends SearchRepository {
+  @override
+  Future<List<RetrievalDoc>> candidates(List<TermGroup> terms, {bool includeMemories = true}) async =>
+      const [];
+}
+
+void main() {
+  sqfliteFfiInit();
+  databaseFactory = databaseFactoryFfi;
+
+  const tl = ZoeLanguage.tagalog;
+  const en = ZoeLanguage.english;
+  late DateTime now;
+  late KnowledgeRepo repo;
+
+  setUpAll(() {
+    CompanionLines.loadFromString(File(CompanionLines.asset).readAsStringSync());
+    repo = KnowledgeRepo(dbPath: File('assets/zoe_knowledge.db').absolute.path);
+  });
+
+  tearDownAll(() => repo.close());
+
+  ChatPreviewBrain brain({KnowledgeRepo? knowledge}) {
+    now = DateTime(2026, 12, 20, 10, 0);
+    return ChatPreviewBrain(
+      retriever: Retriever(repo: _NoSearch()),
+      memoryOn: () async => true,
+      classifier: _NoQwen(),
+      mood: () => MoodState.content,
+      onMoodEvent: (_) {},
+      onTone: (_) {},
+      weekNote: (_) async => null,
+      clock: () => now,
+      activeAlarms: () async => const {},
+      helpAsked: () async => true,
+      markHelpAsked: () async {},
+      profile: () async => CompanionProfile.empty,
+      memories: () async => const [],
+      plansOn: (_) async => const [],
+      knowledge: knowledge ?? repo,
+    );
+  }
+
+  Future<KnowledgeAnswerEntry> card(ChatPreviewBrain b, String text, {ZoeLanguage lang = tl}) async {
+    final r = await b.reply(text, lang);
+    expect(r, hasLength(1), reason: '$text → $r');
+    expect(r.single, isA<KnowledgeAnswerEntry>(), reason: '$text → ${r.single}');
+    return r.single as KnowledgeAnswerEntry;
+  }
+
+  test('"ano ang photosynthesis?" → card (Agham, TL, source)', () async {
+    final c = await card(brain(), 'ano ang photosynthesis?');
+    expect(c.uid, 'sc1.photosynthesis.what');
+    expect(c.chip, '📚 Zoe Knowledge · Agham');
+    expect(c.sourceLine, startsWith('Batay sa: '));
+    expect(c.header, isNull);
+    expect(c.care, isNull);
+    expect(c.report.model, startsWith('knowledge:sc1.photosynthesis.what@v'));
+    expect(c.report.userMessage, 'ano ang photosynthesis?');
+  });
+
+  test('English → EN na sagot at chip', () async {
+    final c = await card(brain(), 'what is the capital of japan?', lang: en);
+    expect(c.uid, 'ge7.capital_japan.what');
+    expect(c.chip, '📚 Zoe Knowledge · Geography');
+    expect(c.text, contains('Tokyo'));
+    expect(c.sourceLine, startsWith('Source: '));
+  });
+
+  test('Taglish na tanong', () async {
+    final c = await card(brain(), 'pano mag compute ng compound interest?', lang: ZoeLanguage.both);
+    expect(c.uid, 'fl3.compound_interest.how');
+    expect(c.care, isNotNull, reason: 'pera → paalala');
+  });
+
+  test('pera + nagbabagong datos → "Datos noong Marso 2025" + paalala', () async {
+    final c = await card(brain(), 'magkano ang insured ng PDIC?');
+    expect(c.uid, 'fl2.pdic.what');
+    expect(c.updated, startsWith('Datos noong Marso 2025'));
+    expect(c.care, contains('hindi personal na payo'));
+  });
+
+  test('kalusugan → paalala (hindi kapalit ng doktor, 911)', () async {
+    final c = await card(brain(), 'ano ang first aid sa paso?');
+    expect(c.uid, 'he4.burns.how');
+    expect(c.care, contains('911'));
+  });
+
+  test('wala sa db → "Wala pa akong alam diyan." (walang imbento) + naitala', () async {
+    KnowledgeMisses.clear();
+    final r = await brain().reply('sino si Kim Taehyung?', tl);
+    expect(r, hasLength(1));
+    expect((r.single as TextEntry).text, KnowledgeReply.missLine(tl));
+    expect(KnowledgeMisses.recent.first.question, 'sino si Kim Taehyung?');
+  });
+
+  test('paksa lang ("kabisera ng japan") → card kapag sigurado', () async {
+    final c = await card(brain(), 'kabisera ng japan');
+    expect(c.uid, 'ge7.capital_japan.what');
+  });
+
+  test('"dagdag pa" → Dagdag pa ng entry', () async {
+    final b = brain();
+    final first = await card(b, 'ano ang dengue?');
+    expect(first.more, isNotNull);
+    final more = await card(b, 'dagdag pa');
+    expect(more.header, 'Dagdag pa:');
+    expect(more.text, first.more);
+    expect(more.more, isNull);
+  });
+
+  test('"kailan?" → entry ng parehong topic na "when"', () async {
+    final b = brain();
+    final first = await card(b, 'ano ang 1987 constitution?', lang: en);
+    expect(first.uid, 'lg1.constitution_1987.what');
+    final when = await card(b, 'when?', lang: en);
+    expect(when.uid, 'ph8.constitution_1987.when');
+  });
+
+  test('follow-up na walang dagdag → "Iyan pa lang ang alam ko…"', () async {
+    final b = brain();
+    await card(b, 'ano ang kabisera ng japan?');
+    final r = await b.reply('saan?', tl);
+    expect((r.single as TextEntry).text, KnowledgeReply.noMoreLine(tl));
+  });
+
+  test('follow-up: lampas 10 minuto → hindi na follow-up', () async {
+    final b = brain();
+    await card(b, 'ano ang dengue?');
+    now = now.add(const Duration(minutes: 11));
+    final r = await b.reply('dagdag pa', tl);
+    expect(r.whereType<KnowledgeAnswerEntry>(), isEmpty);
+  });
+
+  test('krisis → crisis line, hindi Knowledge', () async {
+    final r = await brain().reply('ano ang paraan para mamatay na ako', tl);
+    expect(r.single, isA<TextEntry>());
+    expect((r.single as TextEntry).text, contains(CrisisGuard.landline));
+  });
+
+  test('personal na tanong → hindi Knowledge card (notes muna)', () async {
+    final r = await brain().reply('ano ang wifi password ko?', tl);
+    expect(r.whereType<KnowledgeAnswerEntry>(), isEmpty);
+  });
+
+  test('malungkot → malasakit, hindi Knowledge', () async {
+    final r = await brain().reply('pagod na pagod na ako, bakit ganito ang buhay?', tl);
+    expect(r.whereType<KnowledgeAnswerEntry>(), isEmpty);
+    expect(r.whereType<TextEntry>().map((e) => e.text), isNot(contains(KnowledgeReply.missLine(tl))));
+  });
+
+  test('tungkol sa ibang tao ("bakit ganun siya?") → walang "Wala pa akong alam"', () async {
+    final r = await brain().reply('bakit ganun siya?', tl);
+    expect(r.whereType<TextEntry>().map((e) => e.text), isNot(contains(KnowledgeReply.missLine(tl))));
+  });
+
+  test('small talk ("sino ka?", "anong oras na?") → hindi Knowledge', () async {
+    for (final q in ['sino ka?', 'anong oras na?', 'kumusta ka?']) {
+      final r = await brain().reply(q, tl);
+      expect(r.whereType<KnowledgeAnswerEntry>(), isEmpty, reason: q);
+      expect(r.whereType<TextEntry>().map((e) => e.text), isNot(contains(KnowledgeReply.missLine(tl))), reason: q);
+    }
+  });
+
+  test('math → code pa rin (hindi Knowledge); "times" / "divided by" ay naiintindihan na', () async {
+    for (final (q, want) in [('what is 25 times 4', '100'), ('100 divided by 4', '25'), ('7 x 8', '56')]) {
+      final r = await brain().reply(q, en);
+      expect(r.whereType<KnowledgeAnswerEntry>(), isEmpty, reason: q);
+      expect((r.single as TextEntry).text, contains(want), reason: q);
+    }
+  });
+
+  test('paraan ng kuwenta → Knowledge ("how much is 20% of 150?")', () async {
+    final c = await card(brain(), 'how much is 20% of 150?', lang: en);
+    expect(c.uid, 'ma2.percent_of_number.how');
+  });
+
+  test('walang Knowledge (lumang test / sirang db) → dating daan', () async {
+    final bad = KnowledgeRepo(dbPath: '${Directory.systemTemp.path}/wala/zoe_knowledge.db');
+    final r = await brain(knowledge: bad).reply('ano ang photosynthesis?', tl);
+    expect(r.whereType<KnowledgeAnswerEntry>(), isEmpty);
+  });
+}

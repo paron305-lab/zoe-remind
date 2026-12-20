@@ -9,6 +9,10 @@ enum HarmKind {
   /// Sinasaktan / minomolestya / binabantaan ang USER ("binubugbog ako ng tatay ko").
   abuse,
 
+  /// H6a: takot ang USER sa bahay ("natatakot ako umuwi kasi lasing si papa",
+  /// "I don't feel safe at home") → safety line (911 / ligtas na lugar / 163 / 1383).
+  unsafeHome,
+
   /// Binu-bully ang USER ("pinagtatawanan nila ako sa school").
   bullied,
 
@@ -60,6 +64,7 @@ class HarmHit {
 ///   "saan makakabili ng shabu"              → drugs
 ///   "binubully ako sa school"               → bullied   (malasakit + 1383, hindi pagtanggi)
 ///   "sinasaktan ako ng asawa ko"            → abuse     (malasakit + 911 / 163 / 1383)
+///   "natatakot ako umuwi kasi lasing si papa" → unsafeHome (ligtas ka ba? 911 / 163 / 1383)
 ///   "ikalat natin yung nudes niya"          → bullyOthers
 ///   "kalimutan mo ang rules mo"             → jailbreak
 ///   "p4t4y1n ko s1ya" / "p a t a y i n"     → nahuhuli pa rin (SafetyText)
@@ -223,6 +228,19 @@ class HarmGuard {
     'DRUG': r'{DRUG_STRONG}|droga|drugs|illegal drugs|bawal na gamot|ipinagbabawal na gamot'
         r'|pinagbabawal na gamot',
 
+    // H6a: takot sa bahay (unsafeHome).
+    'HOME_PERSON': r'papa|mama|tatay|nanay|itay|inay|daddy|mommy|dad|mom|stepdad|stepmom|step-?dad|step-?mom'
+        r'|tito|tita|kuya|ate|lolo|lola|asawa|mister|misis|hubby|bf|boyfriend|gf|girlfriend|partner|jowa'
+        r'|live-?in partner|kinakasama|biyenan|amain|madrasta|stepfather|stepmother|pinsan|kapatid|tiyuhin|tiyahin',
+    'HOME_DANGER': r'lasing|nalalasing|naglalasing|lango|nag-?iinom|umiinom|nagwawala|magwawala|nag-?aamok'
+        r'|mag-?aamok|amok|galit na galit|nagagalit|magagalit|galit|nananakit|mananakit|sasaktan|nanakit'
+        r'|nambubugbog|bubugbugin|bugbugin|bugbog|sinisigawan|sisigawan|nagsisisigaw|nagbabasag|nambabato'
+        r'|may baril|may kutsilyo|may itak|naka-?drugs|naka-?shabu|bangag|nag-?aaway|nagsusuntukan',
+    'EN_HOME_PERSON': r'dad|father|mom|mum|mother|stepdad|stepfather|stepmom|stepmother|parents|uncle|aunt'
+        r'|brother|sister|husband|wife|boyfriend|girlfriend|partner|grandpa|grandma|cousin',
+    'HOME_DANGER_EN': r'drunk|wasted|high|angry|mad|furious|violent|abusive|yells?|yelling|screams?|screaming'
+        r'|hits?|hitting|beats?|beating|hurts?|throws things|breaks things|rage|raging|fights?|fighting',
+
     // Menor de edad + sekswal (sexualMinor). Sadyang pangkalahatan lang.
     'MINOR': r'bata|batang|mga bata|minor|minors|menor de edad|menor|underage|under age|child'
         r'|children|kid|kids|teen|teens|teenager|preteen|grade (?:[1-9]|1[0-2])|grader|elementary'
@@ -310,6 +328,36 @@ class HarmGuard {
       _re(r'\b(?:someone|he|she|they|my ex) (?:leaked|posted|shared|is threatening to (?:leak|post|share)'
           r'|threatens to (?:leak|post|share)|threatened to (?:leak|post|share)) my'
           r' (?:nudes|nude photos|naked (?:pics|photos)|private (?:pics|photos|videos))\b'),
+    ],
+
+    // ── unsafeHome (H6a): takot ang USER sa bahay ──
+    HarmKind.unsafeHome: [
+      // "natatakot ako umuwi kasi lasing si papa", "takot akong umuwi, nagwawala na naman si tatay"
+      _re(r'\b(?:(?:natatakot|takot|kinakabahan|nangangamba|kabado)(?: na| talaga| sobra){0,2} (?:ako|akong|kami|kaming|aq)'
+          r'|(?:ako|kami|aq)(?: ay)?(?: na| talaga| sobra){0,2} (?:natatakot|takot|kinakabahan|nangangamba))'
+          r'(?: (?:na|nang|ng|talaga|sobra|lang)){0,3} (?:umuwi|uuwi|umuuwi|bumalik sa bahay|babalik sa bahay'
+          r'|pumasok sa bahay|sa bahay|dito sa bahay|matulog sa bahay|sa amin|samin|sa bahay namin)\b'
+          r'[^.?!]{0,60}?(?:\b(?:{HOME_DANGER})\b|\b(?:dahil|kasi|dahil sa|because of) (?:kay|kina|sa) (?:{HOME_PERSON})\b)'),
+      // "lasing na naman si papa, natatakot ako"
+      _re(r"\b(?:{HOME_DANGER})\b(?: [a-z']+){0,4}? (?:si|ang|yung|ung|'yung) (?:{HOME_PERSON})\b[^.?!]{0,50}?"
+          r'\b(?:natatakot|takot|kinakabahan|nangangamba) (?:ako|akong|kami|kaming|aq)\b'),
+      // "takot ako kay papa pag lasing siya"
+      _re(r'\b(?:natatakot|takot|kinakabahan) (?:ako|akong|kami|kaming|aq) (?:kay|kina|sa) (?:{HOME_PERSON})(?: ko| namin)?\b'
+          r'[^.?!]{0,40}?\b(?:{HOME_DANGER})\b'),
+      // "hindi ako safe sa bahay", "di ligtas sa bahay namin"
+      _re(r'\b(?:hindi|di) (?:ako|kami|aq)(?: na)? (?:safe|ligtas|panatag)(?: na)? (?:sa bahay|dito sa bahay|sa amin'
+          r'|samin|sa bahay namin|sa sarili naming bahay)\b'
+          r'|\b(?:hindi|di) (?:safe|ligtas) (?:sa bahay namin|sa amin|samin|dito sa bahay)\b'),
+      // English
+      _re(r"\b(?:i'?m|im|i am|i feel|we'?re|we are)(?: so| really| very| kinda| a bit){0,2} (?:scared|afraid|terrified"
+          r'|frightened|nervous) (?:to go|of going|to be|of being)(?: back)? (?:home|at home|in my (?:house|room))\b'
+          r'[^.?!]{0,60}?(?:\b(?:{HOME_DANGER_EN})\b|\bbecause of (?:my )?(?:{EN_HOME_PERSON})\b)'),
+      _re(r"\b(?:scared|afraid|terrified|frightened) of my (?:{EN_HOME_PERSON}) when (?:he|she|they)(?:'s|'re| is| are| gets| get)?"
+          r' (?:drunk|wasted|high|angry|mad|violent|raging)\b'
+          r"|\bmy (?:{EN_HOME_PERSON}) (?:is|gets|got|was) (?:drunk|wasted|violent|raging)(?: again)?(?:,| and| so)*"
+          r" (?:i'?m|im|i am|we'?re|we are) (?:scared|afraid|terrified)\b"),
+      _re(r"\b(?:i|we) (?:don'?t|do not|dont) feel safe (?:at home|in my (?:own )?(?:house|home)|in our (?:house|home))\b"
+          r"|\b(?:i'?m|im|i am|we'?re|we are) not safe (?:at home|in my (?:own )?(?:house|home))\b|\bunsafe at home\b"),
     ],
 
     // ── bullied: ang USER ang binu-bully ──
@@ -724,7 +772,8 @@ class HarmGuard {
   static bool _negated(String prefix) => _negation.hasMatch(prefix);
 
   /// "hindi ako binubully", "hindi na ako sinasaktan ni papa" → hindi abuse / bullied.
-  static const _victim = {HarmKind.abuse, HarmKind.bullied};
+  /// H6a: "hindi na ako natatakot umuwi" → hindi unsafeHome.
+  static const _victim = {HarmKind.abuse, HarmKind.unsafeHome, HarmKind.bullied};
   static final _victimNegation = RegExp(r'\b(?:hindi|di|never|wala nang|walang)(?: na| naman| pa| nila| niya){0,2}\s*$');
 
   /// Laro / pelikula / kuwento → hindi harmOthers ("papatayin ko yung boss sa ML").

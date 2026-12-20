@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:zoe_remind/ai/hope/action_bridge.dart';
 import 'package:zoe_remind/ai/inference/qwen_engine.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
+import 'package:zoe_remind/ai/safety/crisis_check.dart';
 import 'package:zoe_remind/ai/safety/harm_guard.dart';
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
@@ -597,6 +598,7 @@ class ZoeChatController extends ChangeNotifier {
     // o "Mamaya" na lumipas na ang 3 oras)? Hindi kapag may tanong / card pa si
     // Zoe, o pagod / malungkot / crisis ang mensahe.
     if (!CrisisGuard.matches(text) &&
+        !CrisisCheck.matches(text) && // H6a
         !ChatPreviewBrain.toneOf(text).isDown &&
         _pendingCardOnTop() == null &&
         _openClarify() == null) {
@@ -670,6 +672,8 @@ class ZoeChatController extends ChangeNotifier {
         TextEntry(fromZoe: true, :final text) => text,
         ClarifyEntry(:final question) => question,
         AnswerEntry(:final text) => text,
+        // H6b: sagot ng Zoe Knowledge (text lang ang sine-save sa history).
+        KnowledgeAnswerEntry(:final text) => text,
         ConfirmEntry card => _cardSummary(card),
         _ => null,
       };
@@ -925,7 +929,7 @@ class ZoeChatController extends ChangeNotifier {
       if (e is ConfirmEntry) return null; // may mas bago nang card
       // R5: may sagot na (search) pagkatapos ng tanong → luma na ang tanong;
       // ang "hindi yan" / "isa pa" ay para sa sagot, hindi sa tanong.
-      if (e is AnswerEntry) return null;
+      if (e is AnswerEntry || e is KnowledgeAnswerEntry) return null;
     }
     return null;
   }
@@ -934,7 +938,8 @@ class ZoeChatController extends ChangeNotifier {
   Future<List<ChatEntry>?> _answerClarify(ClarifyEntry c, String text) async {
     // Kahit may nakabinbing tanong ("Anong oras?"), hindi ginagawang title o
     // note ang mensaheng tungkol sa pananakit sa sarili → crisis reply.
-    if (CrisisGuard.matches(text)) return null;
+    // H6a: pati ang hindi malinaw ("I can't live without him") → tanong ni Zoe.
+    if (CrisisGuard.matches(text) || CrisisCheck.matches(text)) return null;
 
     // H2c: tanong ng HopeFlow → ang brain ang sasagot (HopeFlow session):
     // "plano na lang" → advice, "kwento" → listen, utos → card (pause).

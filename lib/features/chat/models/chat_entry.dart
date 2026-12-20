@@ -250,7 +250,9 @@ class ClarifyChip {
 ///   item   → "Ano 'yung uunahin mo?" (type) [✖ Hindi na]
 ///   focus  → "{item} muna. Isa lang." [⏰ Simulan in 10 min]
 ///   time   → "⏰ “…” — anong oras?" [⏱ 10 min] [Mamayang 8 PM] [Bukas 8 AM] [🕒 Iba]
-enum HopeAsk { choice, topic, offer, pick, item, focus, time }
+/// H6a:
+///   safety → "Naiisip mo bang saktan ang sarili mo…?" [💜 Oo] [Hindi] (CrisisCheck)
+enum HopeAsk { choice, topic, offer, pick, item, focus, time, safety }
 
 /// Tanong ni Zoe kapag kulang ang detalye.
 /// - May [chips] → "Anong oras?" [8 AM] [12 PM] [Iba pa]
@@ -374,6 +376,78 @@ class AnswerEntry extends ChatEntry {
   final List<AnswerRow> rows;
   final List<SnippetSpan> bold;
   final AnswerLink? more;
+}
+
+/// H6b: sagot mula sa Zoe Knowledge (assets/zoe_knowledge.db) —
+/// "📚 Zoe Knowledge · Agham" chip + sagot + "Dagdag pa →" + "Batay sa: …"
+/// + "Datos noong …" (kapag nagbabago ang datos) + paalala sa pera / kalusugan /
+/// batas + ⋯ report.
+///
+/// Laging galing sa db ang text (hindi gawa ni Qwen) — kaya walang 👍 / 👎;
+/// ang ⋯ ay para i-report ang maling entry ([report]).
+class KnowledgeAnswerEntry extends ChatEntry {
+  KnowledgeAnswerEntry({
+    required this.uid,
+    required this.chip,
+    required this.text,
+    required this.sourceLine,
+    required this.question,
+    required this.version,
+    required this.lang,
+    this.more,
+    this.moreLabel = 'Dagdag pa →',
+    this.updated,
+    this.care,
+    this.header,
+  });
+
+  /// Stable na id ng entry ("sc1.photosynthesis.what").
+  final String uid;
+
+  /// "📚 Zoe Knowledge · Agham".
+  final String chip;
+
+  /// Ang sagot (EN o TL, ayon sa wika ng user).
+  final String text;
+
+  /// "Dagdag pa" na text (null = wala).
+  final String? more;
+  final String moreLabel;
+
+  /// "Batay sa: OpenStax Biology 2e".
+  final String sourceLine;
+
+  /// "Datos noong Marso 2025" — kapag may as_of ang entry.
+  final String? updated;
+
+  /// Paalala sa pera / kalusugan / batas ("Paliwanag lang ito…").
+  final String? care;
+
+  /// "Baka ito ang hinahanap mo:" (hindi sigurado) / "Dagdag pa:" (follow-up).
+  final String? header;
+
+  /// Ang tanong ng user (para sa report).
+  final String question;
+
+  /// Bersiyon ng db (para sa report).
+  final String version;
+
+  /// 'en' / 'tl' / 'taglish'.
+  final String lang;
+
+  /// Pinindot ang "Dagdag pa →". Binabago ng screen.
+  bool expanded = false;
+
+  /// Na-report na (wala nang ⋯).
+  bool reported = false;
+
+  /// Ang ipapadala kapag ni-report: tanong + sagot + id ng entry @ bersiyon.
+  AiReply get report => AiReply(
+        userMessage: question,
+        fallback: text,
+        model: 'knowledge:$uid@v$version',
+        lang: lang,
+      );
 }
 
 /// "Pasensya, hindi ko naintindihan…" + [Retry].

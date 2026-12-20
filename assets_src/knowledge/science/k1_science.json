@@ -1,0 +1,2965 @@
+{
+ "pack": "k1_science",
+ "subject": "science",
+ "cutoff": "2026-12",
+ "note": "H6b (K1) pilot — written in own words by Claude, Dec 2026.",
+ "entries": [
+  {
+   "id": "sc1.cell.define",
+   "topic": "cell",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a cell?",
+     "What is the basic unit of life?",
+     "What is the cell theory?"
+    ],
+    "tl": [
+     "Ano ang cell?",
+     "Ano ang pinakamaliit na yunit ng buhay?",
+     "Ano ang cell theory?"
+    ]
+   },
+   "a": {
+    "en": "A cell is the smallest unit that can carry out life. The cell theory says all living things are made of one or more cells, the cell is the basic unit of life, and new cells come only from existing cells.",
+    "tl": "Ang cell (selula) ang pinakamaliit na yunit na may buhay. Ayon sa cell theory, lahat ng may buhay ay binubuo ng isa o higit pang cell, ang cell ang batayang yunit ng buhay, at ang bagong cell ay galing lang sa dati nang cell."
+   },
+   "keywords": [
+    "cell",
+    "selula",
+    "cell theory",
+    "basic unit of life",
+    "organism",
+    "selula"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.plant_animal_cell.compare",
+   "topic": "plant_animal_cell",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between plant and animal cells?",
+     "Do animal cells have a cell wall?",
+     "What do plant cells have that animal cells don't?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng plant cell at animal cell?",
+     "May cell wall ba ang animal cell?"
+    ]
+   },
+   "a": {
+    "en": "Both have a nucleus, cell membrane, cytoplasm and mitochondria. Plant cells also have a rigid cell wall, chloroplasts for photosynthesis and usually one large central vacuole. Animal cells have no cell wall or chloroplasts.",
+    "tl": "Parehong may nucleus, cell membrane, cytoplasm at mitochondria. Ang plant cell ay may matigas na cell wall, chloroplast para sa photosynthesis at karaniwang isang malaking vacuole. Walang cell wall at chloroplast ang animal cell."
+   },
+   "keywords": [
+    "plant cell",
+    "animal cell",
+    "cell wall",
+    "chloroplast",
+    "vacuole",
+    "difference"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.nucleus.what",
+   "topic": "nucleus",
+   "type": "what",
+   "q": {
+    "en": [
+     "What does the nucleus do?",
+     "What is the nucleus of a cell?",
+     "Why is the nucleus the control center?"
+    ],
+    "tl": [
+     "Ano ang ginagawa ng nucleus?",
+     "Ano ang nucleus ng cell?"
+    ]
+   },
+   "a": {
+    "en": "The nucleus is the control center of a eukaryotic cell. It holds the cell's DNA, which carries the instructions for making proteins and controls growth and reproduction. It is surrounded by a double membrane called the nuclear envelope.",
+    "tl": "Ang nucleus ang sentro ng kontrol ng eukaryotic cell. Nandito ang DNA ng cell, na may instruksiyon sa paggawa ng protina at kumokontrol sa paglaki at pagpaparami. Napapalibutan ito ng dobleng lamad na tinatawag na nuclear envelope."
+   },
+   "keywords": [
+    "nucleus",
+    "control center",
+    "DNA",
+    "cell",
+    "nuclear envelope",
+    "organelle"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.mitochondria.what",
+   "topic": "mitochondria",
+   "type": "what",
+   "q": {
+    "en": [
+     "What do mitochondria do?",
+     "Why is the mitochondria the powerhouse of the cell?",
+     "What is the powerhouse of the cell?"
+    ],
+    "tl": [
+     "Ano ang ginagawa ng mitochondria?",
+     "Bakit tinatawag na powerhouse ng cell ang mitochondria?"
+    ]
+   },
+   "a": {
+    "en": "Mitochondria are organelles that release energy from food through cellular respiration, making ATP — the energy molecule cells use. That is why they are called the powerhouse of the cell. They have their own small DNA.",
+    "tl": "Ang mitochondria ay organelle na naglalabas ng enerhiya mula sa pagkain sa pamamagitan ng cellular respiration, gumagawa ng ATP — ang molekula ng enerhiya ng cell. Kaya tinatawag itong powerhouse ng cell. May sarili itong maliit na DNA."
+   },
+   "keywords": [
+    "mitochondria",
+    "powerhouse of the cell",
+    "ATP",
+    "energy",
+    "cellular respiration",
+    "organelle",
+    "enerhiya ng cell",
+    "powerhouse"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.photosynthesis.what",
+   "topic": "photosynthesis",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is photosynthesis?",
+     "How do plants make their own food?",
+     "What is the equation for photosynthesis?"
+    ],
+    "tl": [
+     "Ano ang photosynthesis?",
+     "Paano gumagawa ng sariling pagkain ang halaman?"
+    ]
+   },
+   "a": {
+    "en": "Photosynthesis is how plants, algae and some bacteria make food. Using sunlight captured by chlorophyll, they turn carbon dioxide and water into glucose (sugar) and release oxygen: 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂.",
+    "tl": "Ang photosynthesis ay paraan ng halaman, algae at ilang bacteria ng paggawa ng pagkain. Gamit ang liwanag ng araw na nasasalo ng chlorophyll, ginagawa nilang glucose (asukal) ang carbon dioxide at tubig, at naglalabas ng oxygen: 6CO₂ + 6H₂O + liwanag → C₆H₁₂O₆ + 6O₂."
+   },
+   "more": {
+    "en": "It happens mostly in the leaves, inside chloroplasts. The light-dependent reactions capture energy and split water (releasing oxygen); the Calvin cycle then uses that energy to build sugar from carbon dioxide. Nearly all food chains depend on it.",
+    "tl": "Karamihan ay nangyayari sa dahon, sa loob ng chloroplast. Sa light-dependent reactions, nasasalo ang enerhiya at nahahati ang tubig (lumalabas ang oxygen); sa Calvin cycle, ginagamit ang enerhiyang iyon para bumuo ng asukal mula sa carbon dioxide. Halos lahat ng food chain ay umaasa rito."
+   },
+   "keywords": [
+    "photosynthesis",
+    "chlorophyll",
+    "sunlight",
+    "carbon dioxide",
+    "glucose",
+    "oxygen",
+    "plants",
+    "halaman",
+    "potosintesis",
+    "fotosintesis"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.cellular_respiration.what",
+   "topic": "cellular_respiration",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is cellular respiration?",
+     "How do cells get energy from food?",
+     "What is the difference between breathing and cellular respiration?"
+    ],
+    "tl": [
+     "Ano ang cellular respiration?",
+     "Paano nakakakuha ng enerhiya ang cell mula sa pagkain?"
+    ]
+   },
+   "a": {
+    "en": "Cellular respiration is how cells break down glucose with oxygen to release energy as ATP, giving off carbon dioxide and water. It happens mainly in the mitochondria. Breathing just brings in oxygen and removes carbon dioxide for this process.",
+    "tl": "Ang cellular respiration ay paraan ng cell ng pagbasag ng glucose gamit ang oxygen para maglabas ng enerhiya bilang ATP, at naglalabas ng carbon dioxide at tubig. Karaniwang nangyayari ito sa mitochondria. Ang paghinga ay nagdadala lang ng oxygen at nag-aalis ng carbon dioxide para rito."
+   },
+   "keywords": [
+    "cellular respiration",
+    "ATP",
+    "glucose",
+    "oxygen",
+    "mitochondria",
+    "energy",
+    "enerhiya",
+    "how cells make ATP",
+    "paggawa ng ATP"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.dna.what",
+   "topic": "dna",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is DNA?",
+     "What does DNA stand for?",
+     "What is the shape of DNA?"
+    ],
+    "tl": [
+     "Ano ang DNA?",
+     "Ano ang ibig sabihin ng DNA?",
+     "Ano ang hugis ng DNA?"
+    ]
+   },
+   "a": {
+    "en": "DNA (deoxyribonucleic acid) is the molecule that carries genetic instructions in living things. It is shaped like a twisted ladder, a double helix, whose rungs are pairs of bases: A with T, and C with G.",
+    "tl": "Ang DNA (deoxyribonucleic acid) ang molekulang nagdadala ng genetic na instruksiyon sa mga may buhay. Hugis itong pinilipit na hagdan, ang double helix, na ang mga baitang ay pares ng base: A sa T, at C sa G."
+   },
+   "keywords": [
+    "DNA",
+    "deoxyribonucleic acid",
+    "double helix",
+    "genes",
+    "bases",
+    "genetic"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.gene_chromosome.define",
+   "topic": "gene_chromosome",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a gene?",
+     "What is a chromosome?",
+     "How many chromosomes do humans have?"
+    ],
+    "tl": [
+     "Ano ang gene?",
+     "Ano ang chromosome?",
+     "Ilan ang chromosome ng tao?"
+    ]
+   },
+   "a": {
+    "en": "A gene is a section of DNA that codes for a trait or protein. Chromosomes are long, tightly packed strands of DNA. Most human cells have 46 chromosomes in 23 pairs — one set from each parent.",
+    "tl": "Ang gene ay bahagi ng DNA na nagtatakda ng katangian o protina. Ang chromosome ay mahahaba at siksik na hibla ng DNA. Karamihan ng cell ng tao ay may 46 na chromosome sa 23 pares — isang set mula sa bawat magulang."
+   },
+   "keywords": [
+    "gene",
+    "chromosome",
+    "46 chromosomes",
+    "23 pairs",
+    "DNA",
+    "heredity",
+    "traits"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.mitosis_meiosis.compare",
+   "topic": "mitosis_meiosis",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between mitosis and meiosis?",
+     "What is mitosis?",
+     "What is meiosis?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng mitosis at meiosis?",
+     "Ano ang mitosis?",
+     "Ano ang meiosis?"
+    ]
+   },
+   "a": {
+    "en": "Mitosis makes two identical body cells for growth and repair, each with the full chromosome number (46 in humans). Meiosis makes four sex cells (egg or sperm), each with half the number (23), and adds genetic variety.",
+    "tl": "Ang mitosis ay gumagawa ng dalawang magkaparehong body cell para sa paglaki at paggaling, bawat isa ay buo ang bilang ng chromosome (46 sa tao). Ang meiosis ay gumagawa ng apat na sex cell (egg o sperm), bawat isa ay kalahati (23), at nagdadagdag ng pagkakaiba-iba."
+   },
+   "keywords": [
+    "mitosis",
+    "meiosis",
+    "cell division",
+    "sex cells",
+    "gametes",
+    "chromosomes"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.food_chain.what",
+   "topic": "food_chain",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is a food chain?",
+     "What are producers, consumers and decomposers?",
+     "What is a food web?"
+    ],
+    "tl": [
+     "Ano ang food chain?",
+     "Ano ang producer, consumer at decomposer?",
+     "Ano ang food web?"
+    ]
+   },
+   "a": {
+    "en": "A food chain shows who eats whom: grass → grasshopper → frog → snake. Producers (plants) make food from sunlight; consumers eat other living things; decomposers like fungi and bacteria break down dead matter. Many linked food chains form a food web.",
+    "tl": "Ipinapakita ng food chain kung sino ang kumakain kanino: damo → tipaklong → palaka → ahas. Gumagawa ng pagkain mula sa araw ang producers (halaman); kumakain ng iba ang consumers; binubulok ng decomposers gaya ng fungi at bacteria ang patay na bagay. Ang magkakaugnay na food chain ay food web."
+   },
+   "keywords": [
+    "food chain",
+    "food web",
+    "producer",
+    "consumer",
+    "decomposer",
+    "ecosystem",
+    "herbivore",
+    "carnivore"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.ecosystem.define",
+   "topic": "ecosystem",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is an ecosystem?",
+     "What are biotic and abiotic factors?",
+     "What is biodiversity?"
+    ],
+    "tl": [
+     "Ano ang ecosystem?",
+     "Ano ang biotic at abiotic?",
+     "Ano ang biodiversity?"
+    ]
+   },
+   "a": {
+    "en": "An ecosystem is a community of living things (biotic factors) interacting with their nonliving surroundings (abiotic factors like water, soil, sunlight and temperature). Biodiversity is the variety of life in an area; the Philippines is one of the world's most biodiverse countries.",
+    "tl": "Ang ecosystem ay pamayanan ng mga may buhay (biotic) na nakikipag-ugnayan sa walang buhay na paligid (abiotic gaya ng tubig, lupa, araw at temperatura). Ang biodiversity ay iba't ibang uri ng buhay sa isang lugar; isa ang Pilipinas sa may pinakamayamang biodiversity sa mundo."
+   },
+   "keywords": [
+    "ecosystem",
+    "biotic",
+    "abiotic",
+    "biodiversity",
+    "environment",
+    "kapaligiran"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.natural_selection.what",
+   "topic": "natural_selection",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is natural selection?",
+     "What is evolution?",
+     "Who proposed the theory of evolution?"
+    ],
+    "tl": [
+     "Ano ang natural selection?",
+     "Ano ang ebolusyon?",
+     "Sino ang nagpanukala ng teorya ng ebolusyon?"
+    ]
+   },
+   "a": {
+    "en": "Natural selection is the process where living things with traits better suited to their environment survive and reproduce more, so those traits become more common over generations. Charles Darwin and Alfred Russel Wallace described it; Darwin's book On the Origin of Species came out in 1859.",
+    "tl": "Ang natural selection ay proseso kung saan ang mga may katangiang mas angkop sa kapaligiran ang mas nakakaligtas at dumarami, kaya dumadalas ang mga katangiang iyon sa paglipas ng henerasyon. Inilarawan ito nina Charles Darwin at Alfred Russel Wallace; lumabas ang Origin of Species noong 1859."
+   },
+   "keywords": [
+    "natural selection",
+    "evolution",
+    "ebolusyon",
+    "Darwin",
+    "Wallace",
+    "adaptation",
+    "Origin of Species",
+    "survival of the fittest"
+   ],
+   "years": [
+    1859
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.classification.what",
+   "topic": "classification",
+   "type": "what",
+   "q": {
+    "en": [
+     "How are living things classified?",
+     "What is taxonomy?",
+     "What are the levels of classification?"
+    ],
+    "tl": [
+     "Paano inuuri ang mga may buhay?",
+     "Ano ang taxonomy?",
+     "Ano ang mga antas ng klasipikasyon?"
+    ]
+   },
+   "a": {
+    "en": "Taxonomy groups living things from broad to specific: domain, kingdom, phylum, class, order, family, genus and species. Each species gets a two-part scientific name, like Homo sapiens for humans, a system started by Carl Linnaeus.",
+    "tl": "Pinapangkat ng taxonomy ang mga may buhay mula malawak hanggang tiyak: domain, kingdom, phylum, class, order, family, genus at species. Bawat species ay may dalawang-bahaging pangalang siyentipiko, gaya ng Homo sapiens para sa tao, sistemang sinimulan ni Carl Linnaeus."
+   },
+   "keywords": [
+    "classification",
+    "taxonomy",
+    "kingdom",
+    "species",
+    "genus",
+    "Linnaeus",
+    "scientific name",
+    "Homo sapiens"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.virus_bacteria.compare",
+   "topic": "virus_bacteria",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between a virus and bacteria?",
+     "Are viruses alive?",
+     "Do antibiotics work on viruses?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng virus at bacteria?",
+     "Buhay ba ang virus?",
+     "Gumagana ba ang antibiotic sa virus?"
+    ]
+   },
+   "a": {
+    "en": "Bacteria are single-celled living organisms; many are harmless or helpful, and some cause disease. Viruses are much smaller, are not cells, and can only multiply inside a host cell. Antibiotics work against bacteria, not viruses.",
+    "tl": "Ang bacteria ay mga organismong may iisang cell; marami ang hindi nakakasama o nakakatulong pa, at may ilang nagdudulot ng sakit. Mas maliit ang virus, hindi ito cell, at dumarami lang sa loob ng cell ng iba. Gumagana ang antibiotic sa bacteria, hindi sa virus."
+   },
+   "keywords": [
+    "virus",
+    "bacteria",
+    "antibiotics",
+    "germs",
+    "mikrobyo",
+    "microorganism",
+    "infection"
+   ],
+   "src": [
+    "openstax_biology",
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "sc1.vaccine.how",
+   "topic": "vaccine",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do vaccines work?",
+     "What is a vaccine?",
+     "How does a vaccine protect you?"
+    ],
+    "tl": [
+     "Paano gumagana ang bakuna?",
+     "Ano ang bakuna?",
+     "Paano tayo pinoprotektahan ng bakuna?"
+    ]
+   },
+   "a": {
+    "en": "A vaccine trains the immune system to recognize a germ without causing the disease. It contains a weakened or inactive germ, a piece of it, or instructions to make a harmless piece. The body makes antibodies and memory cells, so it can fight the real germ faster later.",
+    "tl": "Sinasanay ng bakuna ang immune system na kilalanin ang mikrobyo nang hindi nagkakasakit. May laman itong pinahina o patay na mikrobyo, bahagi nito, o instruksiyon sa paggawa ng ligtas na bahagi. Gumagawa ang katawan ng antibodies at memory cells, kaya mas mabilis nitong malalabanan ito sa susunod."
+   },
+   "keywords": [
+    "vaccine",
+    "bakuna",
+    "immune system",
+    "antibodies",
+    "immunity",
+    "memory cells"
+   ],
+   "src": [
+    "openstax_biology",
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "sc1.immune_system.what",
+   "topic": "immune_system",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the immune system?",
+     "What do white blood cells do?",
+     "What are antibodies?"
+    ],
+    "tl": [
+     "Ano ang immune system?",
+     "Ano ang ginagawa ng white blood cells?",
+     "Ano ang antibodies?"
+    ]
+   },
+   "a": {
+    "en": "The immune system defends the body against germs. Skin and mucus block them; white blood cells attack invaders; and antibodies — proteins made by certain white blood cells — tag specific germs so they can be destroyed.",
+    "tl": "Ipinagtatanggol ng immune system ang katawan laban sa mikrobyo. Hinaharangan ito ng balat at mucus; inaatake ng white blood cells ang pumapasok; at ang antibodies — protinang gawa ng ilang white blood cells — ay nagmamarka ng tiyak na mikrobyo para masira ito."
+   },
+   "keywords": [
+    "immune system",
+    "white blood cells",
+    "antibodies",
+    "germs",
+    "resistensya",
+    "immunity"
+   ],
+   "src": [
+    "openstax_anatomy",
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.heart.what",
+   "topic": "heart",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many chambers does the human heart have?",
+     "How does the heart pump blood?",
+     "What are the parts of the heart?"
+    ],
+    "tl": [
+     "Ilan ang chamber ng puso ng tao?",
+     "Paano nagbobomba ng dugo ang puso?",
+     "Ano ang mga bahagi ng puso?"
+    ]
+   },
+   "a": {
+    "en": "The human heart has four chambers: two upper atria and two lower ventricles. The right side pumps blood to the lungs to pick up oxygen; the left side pumps oxygen-rich blood to the rest of the body. Valves keep blood flowing one way.",
+    "tl": "Apat ang chamber ng puso ng tao: dalawang atrium sa itaas at dalawang ventricle sa ibaba. Ang kanang bahagi ay nagbobomba ng dugo sa baga para kumuha ng oxygen; ang kaliwa ay nagbobomba ng dugong mayaman sa oxygen sa buong katawan. Pinapanatili ng mga valve na iisa ang daloy."
+   },
+   "keywords": [
+    "heart",
+    "puso",
+    "four chambers",
+    "atria",
+    "ventricles",
+    "valves",
+    "circulation",
+    "blood"
+   ],
+   "src": [
+    "openstax_anatomy"
+   ]
+  },
+  {
+   "id": "sc1.blood_types.what",
+   "topic": "blood_types",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the blood types?",
+     "What is the universal donor blood type?",
+     "What does Rh positive mean?"
+    ],
+    "tl": [
+     "Ano ang mga blood type?",
+     "Anong blood type ang universal donor?",
+     "Ano ang ibig sabihin ng Rh positive?"
+    ]
+   },
+   "a": {
+    "en": "The main blood types are A, B, AB and O, each either Rh-positive or Rh-negative. O-negative red cells can be given to almost anyone (universal donor), and AB-positive people can receive red cells from any type (universal recipient). Hospitals always test before transfusion.",
+    "tl": "Ang pangunahing blood type ay A, B, AB at O, bawat isa ay Rh-positive o Rh-negative. Ang red cells ng O-negative ay puwede sa halos lahat (universal donor), at ang AB-positive ay puwedeng tumanggap mula sa kahit anong type (universal recipient). Laging nagte-test ang ospital bago magsalin."
+   },
+   "keywords": [
+    "blood type",
+    "blood group",
+    "O negative",
+    "universal donor",
+    "AB positive",
+    "Rh factor",
+    "dugo",
+    "universal donor",
+    "donate to everyone"
+   ],
+   "src": [
+    "openstax_anatomy",
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "sc1.osmosis_diffusion.compare",
+   "topic": "osmosis_diffusion",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is osmosis?",
+     "What is diffusion?",
+     "What is the difference between osmosis and diffusion?"
+    ],
+    "tl": [
+     "Ano ang osmosis?",
+     "Ano ang diffusion?",
+     "Ano ang pagkakaiba ng osmosis at diffusion?"
+    ]
+   },
+   "a": {
+    "en": "Diffusion is the spreading of particles from where they are more concentrated to where they are less, like perfume spreading in a room. Osmosis is the diffusion of water across a semi-permeable membrane toward the side with more dissolved substances.",
+    "tl": "Ang diffusion ay pagkalat ng mga particle mula sa mas siksik papunta sa mas hindi siksik, gaya ng pabangong kumakalat sa kuwarto. Ang osmosis ay diffusion ng tubig sa isang semi-permeable membrane papunta sa panig na mas maraming natunaw na sangkap."
+   },
+   "keywords": [
+    "osmosis",
+    "diffusion",
+    "membrane",
+    "concentration",
+    "water",
+    "semi-permeable"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.enzymes.what",
+   "topic": "enzymes",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are enzymes?",
+     "What do enzymes do?",
+     "How do enzymes help digestion?"
+    ],
+    "tl": [
+     "Ano ang enzymes?",
+     "Ano ang ginagawa ng enzyme?",
+     "Paano tumutulong ang enzyme sa pagtunaw ng pagkain?"
+    ]
+   },
+   "a": {
+    "en": "Enzymes are proteins that speed up chemical reactions in living things without being used up. Each fits a specific substance, like a lock and key. Digestive enzymes, such as amylase in saliva, break food into smaller molecules the body can absorb.",
+    "tl": "Ang enzymes ay protinang nagpapabilis ng reaksiyong kemikal sa may buhay nang hindi nauubos. Bawat isa ay akma sa tiyak na sangkap, parang susi at kandado. Ang digestive enzymes, gaya ng amylase sa laway, ay humahati sa pagkain para masipsip ng katawan."
+   },
+   "keywords": [
+    "enzymes",
+    "enzyme",
+    "catalyst",
+    "digestion",
+    "amylase",
+    "protein",
+    "lock and key"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc1.digestive_system.how",
+   "topic": "digestive_system",
+   "type": "how",
+   "q": {
+    "en": [
+     "How does the digestive system work?",
+     "What are the organs of the digestive system?",
+     "Where is food absorbed?"
+    ],
+    "tl": [
+     "Paano gumagana ang digestive system?",
+     "Ano ang mga bahagi ng digestive system?",
+     "Saan nasisipsip ang pagkain?"
+    ]
+   },
+   "a": {
+    "en": "Food is chewed in the mouth, goes down the esophagus to the stomach (acid and enzymes), then to the small intestine, where most nutrients are absorbed into the blood. The large intestine absorbs water, and waste leaves the body. The liver and pancreas help digestion.",
+    "tl": "Nginunguya ang pagkain sa bibig, bumababa sa esophagus papuntang sikmura (asido at enzymes), saka sa small intestine kung saan nasisipsip ng dugo ang karamihan ng sustansiya. Sinisipsip ng large intestine ang tubig, at lumalabas ang dumi. Tumutulong ang atay at pancreas."
+   },
+   "keywords": [
+    "digestive system",
+    "digestion",
+    "stomach",
+    "sikmura",
+    "small intestine",
+    "bituka",
+    "esophagus",
+    "liver",
+    "atay",
+    "natutunaw ang pagkain",
+    "digestion",
+    "absorbed nutrients"
+   ],
+   "src": [
+    "openstax_anatomy"
+   ]
+  },
+  {
+   "id": "sc1.respiratory_system.how",
+   "topic": "respiratory_system",
+   "type": "how",
+   "q": {
+    "en": [
+     "How does the respiratory system work?",
+     "How do the lungs work?",
+     "What happens when we breathe?"
+    ],
+    "tl": [
+     "Paano gumagana ang respiratory system?",
+     "Paano gumagana ang baga?",
+     "Ano ang nangyayari kapag huminga tayo?"
+    ]
+   },
+   "a": {
+    "en": "Air goes through the nose, trachea and bronchi into the lungs, ending in tiny air sacs called alveoli. There, oxygen passes into the blood and carbon dioxide passes out to be exhaled. The diaphragm muscle moves down to pull air in and up to push it out.",
+    "tl": "Pumapasok ang hangin sa ilong, trachea at bronchi papuntang baga, at umaabot sa maliliit na air sac na alveoli. Doon, pumapasok ang oxygen sa dugo at lumalabas ang carbon dioxide para ibuga. Bumababa ang diaphragm para humigop ng hangin at tumataas para ilabas ito."
+   },
+   "keywords": [
+    "respiratory system",
+    "lungs",
+    "baga",
+    "breathing",
+    "paghinga",
+    "alveoli",
+    "diaphragm",
+    "oxygen"
+   ],
+   "src": [
+    "openstax_anatomy"
+   ]
+  },
+  {
+   "id": "sc1.bones.what",
+   "topic": "bones",
+   "type": "what",
+   "q": {
+    "en": [
+     "How many bones are in the human body?",
+     "What is the largest bone?",
+     "What is the smallest bone in the body?"
+    ],
+    "tl": [
+     "Ilan ang buto ng tao?",
+     "Ano ang pinakamalaking buto?",
+     "Ano ang pinakamaliit na buto sa katawan?"
+    ]
+   },
+   "a": {
+    "en": "An adult human usually has 206 bones; babies have more, which fuse as they grow. The femur (thigh bone) is the longest and strongest. The smallest is the stapes (stirrup) in the middle ear.",
+    "tl": "Karaniwang 206 ang buto ng taong nasa hustong gulang; mas marami sa sanggol, at nagsasanib habang lumalaki. Ang femur (buto ng hita) ang pinakamahaba at pinakamatibay. Ang pinakamaliit ay ang stapes sa gitnang tainga."
+   },
+   "keywords": [
+    "bones",
+    "buto",
+    "206 bones",
+    "skeleton",
+    "femur",
+    "stapes",
+    "skeletal system"
+   ],
+   "src": [
+    "openstax_anatomy"
+   ]
+  },
+  {
+   "id": "sc1.brain.what",
+   "topic": "brain",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the parts of the brain?",
+     "What does the cerebrum do?",
+     "What does the cerebellum control?"
+    ],
+    "tl": [
+     "Ano ang mga bahagi ng utak?",
+     "Ano ang ginagawa ng cerebrum?",
+     "Ano ang kinokontrol ng cerebellum?"
+    ]
+   },
+   "a": {
+    "en": "The cerebrum, the largest part, handles thinking, memory, senses and voluntary movement. The cerebellum controls balance and coordination. The brainstem controls automatic functions like breathing and heartbeat.",
+    "tl": "Ang cerebrum, ang pinakamalaking bahagi, ang humahawak sa pag-iisip, alaala, pandama at kusang paggalaw. Ang cerebellum ang kumokontrol sa balanse at koordinasyon. Ang brainstem ang kumokontrol sa awtomatikong gawain gaya ng paghinga at tibok ng puso."
+   },
+   "keywords": [
+    "brain",
+    "utak",
+    "cerebrum",
+    "cerebellum",
+    "brainstem",
+    "nervous system"
+   ],
+   "src": [
+    "openstax_anatomy"
+   ]
+  },
+  {
+   "id": "sc1.photosynthesis_respiration.compare",
+   "topic": "photosynthesis_respiration",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between photosynthesis and respiration?",
+     "How are photosynthesis and respiration related?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng photosynthesis at respiration?",
+     "Paano magkaugnay ang photosynthesis at respiration?"
+    ]
+   },
+   "a": {
+    "en": "Photosynthesis stores energy: it uses light, carbon dioxide and water to make glucose and oxygen. Cellular respiration releases energy: it uses glucose and oxygen and gives off carbon dioxide and water. They are roughly opposite processes; plants do both.",
+    "tl": "Nag-iimbak ng enerhiya ang photosynthesis: gamit ang liwanag, carbon dioxide at tubig, gumagawa ito ng glucose at oxygen. Naglalabas ng enerhiya ang cellular respiration: gamit ang glucose at oxygen, naglalabas ito ng carbon dioxide at tubig. Halos magkabaligtad sila; ginagawa ng halaman ang dalawa."
+   },
+   "keywords": [
+    "photosynthesis",
+    "respiration",
+    "opposite",
+    "glucose",
+    "oxygen",
+    "carbon dioxide"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc2.atom.what",
+   "topic": "atom",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is an atom?",
+     "What are protons, neutrons and electrons?",
+     "What is inside an atom?"
+    ],
+    "tl": [
+     "Ano ang atom?",
+     "Ano ang proton, neutron at electron?",
+     "Ano ang laman ng atom?"
+    ]
+   },
+   "a": {
+    "en": "An atom is the smallest unit of an element. Its center, the nucleus, holds positive protons and neutral neutrons; tiny negative electrons move around it. The number of protons decides which element it is.",
+    "tl": "Ang atom ang pinakamaliit na yunit ng isang element. Nasa gitna nito, ang nucleus, ang positibong proton at walang kargang neutron; umiikot sa paligid ang maliliit at negatibong electron. Ang bilang ng proton ang nagsasabi kung anong element ito."
+   },
+   "keywords": [
+    "atom",
+    "proton",
+    "neutron",
+    "electron",
+    "nucleus",
+    "subatomic particles"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.element_compound.compare",
+   "topic": "element_compound",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between an element and a compound?",
+     "What is a compound?",
+     "What is a mixture?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng element at compound?",
+     "Ano ang compound?",
+     "Ano ang mixture?"
+    ]
+   },
+   "a": {
+    "en": "An element is made of only one kind of atom (like oxygen, O). A compound is two or more elements chemically joined in a fixed ratio (like water, H₂O). A mixture is substances combined without a chemical bond and can be separated, like salt water or halo-halo.",
+    "tl": "Ang element ay binubuo ng iisang uri ng atom (gaya ng oxygen, O). Ang compound ay dalawa o higit pang element na kemikal na pinagsama sa tiyak na ratio (gaya ng tubig, H₂O). Ang mixture ay pinaghalong sangkap na walang chemical bond at puwedeng paghiwalayin, gaya ng tubig-alat o halo-halo."
+   },
+   "keywords": [
+    "element",
+    "compound",
+    "mixture",
+    "chemical bond",
+    "pure substance"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.periodic_table.what",
+   "topic": "periodic_table",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the periodic table?",
+     "How many elements are there?",
+     "Who made the periodic table?"
+    ],
+    "tl": [
+     "Ano ang periodic table?",
+     "Ilan ang element sa periodic table?",
+     "Sino ang gumawa ng periodic table?"
+    ]
+   },
+   "a": {
+    "en": "The periodic table arranges all known elements by atomic number (number of protons). There are 118 confirmed elements. Dmitri Mendeleev published an early version in 1869 and left gaps for elements not yet discovered.",
+    "tl": "Inaayos ng periodic table ang lahat ng kilalang element ayon sa atomic number (bilang ng proton). May 118 na kumpirmadong element. Inilathala ni Dmitri Mendeleev ang naunang bersyon noong 1869 at nag-iwan siya ng puwang para sa hindi pa natutuklasang element."
+   },
+   "keywords": [
+    "periodic table",
+    "elements",
+    "118 elements",
+    "Mendeleev",
+    "atomic number",
+    "groups",
+    "periods"
+   ],
+   "years": [
+    1869
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.atomic_number.define",
+   "topic": "atomic_number",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is the atomic number?",
+     "What is the mass number?",
+     "What are isotopes?"
+    ],
+    "tl": [
+     "Ano ang atomic number?",
+     "Ano ang mass number?",
+     "Ano ang isotope?"
+    ]
+   },
+   "a": {
+    "en": "The atomic number is the number of protons in an atom; it identifies the element (carbon is 6). The mass number is protons plus neutrons. Isotopes are atoms of the same element with different numbers of neutrons, like carbon-12 and carbon-14.",
+    "tl": "Ang atomic number ay bilang ng proton sa atom; ito ang nagsasabi kung anong element (6 ang carbon). Ang mass number ay proton at neutron na pinagsama. Ang isotopes ay atom ng parehong element na magkaiba ang bilang ng neutron, gaya ng carbon-12 at carbon-14."
+   },
+   "keywords": [
+    "atomic number",
+    "mass number",
+    "isotopes",
+    "protons",
+    "neutrons",
+    "carbon-14"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.element_symbols.what",
+   "topic": "element_symbols",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the symbol for gold?",
+     "What is the chemical symbol of iron?",
+     "Why is sodium Na?"
+    ],
+    "tl": [
+     "Ano ang simbolo ng ginto?",
+     "Ano ang chemical symbol ng bakal?",
+     "Bakit Na ang sodium?"
+    ]
+   },
+   "a": {
+    "en": "Some symbols come from Latin names: gold is Au (aurum), iron is Fe (ferrum), sodium is Na (natrium), potassium is K (kalium), silver is Ag (argentum), lead is Pb (plumbum) and copper is Cu (cuprum). Others match English: H, O, C, N.",
+    "tl": "May mga simbolong galing sa pangalang Latin: ginto ay Au (aurum), bakal ay Fe (ferrum), sodium ay Na (natrium), potassium ay K (kalium), pilak ay Ag (argentum), tingga ay Pb (plumbum) at tanso ay Cu (cuprum). Ang iba ay tugma sa Ingles: H, O, C, N."
+   },
+   "keywords": [
+    "chemical symbols",
+    "gold Au",
+    "iron Fe",
+    "sodium Na",
+    "silver Ag",
+    "copper Cu",
+    "lead Pb",
+    "potassium K"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.water_formula.what",
+   "topic": "water_formula",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the chemical formula of water?",
+     "Why is water H2O?",
+     "What is water made of?"
+    ],
+    "tl": [
+     "Ano ang chemical formula ng tubig?",
+     "Bakit H2O ang tubig?",
+     "Saan gawa ang tubig?"
+    ]
+   },
+   "a": {
+    "en": "Water's formula is H₂O: each molecule has two hydrogen atoms bonded to one oxygen atom. Water is polar, which lets it dissolve many substances — it is often called the universal solvent.",
+    "tl": "Ang formula ng tubig ay H₂O: bawat molekula ay may dalawang hydrogen atom na nakakabit sa isang oxygen atom. Polar ang tubig, kaya natutunaw nito ang maraming sangkap — tinatawag itong universal solvent."
+   },
+   "keywords": [
+    "water",
+    "tubig",
+    "H2O",
+    "hydrogen",
+    "oxygen",
+    "molecule",
+    "universal solvent"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.states_of_matter.what",
+   "topic": "states_of_matter",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the states of matter?",
+     "What are solid, liquid and gas?",
+     "What is plasma?"
+    ],
+    "tl": [
+     "Ano ang mga estado ng matter?",
+     "Ano ang solid, liquid at gas?",
+     "Ano ang plasma?"
+    ]
+   },
+   "a": {
+    "en": "The common states of matter are solid (fixed shape and volume), liquid (fixed volume, takes the shape of its container) and gas (fills any container). Plasma is a fourth state of very hot, charged gas found in stars and lightning.",
+    "tl": "Ang karaniwang estado ng matter ay solid (may tiyak na hugis at volume), liquid (may tiyak na volume, sumusunod sa hugis ng lalagyan) at gas (pumupuno sa kahit anong lalagyan). Ang plasma ay ikaapat na estado ng napakainit at may kargang gas, makikita sa bituin at kidlat."
+   },
+   "keywords": [
+    "states of matter",
+    "solid",
+    "liquid",
+    "gas",
+    "plasma",
+    "matter",
+    "anyo ng bagay"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.phase_changes.what",
+   "topic": "phase_changes",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is melting, freezing and evaporation?",
+     "What is condensation?",
+     "What is sublimation?"
+    ],
+    "tl": [
+     "Ano ang melting, freezing at evaporation?",
+     "Ano ang condensation?",
+     "Ano ang sublimation?"
+    ]
+   },
+   "a": {
+    "en": "Melting: solid to liquid. Freezing: liquid to solid. Evaporation: liquid to gas. Condensation: gas to liquid (like water drops on a cold glass). Sublimation: solid straight to gas (like dry ice). Deposition: gas straight to solid (like frost).",
+    "tl": "Melting: solid tungo liquid. Freezing: liquid tungo solid. Evaporation: liquid tungo gas. Condensation: gas tungo liquid (gaya ng tubig sa malamig na baso). Sublimation: solid diretso sa gas (gaya ng dry ice). Deposition: gas diretso sa solid (gaya ng frost)."
+   },
+   "keywords": [
+    "melting",
+    "freezing",
+    "evaporation",
+    "condensation",
+    "sublimation",
+    "deposition",
+    "phase change",
+    "condensation",
+    "cold glass wet"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.boiling_point_water.what",
+   "topic": "boiling_point_water",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the boiling point of water?",
+     "At what temperature does water freeze?",
+     "Why does water boil faster in the mountains?"
+    ],
+    "tl": [
+     "Ano ang boiling point ng tubig?",
+     "Sa anong temperatura nagyeyelo ang tubig?",
+     "Bakit mas mabilis kumulo ang tubig sa bundok?"
+    ]
+   },
+   "a": {
+    "en": "At sea level, pure water boils at 100 °C (212 °F) and freezes at 0 °C (32 °F). At high altitude, air pressure is lower, so water boils at a lower temperature — which is why cooking takes longer up a mountain.",
+    "tl": "Sa antas ng dagat, kumukulo ang purong tubig sa 100 °C (212 °F) at nagyeyelo sa 0 °C (32 °F). Sa mataas na lugar, mas mababa ang presyon ng hangin, kaya kumukulo ang tubig sa mas mababang temperatura — kaya mas matagal magluto sa bundok."
+   },
+   "keywords": [
+    "boiling point",
+    "freezing point",
+    "100 degrees",
+    "0 degrees",
+    "water",
+    "altitude",
+    "air pressure",
+    "kumukulo"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.physical_chemical_change.compare",
+   "topic": "physical_chemical_change",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between a physical and a chemical change?",
+     "Is burning paper a chemical change?",
+     "Is melting ice a physical change?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng physical at chemical change?",
+     "Chemical change ba ang pagsunog ng papel?"
+    ]
+   },
+   "a": {
+    "en": "A physical change alters form but not what the substance is, like melting ice or cutting paper. A chemical change makes new substances, like burning paper, rusting iron or cooking an egg. Signs include gas, color change, heat or light.",
+    "tl": "Ang physical change ay nagbabago ng anyo pero hindi ng sangkap, gaya ng pagtunaw ng yelo o paggupit ng papel. Ang chemical change ay gumagawa ng bagong sangkap, gaya ng pagsunog ng papel, pangangalawang ng bakal o pagluto ng itlog. Palatandaan: gas, pagbago ng kulay, init o liwanag."
+   },
+   "keywords": [
+    "physical change",
+    "chemical change",
+    "burning",
+    "rusting",
+    "melting",
+    "reaction"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.acids_bases.what",
+   "topic": "acids_bases",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are acids and bases?",
+     "What is the pH scale?",
+     "What pH is neutral?"
+    ],
+    "tl": [
+     "Ano ang acid at base?",
+     "Ano ang pH scale?",
+     "Anong pH ang neutral?"
+    ]
+   },
+   "a": {
+    "en": "The pH scale runs from 0 to 14. Below 7 is acidic (lemon juice, vinegar), 7 is neutral (pure water) and above 7 is basic or alkaline (soap, baking soda). Strong acids and bases can burn skin, so handle them with care.",
+    "tl": "Mula 0 hanggang 14 ang pH scale. Mababa sa 7 ay acidic (katas ng kalamansi, suka), 7 ay neutral (purong tubig) at lampas 7 ay basic o alkaline (sabon, baking soda). Nakakapaso sa balat ang matapang na acid at base, kaya mag-ingat."
+   },
+   "keywords": [
+    "acids",
+    "bases",
+    "pH",
+    "pH scale",
+    "neutral",
+    "alkaline",
+    "acidic",
+    "suka",
+    "vinegar"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.chemical_bonds.compare",
+   "topic": "chemical_bonds",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between ionic and covalent bonds?",
+     "What is an ionic bond?",
+     "What is a covalent bond?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng ionic at covalent bond?",
+     "Ano ang ionic bond?",
+     "Ano ang covalent bond?"
+    ]
+   },
+   "a": {
+    "en": "In an ionic bond, one atom gives electrons to another, making oppositely charged ions that attract — like sodium and chlorine in table salt (NaCl). In a covalent bond, atoms share electrons, like hydrogen and oxygen in water.",
+    "tl": "Sa ionic bond, nagbibigay ng electron ang isang atom sa iba, kaya nagkakaroon ng magkasalungat na kargang ion na nag-aakitan — gaya ng sodium at chlorine sa asin (NaCl). Sa covalent bond, naghahati ng electron ang mga atom, gaya ng hydrogen at oxygen sa tubig."
+   },
+   "keywords": [
+    "ionic bond",
+    "covalent bond",
+    "electrons",
+    "ions",
+    "salt",
+    "NaCl",
+    "chemical bond"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.catalyst.define",
+   "topic": "catalyst",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a catalyst?",
+     "How does a catalyst work?",
+     "Is a catalyst used up in a reaction?"
+    ],
+    "tl": [
+     "Ano ang catalyst?",
+     "Paano gumagana ang catalyst?"
+    ]
+   },
+   "a": {
+    "en": "A catalyst speeds up a chemical reaction without being used up. It lowers the energy needed for the reaction to start. Enzymes are catalysts in living things, and cars use catalytic converters to clean exhaust.",
+    "tl": "Pinabibilis ng catalyst ang reaksiyong kemikal nang hindi ito nauubos. Pinabababa nito ang enerhiyang kailangan para magsimula ang reaksiyon. Catalyst sa may buhay ang enzymes, at gumagamit ang sasakyan ng catalytic converter para linisin ang usok."
+   },
+   "keywords": [
+    "catalyst",
+    "reaction rate",
+    "activation energy",
+    "enzymes",
+    "catalytic converter"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.noble_gases.what",
+   "topic": "noble_gases",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are noble gases?",
+     "Why don't noble gases react?",
+     "Why is neon used in signs?"
+    ],
+    "tl": [
+     "Ano ang noble gases?",
+     "Bakit hindi nagre-react ang noble gases?"
+    ]
+   },
+   "a": {
+    "en": "Noble gases — helium, neon, argon, krypton, xenon and radon — are in the last column of the periodic table. Their outer electron shells are full, so they rarely react. Neon glows red-orange in signs, and helium is lighter than air.",
+    "tl": "Ang noble gases — helium, neon, argon, krypton, xenon at radon — ay nasa huling hanay ng periodic table. Puno ang kanilang panlabas na electron shell, kaya bihira silang mag-react. Kumikinang na pula-kahel ang neon sa karatula, at mas magaan kaysa hangin ang helium."
+   },
+   "keywords": [
+    "noble gases",
+    "helium",
+    "neon",
+    "argon",
+    "inert gases",
+    "periodic table"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc2.bleach_ammonia.why",
+   "topic": "bleach_ammonia",
+   "type": "why",
+   "q": {
+    "en": [
+     "Why should you never mix bleach and ammonia?",
+     "Is it safe to mix cleaning products?",
+     "What happens if you mix bleach and vinegar?"
+    ],
+    "tl": [
+     "Bakit bawal paghaluin ang bleach at ammonia?",
+     "Ligtas bang paghaluin ang panlinis?",
+     "Ano ang mangyayari kapag pinaghalo ang zonrox at suka?"
+    ]
+   },
+   "a": {
+    "en": "Never mix bleach with ammonia or with acids like vinegar or toilet cleaners. Bleach and ammonia make toxic chloramine gas; bleach and acids release chlorine gas. Both can damage the lungs. Use one cleaner at a time, rinse between, and keep the room ventilated.",
+    "tl": "Huwag paghaluin ang bleach at ammonia, o ang bleach at asido gaya ng suka o panlinis ng inidoro. Ang bleach at ammonia ay gumagawa ng nakalalasong chloramine gas; ang bleach at asido ay naglalabas ng chlorine gas. Nakakasira ito ng baga. Isa-isa lang gamitin, banlawan, at buksan ang bintana."
+   },
+   "keywords": [
+    "bleach",
+    "ammonia",
+    "zonrox",
+    "chlorine gas",
+    "chloramine",
+    "cleaning products",
+    "panlinis",
+    "safety",
+    "vinegar"
+   ],
+   "src": [
+    "openstax_chemistry",
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "sc2.rust.why",
+   "topic": "rust",
+   "type": "why",
+   "q": {
+    "en": [
+     "Why does iron rust?",
+     "What is rust?",
+     "How do you prevent rust?"
+    ],
+    "tl": [
+     "Bakit kinakalawang ang bakal?",
+     "Ano ang kalawang?",
+     "Paano maiiwasan ang kalawang?"
+    ]
+   },
+   "a": {
+    "en": "Rust is iron oxide, formed when iron reacts with oxygen and water. Salt speeds it up, which is why things rust faster near the sea. Paint, oil, galvanizing (zinc coating) and keeping metal dry help prevent it.",
+    "tl": "Ang kalawang ay iron oxide, nabubuo kapag nag-react ang bakal sa oxygen at tubig. Pinabibilis ito ng asin, kaya mas mabilis kalawangin ang gamit malapit sa dagat. Nakakatulong ang pintura, langis, galvanizing (patong na zinc) at pagpapanatiling tuyo."
+   },
+   "keywords": [
+    "rust",
+    "kalawang",
+    "iron oxide",
+    "corrosion",
+    "oxygen",
+    "water",
+    "galvanize",
+    "bakal"
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc3.newton_laws.what",
+   "topic": "newton_laws",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are Newton's three laws of motion?",
+     "What is Newton's first law?",
+     "What is F = ma?"
+    ],
+    "tl": [
+     "Ano ang tatlong batas ng paggalaw ni Newton?",
+     "Ano ang unang batas ni Newton?",
+     "Ano ang F = ma?"
+    ]
+   },
+   "a": {
+    "en": "1st (inertia): an object stays at rest or keeps moving straight unless a force acts on it. 2nd: force = mass × acceleration (F = ma). 3rd: for every action there is an equal and opposite reaction. Isaac Newton published them in 1687.",
+    "tl": "Una (inertia): nananatiling nakatigil o tuwid na gumagalaw ang bagay hangga't walang puwersang kumikilos dito. Ikalawa: puwersa = mass × acceleration (F = ma). Ikatlo: sa bawat aksiyon, may kapantay at kasalungat na reaksiyon. Inilathala ito ni Isaac Newton noong 1687."
+   },
+   "keywords": [
+    "Newton's laws",
+    "laws of motion",
+    "inertia",
+    "F = ma",
+    "action reaction",
+    "Isaac Newton",
+    "force"
+   ],
+   "years": [
+    1687
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.gravity.what",
+   "topic": "gravity",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is gravity?",
+     "What is the acceleration due to gravity?",
+     "Why do things fall?"
+    ],
+    "tl": [
+     "Ano ang gravity?",
+     "Ano ang acceleration due to gravity?",
+     "Bakit nahuhulog ang mga bagay?"
+    ]
+   },
+   "a": {
+    "en": "Gravity is the attraction between masses. Earth's gravity pulls objects toward its center, so they fall with an acceleration of about 9.8 m/s² near the surface (ignoring air resistance). The Moon's gravity is about one-sixth of Earth's.",
+    "tl": "Ang gravity ay paghihilahan ng mga bagay na may mass. Hinihila ng gravity ng mundo ang mga bagay papunta sa gitna nito, kaya nahuhulog sila na may acceleration na mga 9.8 m/s² malapit sa ibabaw (kung walang hangin). Mga ikaanim na bahagi ng sa mundo ang gravity ng buwan."
+   },
+   "keywords": [
+    "gravity",
+    "grabidad",
+    "9.8 m/s²",
+    "acceleration",
+    "falling",
+    "mass",
+    "weight",
+    "value of g",
+    "9.8 m/s²",
+    "bumabagsak sa lupa"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.mass_weight.compare",
+   "topic": "mass_weight",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between mass and weight?",
+     "Is weight the same on the Moon?",
+     "What unit is weight measured in?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng mass at weight?",
+     "Pareho ba ang timbang sa buwan?"
+    ]
+   },
+   "a": {
+    "en": "Mass is the amount of matter in an object, measured in kilograms; it is the same everywhere. Weight is the force of gravity on that mass, measured in newtons (W = m × g). On the Moon your mass is the same but your weight is about one-sixth.",
+    "tl": "Ang mass ay dami ng matter sa isang bagay, sinusukat sa kilogram; pareho ito kahit saan. Ang weight (timbang) ay puwersa ng gravity sa mass na iyon, sinusukat sa newton (W = m × g). Sa buwan, pareho ang mass mo pero mga ikaanim lang ang timbang."
+   },
+   "keywords": [
+    "mass",
+    "weight",
+    "timbang",
+    "newton",
+    "kilogram",
+    "gravity",
+    "moon"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.speed_velocity.compare",
+   "topic": "speed_velocity",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between speed and velocity?",
+     "What is acceleration?",
+     "Is velocity a vector?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng speed at velocity?",
+     "Ano ang acceleration?"
+    ]
+   },
+   "a": {
+    "en": "Speed is how fast something moves (distance ÷ time). Velocity is speed with a direction, like 60 km/h north. Acceleration is how quickly velocity changes, including speeding up, slowing down or turning.",
+    "tl": "Ang speed ay kung gaano kabilis gumagalaw ang isang bagay (distansya ÷ oras). Ang velocity ay speed na may direksiyon, gaya ng 60 km/h pahilaga. Ang acceleration ay kung gaano kabilis nagbabago ang velocity, kasama ang pagbilis, pagbagal o pagliko."
+   },
+   "keywords": [
+    "speed",
+    "velocity",
+    "acceleration",
+    "vector",
+    "direction",
+    "bilis"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.energy_types.what",
+   "topic": "energy_types",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are kinetic and potential energy?",
+     "What is the law of conservation of energy?",
+     "Can energy be created?"
+    ],
+    "tl": [
+     "Ano ang kinetic at potential energy?",
+     "Ano ang batas ng conservation of energy?",
+     "Puwede bang lumikha ng enerhiya?"
+    ]
+   },
+   "a": {
+    "en": "Kinetic energy is energy of motion (KE = ½mv²). Potential energy is stored energy, like a book on a shelf (PE = mgh). The law of conservation of energy says energy cannot be created or destroyed, only changed from one form to another.",
+    "tl": "Ang kinetic energy ay enerhiya ng paggalaw (KE = ½mv²). Ang potential energy ay nakaimbak na enerhiya, gaya ng libro sa estante (PE = mgh). Ayon sa law of conservation of energy, hindi nalilikha o nasisira ang enerhiya, nagpapalit lang ng anyo."
+   },
+   "keywords": [
+    "kinetic energy",
+    "potential energy",
+    "conservation of energy",
+    "energy",
+    "enerhiya",
+    "joules"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.work_power.define",
+   "topic": "work_power",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is work in physics?",
+     "What is power?",
+     "What is a watt?"
+    ],
+    "tl": [
+     "Ano ang work sa physics?",
+     "Ano ang power?",
+     "Ano ang watt?"
+    ]
+   },
+   "a": {
+    "en": "In physics, work = force × distance moved in the direction of the force, measured in joules. Power is how fast work is done: power = work ÷ time, measured in watts (1 W = 1 joule per second).",
+    "tl": "Sa physics, ang work = puwersa × layong nagalaw sa direksiyon ng puwersa, sinusukat sa joule. Ang power ay kung gaano kabilis nagagawa ang work: power = work ÷ oras, sinusukat sa watt (1 W = 1 joule bawat segundo)."
+   },
+   "keywords": [
+    "work",
+    "power",
+    "watt",
+    "joule",
+    "force",
+    "distance",
+    "energy"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.ohms_law.what",
+   "topic": "ohms_law",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is Ohm's law?",
+     "What are voltage, current and resistance?",
+     "What is V = IR?"
+    ],
+    "tl": [
+     "Ano ang Ohm's law?",
+     "Ano ang voltage, current at resistance?"
+    ]
+   },
+   "a": {
+    "en": "Ohm's law: voltage = current × resistance (V = IR). Voltage (volts) is the push on electric charges, current (amperes) is the flow of charge, and resistance (ohms) is how much something opposes the flow.",
+    "tl": "Ohm's law: voltage = current × resistance (V = IR). Ang voltage (volts) ay tulak sa mga electric charge, ang current (amperes) ay daloy ng charge, at ang resistance (ohms) ay kung gaano hinaharangan ang daloy."
+   },
+   "keywords": [
+    "Ohm's law",
+    "voltage",
+    "current",
+    "resistance",
+    "V = IR",
+    "electricity",
+    "kuryente",
+    "amperes",
+    "ohms"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.circuits.compare",
+   "topic": "circuits",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between series and parallel circuits?",
+     "Why are houses wired in parallel?",
+     "What is a circuit?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng series at parallel circuit?",
+     "Bakit parallel ang wiring sa bahay?"
+    ]
+   },
+   "a": {
+    "en": "A circuit is a closed path for electric current. In a series circuit, parts share one path, so if one bulb breaks, all go out. In a parallel circuit, each part has its own branch, so others stay on — which is why homes are wired in parallel.",
+    "tl": "Ang circuit ay saradong daan ng kuryente. Sa series circuit, iisang daan lang, kaya kapag napundi ang isang bombilya, mamamatay lahat. Sa parallel circuit, may sariling sanga ang bawat isa, kaya hindi apektado ang iba — kaya parallel ang wiring sa bahay."
+   },
+   "keywords": [
+    "circuit",
+    "series circuit",
+    "parallel circuit",
+    "electricity",
+    "wiring",
+    "bulb"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.speed_of_light.what",
+   "topic": "speed_of_light",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the speed of light?",
+     "How fast does light travel?",
+     "Is anything faster than light?"
+    ],
+    "tl": [
+     "Ano ang bilis ng liwanag?",
+     "Gaano kabilis ang liwanag?"
+    ]
+   },
+   "a": {
+    "en": "Light travels at about 299,792 km per second in a vacuum (about 300,000 km/s). Nothing with mass can reach that speed. Sunlight takes about 8 minutes and 20 seconds to reach Earth.",
+    "tl": "Bumibiyahe ang liwanag nang mga 299,792 km bawat segundo sa vacuum (mga 300,000 km/s). Walang bagay na may mass ang makakaabot sa bilis na iyon. Mga 8 minuto at 20 segundo bago makarating sa mundo ang liwanag ng araw."
+   },
+   "keywords": [
+    "speed of light",
+    "liwanag",
+    "light",
+    "299792",
+    "vacuum",
+    "light speed",
+    "sikat ng araw makarating",
+    "8 minutes from the sun"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.speed_of_sound.what",
+   "topic": "speed_of_sound",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the speed of sound?",
+     "Why do we see lightning before thunder?",
+     "Does sound travel faster in water?"
+    ],
+    "tl": [
+     "Ano ang bilis ng tunog?",
+     "Bakit nauuna ang kidlat bago ang kulog?"
+    ]
+   },
+   "a": {
+    "en": "Sound travels about 343 m per second in air at 20 °C — much slower than light. That is why you see lightning before hearing thunder (count the seconds and divide by 3 to get the distance in km). Sound moves faster in water and solids.",
+    "tl": "Bumibiyahe ang tunog nang mga 343 m bawat segundo sa hangin sa 20 °C — mas mabagal kaysa liwanag. Kaya nakikita muna ang kidlat bago marinig ang kulog (bilangin ang segundo at hatiin sa 3 para sa layo sa km). Mas mabilis ang tunog sa tubig at solid."
+   },
+   "keywords": [
+    "speed of sound",
+    "tunog",
+    "343 m/s",
+    "thunder",
+    "kulog",
+    "lightning",
+    "kidlat"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.refraction_reflection.compare",
+   "topic": "refraction_reflection",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between reflection and refraction?",
+     "Why does a straw look bent in water?",
+     "How does a rainbow form?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng reflection at refraction?",
+     "Bakit mukhang baluktot ang straw sa tubig?",
+     "Paano nabubuo ang bahaghari?"
+    ]
+   },
+   "a": {
+    "en": "Reflection is light bouncing off a surface, like a mirror. Refraction is light bending as it passes between materials, which makes a straw look bent in water. Rainbows form when sunlight is refracted, reflected and split into colors inside raindrops.",
+    "tl": "Ang reflection ay pagtalbog ng liwanag sa ibabaw, gaya ng salamin. Ang refraction ay pagbaluktot ng liwanag habang dumadaan sa magkaibang materyal, kaya mukhang baluktot ang straw sa tubig. Nabubuo ang bahaghari kapag na-refract, na-reflect at nahati sa kulay ang sikat ng araw sa patak ng ulan."
+   },
+   "keywords": [
+    "reflection",
+    "refraction",
+    "rainbow",
+    "bahaghari",
+    "light",
+    "mirror",
+    "prism"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.heat_transfer.what",
+   "topic": "heat_transfer",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are conduction, convection and radiation?",
+     "How does heat travel?",
+     "What are the three types of heat transfer?"
+    ],
+    "tl": [
+     "Ano ang conduction, convection at radiation?",
+     "Paano lumilipat ang init?"
+    ]
+   },
+   "a": {
+    "en": "Conduction is heat passing through direct contact (a hot pan handle). Convection is heat carried by moving liquid or gas (boiling water, sea breezes). Radiation is heat traveling as waves, even through empty space (sunlight, a fire's warmth).",
+    "tl": "Ang conduction ay paglipat ng init sa direktang pagdikit (mainit na hawakan ng kawali). Ang convection ay init na dala ng gumagalaw na likido o gas (kumukulong tubig, simoy ng dagat). Ang radiation ay init na naglalakbay bilang alon, kahit sa walang laman na espasyo (sikat ng araw, init ng apoy)."
+   },
+   "keywords": [
+    "heat transfer",
+    "conduction",
+    "convection",
+    "radiation",
+    "init",
+    "heat"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.density.what",
+   "topic": "density",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is density?",
+     "Why do some things float?",
+     "What is the formula for density?"
+    ],
+    "tl": [
+     "Ano ang density?",
+     "Bakit lumulutang ang ilang bagay?",
+     "Ano ang formula ng density?"
+    ]
+   },
+   "a": {
+    "en": "Density is mass per unit volume: density = mass ÷ volume. Water's density is about 1 g/cm³. Things less dense than water, like wood or oil, float; denser things, like stones, sink.",
+    "tl": "Ang density ay mass bawat yunit ng volume: density = mass ÷ volume. Mga 1 g/cm³ ang density ng tubig. Lumulutang ang mas magaan ang density kaysa tubig, gaya ng kahoy o langis; lumulubog ang mas siksik, gaya ng bato."
+   },
+   "keywords": [
+    "density",
+    "float",
+    "sink",
+    "lutang",
+    "mass",
+    "volume",
+    "buoyancy"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.friction.define",
+   "topic": "friction",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is friction?",
+     "Is friction good or bad?",
+     "Why do tires have grooves?"
+    ],
+    "tl": [
+     "Ano ang friction?",
+     "Mabuti ba o masama ang friction?"
+    ]
+   },
+   "a": {
+    "en": "Friction is a force that resists sliding between two surfaces. It lets us walk, grip and brake (tire grooves keep grip on wet roads), but it also wastes energy as heat and wears things out, so machines use oil to reduce it.",
+    "tl": "Ang friction ay puwersang lumalaban sa pagdulas ng dalawang ibabaw. Dahil dito nakakalakad, nakakahawak at nakakapreno tayo (ang uka ng gulong ay para kumapit sa basang daan), pero nagsasayang din ito ng enerhiya bilang init at nakakasira, kaya nilalangisan ang makina."
+   },
+   "keywords": [
+    "friction",
+    "force",
+    "grip",
+    "tires",
+    "lubricant",
+    "surfaces"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.simple_machines.what",
+   "topic": "simple_machines",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are simple machines?",
+     "What is a lever?",
+     "What are the six simple machines?"
+    ],
+    "tl": [
+     "Ano ang simple machines?",
+     "Ano ang lever?",
+     "Ano ang anim na simple machine?"
+    ]
+   },
+   "a": {
+    "en": "Simple machines make work easier by changing the size or direction of a force. The six classic ones are the lever (seesaw), wheel and axle, pulley, inclined plane (ramp), wedge (knife or axe) and screw.",
+    "tl": "Pinadadali ng simple machines ang trabaho sa pagbabago ng laki o direksiyon ng puwersa. Ang anim na klasiko ay lever (seesaw), wheel and axle, pulley, inclined plane (rampa), wedge (kutsilyo o palakol) at screw (turnilyo)."
+   },
+   "keywords": [
+    "simple machines",
+    "lever",
+    "pulley",
+    "inclined plane",
+    "wedge",
+    "screw",
+    "wheel and axle"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.magnetism.what",
+   "topic": "magnetism",
+   "type": "what",
+   "q": {
+    "en": [
+     "How do magnets work?",
+     "What are the poles of a magnet?",
+     "Why does a compass point north?"
+    ],
+    "tl": [
+     "Paano gumagana ang magnet?",
+     "Ano ang poles ng magnet?",
+     "Bakit tumuturo sa hilaga ang compass?"
+    ]
+   },
+   "a": {
+    "en": "Magnets have north and south poles: opposite poles attract and like poles repel. Earth acts like a giant magnet, so a compass needle (a small magnet) lines up with Earth's magnetic field and points roughly north.",
+    "tl": "May north at south pole ang magnet: nag-aakitan ang magkaibang pole at nagtutulakan ang magkapareho. Parang napakalaking magnet ang mundo, kaya ang karayom ng compass (maliit na magnet) ay sumusunod sa magnetic field ng mundo at tumuturo halos pahilaga."
+   },
+   "keywords": [
+    "magnet",
+    "magnetism",
+    "poles",
+    "compass",
+    "magnetic field",
+    "attract",
+    "repel"
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc3.einstein_relativity.who",
+   "topic": "einstein_relativity",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Albert Einstein?",
+     "What does E = mc² mean?",
+     "What is the theory of relativity?"
+    ],
+    "tl": [
+     "Sino si Albert Einstein?",
+     "Ano ang ibig sabihin ng E = mc²?",
+     "Ano ang teorya ng relativity?"
+    ]
+   },
+   "a": {
+    "en": "Albert Einstein (1879–1955) was a physicist who developed the theory of relativity (special 1905, general 1915). E = mc² means mass and energy are equivalent: a small mass holds a huge amount of energy. He won the 1921 Nobel Prize in Physics for explaining the photoelectric effect.",
+    "tl": "Si Albert Einstein (1879–1955) ay physicist na bumuo ng teorya ng relativity (special 1905, general 1915). Ang E = mc² ay nagsasabing magkapantay ang mass at enerhiya: napakalaking enerhiya ang nasa maliit na mass. Nanalo siya ng Nobel sa Physics noong 1921 dahil sa photoelectric effect."
+   },
+   "keywords": [
+    "Einstein",
+    "E = mc²",
+    "relativity",
+    "physicist",
+    "Nobel Prize",
+    "photoelectric effect",
+    "E = mc²",
+    "e equals mc squared"
+   ],
+   "years": [
+    1879,
+    1955
+   ],
+   "src": [
+    "openstax_physics"
+   ]
+  },
+  {
+   "id": "sc4.earth_layers.what",
+   "topic": "earth_layers",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the layers of the Earth?",
+     "What is the Earth's core made of?",
+     "What is the mantle?"
+    ],
+    "tl": [
+     "Ano ang mga patong ng mundo?",
+     "Saan gawa ang core ng mundo?",
+     "Ano ang mantle?"
+    ]
+   },
+   "a": {
+    "en": "Earth has a thin rocky crust, a thick hot mantle of slowly flowing rock, a liquid outer core and a solid inner core, both mostly iron and nickel. The crust and top of the mantle form the rigid plates we live on.",
+    "tl": "May manipis at mabatong crust ang mundo, makapal at mainit na mantle na dahan-dahang dumadaloy, likidong outer core at solidong inner core, parehong karamihang bakal at nickel. Ang crust at itaas ng mantle ang bumubuo sa mga plate na tinitirhan natin."
+   },
+   "keywords": [
+    "layers of the earth",
+    "crust",
+    "mantle",
+    "outer core",
+    "inner core",
+    "iron",
+    "nickel",
+    "inside the earth",
+    "crust mantle core"
+   ],
+   "src": [
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "sc4.plate_tectonics.what",
+   "topic": "plate_tectonics",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is plate tectonics?",
+     "What are tectonic plates?",
+     "Why do continents move?"
+    ],
+    "tl": [
+     "Ano ang plate tectonics?",
+     "Ano ang tectonic plates?",
+     "Bakit gumagalaw ang mga kontinente?"
+    ]
+   },
+   "a": {
+    "en": "Earth's outer shell is broken into large plates that move a few centimeters a year, carried by heat flow in the mantle. Where they collide, pull apart or slide past each other, we get earthquakes, volcanoes, mountains and ocean trenches.",
+    "tl": "Nahahati ang panlabas na balat ng mundo sa malalaking plate na gumagalaw nang ilang sentimetro bawat taon, dala ng init sa mantle. Kung saan sila nagbabanggaan, naghihiwalay o nagkikiskisan, nagkakaroon ng lindol, bulkan, bundok at trench sa dagat."
+   },
+   "keywords": [
+    "plate tectonics",
+    "tectonic plates",
+    "continental drift",
+    "earthquakes",
+    "volcanoes",
+    "faults"
+   ],
+   "src": [
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "sc4.earthquake.what",
+   "topic": "earthquake",
+   "type": "what",
+   "q": {
+    "en": [
+     "What causes earthquakes?",
+     "What is a fault?",
+     "What is the epicenter of an earthquake?"
+    ],
+    "tl": [
+     "Ano ang sanhi ng lindol?",
+     "Ano ang fault?",
+     "Ano ang epicenter ng lindol?"
+    ]
+   },
+   "a": {
+    "en": "Most earthquakes happen when rocks along a fault (a crack in the crust) suddenly slip and release built-up stress as waves. The focus is where it starts underground; the epicenter is the point on the surface right above it. Volcanoes can also cause quakes.",
+    "tl": "Karamihan ng lindol ay nangyayari kapag biglang dumulas ang mga bato sa isang fault (bitak sa crust) at inilabas ang naipong stress bilang alon. Ang focus ay kung saan ito nagsimula sa ilalim; ang epicenter ay ang punto sa ibabaw sa itaas nito. Puwede ring magdulot ng lindol ang bulkan."
+   },
+   "keywords": [
+    "earthquake",
+    "lindol",
+    "fault",
+    "epicenter",
+    "focus",
+    "seismic waves",
+    "West Valley Fault",
+    "ground shake"
+   ],
+   "src": [
+    "physical_geology",
+    "phivolcs"
+   ]
+  },
+  {
+   "id": "sc4.magnitude_intensity.compare",
+   "topic": "magnitude_intensity",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between magnitude and intensity?",
+     "What is the PHIVOLCS Earthquake Intensity Scale?",
+     "What does magnitude 7 mean?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng magnitude at intensity ng lindol?",
+     "Ano ang PHIVOLCS Earthquake Intensity Scale?"
+    ]
+   },
+   "a": {
+    "en": "Magnitude measures the energy released at the source — one number per earthquake; each step up is about 32 times more energy. Intensity measures how strongly shaking is felt in a place, so it varies by location. PHIVOLCS uses the PEIS scale, from I (scarcely felt) to X (devastating).",
+    "tl": "Sinusukat ng magnitude ang enerhiyang inilabas sa pinagmulan — iisang numero bawat lindol; bawat isang hakbang ay mga 32 beses na mas malakas. Sinusukat ng intensity kung gaano kalakas naramdaman ang yanig sa isang lugar, kaya iba-iba ito. PEIS ang gamit ng PHIVOLCS, mula I hanggang X."
+   },
+   "keywords": [
+    "magnitude",
+    "intensity",
+    "PEIS",
+    "PHIVOLCS",
+    "Richter",
+    "earthquake scale",
+    "lindol"
+   ],
+   "src": [
+    "phivolcs",
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "sc4.tsunami.what",
+   "topic": "tsunami",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is a tsunami?",
+     "What causes a tsunami?",
+     "What should you do if the sea suddenly pulls back?"
+    ],
+    "tl": [
+     "Ano ang tsunami?",
+     "Ano ang sanhi ng tsunami?",
+     "Ano ang gagawin kapag biglang umatras ang dagat?"
+    ]
+   },
+   "a": {
+    "en": "A tsunami is a series of huge sea waves usually caused by an undersea earthquake, landslide or volcanic eruption. Warning signs near the coast: strong shaking, a sudden drop or rise of the sea, or a roaring sound. Go to high ground right away and follow PHIVOLCS advisories.",
+    "tl": "Ang tsunami ay serye ng napakalaking alon sa dagat, kadalasang dulot ng lindol sa ilalim ng dagat, pagguho o pagsabog ng bulkan. Babala sa baybayin: malakas na lindol, biglang pag-atras o pagtaas ng dagat, o dagundong. Pumunta agad sa mataas na lugar at sundin ang abiso ng PHIVOLCS."
+   },
+   "keywords": [
+    "tsunami",
+    "tidal wave",
+    "undersea earthquake",
+    "evacuate",
+    "high ground",
+    "PHIVOLCS"
+   ],
+   "src": [
+    "phivolcs",
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "sc4.volcano.what",
+   "topic": "volcano",
+   "type": "what",
+   "q": {
+    "en": [
+     "How does a volcano form?",
+     "What is magma?",
+     "What is the difference between magma and lava?"
+    ],
+    "tl": [
+     "Paano nabubuo ang bulkan?",
+     "Ano ang magma?",
+     "Ano ang pagkakaiba ng magma at lava?"
+    ]
+   },
+   "a": {
+    "en": "A volcano forms where molten rock rises from deep inside the Earth and erupts at the surface. Underground, molten rock is called magma; once it comes out, it is lava. Eruptions can also release ash, gases and fast, deadly flows of hot gas and rock called pyroclastic flows.",
+    "tl": "Nabubuo ang bulkan kung saan umaakyat ang tunaw na bato mula sa ilalim ng mundo at sumasabog sa ibabaw. Sa ilalim, magma ang tawag sa tunaw na bato; paglabas, lava na ito. Naglalabas din ang pagsabog ng abo, gas at mabilis at nakamamatay na pyroclastic flow ng mainit na gas at bato."
+   },
+   "keywords": [
+    "volcano",
+    "bulkan",
+    "magma",
+    "lava",
+    "eruption",
+    "pyroclastic flow",
+    "ash"
+   ],
+   "src": [
+    "physical_geology",
+    "phivolcs"
+   ]
+  },
+  {
+   "id": "sc4.rock_types.what",
+   "topic": "rock_types",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the three types of rocks?",
+     "What is igneous rock?",
+     "What is the rock cycle?"
+    ],
+    "tl": [
+     "Ano ang tatlong uri ng bato?",
+     "Ano ang igneous rock?",
+     "Ano ang rock cycle?"
+    ]
+   },
+   "a": {
+    "en": "Igneous rocks form from cooled magma or lava (granite, basalt). Sedimentary rocks form from layers of pressed sediments (sandstone, limestone). Metamorphic rocks form when rocks are changed by heat and pressure (marble, slate). The rock cycle turns each type into the others over time.",
+    "tl": "Ang igneous rock ay mula sa lumamig na magma o lava (granite, basalt). Ang sedimentary rock ay mula sa mga patong ng pinisang sediment (sandstone, limestone). Ang metamorphic rock ay batong binago ng init at presyon (marble, slate). Sa rock cycle, nagiging iba ang mga ito sa paglipas ng panahon."
+   },
+   "keywords": [
+    "rocks",
+    "bato",
+    "igneous",
+    "sedimentary",
+    "metamorphic",
+    "rock cycle",
+    "granite",
+    "limestone",
+    "marble"
+   ],
+   "src": [
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "sc4.water_cycle.what",
+   "topic": "water_cycle",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the water cycle?",
+     "What are evaporation, condensation and precipitation?",
+     "How does rain form?"
+    ],
+    "tl": [
+     "Ano ang water cycle?",
+     "Ano ang evaporation, condensation at precipitation?",
+     "Paano nabubuo ang ulan?"
+    ]
+   },
+   "a": {
+    "en": "In the water cycle, the sun heats water so it evaporates into vapor; the vapor cools and condenses into clouds; then water falls as precipitation (rain, hail, snow) and flows into rivers, the ground and the sea, where the cycle repeats.",
+    "tl": "Sa water cycle, pinaiinit ng araw ang tubig kaya nag-e-evaporate ito; lumalamig ang singaw at nagko-condense bilang ulap; saka bumabagsak ang tubig bilang precipitation (ulan, yelo, niyebe) at dumadaloy sa ilog, lupa at dagat, at umuulit ang siklo."
+   },
+   "keywords": [
+    "water cycle",
+    "evaporation",
+    "condensation",
+    "precipitation",
+    "rain",
+    "ulan",
+    "clouds",
+    "ulap",
+    "how rain is formed",
+    "paano nabubuo ang ulan"
+   ],
+   "src": [
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "sc4.weather_climate.compare",
+   "topic": "weather_climate",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between weather and climate?",
+     "What is climate?",
+     "Is weather the same as climate?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng weather at climate?",
+     "Ano ang klima?",
+     "Pareho ba ang panahon at klima?"
+    ]
+   },
+   "a": {
+    "en": "Weather is the condition of the air at a given time and place — rain, heat or wind today. Climate is the average pattern of weather in a region over many years, usually 30 or more. A rainy day is weather; a tropical, rainy region is a climate.",
+    "tl": "Ang weather (panahon) ay kalagayan ng hangin sa isang oras at lugar — ulan, init o hangin ngayong araw. Ang climate (klima) ay karaniwang takbo ng panahon sa isang rehiyon sa maraming taon, karaniwang 30 o higit pa. Ang maulang araw ay panahon; ang tropikal at maulang rehiyon ay klima."
+   },
+   "keywords": [
+    "weather",
+    "climate",
+    "panahon",
+    "klima",
+    "average",
+    "30 years"
+   ],
+   "src": [
+    "physical_geology",
+    "pagasa"
+   ]
+  },
+  {
+   "id": "sc4.typhoon.how",
+   "topic": "typhoon",
+   "type": "how",
+   "q": {
+    "en": [
+     "How does a typhoon form?",
+     "What is a typhoon?",
+     "What is the eye of a typhoon?"
+    ],
+    "tl": [
+     "Paano nabubuo ang bagyo?",
+     "Ano ang bagyo?",
+     "Ano ang mata ng bagyo?"
+    ]
+   },
+   "a": {
+    "en": "A typhoon is a strong tropical cyclone that forms over warm ocean water (about 26.5 °C or warmer). Warm, moist air rises and spins because of Earth's rotation, forming a storm with strong winds and heavy rain around a calm center called the eye.",
+    "tl": "Ang bagyo (typhoon) ay malakas na tropical cyclone na nabubuo sa mainit na dagat (mga 26.5 °C pataas). Umaakyat ang mainit at mamasa-masang hangin at umiikot dahil sa pag-ikot ng mundo, kaya nabubuo ang bagyong may malakas na hangin at ulan sa paligid ng kalmadong gitna na tinatawag na mata."
+   },
+   "keywords": [
+    "typhoon",
+    "bagyo",
+    "tropical cyclone",
+    "eye of the storm",
+    "mata ng bagyo",
+    "warm ocean"
+   ],
+   "src": [
+    "pagasa",
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "sc4.wind_signals.what",
+   "topic": "wind_signals",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the tropical cyclone wind signals?",
+     "What does Signal No. 1 mean?",
+     "How many storm signals are there?"
+    ],
+    "tl": [
+     "Ano ang tropical cyclone wind signals?",
+     "Ano ang ibig sabihin ng Signal No. 1?",
+     "Ilan ang storm signal?"
+    ]
+   },
+   "a": {
+    "en": "PAGASA uses Tropical Cyclone Wind Signals No. 1 to No. 5. Higher numbers mean stronger winds expected in the area: Signal No. 1 means strong winds are possible within 36 hours, while Signal No. 5 means typhoon-force winds that can cause severe damage.",
+    "tl": "Gumagamit ang PAGASA ng Tropical Cyclone Wind Signal No. 1 hanggang No. 5. Mas mataas na numero, mas malakas na hanging inaasahan sa lugar: ang Signal No. 1 ay posibleng malakas na hangin sa loob ng 36 oras, habang ang Signal No. 5 ay napakalakas na hanging puwedeng magdulot ng matinding pinsala."
+   },
+   "keywords": [
+    "wind signals",
+    "storm signal",
+    "Signal No. 1",
+    "Signal No. 5",
+    "PAGASA",
+    "typhoon warning",
+    "bagyo"
+   ],
+   "src": [
+    "pagasa"
+   ]
+  },
+  {
+   "id": "sc4.greenhouse_effect.what",
+   "topic": "greenhouse_effect",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the greenhouse effect?",
+     "What are greenhouse gases?",
+     "Is the greenhouse effect bad?"
+    ],
+    "tl": [
+     "Ano ang greenhouse effect?",
+     "Ano ang greenhouse gases?",
+     "Masama ba ang greenhouse effect?"
+    ]
+   },
+   "a": {
+    "en": "The greenhouse effect is how gases like carbon dioxide, methane and water vapor trap heat in the atmosphere, keeping Earth warm enough for life. Human activities, mainly burning fossil fuels, have added more of these gases, strengthening the effect and warming the planet.",
+    "tl": "Ang greenhouse effect ay paraan ng gas gaya ng carbon dioxide, methane at singaw ng tubig sa pag-ipit ng init sa atmospera, kaya sapat ang init ng mundo para sa buhay. Dinagdagan ng tao ang mga gas na ito, lalo sa pagsunog ng fossil fuel, kaya lumalakas ang epekto at umiinit ang mundo."
+   },
+   "keywords": [
+    "greenhouse effect",
+    "greenhouse gases",
+    "carbon dioxide",
+    "methane",
+    "global warming",
+    "atmosphere"
+   ],
+   "src": [
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "sc4.climate_change.what",
+   "topic": "climate_change",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is climate change?",
+     "What causes climate change?",
+     "How does climate change affect the Philippines?"
+    ],
+    "tl": [
+     "Ano ang climate change?",
+     "Ano ang sanhi ng climate change?",
+     "Paano naaapektuhan ng climate change ang Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "Climate change is the long-term shift in Earth's temperatures and weather patterns. Since the 1800s, the main cause has been human burning of coal, oil and gas. Effects include hotter days, sea level rise and heavier rainfall extremes; island nations like the Philippines are especially at risk.",
+    "tl": "Ang climate change ay pangmatagalang pagbabago ng temperatura at panahon ng mundo. Mula 1800s, ang pangunahing sanhi ay pagsunog ng tao ng uling, langis at gas. Kasama sa epekto ang mas mainit na araw, pagtaas ng dagat at mas matinding ulan; lalong nanganganib ang islang bansa gaya ng Pilipinas."
+   },
+   "keywords": [
+    "climate change",
+    "global warming",
+    "fossil fuels",
+    "sea level rise",
+    "pagbabago ng klima",
+    "global warming",
+    "cause of global warming"
+   ],
+   "src": [
+    "physical_geology",
+    "pagasa"
+   ]
+  },
+  {
+   "id": "sc4.el_nino_la_nina.compare",
+   "topic": "el_nino_la_nina",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What are El Niño and La Niña?",
+     "What is the difference between El Niño and La Niña?",
+     "How does El Niño affect the Philippines?"
+    ],
+    "tl": [
+     "Ano ang El Niño at La Niña?",
+     "Ano ang pagkakaiba ng El Niño at La Niña?",
+     "Paano naaapektuhan ng El Niño ang Pilipinas?"
+    ]
+   },
+   "a": {
+    "en": "El Niño is the periodic warming of the central and eastern Pacific Ocean; La Niña is the cooling. In the Philippines, El Niño usually brings below-normal rainfall and drought, while La Niña usually brings above-normal rainfall.",
+    "tl": "Ang El Niño ay pana-panahong pag-init ng gitna at silangang Pacific Ocean; ang La Niña ay paglamig. Sa Pilipinas, karaniwang kulang sa ulan at tagtuyot ang dala ng El Niño, habang mas maraming ulan ang dala ng La Niña."
+   },
+   "keywords": [
+    "El Niño",
+    "La Niña",
+    "ENSO",
+    "drought",
+    "tagtuyot",
+    "rainfall",
+    "Pacific"
+   ],
+   "src": [
+    "pagasa"
+   ]
+  },
+  {
+   "id": "sc4.fossils.what",
+   "topic": "fossils",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are fossils?",
+     "How are fossils formed?",
+     "What can fossils tell us?"
+    ],
+    "tl": [
+     "Ano ang fossils?",
+     "Paano nabubuo ang fossils?"
+    ]
+   },
+   "a": {
+    "en": "Fossils are preserved remains or traces of ancient living things, such as bones, shells, leaf prints or footprints. They usually form when remains are quickly buried in sediment that hardens into rock. They show how life changed over time.",
+    "tl": "Ang fossils ay napreserbang labi o bakas ng sinaunang may buhay, gaya ng buto, kabibe, bakas ng dahon o yapak. Karaniwang nabubuo ito kapag mabilis na natabunan ang labi sa sediment na tumigas bilang bato. Ipinapakita nito kung paano nagbago ang buhay sa paglipas ng panahon."
+   },
+   "keywords": [
+    "fossils",
+    "remains",
+    "sedimentary rock",
+    "dinosaurs",
+    "paleontology"
+   ],
+   "src": [
+    "physical_geology"
+   ]
+  },
+  {
+   "id": "sc5.solar_system.what",
+   "topic": "solar_system",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are the planets in the solar system?",
+     "How many planets are there?",
+     "What is the order of the planets?"
+    ],
+    "tl": [
+     "Ano ang mga planeta sa solar system?",
+     "Ilan ang planeta?",
+     "Ano ang pagkakasunod ng mga planeta?"
+    ]
+   },
+   "a": {
+    "en": "There are eight planets. In order from the Sun: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. The first four are small and rocky; the last four are giant planets made mostly of gas or ice.",
+    "tl": "Walo ang planeta. Mula sa Araw: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus at Neptune. Maliliit at mabato ang unang apat; higanteng planeta na karamihang gas o yelo ang huling apat."
+   },
+   "keywords": [
+    "planets",
+    "planeta",
+    "solar system",
+    "eight planets",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune"
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "sc5.pluto.why",
+   "topic": "pluto",
+   "type": "why",
+   "q": {
+    "en": [
+     "Why is Pluto not a planet?",
+     "When was Pluto demoted?",
+     "What is a dwarf planet?"
+    ],
+    "tl": [
+     "Bakit hindi na planeta ang Pluto?",
+     "Kailan tinanggal ang Pluto bilang planeta?",
+     "Ano ang dwarf planet?"
+    ]
+   },
+   "a": {
+    "en": "In 2006, the International Astronomical Union defined a planet as a body that orbits the Sun, is round, and has cleared its orbit of other objects. Pluto has not cleared its orbit, so it was reclassified as a dwarf planet.",
+    "tl": "Noong 2006, itinakda ng International Astronomical Union na ang planeta ay umiikot sa Araw, bilog, at nalinis na ang daanan nito sa ibang bagay. Hindi pa nalilinis ng Pluto ang daanan nito, kaya inuri itong dwarf planet."
+   },
+   "keywords": [
+    "Pluto",
+    "dwarf planet",
+    "IAU",
+    "2006",
+    "planet definition"
+   ],
+   "years": [
+    2006
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "sc5.largest_planet.what",
+   "topic": "largest_planet",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the largest planet?",
+     "How big is Jupiter?",
+     "What is the smallest planet?"
+    ],
+    "tl": [
+     "Ano ang pinakamalaking planeta?",
+     "Gaano kalaki ang Jupiter?",
+     "Ano ang pinakamaliit na planeta?"
+    ]
+   },
+   "a": {
+    "en": "Jupiter is the largest planet — more than 1,300 Earths could fit inside it. It is a gas giant with the Great Red Spot, a storm bigger than Earth. Mercury is the smallest planet and the closest to the Sun.",
+    "tl": "Jupiter ang pinakamalaking planeta — mahigit 1,300 na mundo ang kasya rito. Gas giant ito na may Great Red Spot, isang bagyong mas malaki pa sa mundo. Mercury ang pinakamaliit na planeta at pinakamalapit sa Araw."
+   },
+   "keywords": [
+    "Jupiter",
+    "largest planet",
+    "pinakamalaking planeta",
+    "Mercury",
+    "smallest planet",
+    "Great Red Spot"
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "sc5.hottest_planet.why",
+   "topic": "hottest_planet",
+   "type": "why",
+   "q": {
+    "en": [
+     "What is the hottest planet?",
+     "Why is Venus hotter than Mercury?",
+     "What is Venus like?"
+    ],
+    "tl": [
+     "Ano ang pinakamainit na planeta?",
+     "Bakit mas mainit ang Venus kaysa Mercury?"
+    ]
+   },
+   "a": {
+    "en": "Venus is the hottest planet, about 465 °C on the surface, even though Mercury is closer to the Sun. Venus's thick carbon dioxide atmosphere traps heat in a runaway greenhouse effect.",
+    "tl": "Venus ang pinakamainit na planeta, mga 465 °C sa ibabaw, kahit mas malapit sa Araw ang Mercury. Ang makapal na carbon dioxide na atmospera ng Venus ang umiipit ng init sa matinding greenhouse effect."
+   },
+   "keywords": [
+    "Venus",
+    "hottest planet",
+    "pinakamainit",
+    "greenhouse effect",
+    "Mercury",
+    "atmosphere"
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "sc5.sun.what",
+   "topic": "sun",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Sun?",
+     "Is the Sun a star?",
+     "How far is the Sun from Earth?"
+    ],
+    "tl": [
+     "Ano ang Araw?",
+     "Bituin ba ang Araw?",
+     "Gaano kalayo ang Araw sa mundo?"
+    ]
+   },
+   "a": {
+    "en": "The Sun is a star — a huge ball of hot gas, mostly hydrogen and helium, that makes energy by nuclear fusion in its core. It is about 150 million km from Earth, and its light takes about 8 minutes to reach us.",
+    "tl": "Ang Araw ay isang bituin — napakalaking bola ng mainit na gas, karamihang hydrogen at helium, na gumagawa ng enerhiya sa nuclear fusion sa gitna nito. Mga 150 milyong km ang layo nito sa mundo, at mga 8 minuto bago makarating sa atin ang liwanag nito."
+   },
+   "keywords": [
+    "Sun",
+    "Araw",
+    "star",
+    "bituin",
+    "nuclear fusion",
+    "hydrogen",
+    "helium",
+    "150 million km"
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "sc5.moon_phases.why",
+   "topic": "moon_phases",
+   "type": "why",
+   "q": {
+    "en": [
+     "Why does the Moon have phases?",
+     "What are the phases of the Moon?",
+     "How long is a lunar cycle?"
+    ],
+    "tl": [
+     "Bakit nagbabago ang hugis ng buwan?",
+     "Ano ang mga yugto ng buwan?",
+     "Gaano katagal ang isang ikot ng buwan?"
+    ]
+   },
+   "a": {
+    "en": "The Moon does not make its own light; we see the half lit by the Sun. As it orbits Earth, we see different portions of that lit half: new moon, waxing crescent, first quarter, full moon, last quarter and back. A full cycle takes about 29.5 days.",
+    "tl": "Walang sariling liwanag ang buwan; nakikita natin ang kalahating naiilawan ng Araw. Habang umiikot ito sa mundo, iba-iba ang bahaging nakikita natin: new moon, crescent, first quarter, full moon, last quarter at pabalik. Mga 29.5 araw ang isang buong ikot."
+   },
+   "keywords": [
+    "moon phases",
+    "buwan",
+    "full moon",
+    "new moon",
+    "crescent",
+    "lunar cycle",
+    "29.5 days"
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "sc5.eclipse.compare",
+   "topic": "eclipse",
+   "type": "compare",
+   "q": {
+    "en": [
+     "What is the difference between a solar and a lunar eclipse?",
+     "What causes an eclipse?",
+     "Is it safe to look at a solar eclipse?"
+    ],
+    "tl": [
+     "Ano ang pagkakaiba ng solar at lunar eclipse?",
+     "Ano ang sanhi ng eklipse?",
+     "Ligtas bang tumingin sa solar eclipse?"
+    ]
+   },
+   "a": {
+    "en": "A solar eclipse happens when the Moon passes between the Sun and Earth, blocking sunlight. A lunar eclipse happens when Earth passes between the Sun and Moon, casting its shadow on the Moon. Never look at a solar eclipse without proper eclipse glasses.",
+    "tl": "Nangyayari ang solar eclipse kapag dumaan ang buwan sa pagitan ng Araw at mundo, kaya natatakpan ang araw. Ang lunar eclipse ay kapag dumaan ang mundo sa pagitan ng Araw at buwan, kaya natatabunan ng anino ang buwan. Huwag tumingin sa solar eclipse nang walang tamang eclipse glasses."
+   },
+   "keywords": [
+    "eclipse",
+    "eklipse",
+    "solar eclipse",
+    "lunar eclipse",
+    "shadow",
+    "eclipse glasses"
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "sc5.seasons.why",
+   "topic": "seasons",
+   "type": "why",
+   "q": {
+    "en": [
+     "Why do we have seasons?",
+     "Is it because Earth is closer to the Sun?",
+     "What causes summer and winter?"
+    ],
+    "tl": [
+     "Bakit may tag-init at taglamig?",
+     "Dahil ba mas malapit ang mundo sa Araw?",
+     "Ano ang sanhi ng mga season?"
+    ]
+   },
+   "a": {
+    "en": "Seasons happen because Earth's axis is tilted about 23.4°. As Earth orbits the Sun, each hemisphere takes turns leaning toward the Sun (more direct sunlight, summer) or away (winter). It is not because of distance from the Sun.",
+    "tl": "May season dahil nakatagilid ang axis ng mundo nang mga 23.4°. Habang umiikot ang mundo sa Araw, salitan ang bawat hemisphere sa pagkiling papunta sa Araw (mas direktang sikat, summer) o palayo (winter). Hindi ito dahil sa layo mula sa Araw."
+   },
+   "keywords": [
+    "seasons",
+    "axial tilt",
+    "23.4 degrees",
+    "summer",
+    "winter",
+    "hemisphere",
+    "orbit"
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "sc5.light_year.define",
+   "topic": "light_year",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is a light-year?",
+     "Is a light-year a unit of time?",
+     "How far is a light-year?"
+    ],
+    "tl": [
+     "Ano ang light-year?",
+     "Yunit ba ng oras ang light-year?"
+    ]
+   },
+   "a": {
+    "en": "A light-year is a distance, not a time: how far light travels in one year, about 9.46 trillion km. The nearest star system to the Sun, Alpha Centauri, is about 4.4 light-years away.",
+    "tl": "Ang light-year ay distansya, hindi oras: kung gaano kalayo ang nalalakbay ng liwanag sa isang taon, mga 9.46 trilyong km. Ang pinakamalapit na star system sa Araw, ang Alpha Centauri, ay mga 4.4 light-years ang layo."
+   },
+   "keywords": [
+    "light-year",
+    "distance",
+    "Alpha Centauri",
+    "light",
+    "astronomy"
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "sc5.milky_way.what",
+   "topic": "milky_way",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Milky Way?",
+     "What is a galaxy?",
+     "Where is Earth in the Milky Way?"
+    ],
+    "tl": [
+     "Ano ang Milky Way?",
+     "Ano ang galaxy?",
+     "Nasaan ang mundo sa Milky Way?"
+    ]
+   },
+   "a": {
+    "en": "A galaxy is a huge system of stars, gas and dust held together by gravity. Our galaxy, the Milky Way, is a barred spiral with hundreds of billions of stars. Our solar system sits in one of its arms, about 26,000 light-years from the center.",
+    "tl": "Ang galaxy ay napakalaking sistema ng mga bituin, gas at alikabok na pinagbubuklod ng gravity. Ang ating galaxy, ang Milky Way, ay barred spiral na may daan-daang bilyong bituin. Nasa isa sa mga braso nito ang ating solar system, mga 26,000 light-years mula sa gitna."
+   },
+   "keywords": [
+    "Milky Way",
+    "galaxy",
+    "spiral galaxy",
+    "stars",
+    "bituin",
+    "solar system"
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "sc5.black_hole.what",
+   "topic": "black_hole",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is a black hole?",
+     "How do black holes form?",
+     "Can light escape a black hole?"
+    ],
+    "tl": [
+     "Ano ang black hole?",
+     "Paano nabubuo ang black hole?"
+    ]
+   },
+   "a": {
+    "en": "A black hole is a region where gravity is so strong that nothing, not even light, can escape. Many form when very massive stars collapse at the end of their lives. Scientists detect them by their effects on nearby matter and light.",
+    "tl": "Ang black hole ay lugar na sobrang lakas ng gravity kaya walang nakakatakas, kahit liwanag. Marami ang nabubuo kapag bumagsak ang napakalaking bituin sa dulo ng buhay nito. Natutukoy sila sa epekto nila sa kalapit na bagay at liwanag."
+   },
+   "keywords": [
+    "black hole",
+    "gravity",
+    "collapsed star",
+    "light",
+    "astronomy"
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  },
+  {
+   "id": "sc6.scientific_method.what",
+   "topic": "scientific_method",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the scientific method?",
+     "What are the steps of the scientific method?",
+     "What is a hypothesis?"
+    ],
+    "tl": [
+     "Ano ang scientific method?",
+     "Ano ang mga hakbang ng scientific method?",
+     "Ano ang hypothesis?"
+    ]
+   },
+   "a": {
+    "en": "The scientific method is a way of testing ideas: observe, ask a question, form a hypothesis (a testable guess), test it with an experiment, analyze the results and draw a conclusion. Results should be repeatable by others.",
+    "tl": "Ang scientific method ay paraan ng pagsubok sa ideya: magmasid, magtanong, bumuo ng hypothesis (hulang masusubok), subukan sa eksperimento, suriin ang resulta at gumawa ng konklusyon. Dapat kayang ulitin ng iba ang resulta."
+   },
+   "keywords": [
+    "scientific method",
+    "hypothesis",
+    "experiment",
+    "observation",
+    "conclusion",
+    "variables"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc6.variables.define",
+   "topic": "variables",
+   "type": "define",
+   "q": {
+    "en": [
+     "What are independent and dependent variables?",
+     "What is a controlled variable?",
+     "What is a control group?"
+    ],
+    "tl": [
+     "Ano ang independent at dependent variable?",
+     "Ano ang controlled variable?"
+    ]
+   },
+   "a": {
+    "en": "The independent variable is what you change on purpose; the dependent variable is what you measure. Controlled variables are kept the same so the test is fair. A control group gets no treatment, to compare against.",
+    "tl": "Ang independent variable ay ang sinadyang binabago; ang dependent variable ay ang sinusukat. Ang controlled variables ay pinananatiling pareho para patas ang pagsubok. Ang control group ay walang tinatanggap na pagbabago, para may mapagkumparahan."
+   },
+   "keywords": [
+    "independent variable",
+    "dependent variable",
+    "controlled variable",
+    "control group",
+    "experiment"
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc6.marie_curie.who",
+   "topic": "marie_curie",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Marie Curie?",
+     "What did Marie Curie discover?",
+     "Who was the first woman to win a Nobel Prize?"
+    ],
+    "tl": [
+     "Sino si Marie Curie?",
+     "Ano ang natuklasan ni Marie Curie?",
+     "Sino ang unang babaeng nanalo ng Nobel Prize?"
+    ]
+   },
+   "a": {
+    "en": "Marie Curie (1867–1934) was a physicist and chemist who pioneered research on radioactivity and discovered the elements polonium and radium. She was the first woman to win a Nobel Prize (Physics, 1903) and the first person to win in two sciences (Chemistry, 1911).",
+    "tl": "Si Marie Curie (1867–1934) ay physicist at chemist na nanguna sa pananaliksik sa radioactivity at nakatuklas ng polonium at radium. Siya ang unang babaeng nanalo ng Nobel Prize (Physics, 1903) at unang taong nanalo sa dalawang agham (Chemistry, 1911)."
+   },
+   "keywords": [
+    "Marie Curie",
+    "radioactivity",
+    "radium",
+    "polonium",
+    "Nobel Prize",
+    "scientist"
+   ],
+   "years": [
+    1867,
+    1934
+   ],
+   "src": [
+    "openstax_chemistry"
+   ]
+  },
+  {
+   "id": "sc6.mendel.who",
+   "topic": "mendel",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who is the father of genetics?",
+     "Who was Gregor Mendel?",
+     "What did Mendel discover with pea plants?"
+    ],
+    "tl": [
+     "Sino ang ama ng genetics?",
+     "Sino si Gregor Mendel?",
+     "Ano ang natuklasan ni Mendel sa gisantes?"
+    ]
+   },
+   "a": {
+    "en": "Gregor Mendel (1822–1884), an Austrian monk, is the father of genetics. By breeding pea plants, he found that traits are passed on in units (now called genes) and that some traits are dominant and others recessive.",
+    "tl": "Si Gregor Mendel (1822–1884), isang mongheng Austrian, ang ama ng genetics. Sa pagpaparami ng gisantes, natuklasan niyang naipapasa ang katangian sa mga yunit (gene ngayon) at may katangiang dominant at may recessive."
+   },
+   "keywords": [
+    "Gregor Mendel",
+    "father of genetics",
+    "pea plants",
+    "dominant",
+    "recessive",
+    "heredity"
+   ],
+   "years": [
+    1822,
+    1884
+   ],
+   "src": [
+    "openstax_biology"
+   ]
+  },
+  {
+   "id": "sc6.galileo.who",
+   "topic": "galileo",
+   "type": "who",
+   "q": {
+    "en": [
+     "Who was Galileo Galilei?",
+     "What did Galileo discover with his telescope?",
+     "Why is Galileo important?"
+    ],
+    "tl": [
+     "Sino si Galileo Galilei?",
+     "Ano ang natuklasan ni Galileo gamit ang teleskopyo?"
+    ]
+   },
+   "a": {
+    "en": "Galileo Galilei (1564–1642) was an Italian scientist who improved the telescope and observed Jupiter's four largest moons, the phases of Venus and craters on the Moon. His evidence supported the idea that Earth orbits the Sun, and he championed experiments in science.",
+    "tl": "Si Galileo Galilei (1564–1642) ay siyentipikong Italyano na nagpabuti sa teleskopyo at nakakita ng apat na pinakamalaking buwan ng Jupiter, mga yugto ng Venus at mga crater sa buwan. Sinuportahan ng kanyang ebidensya na umiikot ang mundo sa Araw, at itinaguyod niya ang eksperimento sa agham."
+   },
+   "keywords": [
+    "Galileo",
+    "telescope",
+    "teleskopyo",
+    "Jupiter moons",
+    "heliocentric",
+    "Copernicus"
+   ],
+   "years": [
+    1564,
+    1642
+   ],
+   "src": [
+    "openstax_astronomy"
+   ]
+  }
+ ]
+}

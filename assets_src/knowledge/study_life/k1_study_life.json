@@ -1,0 +1,795 @@
+{
+ "pack": "k1_study_life",
+ "subject": "study_life",
+ "cutoff": "2026-12",
+ "note": "H6b (K1) pilot — written in own words by Claude, Dec 2026.",
+ "entries": [
+  {
+   "id": "sl1.pomodoro.what",
+   "topic": "pomodoro",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Pomodoro technique?",
+     "How does Pomodoro studying work?",
+     "How long is a Pomodoro?"
+    ],
+    "tl": [
+     "Ano ang Pomodoro technique?",
+     "Paano gamitin ang Pomodoro sa pag-aaral?",
+     "Gaano katagal ang isang Pomodoro?"
+    ]
+   },
+   "a": {
+    "en": "The Pomodoro technique splits work into focused blocks, usually 25 minutes, each followed by a 5-minute break; after four blocks you take a longer 15–30 minute break. Short, timed sessions make it easier to start and help you notice distractions.",
+    "tl": "Hinahati ng Pomodoro technique ang trabaho sa nakatutok na bloke, karaniwang 25 minuto, na may 5 minutong pahinga pagkatapos; pagkatapos ng apat na bloke, mas mahabang pahinga na 15–30 minuto. Mas madaling magsimula sa maikli at may orasang sesyon, at napapansin mo ang abala."
+   },
+   "keywords": [
+    "Pomodoro",
+    "study technique",
+    "25 minutes",
+    "focus",
+    "time management",
+    "break",
+    "pag-aaral"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  },
+  {
+   "id": "sl1.active_recall.what",
+   "topic": "active_recall",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is active recall?",
+     "What is the best way to study for exams?",
+     "Is rereading notes effective?"
+    ],
+    "tl": [
+     "Ano ang active recall?",
+     "Ano ang pinakamabisang paraan ng pag-aaral para sa exam?"
+    ]
+   },
+   "a": {
+    "en": "Active recall means testing yourself — answering questions or explaining from memory — instead of rereading. Pulling information out of memory strengthens it more than looking at it again. Flashcards, practice tests and covering your notes then writing what you remember are common ways.",
+    "tl": "Ang active recall ay pagsusulit sa sarili — pagsagot o pagpapaliwanag mula sa alaala — imbes na basahin ulit. Mas tumitibay ang alaala kapag hinuhugot ito kaysa tinitingnan lang ulit. Karaniwang paraan ang flashcards, practice test at pagtakip sa notes saka isulat ang naaalala."
+   },
+   "keywords": [
+    "active recall",
+    "retrieval practice",
+    "study tips",
+    "flashcards",
+    "practice test",
+    "exam",
+    "memorize",
+    "mag-aral nang epektibo",
+    "study effectively"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  },
+  {
+   "id": "sl1.spaced_repetition.what",
+   "topic": "spaced_repetition",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is spaced repetition?",
+     "Why should you not cram?",
+     "How does the forgetting curve work?"
+    ],
+    "tl": [
+     "Ano ang spaced repetition?",
+     "Bakit hindi mainam ang cramming?",
+     "Ano ang forgetting curve?"
+    ]
+   },
+   "a": {
+    "en": "Spaced repetition means reviewing material over growing gaps — for example after 1 day, 3 days, then a week. We forget quickly after first learning (the forgetting curve), and each spaced review slows the forgetting. It works better for long-term memory than cramming.",
+    "tl": "Ang spaced repetition ay pag-review sa palaki nang palaking pagitan — halimbawa pagkalipas ng 1 araw, 3 araw, saka isang linggo. Mabilis tayong makalimot pagkatapos matuto (forgetting curve), at bawat review ay nagpapabagal nito. Mas mabisa ito sa pangmatagalang alaala kaysa cramming."
+   },
+   "keywords": [
+    "spaced repetition",
+    "forgetting curve",
+    "cramming",
+    "review",
+    "memory",
+    "study schedule",
+    "Ebbinghaus"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  },
+  {
+   "id": "sl1.feynman.what",
+   "topic": "feynman",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Feynman technique?",
+     "How can I understand a topic better?",
+     "How do I explain something simply?"
+    ],
+    "tl": [
+     "Ano ang Feynman technique?",
+     "Paano mas maintindihan ang isang paksa?"
+    ]
+   },
+   "a": {
+    "en": "The Feynman technique: pick a topic, explain it in simple words as if teaching a child, find the parts where you get stuck, then go back to the source and simplify again. Gaps in your explanation show what you do not understand yet.",
+    "tl": "Feynman technique: pumili ng paksa, ipaliwanag ito sa simpleng salita na parang nagtuturo sa bata, hanapin kung saan ka natitigil, saka bumalik sa pinagkunan at pasimplehin ulit. Ang butas sa paliwanag mo ang nagpapakita ng hindi mo pa naiintindihan."
+   },
+   "keywords": [
+    "Feynman technique",
+    "explain simply",
+    "understanding",
+    "study method",
+    "teach to learn"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  },
+  {
+   "id": "sl1.cornell_notes.how",
+   "topic": "cornell_notes",
+   "type": "how",
+   "q": {
+    "en": [
+     "What is the Cornell note-taking method?",
+     "How do you take Cornell notes?",
+     "What is a good way to take notes?"
+    ],
+    "tl": [
+     "Ano ang Cornell notes?",
+     "Paano gumawa ng Cornell notes?",
+     "Ano ang magandang paraan ng pagno-note?"
+    ]
+   },
+   "a": {
+    "en": "Cornell notes divide a page into three parts: a wide right column for notes during class, a narrow left column for key words and questions added after, and a summary at the bottom. Covering the right side and answering the left-side questions turns your notes into a quiz.",
+    "tl": "Hinahati ng Cornell notes ang pahina sa tatlo: malapad na kanang kolum para sa notes habang may klase, makitid na kaliwang kolum para sa keyword at tanong pagkatapos, at buod sa ibaba. Kapag tinakpan ang kanan at sinagot ang tanong sa kaliwa, nagiging quiz ang notes mo."
+   },
+   "keywords": [
+    "Cornell notes",
+    "note-taking",
+    "notes",
+    "summary",
+    "study method",
+    "pagno-note"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  },
+  {
+   "id": "sl2.eisenhower_matrix.what",
+   "topic": "eisenhower_matrix",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the Eisenhower matrix?",
+     "How do I prioritize tasks?",
+     "What is urgent vs important?"
+    ],
+    "tl": [
+     "Ano ang Eisenhower matrix?",
+     "Paano unahin ang mga gawain?",
+     "Ano ang pagkakaiba ng urgent at important?"
+    ]
+   },
+   "a": {
+    "en": "The Eisenhower matrix sorts tasks by urgent and important: do urgent-and-important tasks now; schedule important-but-not-urgent ones; delegate urgent-but-not-important ones if you can; drop tasks that are neither. It helps you spend time on what matters, not just what is loud.",
+    "tl": "Inaayos ng Eisenhower matrix ang gawain ayon sa urgent at important: gawin agad ang urgent at important; iiskedyul ang important pero hindi urgent; ipasa kung kaya ang urgent pero hindi important; alisin ang hindi pareho. Tumutulong itong ilaan ang oras sa mahalaga, hindi lang sa maingay."
+   },
+   "keywords": [
+    "Eisenhower matrix",
+    "prioritize",
+    "urgent",
+    "important",
+    "time management",
+    "to-do list",
+    "unahin"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  },
+  {
+   "id": "sl2.time_blocking.what",
+   "topic": "time_blocking",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is time blocking?",
+     "How do I plan my day?",
+     "What is the two-minute rule?"
+    ],
+    "tl": [
+     "Ano ang time blocking?",
+     "Paano planuhin ang araw ko?",
+     "Ano ang two-minute rule?"
+    ]
+   },
+   "a": {
+    "en": "Time blocking means assigning set blocks on your calendar for specific tasks, like 9–11 AM for a report, instead of working from an open list. The two-minute rule adds: if a task takes less than two minutes, do it now instead of writing it down.",
+    "tl": "Ang time blocking ay paglalaan ng tiyak na oras sa kalendaryo para sa partikular na gawain, gaya ng 9–11 AM para sa report, imbes na bukas na listahan lang. Dagdag ng two-minute rule: kung wala pang dalawang minuto ang gawain, gawin na agad imbes na isulat pa."
+   },
+   "keywords": [
+    "time blocking",
+    "plan my day",
+    "calendar",
+    "schedule",
+    "two-minute rule",
+    "productivity",
+    "time management"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  },
+  {
+   "id": "sl3.lpg_leak.what",
+   "topic": "lpg_leak",
+   "type": "what",
+   "q": {
+    "en": [
+     "What should I do if I smell an LPG leak?",
+     "What to do when there is a gas leak at home?",
+     "Should I turn on the lights during a gas leak?"
+    ],
+    "tl": [
+     "Ano ang gagawin kapag may amoy ng tumatagas na LPG?",
+     "Ano ang gagawin sa gas leak sa bahay?"
+    ]
+   },
+   "a": {
+    "en": "If you smell gas: do not switch lights or appliances on or off, do not light anything or use a phone near the leak. Close the tank valve if safe, open doors and windows, get everyone out, and call the fire department (911 or BFP) from outside.",
+    "tl": "Kapag may amoy ng gas: huwag pindutin ang ilaw o appliance (on o off), huwag magsindi o gumamit ng phone malapit sa tagas. Isara ang valve ng tangke kung ligtas, buksan ang pinto at bintana, palabasin ang lahat, at tumawag sa bumbero (911 o BFP) mula sa labas."
+   },
+   "keywords": [
+    "LPG leak",
+    "gas leak",
+    "tumatagas na gas",
+    "fire safety",
+    "BFP",
+    "911",
+    "valve",
+    "kitchen safety"
+   ],
+   "src": [
+    "dilg"
+   ]
+  },
+  {
+   "id": "sl3.electrical_safety.what",
+   "topic": "electrical_safety",
+   "type": "what",
+   "q": {
+    "en": [
+     "How do I prevent electrical fires at home?",
+     "Is octopus wiring dangerous?",
+     "What is a circuit breaker for?"
+    ],
+    "tl": [
+     "Paano maiwasan ang sunog dahil sa kuryente?",
+     "Delikado ba ang octopus wiring?",
+     "Para saan ang circuit breaker?"
+    ]
+   },
+   "a": {
+    "en": "Avoid \"octopus\" connections (many plugs on one outlet or extension), unplug appliances when not in use, replace frayed cords, and keep water away from outlets. A circuit breaker cuts power when a circuit overloads or shorts. Have wiring checked by a licensed electrician.",
+    "tl": "Iwasan ang \"octopus\" na koneksiyon (maraming saksak sa isang outlet o extension), bunutin ang appliance kapag hindi ginagamit, palitan ang punit na kordon, at ilayo ang tubig sa saksakan. Pinuputol ng circuit breaker ang kuryente kapag overload o short. Ipasuri ang wiring sa electrician."
+   },
+   "keywords": [
+    "electrical safety",
+    "octopus wiring",
+    "electrical fire",
+    "sunog",
+    "circuit breaker",
+    "extension cord",
+    "short circuit"
+   ],
+   "src": [
+    "dilg"
+   ]
+  },
+  {
+   "id": "sl3.food_safety.how",
+   "topic": "food_safety",
+   "type": "how",
+   "q": {
+    "en": [
+     "How long can cooked food stay out?",
+     "How do I keep leftovers safe?",
+     "What is the danger zone for food?"
+    ],
+    "tl": [
+     "Gaano katagal puwedeng iwan ang lutong pagkain?",
+     "Paano iimbak ang tira-tirang ulam nang ligtas?"
+    ]
+   },
+   "a": {
+    "en": "Bacteria grow fastest between about 5 °C and 60 °C (the \"danger zone\"). Refrigerate cooked food within 2 hours (1 hour on very hot days), store it in covered containers, reheat until steaming hot, and keep raw meat away from ready-to-eat food.",
+    "tl": "Pinakamabilis dumami ang bacteria sa mga 5 °C hanggang 60 °C (ang \"danger zone\"). Ilagay sa ref ang lutong pagkain sa loob ng 2 oras (1 oras kapag sobrang init), itago sa may takip na lalagyan, initin hanggang umuusok, at ihiwalay ang hilaw na karne sa handa nang kainin."
+   },
+   "keywords": [
+    "food safety",
+    "leftovers",
+    "tira-tira",
+    "danger zone",
+    "refrigerate",
+    "2 hours",
+    "bacteria",
+    "ulam"
+   ],
+   "src": [
+    "medlineplus",
+    "doh"
+   ]
+  },
+  {
+   "id": "sl3.earthquake_drill.how",
+   "topic": "earthquake_drill",
+   "type": "how",
+   "q": {
+    "en": [
+     "What should I do during an earthquake?",
+     "What is drop, cover and hold on?",
+     "What to do after an earthquake?"
+    ],
+    "tl": [
+     "Ano ang gagawin kapag lumindol?",
+     "Ano ang duck, cover and hold?",
+     "Ano ang gagawin pagkatapos ng lindol?"
+    ]
+   },
+   "a": {
+    "en": "During shaking: Drop, Cover and Hold On — get down, take cover under a sturdy table, and hold on until it stops; stay away from windows and heavy objects. After, go out carefully to an open area, watch for aftershocks, and check for gas leaks and injuries. Near the coast, move to high ground.",
+    "tl": "Habang yumayanig: Duck, Cover and Hold — dumapa, sumilong sa matibay na mesa, at kumapit hanggang tumigil; lumayo sa bintana at mabibigat na gamit. Pagkatapos, lumabas nang maingat sa bukas na lugar, mag-ingat sa aftershock, at tingnan ang tagas ng gas at sugatan. Sa baybayin, umakyat sa mataas."
+   },
+   "keywords": [
+    "earthquake",
+    "lindol",
+    "drop cover hold on",
+    "duck cover hold",
+    "aftershock",
+    "PHIVOLCS",
+    "tsunami",
+    "drill"
+   ],
+   "src": [
+    "phivolcs"
+   ]
+  },
+  {
+   "id": "sl4.strong_password.how",
+   "topic": "strong_password",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do I make a strong password?",
+     "What is a passphrase?",
+     "Should I use the same password everywhere?"
+    ],
+    "tl": [
+     "Paano gumawa ng malakas na password?",
+     "Ano ang passphrase?",
+     "Puwede bang iisang password sa lahat?"
+    ]
+   },
+   "a": {
+    "en": "Use long passwords — a passphrase of several random words is strong and easy to remember. Use a different password for every account so one leak does not unlock the rest; a password manager can store them. Avoid names, birthdays and common words like \"password123\".",
+    "tl": "Gumamit ng mahabang password — malakas at madaling tandaan ang passphrase na ilang random na salita. Iba-ibang password bawat account para hindi mabuksan lahat kapag may na-leak; puwedeng itago sa password manager. Iwasan ang pangalan, kaarawan at karaniwang salita gaya ng \"password123\"."
+   },
+   "keywords": [
+    "strong password",
+    "passphrase",
+    "password manager",
+    "online safety",
+    "account security",
+    "password",
+    "secure password",
+    "password tips"
+   ],
+   "src": [
+    "npc"
+   ]
+  },
+  {
+   "id": "sl4.two_factor.what",
+   "topic": "two_factor",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is two-factor authentication?",
+     "What is 2FA?",
+     "Why should I turn on 2FA?"
+    ],
+    "tl": [
+     "Ano ang two-factor authentication?",
+     "Ano ang 2FA?",
+     "Bakit dapat i-on ang 2FA?"
+    ]
+   },
+   "a": {
+    "en": "Two-factor authentication (2FA) asks for a second proof after your password, like a code from an authenticator app, a text code or a security key. Even if someone steals your password, they cannot sign in without the second factor. Turn it on for email, banking and social media.",
+    "tl": "Humihingi ang two-factor authentication (2FA) ng ikalawang patunay pagkatapos ng password, gaya ng code mula sa authenticator app, text code o security key. Kahit manakaw ang password mo, hindi sila makakapasok nang walang ikalawang factor. I-on ito sa email, bangko at social media."
+   },
+   "keywords": [
+    "two-factor authentication",
+    "2FA",
+    "MFA",
+    "authenticator app",
+    "security",
+    "login",
+    "account safety"
+   ],
+   "src": [
+    "npc"
+   ]
+  },
+  {
+   "id": "sl4.backups.why",
+   "topic": "backups",
+   "type": "why",
+   "q": {
+    "en": [
+     "Why should I back up my files?",
+     "What is the 3-2-1 backup rule?",
+     "Why are software updates important?"
+    ],
+    "tl": [
+     "Bakit dapat mag-backup ng files?",
+     "Ano ang 3-2-1 backup rule?",
+     "Bakit mahalaga ang software update?"
+    ]
+   },
+   "a": {
+    "en": "Backups protect your files from phone loss, damage or ransomware. The 3-2-1 rule: keep 3 copies, on 2 different kinds of storage, with 1 kept somewhere else (like the cloud). Updates matter because they fix security holes that attackers use.",
+    "tl": "Pinoprotektahan ng backup ang files mo sa pagkawala ng phone, pagkasira o ransomware. 3-2-1 rule: 3 kopya, sa 2 magkaibang uri ng storage, at 1 nakatabi sa ibang lugar (gaya ng cloud). Mahalaga ang update dahil inaayos nito ang butas sa seguridad na ginagamit ng umaatake."
+   },
+   "keywords": [
+    "backup",
+    "3-2-1 rule",
+    "cloud",
+    "ransomware",
+    "software updates",
+    "security",
+    "files"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  },
+  {
+   "id": "sl3.typhoon_signals.what",
+   "topic": "typhoon_signals",
+   "type": "what",
+   "q": {
+    "en": [
+     "What do typhoon signal numbers mean?",
+     "What is Tropical Cyclone Wind Signal No. 1?",
+     "What should I prepare before a typhoon?"
+    ],
+    "tl": [
+     "Ano ang ibig sabihin ng signal number ng bagyo?",
+     "Ano ang Signal No. 1?",
+     "Ano ang dapat ihanda bago ang bagyo?"
+    ]
+   },
+   "a": {
+    "en": "PAGASA raises Tropical Cyclone Wind Signals from No. 1 to No. 5; a higher number means stronger winds expected. Before a typhoon, prepare a go-bag (water, food, flashlight, medicines, documents, power bank), secure loose items, and follow evacuation orders from local officials.",
+    "tl": "Nagtataas ang PAGASA ng Tropical Cyclone Wind Signal mula No. 1 hanggang No. 5; mas mataas na numero, mas malakas na hanging inaasahan. Bago ang bagyo, maghanda ng go-bag (tubig, pagkain, flashlight, gamot, dokumento, power bank), itali ang maluluwag na gamit, at sumunod sa utos ng paglikas."
+   },
+   "keywords": [
+    "typhoon",
+    "bagyo",
+    "signal number",
+    "TCWS",
+    "PAGASA",
+    "go-bag",
+    "evacuation",
+    "paglikas"
+   ],
+   "src": [
+    "pagasa"
+   ]
+  },
+  {
+   "id": "sl3.go_bag.what",
+   "topic": "go_bag",
+   "type": "what",
+   "q": {
+    "en": [
+     "What should be in an emergency go-bag?",
+     "What is a go bag?",
+     "How do I prepare an emergency kit?"
+    ],
+    "tl": [
+     "Ano ang laman ng go-bag?",
+     "Ano ang emergency kit?",
+     "Paano maghanda ng emergency bag?"
+    ]
+   },
+   "a": {
+    "en": "A go-bag is a ready bag for leaving quickly in an emergency. Include water and ready-to-eat food for about 3 days, a flashlight, whistle, first aid kit, your regular medicines, copies of IDs and documents in plastic, some cash, a power bank, and a change of clothes.",
+    "tl": "Ang go-bag ay handang bag para mabilis na makaalis kapag emergency. Ilagay ang tubig at handang pagkain para sa mga 3 araw, flashlight, pito, first aid kit, regular na gamot, kopya ng ID at dokumento sa plastik, kaunting pera, power bank at pamalit na damit."
+   },
+   "keywords": [
+    "go-bag",
+    "emergency kit",
+    "disaster preparedness",
+    "first aid kit",
+    "flashlight",
+    "whistle",
+    "72 hours"
+   ],
+   "src": [
+    "dilg"
+   ]
+  },
+  {
+   "id": "sl3.flood_safety.how",
+   "topic": "flood_safety",
+   "type": "how",
+   "q": {
+    "en": [
+     "Is it safe to walk through flood water?",
+     "What is leptospirosis?",
+     "What should I do during a flood?"
+    ],
+    "tl": [
+     "Ligtas bang lumusong sa baha?",
+     "Ano ang leptospirosis?",
+     "Ano ang gagawin kapag baha?"
+    ]
+   },
+   "a": {
+    "en": "Avoid walking or driving through flood water — it can be deeper or faster than it looks and may hide open manholes or live wires. Flood water can also carry leptospirosis, a bacterial infection from animal urine. If you waded in, wash well and see a doctor if fever or body pains follow.",
+    "tl": "Iwasang lumusong o magmaneho sa baha — puwedeng mas malalim o mas malakas ito kaysa mukha, at may nakatagong bukas na manhole o kawad ng kuryente. Puwede ring may leptospirosis ang baha, impeksiyon mula sa ihi ng hayop. Kung lumusong, maghugas at magpatingin kapag nilagnat o nanakit ang katawan."
+   },
+   "keywords": [
+    "flood",
+    "baha",
+    "leptospirosis",
+    "lumusong",
+    "flood safety",
+    "manhole",
+    "DOH"
+   ],
+   "src": [
+    "doh"
+   ]
+  },
+  {
+   "id": "sl4.public_wifi.what",
+   "topic": "public_wifi",
+   "type": "what",
+   "q": {
+    "en": [
+     "Is public Wi-Fi safe?",
+     "Should I do online banking on public Wi-Fi?",
+     "What is a VPN?"
+    ],
+    "tl": [
+     "Ligtas ba ang public Wi-Fi?",
+     "Puwede bang mag-online banking sa public Wi-Fi?",
+     "Ano ang VPN?"
+    ]
+   },
+   "a": {
+    "en": "Public Wi-Fi can be watched by others or faked by attackers. Avoid logging into banking or entering passwords on open networks; use mobile data instead, check for https, and forget the network after use. A VPN encrypts your connection, but choose a trusted provider.",
+    "tl": "Puwedeng masilip o pekein ng umaatake ang public Wi-Fi. Iwasang mag-login sa bangko o maglagay ng password sa bukas na network; gumamit ng mobile data, tingnan kung https, at i-forget ang network pagkatapos. Ini-encrypt ng VPN ang koneksiyon, pero pumili ng mapagkakatiwalaang provider."
+   },
+   "keywords": [
+    "public Wi-Fi",
+    "wifi safety",
+    "VPN",
+    "online banking",
+    "https",
+    "hotspot",
+    "cybersecurity"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  },
+  {
+   "id": "sl1.growth_mindset.what",
+   "topic": "growth_mindset",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is a growth mindset?",
+     "What is the difference between fixed and growth mindset?",
+     "Can intelligence improve?"
+    ],
+    "tl": [
+     "Ano ang growth mindset?",
+     "Ano ang pagkakaiba ng fixed at growth mindset?"
+    ]
+   },
+   "a": {
+    "en": "A growth mindset is the belief that abilities can improve through effort, good strategies and help from others. A fixed mindset sees abilities as set and unchangeable. People with a growth mindset tend to treat mistakes as feedback and keep trying with better methods.",
+    "tl": "Ang growth mindset ay paniniwalang gumagaling ang kakayahan sa sipag, tamang paraan at tulong ng iba. Sa fixed mindset, nakatakda at hindi na nagbabago ang kakayahan. Kadalasang tinitingnan ng may growth mindset ang pagkakamali bilang aral at sumusubok ulit gamit ang mas magandang paraan."
+   },
+   "keywords": [
+    "growth mindset",
+    "fixed mindset",
+    "Carol Dweck",
+    "learning",
+    "effort",
+    "motivation"
+   ],
+   "src": [
+    "openstax_psychology"
+   ]
+  },
+  {
+   "id": "sl1.procrastination.how",
+   "topic": "procrastination",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do I stop procrastinating?",
+     "Why do people procrastinate?",
+     "Tips to beat procrastination"
+    ],
+    "tl": [
+     "Paano tumigil sa pagpapaliban?",
+     "Bakit tayo nagpapaliban ng gawain?",
+     "Paano labanan ang katamaran sa pag-aaral?"
+    ]
+   },
+   "a": {
+    "en": "Procrastination is often about avoiding an unpleasant feeling, not laziness. Helpful steps: break the task into a tiny first step, set a short timer (like 10 minutes), remove distractions like your phone, and reward yourself after. Starting small makes it easier to keep going.",
+    "tl": "Kadalasang pag-iwas sa hindi magandang pakiramdam ang pagpapaliban, hindi katamaran. Nakakatulong: hatiin ang gawain sa maliit na unang hakbang, magtakda ng maikling timer (gaya ng 10 minuto), ilayo ang abala gaya ng phone, at gantimpalaan ang sarili. Mas madaling magtuloy kapag maliit ang simula."
+   },
+   "keywords": [
+    "procrastination",
+    "pagpapaliban",
+    "katamaran",
+    "motivation",
+    "focus",
+    "study habits",
+    "tamad"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  },
+  {
+   "id": "sl2.smart_goals.what",
+   "topic": "smart_goals",
+   "type": "what",
+   "q": {
+    "en": [
+     "What are SMART goals?",
+     "How do I set good goals?",
+     "What does SMART stand for?"
+    ],
+    "tl": [
+     "Ano ang SMART goals?",
+     "Paano magtakda ng magandang layunin?",
+     "Ano ang ibig sabihin ng SMART?"
+    ]
+   },
+   "a": {
+    "en": "SMART goals are Specific, Measurable, Achievable, Relevant and Time-bound. Instead of \"save more,\" a SMART goal is \"save ₱500 every payday until June.\" Clear goals are easier to track and act on.",
+    "tl": "Ang SMART goals ay Specific (tiyak), Measurable (nasusukat), Achievable (kayang abutin), Relevant (may kaugnayan) at Time-bound (may takdang panahon). Imbes na \"mag-ipon pa,\" ang SMART ay \"mag-ipon ng ₱500 tuwing sweldo hanggang Hunyo.\" Mas madaling bantayan ang malinaw na layunin."
+   },
+   "keywords": [
+    "SMART goals",
+    "goal setting",
+    "layunin",
+    "specific measurable achievable relevant time-bound",
+    "planning"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  },
+  {
+   "id": "sl2.habit_loop.what",
+   "topic": "habit_loop",
+   "type": "what",
+   "q": {
+    "en": [
+     "How are habits formed?",
+     "What is the habit loop?",
+     "How do I build a new habit?"
+    ],
+    "tl": [
+     "Paano nabubuo ang ugali?",
+     "Ano ang habit loop?",
+     "Paano magsimula ng bagong ugali?"
+    ]
+   },
+   "a": {
+    "en": "A habit often follows a loop: a cue (trigger), a routine (the action) and a reward. To build one, attach the new action to an existing cue (\"after brushing my teeth, I read one page\"), start very small, and repeat it daily so it becomes automatic.",
+    "tl": "Kadalasang sumusunod ang ugali sa loop: cue (hudyat), routine (ang gawain) at reward (gantimpala). Para bumuo ng bago, idikit ito sa dating hudyat (\"pagkatapos magsipilyo, magbabasa ako ng isang pahina\"), magsimula nang napakaliit, at ulitin araw-araw hanggang maging awtomatiko."
+   },
+   "keywords": [
+    "habit",
+    "ugali",
+    "habit loop",
+    "cue routine reward",
+    "habit stacking",
+    "routine"
+   ],
+   "src": [
+    "openstax_psychology"
+   ]
+  },
+  {
+   "id": "sl4.screen_time.how",
+   "topic": "screen_time",
+   "type": "how",
+   "q": {
+    "en": [
+     "How do I reduce screen time?",
+     "How do I stop scrolling on my phone?",
+     "Is too much screen time bad for sleep?"
+    ],
+    "tl": [
+     "Paano bawasan ang screen time?",
+     "Paano tumigil sa kaka-scroll?",
+     "Masama ba sa tulog ang sobrang cellphone?"
+    ]
+   },
+   "a": {
+    "en": "Turn off non-essential notifications, set app time limits, keep the phone out of reach while working, and avoid screens for about an hour before bed, since late-night use can delay sleep. Replacing scrolling with a planned activity works better than willpower alone.",
+    "tl": "Patayin ang hindi mahalagang notification, maglagay ng time limit sa app, ilayo ang phone habang nagtatrabaho, at iwasan ang screen mga isang oras bago matulog, dahil naaantala nito ang tulog. Mas epektibo ang pagpalit ng scrolling ng planadong gawain kaysa lakas ng loob lang."
+   },
+   "keywords": [
+    "screen time",
+    "scrolling",
+    "phone addiction",
+    "notifications",
+    "sleep",
+    "digital wellbeing",
+    "cellphone"
+   ],
+   "src": [
+    "medlineplus"
+   ]
+  },
+  {
+   "id": "sl1.reading_sq3r.what",
+   "topic": "reading_sq3r",
+   "type": "what",
+   "q": {
+    "en": [
+     "What is the SQ3R reading method?",
+     "How do I read a textbook effectively?",
+     "How can I remember what I read?"
+    ],
+    "tl": [
+     "Ano ang SQ3R?",
+     "Paano magbasa ng textbook nang epektibo?",
+     "Paano matandaan ang binasa?"
+    ]
+   },
+   "a": {
+    "en": "SQ3R stands for Survey, Question, Read, Recite, Review. Skim headings first, turn them into questions, read to answer them, say or write the answers from memory, then review later. It turns passive reading into active learning.",
+    "tl": "Ang SQ3R ay Survey, Question, Read, Recite, Review. Silipin muna ang mga heading, gawing tanong, magbasa para masagot, sabihin o isulat ang sagot mula sa alaala, saka i-review mamaya. Ginagawa nitong aktibong pag-aaral ang basta pagbabasa."
+   },
+   "keywords": [
+    "SQ3R",
+    "reading method",
+    "textbook",
+    "reading comprehension",
+    "study skills",
+    "pagbabasa"
+   ],
+   "src": [
+    "openstax_college_success"
+   ]
+  }
+ ]
+}
