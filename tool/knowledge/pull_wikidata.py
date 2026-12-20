@@ -51,8 +51,19 @@ PREFIX schema: <http://schema.org/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 """
 
-# Hindi miyembro ng UN pero kasama sa ~195: Vatican City (Holy See) + State of Palestine.
-EXTRA_STATES = ['Q237', 'Q219060']
+# 193 UN members + Vatican City (VAT) + State of Palestine (PSE) = 195, by ISO 3166-1 alpha-3.
+# (Pinipili ang bansa sa ISO code para hindi mapasama ang "Kingdom of Denmark", "realm of the UK", atbp.)
+STATES_ISO3 = '''
+AFG AGO ALB AND ARE ARG ARM ATG AUS AUT AZE BDI BEL BEN BFA BGD BGR BHR BHS BIH BLR BLZ BOL BRA
+BRB BRN BTN BWA CAF CAN CHE CHL CHN CIV CMR COD COG COL COM CPV CRI CUB CYP CZE DEU DJI DMA DNK
+DOM DZA ECU EGY ERI ESP EST ETH FIN FJI FRA FSM GAB GBR GEO GHA GIN GMB GNB GNQ GRC GRD GTM GUY
+HND HRV HTI HUN IDN IND IRL IRN IRQ ISL ISR ITA JAM JOR JPN KAZ KEN KGZ KHM KIR KNA KOR KWT LAO
+LBN LBR LBY LCA LIE LKA LSO LTU LUX LVA MAR MCO MDA MDG MDV MEX MHL MKD MLI MLT MMR MNE MNG MOZ
+MRT MUS MWI MYS NAM NER NGA NIC NLD NOR NPL NRU NZL OMN PAK PAN PER PHL PLW PNG POL PRK PRT PRY
+PSE QAT ROU RUS RWA SAU SDN SEN SGP SLB SLE SLV SMR SOM SRB SSD STP SUR SVK SVN SWE SWZ SYC SYR
+TCD TGO THA TJK TKM TLS TON TTO TUN TUR TUV TZA UGA UKR URY USA UZB VAT VCT VEN VNM VUT WSM YEM
+ZAF ZMB ZWE
+'''.split()
 UN = 'Q1065'
 PH_PROVINCE = 'Q24746'   # province of the Philippines
 PH_REGION = 'Q24698'     # region of the Philippines
@@ -137,10 +148,14 @@ def fetch_labels(ids: list[str], dry: bool) -> dict[str, dict]:
         rows = run(f"""
 SELECT ?x ?l ?lang WHERE {{
   {values_clause('x', chunk)}
-  ?x rdfs:label ?l . BIND(LANG(?l) AS ?lang) FILTER(?lang IN ("en", "tl"))
+  ?x rdfs:label ?l . BIND(LANG(?l) AS ?lang) FILTER(?lang IN ("en", "tl", "mul"))
 }}""", dry)
         for b in rows:
             out[qid(val(b, 'x'))][val(b, 'lang')] = val(b, 'l')
+        # Wikidata "mul" = default label para sa lahat ng wika (maraming lugar na wala nang "en").
+        for lab in out.values():
+            if 'mul' in lab:
+                lab.setdefault('en', lab['mul'])
         rows = run(f"""
 SELECT ?x ?a WHERE {{
   {values_clause('x', chunk)}
@@ -155,9 +170,10 @@ def fetch_prop(ids: list[str], prop: str, kind: str, dry: bool) -> dict[str, lis
     """Lahat ng hindi-deprecated, walang end time (P582) na value ng prop, may rank + point in time."""
     out: dict[str, list[dict]] = {}
     if kind == 'item':
-        sel, body = '?v ?ven ?vtl', f"""?st ps:{prop} ?v .
+        sel, body = '?v ?ven ?vtl ?vmul', f"""?st ps:{prop} ?v .
   OPTIONAL {{ ?v rdfs:label ?ven FILTER(LANG(?ven) = "en") }}
-  OPTIONAL {{ ?v rdfs:label ?vtl FILTER(LANG(?vtl) = "tl") }}"""
+  OPTIONAL {{ ?v rdfs:label ?vtl FILTER(LANG(?vtl) = "tl") }}
+  OPTIONAL {{ ?v rdfs:label ?vmul FILTER(LANG(?vmul) = "mul") }}"""
     elif kind == 'qty':
         sel, body = '?v ?norm', f"""?st ps:{prop} ?v .
   OPTIONAL {{ ?st psn:{prop}/wikibase:quantityAmount ?norm }}"""
@@ -179,7 +195,7 @@ SELECT ?x {sel} ?rank ?pit WHERE {{
             v = val(b, 'v')
             item = {'rank': qid(val(b, 'rank') or 'NormalRank'), 'pit': (val(b, 'pit') or '')[:10] or None}
             if kind == 'item':
-                item.update(id=qid(v), en=val(b, 'ven'), tl=val(b, 'vtl'))
+                item.update(id=qid(v), en=val(b, 'ven') or val(b, 'vmul'), tl=val(b, 'vtl'))
             elif kind == 'qty':
                 item['value'] = float(val(b, 'norm') or v)
             elif kind == 'time':
@@ -230,24 +246,37 @@ def pull_entities(ids: list[str], props: list[tuple], many_fields: set[str], dry
 
 
 def pull_countries(dry: bool) -> list[dict]:
-    print('Countries: listahan (UN members + Vatican + Palestine)…')
+    print('Countries: listahan (195, ayon sa ISO3)…')
+    isos = ' '.join(f'"{i}"' for i in STATES_ISO3)
+    rows = run(f"""
+SELECT DISTINCT ?c ?iso WHERE {{
+  VALUES ?iso {{ {isos} }}
+  ?c wdt:P298 ?iso .
+  FILTER NOT EXISTS {{ ?c wdt:P576 ?gone }}
+}}""", dry)
+    by_iso: dict[str, str] = {}
+    for b in rows:
+        by_iso.setdefault(val(b, 'iso'), qid(val(b, 'c')))
+    missing = sorted(set(STATES_ISO3) - set(by_iso))
+    if missing and not dry:
+        print('  ! walang Wikidata item para sa:', ', '.join(missing))
+    ids = sorted(set(by_iso.values()))
+    print(f'  {len(ids)} bansa (dapat 195)')
     rows = run(f"""
 SELECT DISTINCT ?c ?joined WHERE {{
+  {values_clause('c', ids)}
   ?c p:P463 ?m . ?m ps:P463 wd:{UN} .
   FILTER NOT EXISTS {{ ?m pq:P582 ?end }}
   OPTIONAL {{ ?m pq:P580 ?joined }}
-  FILTER NOT EXISTS {{ ?c wdt:P576 ?gone }}
-}}""", dry)
+}}""", dry) if ids else []
     joined: dict[str, str | None] = {}
     for b in rows:
         joined.setdefault(qid(val(b, 'c')), (val(b, 'joined') or '')[:10] or None)
-    ids = sorted(set(joined) | set(EXTRA_STATES))
-    print(f'  {len(ids)} bansa (dapat ~195)')
     many = {'continent', 'official_language', 'currency', 'borders', 'demonym', 'government', 'capital'}
     rec = pull_entities(ids, COUNTRY_PROPS, many, dry)
     idset = set(ids)
     for i, r in rec.items():
-        r['un_member'] = i not in EXTRA_STATES or i in joined
+        r['un_member'] = (r.get('iso3') or {}).get('value') not in ('VAT', 'PSE')
         r['un_joined'] = joined.get(i)
         r['borders'] = [b for b in r['borders'] if b['id'] in idset]
         if r.get('area_m2'):

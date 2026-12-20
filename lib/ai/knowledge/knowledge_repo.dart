@@ -144,7 +144,19 @@ class KnowledgeRepo {
       final hits = <KnowledgeHit>[];
       for (var i = 0; i < ranked.length && i < limit; i++) {
         final (item, s, bonus, r) = ranked[i];
-        final next = i + 1 < ranked.length ? ranked[i + 1] : null;
+        var next = i + 1 < ranked.length ? ranked[i + 1] : null;
+        // H6d-1: "sino si Lapu-Lapu?" — ang kapangalang lugar (Lapu-Lapu City, Rizal, Quezon…)
+        // ay hindi kalaban ng sagot tungkol sa TAO. Kapag "sino" ang tanong at "who" ang una,
+        // ang ibang "who" lang ang tinitingnan para sa lamang.
+        if (i == 0 && q.type == 'who' && item.type == 'who') {
+          next = null;
+          for (var j = 1; j < ranked.length; j++) {
+            if (ranked[j].$1.type == 'who') {
+              next = ranked[j];
+              break;
+            }
+          }
+        }
         // "sure" lang ang una, at kapag malinaw ang lamang sa pangalawa.
         final sure = i == 0 &&
             KnowledgeSearch.isSure(r, s.coverage, groups: s.groups, strong: s.strong, strict: ask.strict, personal: ask.personal) &&

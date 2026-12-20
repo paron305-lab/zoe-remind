@@ -157,6 +157,21 @@ void main() {
       }
     });
 
+    test('search: tao vs kapangalang lugar (H6d-1)', () async {
+      // "sino" → ang tao, sure kahit may Lapu-Lapu City / Rizal province.
+      for (final e in {'sino si Lapu-Lapu?': 'ph2.lapulapu.who', 'who is Rizal?': 'ph2.rizal.who'}.entries) {
+        final hits = await repo.search(KnowledgeDetector.read(e.key)!);
+        expect(hits.first.item.uid, e.value, reason: '${e.key} → ${hits.first}');
+        expect(hits.first.sure, isTrue, reason: '${e.key} → ${hits.first}');
+      }
+      // "saan" → ang lugar.
+      for (final e in {'saan ang Lapu-Lapu City?': 'ge3.lapu_lapu_city.where', 'where is Rizal province?': 'ge2.rizal.where'}.entries) {
+        final hits = await repo.search(KnowledgeDetector.read(e.key)!);
+        expect(hits, isNotEmpty, reason: e.key);
+        expect(hits.first.item.uid, e.value, reason: '${e.key} → ${hits.first}');
+      }
+    });
+
     test('search: wala sa db → hindi sure', () async {
       for (final q in ['sino si Kim Taehyung?', 'who discovered penicillin?', 'ano ang blockchain?']) {
         final hits = await repo.search(KnowledgeDetector.read(q)!);
