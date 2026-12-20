@@ -1,0 +1,2875 @@
+{
+ "source": "Philippine Statistics Authority (PSA), Philippine Standard Geographic Code",
+ "source_id": "psa_psgc",
+ "source_url": "https://psa.gov.ph/classification/psgc",
+ "as_of": "2026-06-30",
+ "note": "2Q 2026 PSGC. 3Q 2026 (as of 30 Sep 2026) changed only one barangay name; totals unchanged.",
+ "via": "github.com/Tenasia/ph-psgc tag 2026-Q2 (MIT, data from PSA)",
+ "totals_psa": {
+  "regions": 18,
+  "provinces": 82,
+  "huc": 33,
+  "icc": 5,
+  "component_cities": 111,
+  "cities": 149,
+  "municipalities": 1493,
+  "barangays": 42010
+ },
+ "regions": [
+  {
+   "code": "1300000000",
+   "name": "National Capital Region (NCR)",
+   "provinces": [],
+   "independent": [
+    {
+     "code": "1380100000",
+     "name": "City of Caloocan",
+     "type": "city",
+     "n_barangays": 193
+    },
+    {
+     "code": "1380200000",
+     "name": "City of Las Piñas",
+     "type": "city",
+     "n_barangays": 20
+    },
+    {
+     "code": "1380300000",
+     "name": "City of Makati",
+     "type": "city",
+     "n_barangays": 23
+    },
+    {
+     "code": "1380400000",
+     "name": "City of Malabon",
+     "type": "city",
+     "n_barangays": 21
+    },
+    {
+     "code": "1380500000",
+     "name": "City of Mandaluyong",
+     "type": "city",
+     "n_barangays": 27
+    },
+    {
+     "code": "1380600000",
+     "name": "City of Manila",
+     "type": "city",
+     "n_barangays": 897
+    },
+    {
+     "code": "1380700000",
+     "name": "City of Marikina",
+     "type": "city",
+     "n_barangays": 16
+    },
+    {
+     "code": "1380800000",
+     "name": "City of Muntinlupa",
+     "type": "city",
+     "n_barangays": 9
+    },
+    {
+     "code": "1380900000",
+     "name": "City of Navotas",
+     "type": "city",
+     "n_barangays": 18
+    },
+    {
+     "code": "1381000000",
+     "name": "City of Parañaque",
+     "type": "city",
+     "n_barangays": 16
+    },
+    {
+     "code": "1381100000",
+     "name": "Pasay City",
+     "type": "city",
+     "n_barangays": 201
+    },
+    {
+     "code": "1381200000",
+     "name": "City of Pasig",
+     "type": "city",
+     "n_barangays": 30
+    },
+    {
+     "code": "1381701000",
+     "name": "Pateros",
+     "type": "municipality",
+     "n_barangays": 10
+    },
+    {
+     "code": "1381300000",
+     "name": "Quezon City",
+     "type": "city",
+     "n_barangays": 142
+    },
+    {
+     "code": "1381400000",
+     "name": "City of San Juan",
+     "type": "city",
+     "n_barangays": 21
+    },
+    {
+     "code": "1381500000",
+     "name": "City of Taguig",
+     "type": "city",
+     "n_barangays": 38
+    },
+    {
+     "code": "1381600000",
+     "name": "City of Valenzuela",
+     "type": "city",
+     "n_barangays": 33
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "1400000000",
+   "name": "Cordillera Administrative Region (CAR)",
+   "provinces": [
+    {
+     "code": "1400100000",
+     "name": "Abra",
+     "cities": [],
+     "municipalities": [
+      "Bangued",
+      "Boliney",
+      "Bucay",
+      "Bucloc",
+      "Daguioman",
+      "Danglas",
+      "Dolores",
+      "La Paz",
+      "Lacub",
+      "Lagangilang",
+      "Lagayan",
+      "Langiden",
+      "Licuan-Baay",
+      "Luba",
+      "Malibcong",
+      "Manabo",
+      "Peñarrubia",
+      "Pidigan",
+      "Pilar",
+      "Sallapadan",
+      "San Isidro",
+      "San Juan",
+      "San Quintin",
+      "Tayum",
+      "Tineg",
+      "Tubo",
+      "Villaviciosa"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 27,
+     "n_barangays": 303
+    },
+    {
+     "code": "1408100000",
+     "name": "Apayao",
+     "cities": [],
+     "municipalities": [
+      "Calanasan",
+      "Conner",
+      "Flora",
+      "Kabugao",
+      "Luna",
+      "Pudtol",
+      "Santa Marcela"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 7,
+     "n_barangays": 133
+    },
+    {
+     "code": "1401100000",
+     "name": "Benguet",
+     "cities": [],
+     "municipalities": [
+      "Atok",
+      "Bakun",
+      "Bokod",
+      "Buguias",
+      "Itogon",
+      "Kabayan",
+      "Kapangan",
+      "Kibungan",
+      "La Trinidad",
+      "Mankayan",
+      "Sablan",
+      "Tuba",
+      "Tublay"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 13,
+     "n_barangays": 140
+    },
+    {
+     "code": "1402700000",
+     "name": "Ifugao",
+     "cities": [],
+     "municipalities": [
+      "Aguinaldo",
+      "Alfonso Lista",
+      "Asipulo",
+      "Banaue",
+      "Hingyon",
+      "Hungduan",
+      "Kiangan",
+      "Lagawe",
+      "Lamut",
+      "Mayoyao",
+      "Tinoc"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 11,
+     "n_barangays": 176
+    },
+    {
+     "code": "1403200000",
+     "name": "Kalinga",
+     "cities": [
+      "City of Tabuk"
+     ],
+     "municipalities": [
+      "Balbalan",
+      "Lubuagan",
+      "Pasil",
+      "Pinukpuk",
+      "Rizal",
+      "Tanudan",
+      "Tinglayan"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 7,
+     "n_barangays": 153
+    },
+    {
+     "code": "1404400000",
+     "name": "Mountain Province",
+     "cities": [],
+     "municipalities": [
+      "Barlig",
+      "Bauko",
+      "Besao",
+      "Bontoc",
+      "Natonin",
+      "Paracelis",
+      "Sabangan",
+      "Sadanga",
+      "Sagada",
+      "Tadian"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 10,
+     "n_barangays": 144
+    }
+   ],
+   "independent": [
+    {
+     "code": "1430300000",
+     "name": "City of Baguio",
+     "type": "city",
+     "n_barangays": 129
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "0100000000",
+   "name": "Region I (Ilocos Region)",
+   "provinces": [
+    {
+     "code": "0102800000",
+     "name": "Ilocos Norte",
+     "cities": [
+      "City of Batac",
+      "City of Laoag"
+     ],
+     "municipalities": [
+      "Adams",
+      "Bacarra",
+      "Badoc",
+      "Bangui",
+      "Banna",
+      "Burgos",
+      "Carasi",
+      "Currimao",
+      "Dingras",
+      "Dumalneg",
+      "Marcos",
+      "Nueva Era",
+      "Pagudpud",
+      "Paoay",
+      "Pasuquin",
+      "Piddig",
+      "Pinili",
+      "San Nicolas",
+      "Sarrat",
+      "Solsona",
+      "Vintar"
+     ],
+     "n_cities": 2,
+     "n_municipalities": 21,
+     "n_barangays": 559
+    },
+    {
+     "code": "0102900000",
+     "name": "Ilocos Sur",
+     "cities": [
+      "City of Candon",
+      "City of Vigan"
+     ],
+     "municipalities": [
+      "Alilem",
+      "Banayoyo",
+      "Bantay",
+      "Burgos",
+      "Cabugao",
+      "Caoayan",
+      "Cervantes",
+      "Galimuyod",
+      "Gregorio del Pilar",
+      "Lidlidda",
+      "Magsingal",
+      "Nagbukel",
+      "Narvacan",
+      "Quirino",
+      "Salcedo",
+      "San Emilio",
+      "San Esteban",
+      "San Ildefonso",
+      "San Juan",
+      "San Vicente",
+      "Santa",
+      "Santa Catalina",
+      "Santa Cruz",
+      "Santa Lucia",
+      "Santa Maria",
+      "Santiago",
+      "Santo Domingo",
+      "Sigay",
+      "Sinait",
+      "Sugpon",
+      "Suyo",
+      "Tagudin"
+     ],
+     "n_cities": 2,
+     "n_municipalities": 32,
+     "n_barangays": 768
+    },
+    {
+     "code": "0103300000",
+     "name": "La Union",
+     "cities": [
+      "City of San Fernando"
+     ],
+     "municipalities": [
+      "Agoo",
+      "Aringay",
+      "Bacnotan",
+      "Bagulin",
+      "Balaoan",
+      "Bangar",
+      "Bauang",
+      "Burgos",
+      "Caba",
+      "Luna",
+      "Naguilian",
+      "Pugo",
+      "Rosario",
+      "San Gabriel",
+      "San Juan",
+      "Santo Tomas",
+      "Santol",
+      "Sudipen",
+      "Tubao"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 19,
+     "n_barangays": 576
+    },
+    {
+     "code": "0105500000",
+     "name": "Pangasinan",
+     "cities": [
+      "City of Alaminos",
+      "City of Dagupan",
+      "City of San Carlos",
+      "City of Urdaneta"
+     ],
+     "municipalities": [
+      "Agno",
+      "Aguilar",
+      "Alcala",
+      "Anda",
+      "Asingan",
+      "Balungao",
+      "Bani",
+      "Basista",
+      "Bautista",
+      "Bayambang",
+      "Binalonan",
+      "Binmaley",
+      "Bolinao",
+      "Bugallon",
+      "Burgos",
+      "Calasiao",
+      "Dasol",
+      "Infanta",
+      "Labrador",
+      "Laoac",
+      "Lingayen",
+      "Mabini",
+      "Malasiqui",
+      "Manaoag",
+      "Mangaldan",
+      "Mangatarem",
+      "Mapandan",
+      "Natividad",
+      "Pozorrubio",
+      "Rosales",
+      "San Fabian",
+      "San Jacinto",
+      "San Manuel",
+      "San Nicolas",
+      "San Quintin",
+      "Santa Barbara",
+      "Santa Maria",
+      "Santo Tomas",
+      "Sison",
+      "Sual",
+      "Tayug",
+      "Umingan",
+      "Urbiztondo",
+      "Villasis"
+     ],
+     "n_cities": 4,
+     "n_municipalities": 44,
+     "n_barangays": 1364
+    }
+   ],
+   "independent": [],
+   "special": []
+  },
+  {
+   "code": "0200000000",
+   "name": "Region II (Cagayan Valley)",
+   "provinces": [
+    {
+     "code": "0200900000",
+     "name": "Batanes",
+     "cities": [],
+     "municipalities": [
+      "Basco",
+      "Itbayat",
+      "Ivana",
+      "Mahatao",
+      "Sabtang",
+      "Uyugan"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 6,
+     "n_barangays": 29
+    },
+    {
+     "code": "0201500000",
+     "name": "Cagayan",
+     "cities": [
+      "Tuguegarao City"
+     ],
+     "municipalities": [
+      "Abulug",
+      "Alcala",
+      "Allacapan",
+      "Amulung",
+      "Aparri",
+      "Baggao",
+      "Ballesteros",
+      "Buguey",
+      "Calayan",
+      "Camalaniugan",
+      "Claveria",
+      "Enrile",
+      "Gattaran",
+      "Gonzaga",
+      "Iguig",
+      "Lal-Lo",
+      "Lasam",
+      "Pamplona",
+      "Peñablanca",
+      "Piat",
+      "Rizal",
+      "Sanchez Mira",
+      "Santa Ana",
+      "Santa Praxedes",
+      "Santa Teresita",
+      "Santo Niño",
+      "Solana",
+      "Tuao"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 28,
+     "n_barangays": 820
+    },
+    {
+     "code": "0203100000",
+     "name": "Isabela",
+     "cities": [
+      "City of Cauayan",
+      "City of Ilagan",
+      "City of Santiago"
+     ],
+     "municipalities": [
+      "Alicia",
+      "Angadanan",
+      "Aurora",
+      "Benito Soliven",
+      "Burgos",
+      "Cabagan",
+      "Cabatuan",
+      "Cordon",
+      "Delfin Albano",
+      "Dinapigue",
+      "Divilacan",
+      "Echague",
+      "Gamu",
+      "Jones",
+      "Luna",
+      "Maconacon",
+      "Mallig",
+      "Naguilian",
+      "Palanan",
+      "Quezon",
+      "Quirino",
+      "Ramon",
+      "Reina Mercedes",
+      "Roxas",
+      "San Agustin",
+      "San Guillermo",
+      "San Isidro",
+      "San Manuel",
+      "San Mariano",
+      "San Mateo",
+      "San Pablo",
+      "Santa Maria",
+      "Santo Tomas",
+      "Tumauini"
+     ],
+     "n_cities": 3,
+     "n_municipalities": 34,
+     "n_barangays": 1055
+    },
+    {
+     "code": "0205000000",
+     "name": "Nueva Vizcaya",
+     "cities": [],
+     "municipalities": [
+      "Alfonso Castaneda",
+      "Ambaguio",
+      "Aritao",
+      "Bagabag",
+      "Bambang",
+      "Bayombong",
+      "Diadi",
+      "Dupax del Norte",
+      "Dupax del Sur",
+      "Kasibu",
+      "Kayapa",
+      "Quezon",
+      "Santa Fe",
+      "Solano",
+      "Villaverde"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 15,
+     "n_barangays": 275
+    },
+    {
+     "code": "0205700000",
+     "name": "Quirino",
+     "cities": [],
+     "municipalities": [
+      "Aglipay",
+      "Cabarroguis",
+      "Diffun",
+      "Maddela",
+      "Nagtipunan",
+      "Saguday"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 6,
+     "n_barangays": 132
+    }
+   ],
+   "independent": [],
+   "special": []
+  },
+  {
+   "code": "0300000000",
+   "name": "Region III (Central Luzon)",
+   "provinces": [
+    {
+     "code": "0307700000",
+     "name": "Aurora",
+     "cities": [],
+     "municipalities": [
+      "Baler",
+      "Casiguran",
+      "Dilasag",
+      "Dinalungan",
+      "Dingalan",
+      "Dipaculao",
+      "Maria Aurora",
+      "San Luis"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 8,
+     "n_barangays": 151
+    },
+    {
+     "code": "0300800000",
+     "name": "Bataan",
+     "cities": [
+      "City of Balanga"
+     ],
+     "municipalities": [
+      "Abucay",
+      "Bagac",
+      "Dinalupihan",
+      "Hermosa",
+      "Limay",
+      "Mariveles",
+      "Morong",
+      "Orani",
+      "Orion",
+      "Pilar",
+      "Samal"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 11,
+     "n_barangays": 237
+    },
+    {
+     "code": "0301400000",
+     "name": "Bulacan",
+     "cities": [
+      "City of Baliwag",
+      "City of Malolos",
+      "City of Meycauayan",
+      "City of San Jose Del Monte"
+     ],
+     "municipalities": [
+      "Angat",
+      "Balagtas",
+      "Bocaue",
+      "Bulacan",
+      "Bustos",
+      "Calumpit",
+      "Doña Remedios Trinidad",
+      "Guiguinto",
+      "Hagonoy",
+      "Marilao",
+      "Norzagaray",
+      "Obando",
+      "Pandi",
+      "Paombong",
+      "Plaridel",
+      "Pulilan",
+      "San Ildefonso",
+      "San Miguel",
+      "San Rafael",
+      "Santa Maria"
+     ],
+     "n_cities": 4,
+     "n_municipalities": 20,
+     "n_barangays": 572
+    },
+    {
+     "code": "0304900000",
+     "name": "Nueva Ecija",
+     "cities": [
+      "City of Cabanatuan",
+      "City of Gapan",
+      "City of Palayan",
+      "San Jose City",
+      "Science City of Muñoz"
+     ],
+     "municipalities": [
+      "Aliaga",
+      "Bongabon",
+      "Cabiao",
+      "Carranglan",
+      "Cuyapo",
+      "Gabaldon",
+      "General Mamerto Natividad",
+      "General Tinio",
+      "Guimba",
+      "Jaen",
+      "Laur",
+      "Licab",
+      "Llanera",
+      "Lupao",
+      "Nampicuan",
+      "Pantabangan",
+      "Peñaranda",
+      "Quezon",
+      "Rizal",
+      "San Antonio",
+      "San Isidro",
+      "San Leonardo",
+      "Santa Rosa",
+      "Santo Domingo",
+      "Talavera",
+      "Talugtug",
+      "Zaragoza"
+     ],
+     "n_cities": 5,
+     "n_municipalities": 27,
+     "n_barangays": 849
+    },
+    {
+     "code": "0305400000",
+     "name": "Pampanga",
+     "cities": [
+      "Mabalacat City",
+      "City of San Fernando"
+     ],
+     "municipalities": [
+      "Apalit",
+      "Arayat",
+      "Bacolor",
+      "Candaba",
+      "Floridablanca",
+      "Guagua",
+      "Lubao",
+      "Macabebe",
+      "Magalang",
+      "Masantol",
+      "Mexico",
+      "Minalin",
+      "Porac",
+      "San Luis",
+      "San Simon",
+      "Santa Ana",
+      "Santa Rita",
+      "Sasmuan",
+      "Sto. Tomas"
+     ],
+     "n_cities": 2,
+     "n_municipalities": 19,
+     "n_barangays": 505
+    },
+    {
+     "code": "0306900000",
+     "name": "Tarlac",
+     "cities": [
+      "City of Tarlac"
+     ],
+     "municipalities": [
+      "Anao",
+      "Bamban",
+      "Camiling",
+      "Capas",
+      "Concepcion",
+      "Gerona",
+      "La Paz",
+      "Mayantoc",
+      "Moncada",
+      "Paniqui",
+      "Pura",
+      "Ramos",
+      "San Clemente",
+      "San Jose",
+      "San Manuel",
+      "Santa Ignacia",
+      "Victoria"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 17,
+     "n_barangays": 511
+    },
+    {
+     "code": "0307100000",
+     "name": "Zambales",
+     "cities": [],
+     "municipalities": [
+      "Botolan",
+      "Cabangan",
+      "Candelaria",
+      "Castillejos",
+      "Iba",
+      "Masinloc",
+      "Palauig",
+      "San Antonio",
+      "San Felipe",
+      "San Marcelino",
+      "San Narciso",
+      "Santa Cruz",
+      "Subic"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 13,
+     "n_barangays": 230
+    }
+   ],
+   "independent": [
+    {
+     "code": "0330100000",
+     "name": "City of Angeles",
+     "type": "city",
+     "n_barangays": 33
+    },
+    {
+     "code": "0331400000",
+     "name": "City of Olongapo",
+     "type": "city",
+     "n_barangays": 17
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "0400000000",
+   "name": "Region IV-A (CALABARZON)",
+   "provinces": [
+    {
+     "code": "0401000000",
+     "name": "Batangas",
+     "cities": [
+      "Batangas City",
+      "City of Calaca",
+      "City of Lipa",
+      "City of Sto. Tomas",
+      "City of Tanauan"
+     ],
+     "municipalities": [
+      "Agoncillo",
+      "Alitagtag",
+      "Balayan",
+      "Balete",
+      "Bauan",
+      "Calatagan",
+      "Cuenca",
+      "Ibaan",
+      "Laurel",
+      "Lemery",
+      "Lian",
+      "Lobo",
+      "Mabini",
+      "Malvar",
+      "Mataasnakahoy",
+      "Nasugbu",
+      "Padre Garcia",
+      "Rosario",
+      "San Jose",
+      "San Juan",
+      "San Luis",
+      "San Nicolas",
+      "San Pascual",
+      "Santa Teresita",
+      "Taal",
+      "Talisay",
+      "Taysan",
+      "Tingloy",
+      "Tuy"
+     ],
+     "n_cities": 5,
+     "n_municipalities": 29,
+     "n_barangays": 1077
+    },
+    {
+     "code": "0402100000",
+     "name": "Cavite",
+     "cities": [
+      "City of Bacoor",
+      "City of Carmona",
+      "City of Cavite",
+      "City of Dasmariñas",
+      "City of General Trias",
+      "City of Imus",
+      "City of Tagaytay",
+      "City of Trece Martires"
+     ],
+     "municipalities": [
+      "Alfonso",
+      "Amadeo",
+      "Gen. Mariano Alvarez",
+      "General Emilio Aguinaldo",
+      "Indang",
+      "Kawit",
+      "Magallanes",
+      "Maragondon",
+      "Mendez",
+      "Naic",
+      "Noveleta",
+      "Rosario",
+      "Silang",
+      "Tanza",
+      "Ternate"
+     ],
+     "n_cities": 8,
+     "n_municipalities": 15,
+     "n_barangays": 803
+    },
+    {
+     "code": "0403400000",
+     "name": "Laguna",
+     "cities": [
+      "City of Biñan",
+      "City of Cabuyao",
+      "City of Calamba",
+      "City of San Pablo",
+      "City of San Pedro",
+      "City of Santa Rosa"
+     ],
+     "municipalities": [
+      "Alaminos",
+      "Bay",
+      "Calauan",
+      "Cavinti",
+      "Famy",
+      "Kalayaan",
+      "Liliw",
+      "Los Baños",
+      "Luisiana",
+      "Lumban",
+      "Mabitac",
+      "Magdalena",
+      "Majayjay",
+      "Nagcarlan",
+      "Paete",
+      "Pagsanjan",
+      "Pakil",
+      "Pangil",
+      "Pila",
+      "Rizal",
+      "Santa Cruz",
+      "Santa Maria",
+      "Siniloan",
+      "Victoria"
+     ],
+     "n_cities": 6,
+     "n_municipalities": 24,
+     "n_barangays": 681
+    },
+    {
+     "code": "0405600000",
+     "name": "Quezon",
+     "cities": [
+      "City of Tayabas"
+     ],
+     "municipalities": [
+      "Agdangan",
+      "Alabat",
+      "Atimonan",
+      "Buenavista",
+      "Burdeos",
+      "Calauag",
+      "Candelaria",
+      "Catanauan",
+      "Dolores",
+      "General Luna",
+      "General Nakar",
+      "Guinayangan",
+      "Gumaca",
+      "Infanta",
+      "Jomalig",
+      "Lopez",
+      "Lucban",
+      "Macalelon",
+      "Mauban",
+      "Mulanay",
+      "Padre Burgos",
+      "Pagbilao",
+      "Panukulan",
+      "Patnanungan",
+      "Perez",
+      "Pitogo",
+      "Plaridel",
+      "Polillo",
+      "Quezon",
+      "Real",
+      "Sampaloc",
+      "San Andres",
+      "San Antonio",
+      "San Francisco",
+      "San Narciso",
+      "Sariaya",
+      "Tagkawayan",
+      "Tiaong",
+      "Unisan"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 39,
+     "n_barangays": 1209
+    },
+    {
+     "code": "0405800000",
+     "name": "Rizal",
+     "cities": [
+      "City of Antipolo"
+     ],
+     "municipalities": [
+      "Angono",
+      "Baras",
+      "Binangonan",
+      "Cainta",
+      "Cardona",
+      "Jala-Jala",
+      "Morong",
+      "Pililla",
+      "Rodriguez",
+      "San Mateo",
+      "Tanay",
+      "Taytay",
+      "Teresa"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 13,
+     "n_barangays": 189
+    }
+   ],
+   "independent": [
+    {
+     "code": "0431200000",
+     "name": "City of Lucena",
+     "type": "city",
+     "n_barangays": 33
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "1700000000",
+   "name": "MIMAROPA Region",
+   "provinces": [
+    {
+     "code": "1704000000",
+     "name": "Marinduque",
+     "cities": [],
+     "municipalities": [
+      "Boac",
+      "Buenavista",
+      "Gasan",
+      "Mogpog",
+      "Santa Cruz",
+      "Torrijos"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 6,
+     "n_barangays": 218
+    },
+    {
+     "code": "1705100000",
+     "name": "Occidental Mindoro",
+     "cities": [],
+     "municipalities": [
+      "Abra De Ilog",
+      "Calintaan",
+      "Looc",
+      "Lubang",
+      "Magsaysay",
+      "Mamburao",
+      "Paluan",
+      "Rizal",
+      "Sablayan",
+      "San Jose",
+      "Santa Cruz"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 11,
+     "n_barangays": 164
+    },
+    {
+     "code": "1705200000",
+     "name": "Oriental Mindoro",
+     "cities": [
+      "City of Calapan"
+     ],
+     "municipalities": [
+      "Baco",
+      "Bansud",
+      "Bongabong",
+      "Bulalacao",
+      "Gloria",
+      "Mansalay",
+      "Naujan",
+      "Pinamalayan",
+      "Pola",
+      "Puerto Galera",
+      "Roxas",
+      "San Teodoro",
+      "Socorro",
+      "Victoria"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 14,
+     "n_barangays": 426
+    },
+    {
+     "code": "1705300000",
+     "name": "Palawan",
+     "cities": [],
+     "municipalities": [
+      "Aborlan",
+      "Agutaya",
+      "Araceli",
+      "Balabac",
+      "Bataraza",
+      "Brooke's Point",
+      "Busuanga",
+      "Cagayancillo",
+      "Coron",
+      "Culion",
+      "Cuyo",
+      "Dr. Jose P. Rizal",
+      "Dumaran",
+      "El Nido",
+      "Kalayaan",
+      "Linapacan",
+      "Magsaysay",
+      "Narra",
+      "Quezon",
+      "Roxas",
+      "San Vicente",
+      "Sofronio Española",
+      "Taytay"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 23,
+     "n_barangays": 367
+    },
+    {
+     "code": "1705900000",
+     "name": "Romblon",
+     "cities": [],
+     "municipalities": [
+      "Alcantara",
+      "Banton",
+      "Cajidiocan",
+      "Calatrava",
+      "Concepcion",
+      "Corcuera",
+      "Ferrol",
+      "Looc",
+      "Magdiwang",
+      "Odiongan",
+      "Romblon",
+      "San Agustin",
+      "San Andres",
+      "San Fernando",
+      "San Jose",
+      "Santa Fe",
+      "Santa Maria"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 17,
+     "n_barangays": 219
+    }
+   ],
+   "independent": [
+    {
+     "code": "1731500000",
+     "name": "City of Puerto Princesa",
+     "type": "city",
+     "n_barangays": 66
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "0500000000",
+   "name": "Region V (Bicol Region)",
+   "provinces": [
+    {
+     "code": "0500500000",
+     "name": "Albay",
+     "cities": [
+      "City of Legazpi",
+      "City of Ligao",
+      "City of Tabaco"
+     ],
+     "municipalities": [
+      "Bacacay",
+      "Camalig",
+      "Daraga",
+      "Guinobatan",
+      "Jovellar",
+      "Libon",
+      "Malilipot",
+      "Malinao",
+      "Manito",
+      "Oas",
+      "Pio Duran",
+      "Polangui",
+      "Rapu-Rapu",
+      "Santo Domingo",
+      "Tiwi"
+     ],
+     "n_cities": 3,
+     "n_municipalities": 15,
+     "n_barangays": 720
+    },
+    {
+     "code": "0501600000",
+     "name": "Camarines Norte",
+     "cities": [],
+     "municipalities": [
+      "Basud",
+      "Capalonga",
+      "Daet",
+      "Jose Panganiban",
+      "Labo",
+      "Mercedes",
+      "Paracale",
+      "San Lorenzo Ruiz",
+      "San Vicente",
+      "Santa Elena",
+      "Talisay",
+      "Vinzons"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 12,
+     "n_barangays": 282
+    },
+    {
+     "code": "0501700000",
+     "name": "Camarines Sur",
+     "cities": [
+      "City of Iriga",
+      "City of Naga"
+     ],
+     "municipalities": [
+      "Baao",
+      "Balatan",
+      "Bato",
+      "Bombon",
+      "Buhi",
+      "Bula",
+      "Cabusao",
+      "Calabanga",
+      "Camaligan",
+      "Canaman",
+      "Caramoan",
+      "Del Gallego",
+      "Gainza",
+      "Garchitorena",
+      "Goa",
+      "Lagonoy",
+      "Libmanan",
+      "Lupi",
+      "Magarao",
+      "Milaor",
+      "Minalabac",
+      "Nabua",
+      "Ocampo",
+      "Pamplona",
+      "Pasacao",
+      "Pili",
+      "Presentacion",
+      "Ragay",
+      "Sagñay",
+      "San Fernando",
+      "San Jose",
+      "Sipocot",
+      "Siruma",
+      "Tigaon",
+      "Tinambac"
+     ],
+     "n_cities": 2,
+     "n_municipalities": 35,
+     "n_barangays": 1063
+    },
+    {
+     "code": "0502000000",
+     "name": "Catanduanes",
+     "cities": [],
+     "municipalities": [
+      "Bagamanoc",
+      "Baras",
+      "Bato",
+      "Caramoran",
+      "Gigmoto",
+      "Pandan",
+      "Panganiban",
+      "San Andres",
+      "San Miguel",
+      "Viga",
+      "Virac"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 11,
+     "n_barangays": 315
+    },
+    {
+     "code": "0504100000",
+     "name": "Masbate",
+     "cities": [
+      "City of Masbate"
+     ],
+     "municipalities": [
+      "Aroroy",
+      "Baleno",
+      "Balud",
+      "Batuan",
+      "Cataingan",
+      "Cawayan",
+      "Claveria",
+      "Dimasalang",
+      "Esperanza",
+      "Mandaon",
+      "Milagros",
+      "Mobo",
+      "Monreal",
+      "Palanas",
+      "Pio V. Corpus",
+      "Placer",
+      "San Fernando",
+      "San Jacinto",
+      "San Pascual",
+      "Uson"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 20,
+     "n_barangays": 550
+    },
+    {
+     "code": "0506200000",
+     "name": "Sorsogon",
+     "cities": [
+      "City of Sorsogon"
+     ],
+     "municipalities": [
+      "Barcelona",
+      "Bulan",
+      "Bulusan",
+      "Casiguran",
+      "Castilla",
+      "Donsol",
+      "Gubat",
+      "Irosin",
+      "Juban",
+      "Magallanes",
+      "Matnog",
+      "Pilar",
+      "Prieto Diaz",
+      "Santa Magdalena"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 14,
+     "n_barangays": 541
+    }
+   ],
+   "independent": [],
+   "special": []
+  },
+  {
+   "code": "0600000000",
+   "name": "Region VI (Western Visayas)",
+   "provinces": [
+    {
+     "code": "0600400000",
+     "name": "Aklan",
+     "cities": [],
+     "municipalities": [
+      "Altavas",
+      "Balete",
+      "Banga",
+      "Batan",
+      "Buruanga",
+      "Ibajay",
+      "Kalibo",
+      "Lezo",
+      "Libacao",
+      "Madalag",
+      "Makato",
+      "Malay",
+      "Malinao",
+      "Nabas",
+      "New Washington",
+      "Numancia",
+      "Tangalan"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 17,
+     "n_barangays": 327
+    },
+    {
+     "code": "0600600000",
+     "name": "Antique",
+     "cities": [],
+     "municipalities": [
+      "Anini-Y",
+      "Barbaza",
+      "Belison",
+      "Bugasong",
+      "Caluya",
+      "Culasi",
+      "Hamtic",
+      "Laua-An",
+      "Libertad",
+      "Pandan",
+      "Patnongon",
+      "San Jose",
+      "San Remigio",
+      "Sebaste",
+      "Sibalom",
+      "Tibiao",
+      "Tobias Fornier",
+      "Valderrama"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 18,
+     "n_barangays": 590
+    },
+    {
+     "code": "0601900000",
+     "name": "Capiz",
+     "cities": [
+      "City of Roxas"
+     ],
+     "municipalities": [
+      "Cuartero",
+      "Dao",
+      "Dumalag",
+      "Dumarao",
+      "Ivisan",
+      "Jamindan",
+      "Ma-Ayon",
+      "Mambusao",
+      "Panay",
+      "Panitan",
+      "Pilar",
+      "Pontevedra",
+      "President Roxas",
+      "Sapi-An",
+      "Sigma",
+      "Tapaz"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 16,
+     "n_barangays": 473
+    },
+    {
+     "code": "0607900000",
+     "name": "Guimaras",
+     "cities": [],
+     "municipalities": [
+      "Buenavista",
+      "Jordan",
+      "Nueva Valencia",
+      "San Lorenzo",
+      "Sibunag"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 5,
+     "n_barangays": 98
+    },
+    {
+     "code": "0603000000",
+     "name": "Iloilo",
+     "cities": [
+      "City of Passi"
+     ],
+     "municipalities": [
+      "Ajuy",
+      "Alimodian",
+      "Anilao",
+      "Badiangan",
+      "Balasan",
+      "Banate",
+      "Barotac Nuevo",
+      "Barotac Viejo",
+      "Batad",
+      "Bingawan",
+      "Cabatuan",
+      "Calinog",
+      "Carles",
+      "Concepcion",
+      "Dingle",
+      "Dueñas",
+      "Dumangas",
+      "Estancia",
+      "Guimbal",
+      "Igbaras",
+      "Janiuay",
+      "Lambunao",
+      "Leganes",
+      "Lemery",
+      "Leon",
+      "Maasin",
+      "Miagao",
+      "Mina",
+      "New Lucena",
+      "Oton",
+      "Pavia",
+      "Pototan",
+      "San Dionisio",
+      "San Enrique",
+      "San Joaquin",
+      "San Miguel",
+      "San Rafael",
+      "Santa Barbara",
+      "Sara",
+      "Tigbauan",
+      "Tubungan",
+      "Zarraga"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 42,
+     "n_barangays": 1721
+    }
+   ],
+   "independent": [
+    {
+     "code": "0631000000",
+     "name": "City of Iloilo",
+     "type": "city",
+     "n_barangays": 180
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "1800000000",
+   "name": "Negros Island Region (NIR)",
+   "provinces": [
+    {
+     "code": "1804500000",
+     "name": "Negros Occidental",
+     "cities": [
+      "City of Bago",
+      "City of Cadiz",
+      "City of Escalante",
+      "City of Himamaylan",
+      "City of Kabankalan",
+      "City of La Carlota",
+      "City of Sagay",
+      "City of San Carlos",
+      "City of Silay",
+      "City of Sipalay",
+      "City of Talisay",
+      "City of Victorias"
+     ],
+     "municipalities": [
+      "Binalbagan",
+      "Calatrava",
+      "Candoni",
+      "Cauayan",
+      "Enrique B. Magalona",
+      "Hinigaran",
+      "Hinoba-an",
+      "Ilog",
+      "Isabela",
+      "La Castellana",
+      "Manapla",
+      "Moises Padilla",
+      "Murcia",
+      "Pontevedra",
+      "Pulupandan",
+      "Salvador Benedicto",
+      "San Enrique",
+      "Toboso",
+      "Valladolid"
+     ],
+     "n_cities": 12,
+     "n_municipalities": 19,
+     "n_barangays": 601
+    },
+    {
+     "code": "1804600000",
+     "name": "Negros Oriental",
+     "cities": [
+      "City of Bais",
+      "City of Bayawan",
+      "City of Canlaon",
+      "City of Dumaguete",
+      "City of Guihulngan",
+      "City of Tanjay"
+     ],
+     "municipalities": [
+      "Amlan",
+      "Ayungon",
+      "Bacong",
+      "Basay",
+      "Bindoy",
+      "Dauin",
+      "Jimalalud",
+      "La Libertad",
+      "Mabinay",
+      "Manjuyod",
+      "Pamplona",
+      "San Jose",
+      "Santa Catalina",
+      "Siaton",
+      "Sibulan",
+      "Tayasan",
+      "Valencia",
+      "Vallehermoso",
+      "Zamboanguita"
+     ],
+     "n_cities": 6,
+     "n_municipalities": 19,
+     "n_barangays": 557
+    },
+    {
+     "code": "1806100000",
+     "name": "Siquijor",
+     "cities": [],
+     "municipalities": [
+      "Enrique Villanueva",
+      "Larena",
+      "Lazi",
+      "Maria",
+      "San Juan",
+      "Siquijor"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 6,
+     "n_barangays": 134
+    }
+   ],
+   "independent": [
+    {
+     "code": "1830200000",
+     "name": "City of Bacolod",
+     "type": "city",
+     "n_barangays": 61
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "0700000000",
+   "name": "Region VII (Central Visayas)",
+   "provinces": [
+    {
+     "code": "0701200000",
+     "name": "Bohol",
+     "cities": [
+      "City of Tagbilaran"
+     ],
+     "municipalities": [
+      "Alburquerque",
+      "Alicia",
+      "Anda",
+      "Antequera",
+      "Baclayon",
+      "Balilihan",
+      "Batuan",
+      "Bien Unido",
+      "Bilar",
+      "Buenavista",
+      "Calape",
+      "Candijay",
+      "Carmen",
+      "Catigbian",
+      "Clarin",
+      "Corella",
+      "Cortes",
+      "Dagohoy",
+      "Danao",
+      "Dauis",
+      "Dimiao",
+      "Duero",
+      "Garcia Hernandez",
+      "Getafe",
+      "Guindulman",
+      "Inabanga",
+      "Jagna",
+      "Lila",
+      "Loay",
+      "Loboc",
+      "Loon",
+      "Mabini",
+      "Maribojoc",
+      "Panglao",
+      "Pilar",
+      "President Carlos P. Garcia",
+      "Sagbayan",
+      "San Isidro",
+      "San Miguel",
+      "Sevilla",
+      "Sierra Bullones",
+      "Sikatuna",
+      "Talibon",
+      "Trinidad",
+      "Tubigon",
+      "Ubay",
+      "Valencia"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 47,
+     "n_barangays": 1109
+    },
+    {
+     "code": "0702200000",
+     "name": "Cebu",
+     "cities": [
+      "City of Bogo",
+      "City of Carcar",
+      "Danao City",
+      "City of Naga",
+      "City of Talisay",
+      "City of Toledo"
+     ],
+     "municipalities": [
+      "Alcantara",
+      "Alcoy",
+      "Alegria",
+      "Aloguinsan",
+      "Argao",
+      "Asturias",
+      "Badian",
+      "Balamban",
+      "Bantayan",
+      "Barili",
+      "Boljoon",
+      "Borbon",
+      "Carmen",
+      "Catmon",
+      "Compostela",
+      "Consolacion",
+      "Cordova",
+      "Daanbantayan",
+      "Dalaguete",
+      "Dumanjug",
+      "Ginatilan",
+      "Liloan",
+      "Madridejos",
+      "Malabuyoc",
+      "Medellin",
+      "Minglanilla",
+      "Moalboal",
+      "Oslob",
+      "Pilar",
+      "Pinamungajan",
+      "Poro",
+      "Ronda",
+      "Samboan",
+      "San Fernando",
+      "San Francisco",
+      "San Remigio",
+      "Santa Fe",
+      "Santander",
+      "Sibonga",
+      "Sogod",
+      "Tabogon",
+      "Tabuelan",
+      "Tuburan",
+      "Tudela"
+     ],
+     "n_cities": 6,
+     "n_municipalities": 44,
+     "n_barangays": 1066
+    }
+   ],
+   "independent": [
+    {
+     "code": "0730600000",
+     "name": "City of Cebu",
+     "type": "city",
+     "n_barangays": 80
+    },
+    {
+     "code": "0731100000",
+     "name": "City of Lapu-Lapu",
+     "type": "city",
+     "n_barangays": 30
+    },
+    {
+     "code": "0731300000",
+     "name": "City of Mandaue",
+     "type": "city",
+     "n_barangays": 27
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "0800000000",
+   "name": "Region VIII (Eastern Visayas)",
+   "provinces": [
+    {
+     "code": "0807800000",
+     "name": "Biliran",
+     "cities": [],
+     "municipalities": [
+      "Almeria",
+      "Biliran",
+      "Cabucgayan",
+      "Caibiran",
+      "Culaba",
+      "Kawayan",
+      "Maripipi",
+      "Naval"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 8,
+     "n_barangays": 132
+    },
+    {
+     "code": "0802600000",
+     "name": "Eastern Samar",
+     "cities": [
+      "City of Borongan"
+     ],
+     "municipalities": [
+      "Arteche",
+      "Balangiga",
+      "Balangkayan",
+      "Can-Avid",
+      "Dolores",
+      "General Macarthur",
+      "Giporlos",
+      "Guiuan",
+      "Hernani",
+      "Jipapad",
+      "Lawaan",
+      "Llorente",
+      "Maslog",
+      "Maydolong",
+      "Mercedes",
+      "Oras",
+      "Quinapondan",
+      "Salcedo",
+      "San Julian",
+      "San Policarpo",
+      "Sulat",
+      "Taft"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 22,
+     "n_barangays": 597
+    },
+    {
+     "code": "0803700000",
+     "name": "Leyte",
+     "cities": [
+      "City of Baybay",
+      "Ormoc City"
+     ],
+     "municipalities": [
+      "Abuyog",
+      "Alangalang",
+      "Albuera",
+      "Babatngon",
+      "Barugo",
+      "Bato",
+      "Burauen",
+      "Calubian",
+      "Capoocan",
+      "Carigara",
+      "Dagami",
+      "Dulag",
+      "Hilongos",
+      "Hindang",
+      "Inopacan",
+      "Isabel",
+      "Jaro",
+      "Javier",
+      "Julita",
+      "Kananga",
+      "La Paz",
+      "Leyte",
+      "Macarthur",
+      "Mahaplag",
+      "Matag-Ob",
+      "Matalom",
+      "Mayorga",
+      "Merida",
+      "Palo",
+      "Palompon",
+      "Pastrana",
+      "San Isidro",
+      "San Miguel",
+      "Santa Fe",
+      "Tabango",
+      "Tabontabon",
+      "Tanauan",
+      "Tolosa",
+      "Tunga",
+      "Villaba"
+     ],
+     "n_cities": 2,
+     "n_municipalities": 40,
+     "n_barangays": 1478
+    },
+    {
+     "code": "0804800000",
+     "name": "Northern Samar",
+     "cities": [],
+     "municipalities": [
+      "Allen",
+      "Biri",
+      "Bobon",
+      "Capul",
+      "Catarman",
+      "Catubig",
+      "Gamay",
+      "Laoang",
+      "Lapinig",
+      "Las Navas",
+      "Lavezares",
+      "Lope De Vega",
+      "Mapanas",
+      "Mondragon",
+      "Palapag",
+      "Pambujan",
+      "Rosario",
+      "San Antonio",
+      "San Isidro",
+      "San Jose",
+      "San Roque",
+      "San Vicente",
+      "Silvino Lobos",
+      "Victoria"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 24,
+     "n_barangays": 569
+    },
+    {
+     "code": "0806000000",
+     "name": "Samar",
+     "cities": [
+      "City of Calbayog",
+      "City of Catbalogan"
+     ],
+     "municipalities": [
+      "Almagro",
+      "Basey",
+      "Calbiga",
+      "Daram",
+      "Gandara",
+      "Hinabangan",
+      "Jiabong",
+      "Marabut",
+      "Matuguinao",
+      "Motiong",
+      "Pagsanghan",
+      "Paranas",
+      "Pinabacdao",
+      "San Jorge",
+      "San Jose De Buan",
+      "San Sebastian",
+      "Santa Margarita",
+      "Santa Rita",
+      "Santo Niño",
+      "Tagapul-An",
+      "Talalora",
+      "Tarangnan",
+      "Villareal",
+      "Zumarraga"
+     ],
+     "n_cities": 2,
+     "n_municipalities": 24,
+     "n_barangays": 951
+    },
+    {
+     "code": "0806400000",
+     "name": "Southern Leyte",
+     "cities": [
+      "City of Maasin"
+     ],
+     "municipalities": [
+      "Anahawan",
+      "Bontoc",
+      "Hinunangan",
+      "Hinundayan",
+      "Libagon",
+      "Liloan",
+      "Limasawa",
+      "Macrohon",
+      "Malitbog",
+      "Padre Burgos",
+      "Pintuyan",
+      "Saint Bernard",
+      "San Francisco",
+      "San Juan",
+      "San Ricardo",
+      "Silago",
+      "Sogod",
+      "Tomas Oppus"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 18,
+     "n_barangays": 500
+    }
+   ],
+   "independent": [
+    {
+     "code": "0831600000",
+     "name": "City of Tacloban",
+     "type": "city",
+     "n_barangays": 138
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "0900000000",
+   "name": "Region IX (Zamboanga Peninsula)",
+   "provinces": [
+    {
+     "code": "0906600000",
+     "name": "Sulu",
+     "cities": [],
+     "municipalities": [
+      "Hadji Panglima Tahil",
+      "Indanan",
+      "Jolo",
+      "Kalingalan Caluang",
+      "Lugus",
+      "Luuk",
+      "Maimbung",
+      "Old Panamao",
+      "Omar",
+      "Pandami",
+      "Panglima Estino",
+      "Pangutaran",
+      "Parang",
+      "Pata",
+      "Patikul",
+      "Siasi",
+      "Talipao",
+      "Tapul",
+      "Tongkil"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 19,
+     "n_barangays": 410
+    },
+    {
+     "code": "0907200000",
+     "name": "Zamboanga del Norte",
+     "cities": [
+      "City of Dapitan",
+      "City of Dipolog"
+     ],
+     "municipalities": [
+      "Baliguian",
+      "Godod",
+      "Gutalac",
+      "Jose Dalman",
+      "Kalawit",
+      "Katipunan",
+      "La Libertad",
+      "Labason",
+      "Leon T. Postigo",
+      "Liloy",
+      "Manukan",
+      "Mutia",
+      "Piñan",
+      "Polanco",
+      "Pres. Manuel A. Roxas",
+      "Rizal",
+      "Salug",
+      "Sergio Osmeña Sr.",
+      "Siayan",
+      "Sibuco",
+      "Sibutad",
+      "Sindangan",
+      "Siocon",
+      "Sirawai",
+      "Tampilisan"
+     ],
+     "n_cities": 2,
+     "n_municipalities": 25,
+     "n_barangays": 691
+    },
+    {
+     "code": "0907300000",
+     "name": "Zamboanga del Sur",
+     "cities": [
+      "City of Pagadian"
+     ],
+     "municipalities": [
+      "Aurora",
+      "Bayog",
+      "Dimataling",
+      "Dinas",
+      "Dumalinao",
+      "Dumingag",
+      "Guipos",
+      "Josefina",
+      "Kumalarang",
+      "Labangan",
+      "Lakewood",
+      "Lapuyan",
+      "Mahayag",
+      "Margosatubig",
+      "Midsalip",
+      "Molave",
+      "Pitogo",
+      "Ramon Magsaysay",
+      "San Miguel",
+      "San Pablo",
+      "Sominot",
+      "Tabina",
+      "Tambulig",
+      "Tigbao",
+      "Tukuran",
+      "Vincenzo A. Sagun"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 26,
+     "n_barangays": 681
+    },
+    {
+     "code": "0908300000",
+     "name": "Zamboanga Sibugay",
+     "cities": [],
+     "municipalities": [
+      "Alicia",
+      "Buug",
+      "Diplahan",
+      "Imelda",
+      "Ipil",
+      "Kabasalan",
+      "Mabuhay",
+      "Malangas",
+      "Naga",
+      "Olutanga",
+      "Payao",
+      "Roseller Lim",
+      "Siay",
+      "Talusan",
+      "Titay",
+      "Tungawan"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 16,
+     "n_barangays": 389
+    }
+   ],
+   "independent": [
+    {
+     "code": "0990101000",
+     "name": "City of Isabela",
+     "type": "city",
+     "n_barangays": 45
+    },
+    {
+     "code": "0931700000",
+     "name": "City of Zamboanga",
+     "type": "city",
+     "n_barangays": 98
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "1000000000",
+   "name": "Region X (Northern Mindanao)",
+   "provinces": [
+    {
+     "code": "1001300000",
+     "name": "Bukidnon",
+     "cities": [
+      "City of Malaybalay",
+      "City of Valencia"
+     ],
+     "municipalities": [
+      "Baungon",
+      "Cabanglasan",
+      "Damulog",
+      "Dangcagan",
+      "Don Carlos",
+      "Impasug-ong",
+      "Kadingilan",
+      "Kalilangan",
+      "Kibawe",
+      "Kitaotao",
+      "Lantapan",
+      "Libona",
+      "Malitbog",
+      "Manolo Fortich",
+      "Maramag",
+      "Pangantucan",
+      "Quezon",
+      "San Fernando",
+      "Sumilao",
+      "Talakag"
+     ],
+     "n_cities": 2,
+     "n_municipalities": 20,
+     "n_barangays": 464
+    },
+    {
+     "code": "1001800000",
+     "name": "Camiguin",
+     "cities": [],
+     "municipalities": [
+      "Catarman",
+      "Guinsiliban",
+      "Mahinog",
+      "Mambajao",
+      "Sagay"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 5,
+     "n_barangays": 58
+    },
+    {
+     "code": "1003500000",
+     "name": "Lanao del Norte",
+     "cities": [],
+     "municipalities": [
+      "Bacolod",
+      "Baloi",
+      "Baroy",
+      "Kapatagan",
+      "Kauswagan",
+      "Kolambugan",
+      "Lala",
+      "Linamon",
+      "Magsaysay",
+      "Maigo",
+      "Matungao",
+      "Munai",
+      "Nunungan",
+      "Pantao Ragat",
+      "Pantar",
+      "Poona Piagapo",
+      "Salvador",
+      "Sapad",
+      "Sultan Naga Dimaporo",
+      "Tagoloan",
+      "Tangcal",
+      "Tubod"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 22,
+     "n_barangays": 462
+    },
+    {
+     "code": "1004200000",
+     "name": "Misamis Occidental",
+     "cities": [
+      "City of Oroquieta",
+      "City of Ozamiz",
+      "City of Tangub"
+     ],
+     "municipalities": [
+      "Aloran",
+      "Baliangao",
+      "Bonifacio",
+      "Calamba",
+      "Clarin",
+      "Concepcion",
+      "Don Victoriano",
+      "Jimenez",
+      "Lopez Jaena",
+      "Panaon",
+      "Plaridel",
+      "Sapang Dalaga",
+      "Sinacaban",
+      "Tudela"
+     ],
+     "n_cities": 3,
+     "n_municipalities": 14,
+     "n_barangays": 490
+    },
+    {
+     "code": "1004300000",
+     "name": "Misamis Oriental",
+     "cities": [
+      "City of El Salvador",
+      "City of Gingoog"
+     ],
+     "municipalities": [
+      "Alubijid",
+      "Balingasag",
+      "Balingoan",
+      "Binuangan",
+      "Claveria",
+      "Gitagum",
+      "Initao",
+      "Jasaan",
+      "Kinoguitan",
+      "Lagonglong",
+      "Laguindingan",
+      "Libertad",
+      "Lugait",
+      "Magsaysay",
+      "Manticao",
+      "Medina",
+      "Naawan",
+      "Opol",
+      "Salay",
+      "Sugbongcogon",
+      "Tagoloan",
+      "Talisayan",
+      "Villanueva"
+     ],
+     "n_cities": 2,
+     "n_municipalities": 23,
+     "n_barangays": 424
+    }
+   ],
+   "independent": [
+    {
+     "code": "1030500000",
+     "name": "City of Cagayan De Oro",
+     "type": "city",
+     "n_barangays": 80
+    },
+    {
+     "code": "1030900000",
+     "name": "City of Iligan",
+     "type": "city",
+     "n_barangays": 44
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "1100000000",
+   "name": "Region XI (Davao Region)",
+   "provinces": [
+    {
+     "code": "1108200000",
+     "name": "Davao de Oro",
+     "cities": [],
+     "municipalities": [
+      "Compostela",
+      "Laak",
+      "Mabini",
+      "Maco",
+      "Maragusan",
+      "Mawab",
+      "Monkayo",
+      "Montevista",
+      "Nabunturan",
+      "New Bataan",
+      "Pantukan"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 11,
+     "n_barangays": 237
+    },
+    {
+     "code": "1102300000",
+     "name": "Davao del Norte",
+     "cities": [
+      "Island Garden City of Samal",
+      "City of Panabo",
+      "City of Tagum"
+     ],
+     "municipalities": [
+      "Asuncion",
+      "Braulio E. Dujali",
+      "Carmen",
+      "Kapalong",
+      "New Corella",
+      "Santo Tomas",
+      "Sawata",
+      "Talaingod"
+     ],
+     "n_cities": 3,
+     "n_municipalities": 8,
+     "n_barangays": 223
+    },
+    {
+     "code": "1102400000",
+     "name": "Davao del Sur",
+     "cities": [
+      "City of Digos"
+     ],
+     "municipalities": [
+      "Bansalan",
+      "Hagonoy",
+      "Kiblawan",
+      "Magsaysay",
+      "Malalag",
+      "Matanao",
+      "Padada",
+      "Santa Cruz",
+      "Sulop"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 9,
+     "n_barangays": 232
+    },
+    {
+     "code": "1108600000",
+     "name": "Davao Occidental",
+     "cities": [],
+     "municipalities": [
+      "Don Marcelino",
+      "Jose Abad Santos",
+      "Malita",
+      "Santa Maria",
+      "Sarangani"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 5,
+     "n_barangays": 105
+    },
+    {
+     "code": "1102500000",
+     "name": "Davao Oriental",
+     "cities": [
+      "City of Mati"
+     ],
+     "municipalities": [
+      "Baganga",
+      "Banaybanay",
+      "Boston",
+      "Caraga",
+      "Cateel",
+      "Governor Generoso",
+      "Lupon",
+      "Manay",
+      "San Isidro",
+      "Tarragona"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 10,
+     "n_barangays": 183
+    }
+   ],
+   "independent": [
+    {
+     "code": "1130700000",
+     "name": "City of Davao",
+     "type": "city",
+     "n_barangays": 182
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "1200000000",
+   "name": "Region XII (SOCCSKSARGEN)",
+   "provinces": [
+    {
+     "code": "1204700000",
+     "name": "Cotabato",
+     "cities": [
+      "City of Kidapawan"
+     ],
+     "municipalities": [
+      "Alamada",
+      "Aleosan",
+      "Antipas",
+      "Arakan",
+      "Banisilan",
+      "Carmen",
+      "Kabacan",
+      "Libungan",
+      "M'Lang",
+      "Magpet",
+      "Makilala",
+      "Matalam",
+      "Midsayap",
+      "Pigkawayan",
+      "Pikit",
+      "President Roxas",
+      "Tulunan"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 17,
+     "n_barangays": 480
+    },
+    {
+     "code": "1208000000",
+     "name": "Sarangani",
+     "cities": [],
+     "municipalities": [
+      "Alabel",
+      "Glan",
+      "Kiamba",
+      "Maasim",
+      "Maitum",
+      "Malapatan",
+      "Malungon"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 7,
+     "n_barangays": 142
+    },
+    {
+     "code": "1206300000",
+     "name": "South Cotabato",
+     "cities": [
+      "City of Koronadal"
+     ],
+     "municipalities": [
+      "Banga",
+      "Lake Sebu",
+      "Norala",
+      "Polomolok",
+      "Santo Niño",
+      "Surallah",
+      "T'Boli",
+      "Tampakan",
+      "Tantangan",
+      "Tupi"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 10,
+     "n_barangays": 200
+    },
+    {
+     "code": "1206500000",
+     "name": "Sultan Kudarat",
+     "cities": [
+      "City of Tacurong"
+     ],
+     "municipalities": [
+      "Bagumbayan",
+      "Columbio",
+      "Esperanza",
+      "Isulan",
+      "Kalamansig",
+      "Lambayong",
+      "Lebak",
+      "Lutayan",
+      "Palimbang",
+      "President Quirino",
+      "Sen. Ninoy Aquino"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 11,
+     "n_barangays": 249
+    }
+   ],
+   "independent": [
+    {
+     "code": "1230800000",
+     "name": "City of General Santos",
+     "type": "city",
+     "n_barangays": 26
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "1600000000",
+   "name": "Region XIII (Caraga)",
+   "provinces": [
+    {
+     "code": "1600200000",
+     "name": "Agusan del Norte",
+     "cities": [
+      "City of Cabadbaran"
+     ],
+     "municipalities": [
+      "Buenavista",
+      "Carmen",
+      "Jabonga",
+      "Kitcharao",
+      "Las Nieves",
+      "Magallanes",
+      "Nasipit",
+      "Remedios T. Romualdez",
+      "Santiago",
+      "Tubay"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 10,
+     "n_barangays": 167
+    },
+    {
+     "code": "1600300000",
+     "name": "Agusan del Sur",
+     "cities": [
+      "City of Bayugan"
+     ],
+     "municipalities": [
+      "Bunawan",
+      "Esperanza",
+      "La Paz",
+      "Loreto",
+      "Prosperidad",
+      "Rosario",
+      "San Francisco",
+      "San Luis",
+      "Santa Josefa",
+      "Sibagat",
+      "Talacogon",
+      "Trento",
+      "Veruela"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 13,
+     "n_barangays": 314
+    },
+    {
+     "code": "1608500000",
+     "name": "Dinagat Islands",
+     "cities": [],
+     "municipalities": [
+      "Basilisa",
+      "Cagdianao",
+      "Dinagat",
+      "Libjo",
+      "Loreto",
+      "San Jose",
+      "Tubajon"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 7,
+     "n_barangays": 100
+    },
+    {
+     "code": "1606700000",
+     "name": "Surigao del Norte",
+     "cities": [
+      "City of Surigao"
+     ],
+     "municipalities": [
+      "Alegria",
+      "Bacuag",
+      "Burgos",
+      "Claver",
+      "Dapa",
+      "Del Carmen",
+      "General Luna",
+      "Gigaquit",
+      "Mainit",
+      "Malimono",
+      "Pilar",
+      "Placer",
+      "San Benito",
+      "San Francisco",
+      "San Isidro",
+      "Santa Monica",
+      "Sison",
+      "Socorro",
+      "Tagana-An",
+      "Tubod"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 20,
+     "n_barangays": 335
+    },
+    {
+     "code": "1606800000",
+     "name": "Surigao del Sur",
+     "cities": [
+      "City of Bislig",
+      "City of Tandag"
+     ],
+     "municipalities": [
+      "Barobo",
+      "Bayabas",
+      "Cagwait",
+      "Cantilan",
+      "Carmen",
+      "Carrascal",
+      "Cortes",
+      "Hinatuan",
+      "Lanuza",
+      "Lianga",
+      "Lingig",
+      "Madrid",
+      "Marihatag",
+      "San Agustin",
+      "San Miguel",
+      "Tagbina",
+      "Tago"
+     ],
+     "n_cities": 2,
+     "n_municipalities": 17,
+     "n_barangays": 310
+    }
+   ],
+   "independent": [
+    {
+     "code": "1630400000",
+     "name": "City of Butuan",
+     "type": "city",
+     "n_barangays": 86
+    }
+   ],
+   "special": []
+  },
+  {
+   "code": "1900000000",
+   "name": "Bangsamoro Autonomous Region In Muslim Mindanao (BARMM)",
+   "provinces": [
+    {
+     "code": "1900700000",
+     "name": "Basilan",
+     "cities": [
+      "City of Lamitan"
+     ],
+     "municipalities": [
+      "Akbar",
+      "Al-Barka",
+      "Hadji Mohammad Ajul",
+      "Hadji Muhtamad",
+      "Lantawan",
+      "Maluso",
+      "Sumisip",
+      "Tabuan-Lasa",
+      "Tipo-Tipo",
+      "Tuburan",
+      "Ungkaya Pukan"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 11,
+     "n_barangays": 210
+    },
+    {
+     "code": "1903600000",
+     "name": "Lanao del Sur",
+     "cities": [
+      "City of Marawi"
+     ],
+     "municipalities": [
+      "Amai Manabilang",
+      "Bacolod-Kalawi",
+      "Balabagan",
+      "Balindong",
+      "Bayang",
+      "Binidayan",
+      "Buadiposo-Buntong",
+      "Bubong",
+      "Butig",
+      "Calanogas",
+      "Ditsaan-Ramain",
+      "Ganassi",
+      "Kapai",
+      "Kapatagan",
+      "Lumba-Bayabao",
+      "Lumbaca-Unayan",
+      "Lumbatan",
+      "Lumbayanague",
+      "Madalum",
+      "Madamba",
+      "Maguing",
+      "Malabang",
+      "Marantao",
+      "Marogong",
+      "Masiu",
+      "Mulondo",
+      "Pagayawan",
+      "Piagapo",
+      "Picong",
+      "Poona Bayabao",
+      "Pualas",
+      "Saguiaran",
+      "Sultan Dumalondong",
+      "Tagoloan II",
+      "Tamparan",
+      "Taraka",
+      "Tubaran",
+      "Tugaya",
+      "Wao"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 39,
+     "n_barangays": 1164
+    },
+    {
+     "code": "1908700000",
+     "name": "Maguindanao del Norte",
+     "cities": [
+      "City of Cotabato"
+     ],
+     "municipalities": [
+      "Barira",
+      "Buldon",
+      "Datu Blah T. Sinsuat",
+      "Datu Odin Sinsuat",
+      "Kabuntalan",
+      "Matanog",
+      "Northern Kabuntalan",
+      "Parang",
+      "Sultan Kudarat",
+      "Sultan Mastura",
+      "Talitay",
+      "Upi"
+     ],
+     "n_cities": 1,
+     "n_municipalities": 12,
+     "n_barangays": 258
+    },
+    {
+     "code": "1908800000",
+     "name": "Maguindanao del Sur",
+     "cities": [],
+     "municipalities": [
+      "Ampatuan",
+      "Buluan",
+      "Datu Abdullah Sangki",
+      "Datu Anggal Midtimbang",
+      "Datu Hoffer Ampatuan",
+      "Datu Paglas",
+      "Datu Piang",
+      "Datu Salibo",
+      "Datu Saudi Ampatuan",
+      "Datu Unsay",
+      "Gen. S.K. Pendatun",
+      "Guindulungan",
+      "Mamasapano",
+      "Mangudadatu",
+      "Pagagawan",
+      "Pagalungan",
+      "Paglat",
+      "Pandag",
+      "Rajah Buayan",
+      "Shariff Aguak",
+      "Shariff Saydona Mustapha",
+      "South Upi",
+      "Sultan Sa Barongis",
+      "Talayan"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 24,
+     "n_barangays": 287
+    },
+    {
+     "code": "1907000000",
+     "name": "Tawi-Tawi",
+     "cities": [],
+     "municipalities": [
+      "Bongao",
+      "Languyan",
+      "Mapun",
+      "Panglima Sugala",
+      "Sapa-Sapa",
+      "Sibutu",
+      "Simunul",
+      "Sitangkai",
+      "South Ubian",
+      "Tandubas",
+      "Turtle Islands"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 11,
+     "n_barangays": 203
+    }
+   ],
+   "independent": [],
+   "special": [
+    {
+     "code": "1999900000",
+     "name": "Special Geographic Area",
+     "cities": [],
+     "municipalities": [
+      "Kadayangan",
+      "Kapalawan",
+      "Ligawasan",
+      "Malidegao",
+      "Nabalawag",
+      "Old Kaabakan",
+      "Pahamuddin",
+      "Tugunan"
+     ],
+     "n_cities": 0,
+     "n_municipalities": 8,
+     "n_barangays": 63
+    }
+   ]
+  }
+ ]
+}
