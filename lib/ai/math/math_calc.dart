@@ -31,6 +31,23 @@ class MathCalc {
     return RegExp(r'(?<![a-z])e\s*\^').hasMatch(s);
   }
 
+  /// Antas 3: basahin ang [src] bilang function ng [v] (calculus, formula).
+  /// null = hindi mabasa.
+  static CalcNode? parse(String src, String? v) {
+    final s = src
+        .replaceAllMapped(RegExp(r'(\d(?:\.\d+)?)e([+-]?\d+)'), (m) => '${m[1]}*10^(${m[2]})')
+        .replaceAll('°', ' deg ')
+        .trim();
+    try {
+      return _CalcParser(s, v).parse();
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Halaga ng [n] sa [x] (radians ang trig — pang-calculus).
+  static double eval(CalcNode n, double x, {bool radians = true}) => n.eval(x, CalcCtx(radians, null));
+
   /// Kuwenta o equation (isang variable). null = hindi mabasa.
   static CalcResult? solve(String src) {
     var s = src
@@ -77,7 +94,9 @@ class MathCalc {
       ranges
         ..add((-10, 10, 40000))
         ..add((-1000, 1000, 40000))
-        ..add((1000, 1e6, 20000));
+        ..add((1000, 1e6, 20000))
+        ..add((-1e6, -1000, 20000))
+        ..add((1e6, 1e12, 20000));
     }
     final roots = <double>[];
     for (final (a, b, n) in ranges) {

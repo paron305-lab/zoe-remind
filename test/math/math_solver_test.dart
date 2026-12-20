@@ -13,6 +13,8 @@ void main() {
     return MathSolver.say(r!, lang);
   }
 
+  String tl(String q) => say(q);
+
   group('kuwenta (PEMDAS, eksakto)', () {
     const cases = {
       '(3 + 4) × 2 - 5': '= 9',
@@ -242,6 +244,74 @@ void main() {
     test('magkaibang uri', () => expect(say('25 kPa to m'), contains('magkaibang uri')));
     test('hindi unit / hindi math', () {
       for (final q in ['5 days to go', 'remind me at 5 pm', 'sin', 'cos ka', 'hello world', 'what is log?']) {
+        expect(MathSolver.solve(q), isNull, reason: q);
+      }
+    });
+  });
+
+  group('Antas 3 — matrix', () {
+    test('det 2×2', () => expect(say('det [[1,2],[3,4]]'), endsWith('✅ det = -2')));
+    test('det 3×3 (semicolon)', () => expect(say('determinant of [2 0 1; 1 3 2; 1 1 2]'), contains('✅ det = ')));
+    test('inverse 2×2 + check', () {
+      final s = say('inverse [[4,7],[2,6]]');
+      expect(s, contains('[0.6, -0.7]'));
+      expect(s, contains('[-0.2, 0.4]'));
+      expect(s, contains('A × A⁻¹ = I ✓'));
+    });
+    test('inverse 3×3', () => expect(say('inverse of [[1,2,3],[0,1,4],[5,6,0]]'), contains('[-24, 18, 5]')));
+    test('singular', () => expect(say('inverse [1 2; 2 4]'), contains('det = 0')));
+    test('multiply', () => expect(say('[[1,2],[3,4]] * [[5,6],[7,8]]'), contains('[43, 50]')));
+    test('add', () => expect(say('[[1,2],[3,4]] + [[5,6],[7,8]]'), contains('[10, 12]')));
+    test('transpose', () => expect(say('transpose [[1,2,3],[4,5,6]]'), contains('[3, 6]')));
+    test('mismatch', () => expect(say('[[1,2,3]] * [[1,2]]', ZoeLanguage.english), contains("don't match")));
+    test('TL', () => expect(tl('det [[1,2],[3,4]]'), startsWith('Determinant ng')));
+  });
+
+  group('Antas 3 — derivative', () {
+    test('power rule', () => expect(say('derivative of x^3 + 2x'), endsWith("✅ f'(x) = 3x² + 2")));
+    test('at a point', () => expect(say('d/dx x^2 at x = 3'), endsWith("✅ f'(3) = 6")));
+    test('constant term → 0', () => expect(say('derivative of 3x^4 - 5x + 7'), endsWith("✅ f'(x) = 12x³ - 5")));
+    test('sin at 0 (numeric)', () => expect(say('derivative of sin(x) at x = 0'), endsWith("✅ f'(0) ≈ 1")));
+    test('e^x at 1', () => expect(say('derivative of e^x at x = 1'), endsWith('≈ 2.71828')));
+    test('function walang punto → paalala', () => expect(say('derivative of ln(x)'), contains('at x = 0')));
+  });
+
+  group('Antas 3 — integral', () {
+    test('definite poly (exact)', () => expect(say('integral of x^2 from 0 to 2'), endsWith('✅ = 8/3 (≈ 2.6667)')));
+    test('indefinite + C', () => expect(say('integrate 3x^2 + 1'), endsWith('✅ F(x) = x³ + x + C')));
+    test('∫ 0 to 1 x^3 dx', () => expect(say('∫ 0 to 1 x^3 dx'), contains('1/4')));
+    test('sin 0..π (Simpson)', () => expect(say('integral of sin(x) from 0 to pi'), endsWith('✅ ≈ 2')));
+    test('1/x 1..e', () => expect(say('integral of 1/x from 1 to e'), endsWith('✅ ≈ 1')));
+    test('TL', () => expect(tl('integral of x^2 from 0 to 2'), contains('mula 0 hanggang 2')));
+  });
+
+  group('Antas 3 — statistics', () {
+    test('mean', () => expect(say('mean of 2, 4, 6, 8'), endsWith('✅ mean = 5')));
+    test('ano/what is the mean', () => expect(say('what is the mean of 3, 5, 10'), endsWith('✅ mean = 6')));
+    test('median even', () => expect(say('median of 4, 1, 3, 2'), endsWith('✅ median = 2.5')));
+    test('mode', () => expect(say('mode 1 2 2 3 3 3'), endsWith('✅ mode = 3')));
+    test('std dev', () => expect(say('std dev of 2,4,4,4,5,5,7,9'), contains('σ = 2 (population)')));
+    test('variance', () => expect(say('variance 1 2 3 4'), contains('σ² = 1.25')));
+    test('stats summary', () => expect(say('stats 1 2 3 4 5'), contains('mean 3 · median 3')));
+    test('range', () => expect(say('range 3 9 1'), endsWith('✅ range = 8')));
+    test('pangungusap ≠ stats', () {
+      for (final q in ['my average grade is 90 and my target is 95', 'my average is 90 and 85']) {
+        expect(MathSolver.solve(q), isNull, reason: q);
+      }
+    });
+  });
+
+  group('Antas 3 — formulas', () {
+    test("ohm's law", () => expect(say("ohm's law I = 2, R = 5"), endsWith('✅ V = 10 V')));
+    test('ohm solve for I', () => expect(say('ohms law v = 12, r = 4'), endsWith('✅ I = 3 A')));
+    test('kinetic energy', () => expect(say('kinetic energy m = 2 kg, v = 3 m/s'), endsWith('✅ K = 9 J')));
+    test('KE solve for v', () => expect(say('kinetic energy k = 100, m = 2'), endsWith('✅ V = 10 m/s')));
+    test('sariling formula', () => expect(say('V = IR, I = 2, R = 5'), endsWith('✅ V = 10')));
+    test('pythagorean', () => expect(say('pythagorean a = 3, b = 4'), endsWith('✅ C = 5')));
+    test('compound interest (%)', () => expect(say('compound interest p = 1000, r = 5%, n = 12, t = 2'), endsWith('✅ A = 1104.94')));
+    test('TL', () => expect(tl("ohm's law I = 2, R = 5"), startsWith('1. Batas ni Ohm')));
+    test('hindi formula', () {
+      for (final q in ['may force ako', 'slope of the hill', '[note] buy milk']) {
         expect(MathSolver.solve(q), isNull, reason: q);
       }
     });

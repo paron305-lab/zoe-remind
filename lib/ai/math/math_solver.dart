@@ -1,6 +1,7 @@
 import 'package:zoe_remind/ai/math/math_algebra.dart';
 import 'package:zoe_remind/ai/math/math_calc.dart';
 import 'package:zoe_remind/ai/math/math_core.dart';
+import 'package:zoe_remind/ai/math/math_pro.dart';
 import 'package:zoe_remind/ai/math/math_units.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 
@@ -56,6 +57,9 @@ class MathSolver {
     // Antas 2: "25 kPa to psi" (case-sensitive ang unit, kaya bago mag-lowercase).
     final unit = MathUnits.convert(text);
     if (unit != null) return _units(unit);
+    // Antas 3: matrix, derivative, integral, statistics, formula.
+    final pro = MathPro.solve(text);
+    if (pro != null) return MathResult._(MathKind.pro, pro);
     var s = text.toLowerCase().trim();
     s = s
         .replaceAll('×', '*')
@@ -463,7 +467,7 @@ class MathSolver {
       .trim();
 }
 
-enum MathKind { value, simplified, equation, inequality, absolute, system, calc, units, error }
+enum MathKind { value, simplified, equation, inequality, absolute, system, calc, units, pro, error }
 
 /// Sagot ng [MathSolver.solve].
 class MathResult {
