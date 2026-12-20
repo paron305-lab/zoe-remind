@@ -1,6 +1,7 @@
 import 'package:zoe_remind/ai/math/math_algebra.dart';
 import 'package:zoe_remind/ai/math/math_calc.dart';
 import 'package:zoe_remind/ai/math/math_core.dart';
+import 'package:zoe_remind/ai/math/math_money.dart';
 import 'package:zoe_remind/ai/math/math_pro.dart';
 import 'package:zoe_remind/ai/math/math_units.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
@@ -20,6 +21,7 @@ export 'package:zoe_remind/ai/math/math_core.dart' show Frac, MathError, Poly, R
 ///   "|2x - 1| = 5"              → x = -2 o x = 3         (kaso 1 / kaso 2)
 ///   "2x + y = 5, x - y = 1"     → x = 2, y = 1           (Cramer's rule)
 ///   "(x + 2)(x + 3)"            → x² + 5x + 6            (expand)
+///   "20% off 1500", "loan 100k at 12% for 24 months" → [MathMoney] (H6c)
 ///
 /// Purong math lang ang mensahe (pagkatapos tanggalin ang "solve", "ano ang"…).
 class MathSolver {
@@ -54,6 +56,9 @@ class MathSolver {
   /// Basahin at lutasin ang [text]. null = hindi purong math.
   static MathResult? solve(String text) {
     if (text.trim().isEmpty || text.length > 160) return null;
+    // H6c (K2): porsyento, diskwento, VAT, tip, utang, ipon, tubo.
+    final money = MathMoney.solve(text);
+    if (money != null) return MathResult._(money.isPercent ? MathKind.percent : MathKind.money, money.lines, number: money.number);
     // Antas 2: "25 kPa to psi" (case-sensitive ang unit, kaya bago mag-lowercase).
     final unit = MathUnits.convert(text);
     if (unit != null) return _units(unit);
@@ -467,7 +472,7 @@ class MathSolver {
       .trim();
 }
 
-enum MathKind { value, simplified, equation, inequality, absolute, system, calc, units, pro, error }
+enum MathKind { value, simplified, equation, inequality, absolute, system, calc, units, pro, percent, money, error }
 
 /// Sagot ng [MathSolver.solve].
 class MathResult {

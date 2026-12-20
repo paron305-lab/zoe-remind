@@ -260,9 +260,24 @@ void main() {
     }
   });
 
-  test('paraan ng kuwenta → Knowledge ("how much is 20% of 150?")', () async {
-    final c = await card(brain(), 'how much is 20% of 150?', lang: en);
+  test('H6c: may numero → MathMoney ("how much is 20% of 150?"), paraan → Knowledge', () async {
+    final r = await brain().reply('how much is 20% of 150?', en);
+    expect(r, hasLength(1));
+    expect((r.single as TextEntry).text, contains('✅ 30'));
+    final c = await card(brain(), 'How do you find the percent of a number?', lang: en);
     expect(c.uid, 'ma2.percent_of_number.how');
+  });
+
+  test('H6c: utang / ipon / diskwento sa chat → code, hindi Knowledge / Qwen', () async {
+    for (final (q, want) in [
+      ('loan 100k at 12% for 24 months magkano monthly?', '₱4,707.35'),
+      ('ipon 50k in 10 months', '₱5,000 kada buwan'),
+      ('20% off 1500', '✅ ₱1,200'),
+    ]) {
+      final r = await brain().reply(q, tl);
+      expect(r, hasLength(1), reason: q);
+      expect((r.single as TextEntry).text, contains(want), reason: q);
+    }
   });
 
   test('walang Knowledge (lumang test / sirang db) → dating daan', () async {
