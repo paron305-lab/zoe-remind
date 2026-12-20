@@ -1,5 +1,7 @@
 import 'package:zoe_remind/ai/math/math_algebra.dart';
+import 'package:zoe_remind/ai/math/math_calc.dart';
 import 'package:zoe_remind/ai/math/math_core.dart';
+import 'package:zoe_remind/ai/math/math_units.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 
 export 'package:zoe_remind/ai/math/math_core.dart' show Frac, MathError, Poly, Root;
@@ -50,8 +52,11 @@ class MathSolver {
 
   /// Basahin at lutasin ang [text]. null = hindi purong math.
   static MathResult? solve(String text) {
+    if (text.trim().isEmpty || text.length > 160) return null;
+    // Antas 2: "25 kPa to psi" (case-sensitive ang unit, kaya bago mag-lowercase).
+    final unit = MathUnits.convert(text);
+    if (unit != null) return _units(unit);
     var s = text.toLowerCase().trim();
-    if (s.isEmpty || s.length > 160) return null;
     s = s
         .replaceAll('×', '*')
         .replaceAll('·', '*')
@@ -74,7 +79,8 @@ class MathSolver {
     }
     s = s
         .replaceAll(RegExp(r'\s+(?:for [a-z](?:\s*(?:and|,)\s*[a-z])*)\s*$'), '')
-        .replaceAll(RegExp(r'[?!]+'), '')
+        .replaceAll(RegExp(r'\?+'), '')
+        .replaceAll(RegExp(r'(?<![\d)])!+'), '')
         .replaceAllMapped(RegExp(r'(\d),(\d{3})\b'), (m) => '${m[1]}${m[2]}')
         .replaceAll(RegExp(r'\s*;\s*'), ', ')
         .trim();
@@ -82,6 +88,8 @@ class MathSolver {
     // "7 + 8 =" / "7 + 8 = ?" → kuwenta lang.
     s = s.replaceFirst(RegExp(r'=\s*$'), '').trim();
     if (s.isEmpty) return null;
+    // Antas 2: may function / π / e / scientific notation → numeric.
+    if (MathCalc.wants(s)) return _calc(s);
     if (!RegExp(r'^[0-9a-z+\-*/^().=<>|,\s]+$').hasMatch(s)) return null;
     if (RegExp(r'[a-z]{2,}').hasMatch(s)) return null; // may salita pa
     if (!RegExp(r'\d').hasMatch(s)) return null;
@@ -116,6 +124,11 @@ class MathSolver {
       final right = PolyParser(sides[1], v).parse();
       return _equation(s, v, left, right);
     } on MathFail catch (e) {
+      // "2^x = 50", "x^x = 100" → hindi polynomial → numerical (Antas 2).
+      if (e.kind == MathError.unsupported && !s.contains(',') && !s.contains('|')) {
+        final calc = _calc(s);
+        if (calc != null) return calc;
+      }
       return MathResult._error(e.kind);
     } on FormatException {
       return null;
@@ -134,7 +147,11 @@ class MathSolver {
   static MathResult _value(String s, Frac v) {
     // "0.1 + 0.2" → 0.3 (decimal ang tanong → decimal ang sagot kung eksakto).
     final sh = v.short();
-    final out = '${pretty(s)} = ${s.contains('.') && !sh.contains('/') ? sh : v.show()}';
+    var shown = s.contains('.') && !sh.contains('/') ? sh : v.show();
+    final d = v.toDouble();
+    if (v.isInt && d.abs() >= 1e9) shown = '$shown (${MathCalc.fmt(d)})';
+    if (s.contains('.') && d != 0 && d.abs() >= 1e9) shown = MathCalc.fmt(d);
+    final out = '${pretty(s)} = $shown';
     return MathResult._(MathKind.value, [(out, out)], value: v);
   }
 
@@ -293,6 +310,84 @@ class MathSolver {
     return MathResult._(MathKind.system, lines, values: values);
   }
 
+  // ───────────────────────── Antas 2 ─────────────────────────
+
+  static MathResult? _calc(String s) {
+    var src = s;
+    if (!src.contains('=')) {
+      src = src.replaceAllMapped(RegExp(r'([\d)])\s*x\s*(?=[\d(])'), (m) => '${m[1]}*');
+    }
+    if (!RegExp(r'^[0-9a-zπ√+\-*/^().=|,!°\s]+$').hasMatch(src)) return null;
+    if (RegExp(r'(?<![\d.])0\d').hasMatch(src)) return null;
+    final r = MathCalc.solve(src);
+    if (r == null) return null;
+    final shown = prettyCalc(src);
+    if (r.value != null) {
+      final v = r.value!;
+      if (!v.isFinite) return MathResult._error(MathError.domain);
+      final out = '$shown = ${MathCalc.fmt(v)}';
+      if (r.calls.isEmpty) return MathResult._(MathKind.calc, [(out, out)], number: v);
+      // "sin 30" → "sin(30°) = 0.5" (kita ang degrees)
+      if (r.calls.length == 1 && r.calls.single.endsWith(' = ${MathCalc.fmt(v)}') && !RegExp(r'[+×/^-]').hasMatch(shown)) {
+        return MathResult._(MathKind.calc, [(r.calls.single, r.calls.single)], number: v);
+      }
+      return MathResult._(
+        MathKind.calc,
+        [(shown, shown), ..._numbered([for (final c in r.calls) (c, c)]), ('✅ $out', '✅ $out')],
+        number: v,
+      );
+    }
+    final v = r.variable!;
+    final deg = r.trig && !r.radians ? '°' : '';
+    String show(double x) {
+      // Malapit sa maikling decimal (0.5, 30, 2.25) → "=", kung hindi "≈".
+      final near = (x * 1e4).roundToDouble() / 1e4;
+      final exact = (x - near).abs() < 1e-9 * (1 + x.abs());
+      return '$v ${exact ? '=' : '≈'} ${MathCalc.fmt(exact ? near : x)}$deg';
+    }
+
+    final lines = <MathLine>[(shown, shown), ..._numbered(r.steps)];
+    if (r.roots.isEmpty) {
+      lines.add((
+        '❌ No real solution found in the range I searched.',
+        '❌ Walang nahanap na real na sagot sa sinubukang saklaw.',
+      ));
+      return MathResult._(MathKind.calc, lines);
+    }
+    final parts = [for (final x in r.roots) show(x)];
+    lines.add(('✅ ${parts.join(' or ')}', '✅ ${parts.join(' o ')}'));
+    final (l, rr) = r.sides(r.roots.first);
+    final chk = 'Check (${show(r.roots.first)}): ${MathCalc.fmt(l)} ≈ ${MathCalc.fmt(rr)} ✓';
+    lines.add((chk, chk));
+    return MathResult._(MathKind.calc, lines, numbers: r.roots);
+  }
+
+  static MathResult _units(UnitResult u) {
+    if (u.mismatch) {
+      final (aEn, aTl) = MathUnits.dimName(u.from.dim);
+      final (bEn, bTl) = MathUnits.dimName(u.to.dim);
+      return MathResult._(MathKind.units, [
+        (
+          "Can't convert ${u.from.symbol} ($aEn) to ${u.to.symbol} ($bEn) — different kinds of unit. 📏",
+          'Hindi ma-convert ang ${u.from.symbol} ($aTl) sa ${u.to.symbol} ($bTl) — magkaibang uri. 📏',
+        ),
+      ]);
+    }
+    final f = MathCalc.fmt;
+    final src = '${f(u.value)} ${u.from.symbol} → ${u.to.symbol}';
+    final ans = '✅ ${f(u.value)} ${u.from.symbol} = ${f(u.result)} ${u.to.symbol}';
+    final back = MathUnits.convert('${u.result} ${_plain(u.to.symbol)} to ${_plain(u.from.symbol)}');
+    final lines = <MathLine>[(src, src), ..._numbered(u.steps), (ans, ans)];
+    if (back != null && !back.mismatch) {
+      final chk = 'Check: ${f(u.result)} ${u.to.symbol} = ${f(back.result)} ${u.from.symbol} ✓';
+      lines.add((chk, chk));
+    }
+    return MathResult._(MathKind.units, lines, number: u.result);
+  }
+
+  /// "°C" → "°C", "m²" → "m2" (para mabasa ulit sa check).
+  static String _plain(String sym) => sym.replaceAll('²', '2').replaceAll('³', '3');
+
   static List<MathLine> _numbered(List<MathLine> steps) => [
         for (var i = 0; i < steps.length; i++) ('${i + 1}. ${steps[i].$1}', '${i + 1}. ${steps[i].$2}'),
       ];
@@ -319,6 +414,10 @@ class MathSolver {
             'For systems I can do linear equations only (no x·y or x²). 📐',
             'Sa sistema ng equation, linear lang ang kaya ko (walang x·y o x²). 📐',
           ),
+        MathError.domain => (
+            'Out of the domain — e.g. ln or √ of a negative number, or tan(90°). 📐',
+            'Wala sa domain — hal. ln o √ ng negative, o tan(90°). 📐',
+          ),
         MathError.mismatch => (
             'I need as many equations as variables (2 or 3). 📐',
             'Kailangan ng kasing-daming equation at variable (2 o 3). 📐',
@@ -344,28 +443,49 @@ class MathSolver {
       .replaceAll('>=', ' ≥ ')
       .replaceAllMapped(RegExp(r'(?<![≤≥])([<>])(?!=)'), (m) => ' ${m[1]} ')
       .replaceAll('=', ' = ')
-      .replaceAll('^2', '²')
-      .replaceAll('^3', '³')
-      .replaceAll('^4', '⁴')
-      .replaceAll('^5', '⁵')
-      .replaceAll('^6', '⁶')
+      .replaceAllMapped(RegExp(r'\^(-?\d+)(?![\d.])'), (m) => m[1]!.split('').map((c) => _sup[c]!).join())
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+
+  static const _sup = {'-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'};
+
+  /// Pang-display ng Antas 2 (pinananatili ang espasyo: "sin 30", "log 1000").
+  static String prettyCalc(String s) => s
+      .replaceAllMapped(RegExp(r'(\d(?:\.\d+)?)e([+-]?\d+)'), (m) => '${m[1]} × 10^${m[2]}')
+      .replaceAll(RegExp(r'\s*\*\s*'), ' × ')
+      .replaceAll(RegExp(r'\s*/\s*'), '/')
+      .replaceAll(RegExp(r'\s*\+\s*'), ' + ')
+      .replaceAll(RegExp(r'\s*=\s*'), ' = ')
+      .replaceAll(RegExp(r'(?<![a-z])pi(?![a-z])'), 'π')
+      .replaceAll(RegExp(r'\bsqrt\s*'), '√')
+      .replaceAllMapped(RegExp(r'\^\(?(-?\d+)\)?(?![\d.])'), (m) => m[1]!.split('').map((c) => _sup[c]!).join())
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
 }
 
-enum MathKind { value, simplified, equation, inequality, absolute, system, error }
+enum MathKind { value, simplified, equation, inequality, absolute, system, calc, units, error }
 
 /// Sagot ng [MathSolver.solve].
 class MathResult {
-  MathResult._(this.kind, this.lines, {this.value, this.roots = const [], this.values, this.identity = false})
-      : error = null;
+  MathResult._(
+    this.kind,
+    this.lines, {
+    this.value,
+    this.roots = const [],
+    this.values,
+    this.identity = false,
+    this.number,
+    this.numbers = const [],
+  }) : error = null;
   MathResult._error(MathError this.error)
       : kind = MathKind.error,
         lines = const [],
         value = null,
         roots = const [],
         values = null,
-        identity = false;
+        identity = false,
+        number = null,
+        numbers = const [];
 
   final MathKind kind;
 
@@ -376,4 +496,8 @@ class MathResult {
   final Map<String, Frac>? values;
   final bool identity;
   final MathError? error;
+
+  /// Antas 2: numeric na sagot (kuwenta / unit) at mga numerical na root.
+  final double? number;
+  final List<double> numbers;
 }

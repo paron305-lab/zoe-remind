@@ -29,7 +29,7 @@ class MathFail implements Exception {
   final MathError kind;
 }
 
-enum MathError { divideByZero, tooHigh, unsupported, nonlinear, mismatch }
+enum MathError { divideByZero, tooHigh, unsupported, nonlinear, mismatch, domain }
 
 /// Eksaktong fraction (BigInt).
 class Frac implements Comparable<Frac> {

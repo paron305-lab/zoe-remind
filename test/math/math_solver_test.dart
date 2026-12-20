@@ -91,7 +91,7 @@ void main() {
     test('hindi buong ugat → tantiya', () => expect(say('x^2 - 2 = 0'), contains('x ≈ -1.4142 o x ≈ 1.4142')));
     test('may panaklong', () => expect(say('2(x+1)^2 = 8'), contains('x = -3 o x = 1')));
     test('x⁷ → lampas na', () => expect(say('x^7 = 1'), contains('Lampas na sa power 6')));
-    test('1/x → hindi pa kaya', () => expect(say('1/x = 2'), contains('Hindi ko pa kaya')));
+    test('1/x → numerical (Antas 2)', () => expect(say('1/x = 2'), contains('✅ x = 0.5')));
   });
 
   group('cubic hanggang degree 6 (Antas 1)', () {
@@ -165,6 +165,86 @@ void main() {
       expect(say('x + y = 2, x + y = 3'), contains('walang sagot'));
     });
     test('hindi linear', () => expect(say('x + y = 3, x*y = 2'), contains('linear lang')));
+  });
+
+  group('Antas 2 — engineering calc', () {
+    const cases = {
+      'sin 30': 'sin(30°) = 0.5',
+      'cos(60°)': '= 0.5',
+      'tan(45)': '= 1',
+      'sin(pi/6)': '= 0.5',
+      'asin(0.5)': '= 30',
+      'log 1000': '= 3',
+      'ln(e^2)': '= 2',
+      'log2(8)': '= 3',
+      'log(8, 2)': '= 3',
+      'sqrt(2)': '= 1.41421',
+      'cbrt(27)': '= 3',
+      '5!': '5! = 120',
+      '√16 + 3!': '✅ √16 + 3! = 10',
+      '2pi': '2π = 6.28319',
+      'pi * 5^2': '= 78.5398',
+      '3.2e-6 * 4.5e3': '= 0.0144',
+      '6.02 x 10^23 / 2': '= 3.01 × 10²³',
+      'what is 2 sin 30?': '✅ 2 sin 30 = 1',
+      'abs(-7.5)': '= 7.5',
+    };
+    for (final e in cases.entries) {
+      test(e.key, () => expect(say(e.key), contains(e.value)));
+    }
+    test('wala sa domain', () {
+      for (final q in ['ln(-1)', 'sqrt(-4)', 'tan(90)']) {
+        expect(say(q), contains('Wala sa domain'), reason: q);
+      }
+    });
+    test('equation na may function (numerical)', () {
+      expect(say('2^x = 50'), contains('✅ x ≈ 5.64386'));
+      expect(say('ln(x) = 3'), contains('✅ x ≈ 20.0855'));
+      expect(say('e^x = 10'), contains('✅ x ≈ 2.30259'));
+      expect(say('x^x = 100'), contains('✅ x ≈ 3.59729'));
+      expect(say('sin(x) = 0.5'), contains('✅ x = 30° o x = 150°'));
+      expect(say('cos x = 0'), contains('✅ x = 90° o x = 270°'));
+      expect(say('2^x = 50'), contains('Check'));
+    });
+  });
+
+  group('Antas 2 — unit conversion', () {
+    const cases = {
+      '25 kPa to psi': '✅ 25 kPa = 3.62594 psi',
+      '25 kpa to psi': '✅ 25 kPa = 3.62594 psi',
+      '5 mA to A': '✅ 5 mA = 0.005 A',
+      '5 ma to a': '✅ 5 mA = 0.005 A',
+      '100 km/h to m/s': '✅ 100 km/h = 27.7778 m/s',
+      '37 °C to °F': '✅ 37 °C = 98.6 °F',
+      '98.6 F to C': '✅ 98.6 °F = 37 °C',
+      '300 K to C': '✅ 300 K = 26.85 °C',
+      'convert 10 ft to m': '✅ 10 ft = 3.048 m',
+      'how many cm in 5 inches': '✅ 5 in = 12.7 cm',
+      'how many cm in an inch': '✅ 1 in = 2.54 cm',
+      'ilang kg ang 150 lb': '✅ 150 lb = 68.0389 kg',
+      '1 GB to MB': '✅ 1 GB = 1000 MB',
+      '2 hours to minutes': '✅ 2 h = 120 min',
+      '5 hp to kW': '✅ 5 hp = 3.7285 kW',
+      '10 kΩ to Ω': '✅ 10 kΩ = 10000 Ω',
+      '100 uF to nF': '✅ 100 µF = 100000 nF',
+      '1 kWh to J': '✅ 1 kWh = 3600000 J',
+      '1 acre to m2': '✅ 1 acre = 4046.86 m²',
+    };
+    for (final e in cases.entries) {
+      test(e.key, () => expect(say(e.key), contains(e.value)));
+    }
+    test('may hakbang + check', () {
+      final out = say('25 kPa to psi');
+      expect(out, contains('Gawing SI: 25 kPa × 1000 = 25000 Pa'));
+      expect(out, contains('Check: 3.62594 psi = 25 kPa ✓'));
+      expect(say('37 °C to °F'), contains('°F = °C × 9/5 + 32'));
+    });
+    test('magkaibang uri', () => expect(say('25 kPa to m'), contains('magkaibang uri')));
+    test('hindi unit / hindi math', () {
+      for (final q in ['5 days to go', 'remind me at 5 pm', 'sin', 'cos ka', 'hello world', 'what is log?']) {
+        expect(MathSolver.solve(q), isNull, reason: q);
+      }
+    });
   });
 
   group('expand / simplify', () {
