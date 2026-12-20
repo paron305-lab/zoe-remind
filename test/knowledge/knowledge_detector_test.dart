@@ -41,6 +41,29 @@ void main() {
     }
   });
 
+  group('"explain … to me", "turuan mo ako ng …" → tanong, hindi personal', () {
+    for (final q in [
+      'Algebra explain to me',
+      'explain photosynthesis to me',
+      'turuan mo ako ng algebra',
+      'ipaliwanag mo sa akin ang algebra',
+      'teach me algebra',
+      'can you teach me fractions',
+    ]) {
+      test(q, () {
+        final ask = KnowledgeDetector.read(q)!;
+        expect(ask.asked, isTrue);
+        expect(ask.personal, isFalse);
+        expect(ask.clear, isTrue);
+        expect(ask.type, 'what');
+      });
+    }
+    test('pero "remind me…" / "tell me my schedule" → hindi Knowledge', () {
+      expect(KnowledgeDetector.read('remind me to study algebra'), isNull);
+      expect(KnowledgeDetector.read('tell me my schedule'), isNull);
+    });
+  });
+
   test('pambungad na tinatanggal ("can you explain", "alam mo ba kung")', () {
     expect(KnowledgeDetector.read('can you explain inflation?')!.terms, ['inflation']);
     expect(KnowledgeDetector.read('alam mo ba kung sino si Bonifacio?')!.terms, ['bonifacio']);
@@ -121,6 +144,46 @@ void main() {
     final ask = KnowledgeDetector.read('who is the best kpop group?')!;
     expect(ask.opinion, isTrue);
     expect(ask.clear, isFalse);
+  });
+
+  group('payo / paraan (mobile test Dec 20)', () {
+    test('"how to budget my money" → paraan, hindi personal', () {
+      final ask = KnowledgeDetector.read('How to budget my money')!;
+      expect(ask.personal, isFalse);
+      expect(ask.type, 'how');
+      expect(ask.care, 'finance');
+      expect(ask.advice, isFalse);
+    });
+    test('"paano ko i-budget ang sweldo ko" → paraan', () {
+      expect(KnowledgeDetector.read('paano ko i-budget ang sweldo ko')!.personal, isFalse);
+    });
+    for (final q in [
+      'Give me some best advice in financial',
+      'bigyan mo ako ng payo sa pera',
+      'give me tips on saving money',
+      'should i invest in crypto?',
+      'dapat ba akong mangutang?',
+    ]) {
+      test('payo sa pera: "$q"', () {
+        final ask = KnowledgeDetector.read(q)!;
+        expect(ask.advice, isTrue, reason: '$ask');
+        expect(ask.care, 'finance', reason: '$ask');
+        expect(ask.opinion, isFalse);
+        expect(ask.strict, isTrue);
+      });
+    }
+    test('payo sa kalusugan / batas', () {
+      expect(KnowledgeDetector.read('give me advice on my health')!.care, 'health');
+      expect(KnowledgeDetector.read('any advice about my legal case?')!.care, 'legal');
+    });
+    test('ibang payo → walang care (ZoeHope / dating daan)', () {
+      final ask = KnowledgeDetector.read('give me advice about my relationship')!;
+      expect(ask.advice, isTrue);
+      expect(ask.care, isNull);
+    });
+    test('"how much is my salary?" → personal pa rin', () {
+      expect(KnowledgeDetector.read('how much is my salary?')!.personal, isTrue);
+    });
   });
 
   test('asPersonal → mahigpit', () {

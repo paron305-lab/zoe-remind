@@ -12,6 +12,7 @@ import 'package:zoe_remind/ai/hope/mood_matrix.dart';
 import 'package:zoe_remind/ai/hope/small_talk_lines.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_detector.dart';
+import 'package:zoe_remind/ai/math/math_solver.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_follow.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_misses.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_models.dart';
@@ -85,6 +86,7 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///      (zoe_knowledge.db): sigurado → 📚 card · hindi sigurado → "Baka ito…" ·
 ///      wala → "Wala pa akong alam diyan." (walang imbento, walang Qwen).
 ///      "dagdag pa" / "bakit?" / "kailan?" → follow-up. Wala sa notes → Knowledge.
+///      Math: [MathSolver] (PEMDAS, fraction, 2x + 3 = 11, x² - 5x + 6 = 0) — code.
 ///   1. ToneDetector (code) → binabasa ang nararamdaman ng user; ipinapasa
 ///                            sa MoodController (pagod → gentle si Zoe).
 ///   2. IntentRules (code) → agad ang sagot, gumagana kahit walang model.
@@ -543,6 +545,9 @@ class ChatPreviewBrain {
     // Math → code ang sumasagot (laging tama), hindi si Qwen.
     final math = _math(lower);
     if (math != null) return [TextEntry(fromZoe: true, text: math)];
+    // H6b: PEMDAS, fraction, equation (linear / quadratic), expand — code, eksakto.
+    final solved = MathSolver.solve(text);
+    if (solved != null) return [TextEntry(fromZoe: true, text: MathSolver.say(solved, _lang))];
 
     // Z4b: "ano pinag-usapan natin kahapon?" → buod ng usapan (episodes).
     if (EpisodeRecall.isAsk(lower)) return [await _episodeAnswer(lower)];
@@ -891,6 +896,15 @@ class ChatPreviewBrain {
     final hits = await repo.search(ask, limit: 2);
     final top = hits.isEmpty ? null : hits.first;
     if (top != null && top.sure) return [await _knowledgeCard(top.item, text)];
+
+    // Payo sa pera / kalusugan / batas na walang tiyak na sagot → paliwanag
+    // lang ang kaya ni Zoe (plan §3), may mungkahing tanong. Hindi kay Qwen.
+    if (ask.advice && ask.care != null) {
+      KnowledgeMisses.record(text, closest: top?.item.uid);
+      return [TextEntry(fromZoe: true, text: KnowledgeReply.adviceLine(ask.care!, _lang))];
+    }
+    // Ibang payo ("advice about my relationship") → ZoeHope / dating daan.
+    if (ask.advice) return null;
 
     // ZoeHope na usapan / damdamin / tungkol sa ibang tao → hindi Knowledge.
     final quiet = !ask.clear ||

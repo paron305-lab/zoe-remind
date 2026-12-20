@@ -105,6 +105,42 @@ class KnowledgeReply {
         ZoeLanguage.both => "Wala pa akong alam diyan. 📚 Still learning ako — try mo itanong in another way?",
       };
 
+  /// Humingi ng payo sa pera / kalusugan / batas pero walang tiyak na sagot:
+  /// hindi nagbibigay si Zoe ng personal na payo — paliwanag lang, may mungkahi.
+  static String adviceLine(String care, ZoeLanguage lang) {
+    final (en, tl) = switch (care) {
+      'health' => (
+          "'what is dengue?', 'first aid for burns', 'how much sleep do adults need?'",
+          "'ano ang dengue?', 'first aid sa paso', 'ilang oras ng tulog ang kailangan?'",
+        ),
+      'legal' => (
+          "'what is the Data Privacy Act?', 'what is the Consumer Act?', 'what is 13th month pay?'",
+          "'ano ang Data Privacy Act?', 'ano ang Consumer Act?', 'ano ang 13th month pay?'",
+        ),
+      _ => (
+          "'how do I make a budget?', 'what is an emergency fund?', 'what is the 50/30/20 rule?'",
+          "'paano mag-budget?', 'ano ang emergency fund?', 'ano ang 50/30/20 rule?'",
+        ),
+    };
+    final topicEn = switch (care) {
+      'health' => 'health',
+      'legal' => 'legal',
+      _ => 'money',
+    };
+    final topicTl = switch (care) {
+      'health' => 'kalusugan',
+      'legal' => 'batas',
+      _ => 'pera',
+    };
+    return switch (lang) {
+      ZoeLanguage.english => "I can't give personal $topicEn advice 💜 but I can explain the basics. Try: $en",
+      ZoeLanguage.tagalog =>
+        'Hindi ako puwedeng magbigay ng personal na payo sa $topicTl 💜 pero kaya kong ipaliwanag ang basics. Subukan mo: $tl',
+      ZoeLanguage.both =>
+        "Hindi ako puwedeng magbigay ng personal na payo sa $topicTl 💜 pero kaya kong i-explain ang basics. Try mo: $tl",
+    };
+  }
+
   /// Follow-up na wala nang dagdag.
   static String noMoreLine(ZoeLanguage lang) => switch (lang) {
         ZoeLanguage.english => "That's all I know about it for now. 📚",

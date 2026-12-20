@@ -1135,6 +1135,43 @@
    "src": [
     "openstax_elem_algebra"
    ]
+  },
+  {
+   "id": "al0.algebra.define",
+   "topic": "algebra",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is algebra?",
+     "Explain algebra to me",
+     "What is algebra used for?",
+     "What do we learn in algebra?"
+    ],
+    "tl": [
+     "Ano ang algebra?",
+     "Ipaliwanag mo ang algebra",
+     "Para saan ang algebra?",
+     "Ano ang pinag-aaralan sa algebra?"
+    ]
+   },
+   "a": {
+    "en": "Algebra is the part of math that uses letters, called variables (like x), to stand for unknown or changing numbers. You write equations such as 2x + 3 = 11 and use rules to find the unknown — here x = 4. It helps with patterns and everyday problems like costs, speed and measurements.",
+    "tl": "Ang algebra ay bahagi ng math na gumagamit ng letra (variable, gaya ng x) bilang kapalit ng hindi pa alam na numero. Sumusulat ka ng equation gaya ng 2x + 3 = 11 at gumagamit ng patakaran para makuha ang x — dito, x = 4. Nakakatulong ito sa pattern at sa problema gaya ng gastos, bilis at sukat."
+   },
+   "more": {
+    "en": "Key ideas: a variable is a letter for a number; an expression combines numbers and variables (3x + 2); an equation says two expressions are equal (3x + 2 = 8); to solve it, do the same operation on both sides until x is alone: 3x = 6, so x = 2.",
+    "tl": "Mahahalagang ideya: ang variable ay letrang kapalit ng numero; ang expression ay pinagsamang numero at variable (3x + 2); ang equation ay nagsasabing magkapantay ang dalawang expression (3x + 2 = 8); para lutasin, gawin ang parehong operasyon sa magkabilang panig hanggang mag-isa ang x: 3x = 6, kaya x = 2."
+   },
+   "keywords": [
+    "algebra",
+    "basic algebra",
+    "intro to algebra",
+    "study algebra",
+    "algebra lesson"
+   ],
+   "src": [
+    "openstax_elem_algebra"
+   ]
   }
  ]
 }

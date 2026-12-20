@@ -13,6 +13,8 @@ class KnowledgeAsk {
     this.clear = false,
     this.asked = true,
     this.opinion = false,
+    this.advice = false,
+    this.care,
   });
 
   /// Ang orihinal na mensahe.
@@ -45,8 +47,18 @@ class KnowledgeAsk {
   /// "best", "masarap", "paborito", "meaning of life"… → opinyon.
   final bool opinion;
 
+  /// Humihingi ng payo / tips ("give me advice in financial", "bigyan mo ako
+  /// ng payo sa pera", "tips on saving money").
+  final bool advice;
+
+  /// 'finance' / 'health' / 'legal' kapag tungkol sa pera, kalusugan o batas
+  /// ang tanong — dito bawal ang personal na payo (paliwanag lang).
+  final String? care;
+
   /// Mahigpit ang "sure": personal, opinyon, o paksang walang tanong na salita.
-  bool get strict => personal || opinion || !asked;
+  /// Payo rin: dapat halos lahat ng salita ay tumama ("advice on my health" ≠
+  /// "saan humingi ng tulong sa mental health").
+  bool get strict => personal || opinion || advice || !asked;
 
   /// Parehong tanong pero mahigpit na parang personal (fallback ng notes search).
   KnowledgeAsk asPersonal() => KnowledgeAsk(
@@ -57,11 +69,14 @@ class KnowledgeAsk {
         personal: true,
         asked: asked,
         opinion: opinion,
+        advice: advice,
+        care: care,
       );
 
   @override
   String toString() => 'KnowledgeAsk("$query", type: $type, terms: $terms'
-      '${personal ? ', personal' : ''}${clear ? ', clear' : ''})';
+      '${personal ? ', personal' : ''}${clear ? ', clear' : ''}${advice ? ', advice' : ''}'
+      '${care == null ? '' : ', care: $care'})';
 }
 
 /// H6b — Tanong ba ito ng kaalaman? PURE (walang database).
@@ -91,7 +106,7 @@ class KnowledgeDetector {
     r"|tell me(?: about)?|teach me(?: about)?|i want to (?:know|learn)(?: about)?|i wanna know(?: about)?"
     r"|gusto kong (?:malaman|matutunan|maintindihan)(?: (?:kung|ang|tungkol sa))?"
     r"|(?:sabihin|ipaliwanag|i-?explain|ikwento|ikuwento|ituro|turuan) mo(?: (?:sa akin|sakin|ako|nga|po|naman))*"
-    r"(?: (?:kung|ang|tungkol sa|about))?)[\s,:]*",
+    r"(?: (?:kung|ang|ng|tungkol sa|about))?)[\s,:]*",
   );
 
   // Uri ng tanong → type ng sagot. Unang tumama ang panalo.
@@ -110,16 +125,24 @@ class KnowledgeDetector {
         r'|how\b(?! (?:many|much|long|far|old|big|tall|high|deep|hot|cold|fast))|steps?|paraan)\b')),
     ('what', RegExp(r"\b(?:ano|anu|anong|ano-?ano|what|whats|which|alin|aling|ilan|ilang|gaano|how many|how much"
         r'|how long|how far|how old|how big|how tall|how high|how deep|how hot|how fast|magkano'
-        r'|explain|ipaliwanag|describe|ilarawan|formula|tell me about)\b')),
+        r'|explain|ipaliwanag|describe|ilarawan|formula|tell me about|teach|turuan|ituro)\b')),
   ];
 
   static final _questionWord = RegExp(
     r"\?|\b(?:ano|anu|anong|sino|sinong|kailan|kelan|saan|nasaan|bakit|paano|pano|papaano|ilan|ilang|gaano|alin"
     r"|aling|magkano|what|whats|who|whom|whose|when|where|why|how|which|explain|ipaliwanag|define|describe"
     r"|ibig sabihin|kahulugan|meaning|formula|difference|pagkakaiba|tell me about|ilarawan|ba|kanino|saang"
-    r"|pinagkaiba|pinagkakaiba|magkaiba|magkapareho|halimbawa|example|examples|vs|versus|para saan)\b"
+    r"|pinagkaiba|pinagkakaiba|magkaiba|magkapareho|halimbawa|example|examples|vs|versus|para saan"
+    r"|teach|turuan|ituro)\b"
     // English na oo/hindi na tanong: "is 0 an even number", "did ancient filipinos…"
     r"|^(?:is|are|was|were|do|does|did|can|could|should|will|would|has|have)\b",
+  );
+
+  /// "explain (X) to me", "teach me", "turuan mo ako", "ipaliwanag mo sa akin".
+  static final _askingMe = RegExp(
+    r"\b(?:explain|teach|tell|show|describe|ipaliwanag|i-?explain|ituro|turuan|sabihin)\b(?: [\w-]+){0,4}? "
+    r"(?:to |sa )?(?:me|akin|sakin|ako)\b"
+    r"|\b(?:to me|sa akin|sakin)$",
   );
 
   /// Acronym na pinaiikli ng TextNormalizer ("kkk" → "k"): ibinabalik.
@@ -173,6 +196,34 @@ class KnowledgeDetector {
   );
 
   // Opinyon / rekomendasyon → walang "Wala pa akong alam" kapag walang nahanap.
+  // Humihingi ng payo / tips.
+  static final _advice = RegExp(
+    r"\b(?:advice|advise|tips?|payo|suggestions?|pointers|recommendations?)\b",
+  );
+
+  static final _shouldI = RegExp(
+    r"^(?:should i|should we|is it (?:ok|okay|good|safe) (?:to|if i)|dapat (?:ba )?(?:ako|akong|ko|kong)|okay lang ba (?:na )?(?:mag|ako))\b",
+  );
+
+  // "how to budget my money", "how do I save my money", "paano ko i-budget ang
+  // sweldo ko" → paraan (pangkalahatan), hindi tanong tungkol sa sariling data.
+  static final _howTo = RegExp(
+    r"^(?:how (?:to|do i|can i|should i|would i|could i)|paano (?:ba )?(?:ko|mag|ako|po)\b|pano (?:ko|mag|ako)\b)",
+  );
+
+  // Pera / kalusugan / batas: paliwanag lang, walang personal na payo.
+  static final _careWords = <String, RegExp>{
+    'finance': RegExp(
+      r"\b(?:financial|finance|finances|money|pera|ipon|savings?|save|saving|budget|budgeting|invest\w*|utang|debt|loans?"
+      r"|\w*utang|salary|sweldo|sahod|stocks?|crypto|insurance|retirement|gastos|expenses|mag-?ipon)\b",
+    ),
+    'health': RegExp(
+      r"\b(?:health|healthy|kalusugan|sakit|sick|illness|disease|gamot|medicine|diet|doctor|doktor|symptoms?|sintomas"
+      r"|pregnan\w*|buntis|mental health)\b",
+    ),
+    'legal': RegExp(r"\b(?:legal|law|laws|batas|kaso|demanda|sue|lawyer|abogado|contract|kontrata|rights|karapatan)\b"),
+  };
+
   static final _opinion = RegExp(
     r"\b(?:best|worst|favou?rite|paborito|masarap|maganda|pangit|recommend|irekomenda|suggest|dapat ko"
     r"|should i|i-?suggest|meaning of life|kahulugan ng buhay|masaya|happy)\b",
@@ -209,6 +260,8 @@ class KnowledgeDetector {
     'kunin', 'kukunin', 'kinukuha', 'makuha', 'gamitin', 'gagamitin', 'ginagamit', 'gamit', 'hanapin',
     'hahanapin', 'gawin', 'gagawin', 'lahat', 'find', 'work', 'works', 'kapag', 'pag', 'tuwing', 'dapat',
     'ganun', 'ganon', 'ganoon', 'ganito', 'ganyan', 'ganiyan', 'bat', 'ba\'t',
+    'advice', 'advise', 'tips', 'tip', 'payo', 'suggestion', 'suggestions', 'pointers', 'recommendation',
+    'recommendations', 'best', 'good', 'bigyan', 'bigay', 'akong', 'kong',
   };
 
   // Mga paksang hindi pang-kaalaman kapag MAG-ISA ("anong oras na?", "ano balita?").
@@ -229,9 +282,10 @@ class KnowledgeDetector {
     if (_command.hasMatch(lower)) return null;
     // Safety muna: krisis / mapanganib na tanong → hindi Knowledge ang sasagot.
     if (HarmGuard.unsafeFact(raw)) return null;
-    final asked = _questionWord.hasMatch(lower);
-
     final query = lower.replaceFirst(_frames, '').trim();
+    // May tanong na salita, o pambungad na humihingi ng paliwanag
+    // ("turuan mo ako ng…", "can you explain…").
+    final asked = _questionWord.hasMatch(lower) || query != lower || _advice.hasMatch(lower);
     // Type mula sa buong mensahe ("can you EXPLAIN…" → what), pero ang paksa
     // ay mula sa tanong na walang pambungad.
     final typed = lower.replaceAll(RegExp(r'[?!.,;:]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -247,15 +301,30 @@ class KnowledgeDetector {
     if (_live.hasMatch(body)) return null;
     // "what is 7 x 8?" → kuwenta (ang math ng chat ang sasagot).
     if (_calc.hasMatch(body)) return null;
-    final opinion = _opinion.hasMatch(body);
+    String? care;
+    for (final e in _careWords.entries) {
+      if (e.value.hasMatch(body)) {
+        care = e.key;
+        break;
+      }
+    }
+    // "should I invest in crypto?" / "dapat ba akong mangutang?" = humihingi ng
+    // personal na payo sa pera / kalusugan / batas.
+    final advice = _advice.hasMatch(body) || (care != null && _shouldI.hasMatch(body));
+    // "best advice" / "best tips" = humihingi ng tips, hindi opinyon.
+    final opinion = !advice && _opinion.hasMatch(body);
 
-    final personal = _personal.hasMatch(body);
+    // "explain X to me", "teach me X", "ipaliwanag mo sa akin" → hindi personal
+    // na data; humihingi lang ng paliwanag.
+    // "how to budget MY money" / payo → pangkalahatang paraan, hindi personal na data.
+    final personal = !advice && !_howTo.hasMatch(body) && _personal.hasMatch(body.replaceAll(_askingMe, ' '));
     final terms = <String>[
       for (final w in raw.toLowerCase().split(RegExp(r'[^a-z]+')))
         if (_acronyms.contains(w)) w,
     ];
     for (final t in QueryTerms.tokens(body)) {
-      if (t.length < 2 && !RegExp(r'\d').hasMatch(t)) continue;
+      // Isang letra → hindi paksa, maliban sa x / y (variable sa algebra).
+      if (t.length < 2 && !RegExp(r'\d').hasMatch(t) && t != 'x' && t != 'y') continue;
       // Maliit na numero ("7", "25") ay hindi paksa; taon / RA (3+ digit) at "13th" ay paksa.
       if (RegExp(r'^\d{1,2}$').hasMatch(t)) continue;
       if (_stop.contains(t) || terms.contains(t) || (t.length == 1 && terms.any(_acronyms.contains))) continue;
@@ -278,6 +347,8 @@ class KnowledgeDetector {
         break;
       }
     }
+    // Tips / payo = paraan.
+    if (advice && type == null) type = 'how';
     return KnowledgeAsk(
       text: raw,
       query: body,
@@ -287,6 +358,8 @@ class KnowledgeDetector {
       clear: asked && !personal && !opinion,
       asked: asked,
       opinion: opinion,
+      advice: advice,
+      care: care,
     );
   }
 }

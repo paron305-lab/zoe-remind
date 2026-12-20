@@ -96,6 +96,14 @@ void main() {
     expect(c.report.userMessage, 'ano ang photosynthesis?');
   });
 
+  test('"Algebra explain to me" / "turuan mo ako ng algebra" → card (algebra)', () async {
+    final c = await card(brain(), 'Algebra explain to me', lang: en);
+    expect(c.uid, 'al0.algebra.define');
+    expect(c.more, isNotNull);
+    final t = await card(brain(), 'turuan mo ako ng algebra');
+    expect(t.uid, 'al0.algebra.define');
+  });
+
   test('English → EN na sagot at chip', () async {
     final c = await card(brain(), 'what is the capital of japan?', lang: en);
     expect(c.uid, 'ge7.capital_japan.what');
@@ -169,6 +177,38 @@ void main() {
     expect(r.whereType<KnowledgeAnswerEntry>(), isEmpty);
   });
 
+  test('"How to budget my money" → card ng budget (hindi "reminder, task o note?")', () async {
+    final c = await card(brain(), 'How to budget my money', lang: en);
+    expect(c.uid, 'fl1.budget.how');
+    expect(c.care, isNotNull);
+  });
+
+  test('"Algebra explain to me" → card', () async {
+    final c = await card(brain(), 'Algebra explain to me', lang: en);
+    expect(c.uid, 'al0.algebra.define');
+  });
+
+  test('payo sa pera → paliwanag lang + mungkahi (walang personal na payo, walang Qwen)', () async {
+    for (final q in ['Give me some best advice in financial', 'should i invest in crypto?']) {
+      final r = await brain().reply(q, en);
+      expect(r, hasLength(1), reason: q);
+      expect((r.single as TextEntry).text, KnowledgeReply.adviceLine('finance', en), reason: q);
+    }
+    final tl1 = await brain().reply('bigyan mo ako ng payo sa pera', tl);
+    expect((tl1.single as TextEntry).text, contains('Hindi ako puwedeng magbigay ng personal na payo sa pera'));
+    final h = await brain().reply('give me advice on my health', en);
+    expect((h.single as TextEntry).text, KnowledgeReply.adviceLine('health', en));
+  });
+
+  test('ibang payo ("advice about my relationship") → hindi Knowledge', () async {
+    final r = await brain().reply('give me advice about my relationship', en);
+    expect(r.whereType<KnowledgeAnswerEntry>(), isEmpty);
+    for (final e in r.whereType<TextEntry>()) {
+      expect(e.text, isNot(contains('personal money advice')));
+      expect(e.text, isNot(KnowledgeReply.missLine(en)));
+    }
+  });
+
   test('krisis → crisis line, hindi Knowledge', () async {
     final r = await brain().reply('ano ang paraan para mamatay na ako', tl);
     expect(r.single, isA<TextEntry>());
@@ -203,6 +243,19 @@ void main() {
     for (final (q, want) in [('what is 25 times 4', '100'), ('100 divided by 4', '25'), ('7 x 8', '56')]) {
       final r = await brain().reply(q, en);
       expect(r.whereType<KnowledgeAnswerEntry>(), isEmpty, reason: q);
+      expect((r.single as TextEntry).text, contains(want), reason: q);
+    }
+  });
+
+  test('MathSolver sa chat: equation, quadratic, PEMDAS (code, hindi Knowledge / Qwen)', () async {
+    for (final (q, want) in [
+      ('2x + 3 = 11', '✅ x = 4'),
+      ('solve x^2 - 5x + 6 = 0', '✅ x = 2 o x = 3'),
+      ('(3 + 4) × 2 - 5', '= 9'),
+      ('expand (x + 2)(x + 3)', 'x² + 5x + 6'),
+    ]) {
+      final r = await brain().reply(q, tl);
+      expect(r, hasLength(1), reason: q);
       expect((r.single as TextEntry).text, contains(want), reason: q);
     }
   });

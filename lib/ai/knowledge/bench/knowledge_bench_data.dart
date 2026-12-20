@@ -6,7 +6,7 @@
 
 import 'package:zoe_remind/ai/knowledge/knowledge_bench.dart';
 
-/// 653 tanong (en 329 · tl 324).
+/// 655 tanong (en 330 · tl 325).
 const knowledgeBenchCases = <KnowledgeBenchCase>[
   KnowledgeBenchCase('en', 'which do I solve first, multiply or add?', 'ma1.order_of_operations.what'),
   KnowledgeBenchCase('tl', 'ano ang PEMDAS rule sa math', 'ma1.order_of_operations.what'),
@@ -134,6 +134,8 @@ const knowledgeBenchCases = <KnowledgeBenchCase>[
   KnowledgeBenchCase('tl', 'ano ang log base 10 ng 100', 'al7.logarithm.define'),
   KnowledgeBenchCase('en', 'if more workers finish faster what variation is that', 'al7.inverse_variation.what'),
   KnowledgeBenchCase('tl', 'ano ang inverse variation', 'al7.inverse_variation.what'),
+  KnowledgeBenchCase('en', 'algebra explain to me', 'al0.algebra.define'),
+  KnowledgeBenchCase('tl', 'turuan mo ako ng algebra', 'al0.algebra.define'),
   KnowledgeBenchCase('en', 'where did the word barangay come from', 'ph1.barangay.what'),
   KnowledgeBenchCase('tl', 'paano namuhay ang mga pilipino bago ang kastila', 'ph1.barangay.what'),
   KnowledgeBenchCase('en', 'did ancient filipinos have their own alphabet', 'ph1.baybayin.what'),
