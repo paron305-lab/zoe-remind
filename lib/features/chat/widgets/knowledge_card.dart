@@ -6,14 +6,16 @@ import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 
 /// H6b: sagot ng Zoe Knowledge.
 ///
-///   [📚 Zoe Knowledge · Agham]
 ///   (Baka ito ang hinahanap mo:)
 ///   Ang photosynthesis ay…
 ///   Dagdag pa →                ← lalabas ang "Dagdag pa" na text
-///   Batay sa: OpenStax Biology 2e
-///   Datos noong Marso 2025 — puwedeng nagbago na
+///   🕒 Datos noong Marso 2025 — puwedeng nagbago na
 ///   Paliwanag lang ito — hindi personal na payo sa pera.
 ///                                              ⋯  ← report
+///
+/// Walang chip ("📚 Zoe Knowledge · …") at walang "Batay sa: …" sa card
+/// (pasya ni AC, Dec 20). Nasa entry pa rin ang [KnowledgeAnswerEntry.chip] at
+/// [KnowledgeAnswerEntry.sourceLine] para sa report at Developer › 23.
 class KnowledgeCard extends StatefulWidget {
   final KnowledgeAnswerEntry entry;
   final VoidCallback? onReport;
@@ -34,19 +36,10 @@ class _KnowledgeCardState extends State<KnowledgeCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: BoxDecoration(
-              color: ChatColors.cardHeader,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(e.chip, style: ChatText.pill),
-          ),
           if (e.header case final header?) ...[
-            const SizedBox(height: 10),
             Text(header, style: ChatText.footnote.copyWith(fontStyle: FontStyle.italic)),
+            const SizedBox(height: 8),
           ],
-          const SizedBox(height: 10),
           Text(e.text, style: ChatText.bubble),
           if (e.more case final more?) ...[
             if (e.expanded) ...[
@@ -67,10 +60,8 @@ class _KnowledgeCardState extends State<KnowledgeCard> {
               ),
             ],
           ],
-          const SizedBox(height: 10),
-          Text(e.sourceLine, style: ChatText.footnote),
           if (e.updated case final updated?) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: 10),
             Text('🕒 $updated', style: ChatText.footnote),
           ],
           if (e.care case final care?) ...[
