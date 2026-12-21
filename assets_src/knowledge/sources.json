@@ -360,6 +360,30 @@
    "url": "https://openstax.org/details/books/college-success",
    "license": "CC BY-NC-SA 4.0",
    "tier": "REF"
+  },
+  {
+   "id": "natural_earth",
+   "title": "Natural Earth 1:10m Cultural Vectors (admin-0 countries)",
+   "author": "Natural Earth (naturalearthdata.com)",
+   "url": "https://www.naturalearthdata.com",
+   "license": "Public domain",
+   "tier": "SHIP"
+  },
+  {
+   "id": "world_bank",
+   "title": "World Development Indicators — Population, total (SP.POP.TOTL)",
+   "author": "World Bank",
+   "url": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+   "license": "CC BY 4.0",
+   "tier": "SHIP"
+  },
+  {
+   "id": "un_members",
+   "title": "United Nations Member States (dates of admission)",
+   "author": "United Nations",
+   "url": "https://www.un.org/en/about-us/member-states",
+   "license": "facts — own words",
+   "tier": "REF"
   }
  ]
 }
