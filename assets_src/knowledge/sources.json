@@ -384,6 +384,22 @@
    "url": "https://www.un.org/en/about-us/member-states",
    "license": "facts — own words",
    "tier": "REF"
+  },
+  {
+   "id": "un_wup",
+   "title": "World Urbanization Prospects 2025: Summary of Results",
+   "author": "UN DESA Population Division",
+   "url": "https://population.un.org/wup/",
+   "license": "facts — own words",
+   "tier": "REF"
+  },
+  {
+   "id": "nwrb",
+   "title": "Philippine major river basins and water resources",
+   "author": "National Water Resources Board (NWRB) / DENR River Basin Control Office",
+   "url": "https://www.nwrb.gov.ph/",
+   "license": "PH gov facts — own words",
+   "tier": "GOV"
   }
  ]
 }
