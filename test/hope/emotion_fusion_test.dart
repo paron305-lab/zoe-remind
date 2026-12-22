@@ -245,6 +245,8 @@ void main() {
   group('assets/zoe_hope.db', () {
     final file = File(HopeRepo.asset);
     final skip = file.existsSync() ? false : 'wala pa — python tool/hope/build_hope_db.py';
+    // ~10,000 na pick sa 94k na linya: lampas sa default na 30 s kapag sabay-sabay ang mga test.
+    const dbTimeout = Timeout(Duration(minutes: 5));
 
     setUpAll(() {
       sqfliteFfiInit();
@@ -273,7 +275,7 @@ void main() {
         }
       }
       await repo.close();
-    }, skip: skip);
+    }, skip: skip, timeout: dbTimeout);
 
     test('lahat ng tono × topic × step × wika × style → may linya (may/walang pangalan)', () async {
       final repo = HopeRepo(dbPath: file.absolute.path, seen: MemoryHopeSeenStore(), random: Random(4));
@@ -304,6 +306,6 @@ void main() {
       // 13 topic × 6 step + small_win × 4 step (H4b), × 7 tono × 3 style × 2 pangalan × 3 wika.
       expect(n, (13 * 6 + 4) * 7 * 3 * 2 * 3);
       await repo.close();
-    }, skip: skip);
+    }, skip: skip, timeout: dbTimeout);
   });
 }
