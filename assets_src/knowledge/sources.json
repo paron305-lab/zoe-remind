@@ -400,6 +400,22 @@
    "url": "https://www.nwrb.gov.ph/",
    "license": "PH gov facts — own words",
    "tier": "GOV"
+  },
+  {
+   "id": "icc",
+   "title": "International Criminal Court — The Prosecutor v. Rodrigo Roa Duterte",
+   "author": "International Criminal Court",
+   "url": "https://www.icc-cpi.int/philippines/duterte",
+   "license": "reference only — facts in own words",
+   "tier": "REF"
+  },
+  {
+   "id": "news_2026",
+   "title": "Philippine news reports, December 2026 (Rappler, Philstar, Manila Times, Manila Bulletin, GMA News)",
+   "author": "various",
+   "url": "https://www.rappler.com/philippines/marcos-picks-vicente-tito-sotto-vice-president/",
+   "license": "reference only — facts in own words",
+   "tier": "CHECK"
   }
  ]
 }
