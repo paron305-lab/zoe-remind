@@ -173,7 +173,7 @@ void main() {
     });
 
     test('search: wala sa db → hindi sure', () async {
-      for (final q in ['sino si Kim Taehyung?', 'who discovered penicillin?', 'ano ang blockchain?']) {
+      for (final q in ['sino si Kim Taehyung?', 'who invented the zipper?', 'ano ang kubernetes?']) {
         final hits = await repo.search(KnowledgeDetector.read(q)!);
         expect(hits.isEmpty || !hits.first.sure, isTrue, reason: '$q → ${hits.firstOrNull}');
       }

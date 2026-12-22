@@ -416,6 +416,70 @@
    "url": "https://www.rappler.com/philippines/marcos-picks-vicente-tito-sotto-vice-president/",
    "license": "reference only — facts in own words",
    "tier": "CHECK"
+  },
+  {
+   "id": "dof_ph",
+   "title": "Department of Finance (Philippines) — CMEPA, RA 12214",
+   "author": "DOF",
+   "url": "https://www.dof.gov.ph",
+   "license": "Government work (RA 8293 §176)",
+   "tier": "GOV"
+  },
+  {
+   "id": "federal_reserve",
+   "title": "Federal Reserve — FOMC statements",
+   "author": "Board of Governors of the Federal Reserve System",
+   "url": "https://www.federalreserve.gov",
+   "license": "Public domain (US federal work)",
+   "tier": "GOV"
+  },
+  {
+   "id": "imf",
+   "title": "International Monetary Fund — World Economic Outlook, October 2026",
+   "author": "IMF",
+   "url": "https://www.imf.org/en/Publications/WEO",
+   "license": "© IMF (facts only)",
+   "tier": "REF"
+  },
+  {
+   "id": "fdic_fscs",
+   "title": "Deposit insurance limits: FDIC, FSCS, EU, SDIC",
+   "author": "FDIC / FSCS",
+   "url": "https://www.fdic.gov",
+   "license": "Facts only",
+   "tier": "REF"
+  },
+  {
+   "id": "nobelprize",
+   "title": "NobelPrize.org",
+   "author": "Nobel Prize Outreach",
+   "url": "https://www.nobelprize.org",
+   "license": "© Nobel Prize Outreach (facts only)",
+   "tier": "REF"
+  },
+  {
+   "id": "nasa",
+   "title": "NASA",
+   "author": "NASA",
+   "url": "https://www.nasa.gov",
+   "license": "Public domain (US federal work)",
+   "tier": "GOV"
+  },
+  {
+   "id": "ecdc_who",
+   "title": "ECDC and WHO — Ebola (Bundibugyo) outbreak updates, 2026",
+   "author": "ECDC / WHO",
+   "url": "https://www.ecdc.europa.eu/en/public-health-events/2026-eip-00026",
+   "license": "Facts only",
+   "tier": "REF"
+  },
+  {
+   "id": "news_world_2026",
+   "title": "World news reports, 2026 (AFP, CFR, AP, Al Jazeera, CBS News, NASA)",
+   "author": "Various",
+   "url": "https://www.cfr.org/articles/ten-most-significant-world-events-in-2026",
+   "license": "Copyrighted (fact check only)",
+   "tier": "CHECK"
   }
  ]
 }
