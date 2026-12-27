@@ -59,7 +59,7 @@ void main() {
     expect(json['schema'], KnowledgeRepo.schema);
   });
 
-  test('pilot: ≥ 500 entries, 11 subject, may source lahat', () async {
+  test('pilot: ≥ 500 entries, 12 subject, may source lahat', () async {
     final n = (await db.rawQuery('SELECT COUNT(*) AS n FROM entries')).first['n']! as int;
     expect(n, greaterThanOrEqualTo(500));
     final subjects = {for (final r in await db.rawQuery('SELECT DISTINCT subject FROM entries')) r['subject']};
@@ -154,6 +154,43 @@ void main() {
         expect(hits, isNotEmpty, reason: e.key);
         expect(hits.first.item.uid, e.value, reason: '${e.key} → ${hits.first}');
         if (!e.key.contains(' ko ')) expect(hits.first.sure, isTrue, reason: '${e.key} → ${hits.first}');
+      }
+    });
+
+    test('H6+0: maikling salita → tamang entry, hindi prefix', () async {
+      const cases = {
+        'ano ang daga?': 'sc7c.rats.define',
+        'what are flies?': 'sc7c.flies.define',
+        'what is a wolf?': 'sc7c.wolves.define',
+        'what is leon in English?': 'sc7c.lions.define',
+        'ano ang pusa?': 'sc7c.cats.define',
+        'ano ang baka?': 'sc7c.cows.define',
+        'ano ang kalabaw?': 'sc7c.carabaos.define',
+        'ano ang buwaya?': 'sc7c.crocodiles.define',
+        'ano ang abaka?': 'sc7c.abaca.define',
+        'what is a cactus?': 'sc7c.cactus.define',
+      };
+      for (final e in cases.entries) {
+        final hits = await repo.search(KnowledgeDetector.read(e.key)!);
+        expect(hits.first.item.uid, e.value, reason: '${e.key} → ${hits.first}');
+        expect(hits.first.sure, isTrue, reason: '${e.key} → ${hits.first}');
+      }
+    });
+
+    test('H6+1–2: Tech & IT', () async {
+      const cases = {
+        'What does Ctrl+O do?': 'te2.key_ctrl_o.what',
+        'ano ang motherboard?': 'te1.motherboard.define',
+        'What is ransomware?': 'te3.ransomware.define',
+        'What is port 22 used for?': 'te4.port_22.what',
+        'Ano ang .ph domain?': 'te4.cctld_ph.what',
+        'What is cloud computing?': 'te5.cloud_computing.define',
+        'ano ang machine learning?': 'te6.machine_learning.define',
+      };
+      for (final e in cases.entries) {
+        final hits = await repo.search(KnowledgeDetector.read(e.key)!);
+        expect(hits.first.item.uid, e.value, reason: '${e.key} → ${hits.first}');
+        expect(hits.first.sure, isTrue, reason: '${e.key} → ${hits.first}');
       }
     });
 

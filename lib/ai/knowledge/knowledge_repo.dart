@@ -17,6 +17,7 @@ import 'package:zoe_remind/ai/knowledge/knowledge_search.dart';
 ///     nang read-only (gaya ng HopeRepo).
 ///   • [search]: FTS4 MATCH → matchinfo → [KnowledgeSearch.score] + bonus ng
 ///     type → pinakamataas muna. [KnowledgeHit.sure] = ipapakita sa chat.
+///     H6+0: ang entry na may kaparehong tanong ang laging una.
 ///   • [byTopic]: follow-up ("eh bakit?" → `why` ng parehong topic).
 ///   • Walang FTS4 ("no such module: fts4" — SQLite ng `flutter test` sa
 ///     Windows) → [KnowledgeMemoryIndex] (parehong iskor, sa memory).
@@ -36,8 +37,13 @@ class KnowledgeRepo {
   /// Dapat tugma sa SCHEMA ng tool/knowledge/build_knowledge_db.py.
   static const schema = 1;
 
-  /// Pinakamaraming row na binabasa ang matchinfo bawat tanong.
-  static const maxCandidates = 3000;
+  /// Pinakamaraming row na binabasa ang matchinfo bawat tanong. H6+0: 3000 → 12000 —
+  /// ayon sa id ang putol, kaya hindi umaabot sa te… / wh… ang tanong na may
+  /// malawak na salita ("which country uses the .jp domain?").
+  static const maxCandidates = 12000;
+
+  /// Ilang row ang tinitingnan kung may kaparehong tanong (H6+0).
+  static const maxExact = 400;
 
   /// Mga column ng `entries` (para sa test na tumitingin kung tugma ang db).
   static const entryColumns = [
@@ -128,7 +134,11 @@ class KnowledgeRepo {
       ];
       // Kunin ang pinakamataas (bago ang bonus ng type) — sapat na ang 40 para sa bonus.
       scored.sort((a, b) => b.$2.score.compareTo(a.$2.score));
-      final top = scored.take(40).toList();
+      final exact = await _exact([ask.text, ask.query], [for (final s in scored.take(maxExact)) s.$1]);
+      final top = [
+        ...scored.take(40),
+        for (final s in scored.skip(40).take(maxExact)) if (exact.contains(s.$1)) s,
+      ];
       final items = await _items([for (final t in top) t.$1]);
       final ranked = <(KnowledgeItem, KnowledgeScore, double, double)>[];
       for (final (id, s) in top) {
@@ -138,6 +148,9 @@ class KnowledgeRepo {
         ranked.add((item, s, bonus, KnowledgeSearch.rank(s.score, s.coverage, bonus)));
       }
       ranked.sort((a, b) {
+        // H6+0: kaparehong tanong muna ("what is a wolf?" → wolves, hindi "plural of wolf").
+        final ea = exact.contains(a.$1.id), eb = exact.contains(b.$1.id);
+        if (ea != eb) return ea ? -1 : 1;
         final c = b.$4.compareTo(a.$4);
         return c != 0 ? c : a.$1.uid.compareTo(b.$1.uid);
       });
@@ -158,9 +171,13 @@ class KnowledgeRepo {
           }
         }
         // "sure" lang ang una, at kapag malinaw ang lamang sa pangalawa.
+        // Kaparehong tanong (at iisa lang ang ganoon) → sure na, maliban kung personal.
+        final same = exact.contains(item.id);
         final sure = i == 0 &&
-            KnowledgeSearch.isSure(r, s.coverage, groups: s.groups, strong: s.strong, strict: ask.strict, personal: ask.personal) &&
-            KnowledgeSearch.clearWinner(r, s.coverage, next?.$4, next?.$2.coverage);
+            (same && exact.length == 1 && !ask.personal ||
+                KnowledgeSearch.isSure(r, s.coverage,
+                        groups: s.groups, strong: s.strong, strict: ask.strict, personal: ask.personal) &&
+                    KnowledgeSearch.clearWinner(r, s.coverage, next?.$4, next?.$2.coverage));
         hits.add(KnowledgeHit(
           item: item,
           score: r,
@@ -170,6 +187,7 @@ class KnowledgeRepo {
           groups: s.groups,
           typeMatch: bonus >= KnowledgeSearch.typeBonus,
           sure: sure,
+          exact: same,
         ));
       }
       return hits.take(limit).toList();
@@ -206,6 +224,23 @@ class KnowledgeRepo {
       columns: ['id', 'questions', 'keywords', 'topic', 'a_en', 'a_tl'],
     ));
     return index.match(q, limit: maxCandidates);
+  }
+
+  /// H6+0: alin sa [ids] ang may tanong na kapareho ng [asked]. Mas malawak kaysa
+  /// sa 40 na nira-rank: sa "ano ang ginagawa ng Ctrl+O?" pare-pareho ang iskor ng
+  /// lahat ng "Ctrl+…" kaya puwedeng nasa ibaba ang tama.
+  Future<Set<int>> _exact(List<String> asked, List<int> ids) async {
+    if (ids.isEmpty) return const {};
+    final memory = _memory;
+    if (memory != null) return KnowledgeSearch.exactIds(asked, memory.questionsOf(ids));
+    final db = await database;
+    final rows = await db.rawQuery(
+      'SELECT id, questions FROM entries WHERE id IN (${List.filled(ids.length, '?').join(',')})',
+      ids,
+    );
+    return KnowledgeSearch.exactIds(asked, {
+      for (final r in rows) r['id']! as int: '${r['questions'] ?? ''}',
+    });
   }
 
   Future<Map<int, KnowledgeItem>> _items(List<int> ids) async {

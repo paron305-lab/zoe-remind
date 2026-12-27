@@ -41,6 +41,7 @@ SUBJECTS = {
     'health': ('Health', 'Kalusugan'),
     'legal': ('Law', 'Batas'),
     'study_life': ('Study & Life', 'Aral at Buhay'),
+    'tech': ('Tech & IT', 'Tech at IT'),
 }
 TYPES = {'what', 'who', 'when', 'where', 'why', 'how', 'effects', 'compare', 'define', 'timeline'}
 TIERS = {'SHIP', 'REF', 'GOV', 'CHECK'}

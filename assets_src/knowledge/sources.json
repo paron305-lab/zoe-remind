@@ -480,6 +480,54 @@
    "url": "https://www.cfr.org/articles/ten-most-significant-world-events-in-2026",
    "license": "Copyrighted (fact check only)",
    "tier": "CHECK"
+  },
+  {
+   "id": "openstax_cs",
+   "title": "OpenStax Introduction to Computer Science",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/introduction-computer-science",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "nist_glossary",
+   "title": "NIST Computer Security Resource Center Glossary",
+   "author": "US National Institute of Standards and Technology",
+   "url": "https://csrc.nist.gov/glossary",
+   "license": "US government work (public domain in the US)",
+   "tier": "GOV"
+  },
+  {
+   "id": "computer_networking_bonaventure",
+   "title": "Computer Networking: Principles, Protocols and Practice",
+   "author": "Olivier Bonaventure",
+   "url": "https://www.computer-networking.info",
+   "license": "CC BY-SA 3.0",
+   "tier": "REF"
+  },
+  {
+   "id": "mdn",
+   "title": "MDN Web Docs",
+   "author": "Mozilla and contributors",
+   "url": "https://developer.mozilla.org",
+   "license": "CC BY-SA 2.5",
+   "tier": "REF"
+  },
+  {
+   "id": "iana",
+   "title": "IANA registries (ports, HTTP status codes, root zone)",
+   "author": "Internet Assigned Numbers Authority",
+   "url": "https://www.iana.org",
+   "license": "Reference (facts only)",
+   "tier": "CHECK"
+  },
+  {
+   "id": "dive_into_deep_learning",
+   "title": "Dive into Deep Learning",
+   "author": "Zhang, Lipton, Li, Smola",
+   "url": "https://d2l.ai",
+   "license": "CC BY-SA 4.0",
+   "tier": "REF"
   }
  ]
 }

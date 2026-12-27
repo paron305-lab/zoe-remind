@@ -5,8 +5,8 @@ import 'package:zoe_remind/ai/knowledge/knowledge_detector.dart';
 import 'package:zoe_remind/rag/query_terms.dart';
 import 'package:zoe_remind/rag/stemmer.dart';
 
-/// Isang salita ng tanong + mga kapareho (ugat, synonym). Tumatama ang grupo
-/// kapag tumama ang KAHIT ISA. "=x" = eksakto; iba = prefix kapag 4+ letra.
+/// Isang salita ng tanong + mga kapareho (eksakto, ugat, synonym). Tumatama ang
+/// grupo kapag tumama ang KAHIT ISA. "=x" = eksakto; iba = prefix kapag 4+ letra.
 class KnowledgeTerm {
   const KnowledgeTerm(this.word, this.alts);
   final String word;
@@ -61,6 +61,7 @@ class KnowledgeScore {
 ///   4. [rank] = iskor × coverage² × (1 + bonus ng type).
 ///   5. [isSure]: coverage ≥ [minCoverage], ranggo ≥ [minScore], at malinaw
 ///      na lamang sa pangalawa ([clearWinner]) → ipapakita bilang sagot.
+///   6. H6+0: ang entry na may KAPAREHONG tanong ([sameQuestion]) ang laging una.
 class KnowledgeSearch {
   KnowledgeSearch._();
 
@@ -210,6 +211,9 @@ class KnowledgeSearch {
       final stem = Stemmer.stem(t);
       if (!seenStem.add(stem)) continue;
       final alts = <String>[t];
+      // H6+0: eksaktong salita > prefix. Sariling phrase ang "=daga" kaya sarili
+      // rin ang idf nito — mas mataas kaysa "daga*" (na tumatama rin sa "dagat").
+      if (t.length >= QueryTerms.prefixMin) alts.add('=$t');
       if (stem != t) alts.add('=$stem');
       final syn = _synIndex[t] ?? _synIndex[stem];
       if (syn != null) {
@@ -335,6 +339,61 @@ class KnowledgeSearch {
     return coverage >= minCoverage &&
         strong >= (groups <= 1 ? 0.99 : minStrong) &&
         rank >= (groups <= 1 ? minScore * singleTermFactor : minScore);
+  }
+
+  static final _qSplit = RegExp(r'[^\p{L}\p{N}+#./]+', unicode: true);
+
+  /// Pampalambot na hindi nagbabago ng tanong ("ano ba ang X" = "ano ang X").
+  static const _qSkip = {
+    'a', 'an', 'the', 'ang', 'ng', 'mga', 'ba', 'po', 'yung', 'ung', 'nga', 'is', 'are', 'please', 'pls', 'zoe',
+  };
+
+  static final _joiner = RegExp(r'(?<=[a-z0-9])\+(?=[a-z0-9])|(?<=[a-z])/(?=[a-z])');
+
+  /// "What is a wolf?" → "what wolf" · "Ctrl+C" → "ctrl c" · "C++" → "c++"
+  /// (para sa [sameQuestion]).
+  static String questionKey(String q) {
+    final words = [
+      for (final w in QueryTerms.fold(q.toLowerCase().replaceAll("what's", 'what')).replaceAll(_joiner, ' ').split(_qSplit))
+        if (!_qSkip.contains(w.replaceAll(RegExp(r'[./]+$'), '')))
+          if (w.replaceAll(RegExp(r'^[./]+|[./]+$'), '') case final x when x.isNotEmpty) x,
+    ];
+    return words.join(' ');
+  }
+
+  /// H6+0: ang tanong ng user ba ay KAPAREHO ng isa sa mga tanong ng entry?
+  /// ≥ 2 salita (may tanong na salita + paksa) para hindi tumama ang "ano".
+  static bool sameQuestion(Iterable<String> asked, List<String> forms) =>
+      exactIds(asked, {0: forms.join('\n')}).isNotEmpty;
+
+  /// Alin sa [questions] (id → mga tanong, isa bawat linya) ang may tanong na
+  /// kapareho ng [asked]. Ang UNANG [asked] na may tumama ang panalo — ang mismong
+  /// tina-type muna, saka ang nilinis ("IEEE" → "ie" sa TextNormalizer).
+  static Set<int> exactIds(Iterable<String> asked, Map<int, String> questions) {
+    final keys = <String>{
+      for (final a in asked)
+        if (questionKey(a) case final k when k.contains(' ')) k,
+    };
+    if (keys.isEmpty || questions.isEmpty) return const {};
+    // Isang beses lang gawing maliit na titik ang bawat entry.
+    final folded = {for (final e in questions.entries) e.key: QueryTerms.fold(e.value)};
+    for (final key in keys) {
+      // Mabilis na salaan: LAHAT ng salita ng tanong ay dapat nasa linya, pinakamahaba
+      // muna. Ang pumasa lang ang dumadaan sa mas mabagal na [questionKey].
+      final words = key.split(' ')..sort((a, b) => b.length.compareTo(a.length));
+      final hit = <int>{};
+      for (final e in folded.entries) {
+        if (!words.every(e.value.contains)) continue;
+        for (final line in e.value.split('\n')) {
+          if (words.every(line.contains) && questionKey(line) == key) {
+            hit.add(e.key);
+            break;
+          }
+        }
+      }
+      if (hit.isNotEmpty) return hit;
+    }
+    return const {};
   }
 
   /// Malinaw bang panalo ang una kontra sa pangalawa?

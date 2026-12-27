@@ -56,17 +56,20 @@ void main() {
     }
 
     final q = KnowledgeSearch.buildTerms(['photosynthesis', 'zzqx']);
-    // phrase 0 = photosynthesis*, phrase 1 = zzqx (walang ugat / synonym)
+    // phrase 0 = photosynthesis*, 1 = photosynthesis (eksakto, H6+0), 2 = zzqx*, 3 = zzqx
     test('tumama ang isa, wala sa db ang isa → mababa ang coverage', () {
-      expect(q.phraseGroup, [0, 1]);
+      expect(q.phraseGroup, [0, 0, 1, 1]);
       final s = KnowledgeSearch.score(
         blob([
-          2, 4, 100, //
+          4, 4, 100, //
           5, 4, 3, 40, // avg
           5, 4, 3, 40, // len
           // phrase 0: tf, total, df bawat column
           1, 3, 3, 1, 3, 3, 0, 0, 0, 1, 5, 4,
-          // phrase 1: wala kahit saan
+          // phrase 1: eksakto, pareho ang tama
+          1, 3, 3, 1, 3, 3, 0, 0, 0, 1, 5, 4,
+          // phrase 2 at 3: wala kahit saan
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
           0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         ]),
         q,
@@ -82,9 +85,10 @@ void main() {
       final one = KnowledgeSearch.buildTerms(['photosynthesis']);
       final s = KnowledgeSearch.score(
         blob([
-          1, 4, 100, //
+          2, 4, 100, //
           5, 4, 3, 40,
           5, 4, 3, 40,
+          0, 0, 3, 0, 0, 3, 0, 0, 0, 2, 5, 4,
           0, 0, 3, 0, 0, 3, 0, 0, 0, 2, 5, 4,
         ]),
         one,
@@ -92,6 +96,31 @@ void main() {
       expect(s.coverage, 1.0);
       expect(s.strong, 0.0);
       expect(KnowledgeSearch.isSure(100, s.coverage, groups: 1, strong: s.strong), isFalse);
+    });
+  });
+
+  group('H6+0: eksaktong salita at kaparehong tanong', () {
+    test('eksaktong salita = sariling phrase (hiwalay sa prefix)', () {
+      final q = KnowledgeSearch.buildTerms(['daga']);
+      expect(q.match, contains('daga*'));
+      expect(q.match.split(' OR '), contains('daga'));
+    });
+
+    test('questionKey: walang bantas at pampalambot', () {
+      expect(KnowledgeSearch.questionKey('What is a wolf?'), 'what wolf');
+      expect(KnowledgeSearch.questionKey('ano ba yung aso'), KnowledgeSearch.questionKey('Ano ang aso?'));
+      expect(KnowledgeSearch.questionKey('What does Ctrl+C do?'), 'what does ctrl c do');
+      expect(KnowledgeSearch.questionKey('What is the .is domain?'), 'what is domain');
+      expect(KnowledgeSearch.questionKey('What is a domain?'), 'what domain');
+      expect(KnowledgeSearch.questionKey('What is C++?'), 'what c++');
+    });
+
+    test('sameQuestion', () {
+      const forms = ['What is a wolf?', 'Ano ang lobo?'];
+      expect(KnowledgeSearch.sameQuestion(['what is a wolf'], forms), isTrue);
+      expect(KnowledgeSearch.sameQuestion(['ano ba ang lobo?'], forms), isTrue);
+      expect(KnowledgeSearch.sameQuestion(['plural of wolf'], forms), isFalse);
+      expect(KnowledgeSearch.sameQuestion(['wolf'], ['wolf']), isFalse, reason: 'isang salita lang');
     });
   });
 

@@ -126,6 +126,7 @@ class KnowledgeHit {
     required this.groups,
     required this.typeMatch,
     required this.sure,
+    this.exact = false,
   });
 
   final KnowledgeItem item;
@@ -150,9 +151,12 @@ class KnowledgeHit {
   /// Sapat ang tiwala para ipakita bilang sagot.
   final bool sure;
 
+  /// Kapareho ng tanong ng user ang isa sa mga tanong ng entry (H6+0).
+  final bool exact;
+
   @override
   String toString() => '${item.uid} ${score.toStringAsFixed(2)} cov ${coverage.toStringAsFixed(2)} strong ${strong.toStringAsFixed(2)} '
-      '$matched/$groups${typeMatch ? ' type' : ''}${sure ? ' SURE' : ''}';
+      '$matched/$groups${typeMatch ? ' type' : ''}${exact ? ' EXACT' : ''}${sure ? ' SURE' : ''}';
 }
 
 /// Pangalan ng subject sa chip ("📚 Zoe Knowledge · Science").
@@ -171,6 +175,7 @@ class KnowledgeSubjects {
     'health': ('Health', 'Kalusugan'),
     'legal': ('Law', 'Batas'),
     'study_life': ('Study & Life', 'Aral at Buhay'),
+    'tech': ('Tech & IT', 'Tech at IT'),
   };
 
   static List<String> get all => _labels.keys.toList();
