@@ -336,14 +336,35 @@ class KnowledgeSearch {
     't_rkiye': ['turkiye', 'turkey', 'türkiye'],
     'netherlands': ['netherlands', 'holland', 'amsterdam'],
   };
+  // H6+5: ang entry ng BOKABULARYO ("dense" = makapal, "ice" = yelo) ay para sa tanong tungkol
+  // sa SALITA. "bakit lumulutang ang yelo?" ≠ "ano ang Tagalog ng ice?".
+  static final _wordUid = RegExp(r'^la[6789]\.');
+  static final _wordCue = RegExp(
+    r'\b(?:mean|means|meant|meaning|define|definition|depinisyon|word|words|salita|say|translate|translation|isalin'
+    r'|english|ingles|tagalog|filipino|ibig sabihin|kahulugan|kasingkahulugan|synonym|tawag|idioms?|idyoma|sawikain\w*|salawikain\w*|kasabihan|proverbs?|saying|bugtong|riddle|phrasal|phrase|aral)\b',
+    caseSensitive: false,
+  );
   static final _wordSplit = RegExp(r'[^\p{L}\p{N}+#.]+', unicode: true);
 
-  /// Ranggo ng ganoong entry kapag HINDI nabanggit ang wika o bansa; hindi rin ito "sure".
+  /// Ranggo ng ganoong entry kapag HINDI nabanggit ang wika, bansa o salin; hindi rin ito "sure".
   static const unnamedFactor = 0.25;
+
+  /// H6+5: BINANGGIT ang bansa ("emergency number sa dubai") → lamang sa pangkalahatang entry.
+  static const namedFactor = 1.25;
+
+  /// Ipinaparami sa ranggo ng entry [uid]: [unnamedFactor], [namedFactor] o 1.
+  static double scopeFactor(String uid, String asked) =>
+      unnamedScope(uid, asked) ? unnamedFactor : (_placeUid.hasMatch(uid) ? namedFactor : 1);
+
+  /// Pangalan lang ba ng wika ang natirang salita ("ano ang Tagalog ng give up?")?
+  static bool onlyLanguageName(KnowledgeQuery q) =>
+      q.terms.length == 1 && const {'tagalog', 'english', 'filipino', 'ingles'}.contains(q.terms.first.word);
 
   /// Para sa isang wika o bansa ba ang entry [uid] pero wala iyon sa [asked]?
   /// "paano gawing fahrenheit ang celsius" ≠ Python · "emergency number" ≠ emergency sa Japan.
+  /// Ganoon din ang bokabularyo kapag hindi kahulugan / salin ang tinatanong.
   static bool unnamedScope(String uid, String asked) {
+    if (_wordUid.hasMatch(uid)) return !_wordCue.hasMatch(asked);
     List<String>? need;
     if (_codeUid.firstMatch(uid) case final m?) {
       need = _codeAlias[m[1]] ?? [m[1]!];

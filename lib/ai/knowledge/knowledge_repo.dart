@@ -133,13 +133,18 @@ class KnowledgeRepo {
         for (final (id, mi) in rows) (id, KnowledgeSearch.score(mi, q)),
       ];
       // Kunin ang pinakamataas (bago ang bonus ng type) — sapat na ang 40 para sa bonus.
-      scored.sort((a, b) => b.$2.score.compareTo(a.$2.score));
+      // H6+5: kasama ang coverage sa pagpili, kung hindi ay naiiwan ang tamang bansa sa
+      // "anong number tatawagan pag emergency sa dubai" (57 entry na halos magkakapareho).
+      final early = {for (final (id, s) in scored) id: KnowledgeSearch.rank(s.score, s.coverage, 0)};
+      scored.sort((a, b) => early[b.$1]!.compareTo(early[a.$1]!));
       final exact = await _exact([ask.text, ask.query], [for (final s in scored.take(maxExact)) s.$1]);
       final top = [
         ...scored.take(40),
         for (final s in scored.skip(40).take(maxExact)) if (exact.contains(s.$1)) s,
       ];
       final items = await _items([for (final t in top) t.$1]);
+      // "ano ang Tagalog ng give up?" — stopword ang "give up" kaya "tagalog" lang ang natira.
+      final translateOnly = KnowledgeSearch.onlyLanguageName(q);
       bool unnamed(String uid) => KnowledgeSearch.unnamedScope(uid, ask.text);
       final ranked = <(KnowledgeItem, KnowledgeScore, double, double)>[];
       for (final (id, s) in top) {
@@ -147,7 +152,8 @@ class KnowledgeRepo {
         if (item == null) continue;
         final bonus = KnowledgeSearch.typeScore(q.type, item.type);
         // H6+4: "paano mag-sort ng list" ≠ Python; "emergency number" ≠ isang piling bansa.
-        final scope = unnamed(item.uid) ? KnowledgeSearch.unnamedFactor : 1.0;
+        // H6+5: "bakit lumulutang ang yelo" ≠ bokabularyo.
+        final scope = KnowledgeSearch.scopeFactor(item.uid, ask.text);
         ranked.add((item, s, bonus, KnowledgeSearch.rank(s.score, s.coverage, bonus) * scope));
       }
       ranked.sort((a, b) {
@@ -177,6 +183,7 @@ class KnowledgeRepo {
         // Kaparehong tanong (at iisa lang ang ganoon) → sure na, maliban kung personal.
         final same = exact.contains(item.id);
         final sure = i == 0 &&
+            (same || !translateOnly) &&
             (same || !unnamed(item.uid)) &&
             (same && exact.length == 1 && !ask.personal ||
                 KnowledgeSearch.isSure(r, s.coverage,

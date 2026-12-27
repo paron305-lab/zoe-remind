@@ -216,4 +216,26 @@ void main() {
       }
     });
   });
+
+  group('H6+5: bokabularyo at binanggit na bansa', () {
+    test('la6–la9 ay para lang sa tanong tungkol sa salita', () {
+      expect(KnowledgeSearch.unnamedScope('la9.basic_ice.define', 'bakit lumulutang ang yelo?'), isTrue);
+      expect(KnowledgeSearch.unnamedScope('la9.basic_ice.define', 'ano ang Tagalog ng ice?'), isFalse);
+      expect(KnowledgeSearch.unnamedScope('la6.en_dense.define', 'what does dense mean'), isFalse);
+      expect(KnowledgeSearch.unnamedScope('la8.saw_putok_sa_buho.define', 'kailan pumutok ang pinatubo'), isTrue);
+      expect(KnowledgeSearch.unnamedScope('la3.balat.define', 'ano ang balat'), isFalse);
+    });
+
+    test('lamang ang bansang binanggit', () {
+      const uae = 'hi4.emergency_the_united_arab_emirates.what';
+      expect(KnowledgeSearch.scopeFactor(uae, 'emergency number sa dubai'), KnowledgeSearch.namedFactor);
+      expect(KnowledgeSearch.scopeFactor(uae, 'emergency number sa japan'), KnowledgeSearch.unnamedFactor);
+      expect(KnowledgeSearch.scopeFactor('sc1.cell.define', 'ano ang cell'), 1);
+    });
+
+    test('"Tagalog" lang ang natira → hindi sure', () {
+      expect(KnowledgeSearch.onlyLanguageName(KnowledgeSearch.buildTerms(['tagalog'])), isTrue);
+      expect(KnowledgeSearch.onlyLanguageName(KnowledgeSearch.buildTerms(['tagalog', 'window'])), isFalse);
+    });
+  });
 }
