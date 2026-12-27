@@ -310,6 +310,54 @@ class KnowledgeSearch {
   static double rank(double score, double coverage, double typeBonusValue) =>
       score * math.pow(coverage, coverageExp) * (1 + typeBonusValue);
 
+  // ── H6+4: entry na para lang sa isang wika ng programming o isang bansa ──
+  static final _codeUid = RegExp(r'^te\d+\.(python|javascript|java|c_plus_plus|c_sharp|c|dart|flutter|numpy|pandas)_');
+  static final _placeUid = RegExp(r'^(?:hi4\.emergency|li3\.drive|fi3\.bank)_(.+)\.what$');
+  static const _codeAlias = {
+    'python': ['python', 'py'],
+    'javascript': ['javascript', 'js'],
+    'c_plus_plus': ['c++', 'cpp', 'plus'],
+    'c_sharp': ['c#', 'sharp'],
+    'flutter': ['flutter', 'dart'],
+    'dart': ['dart', 'flutter'],
+    'pandas': ['pandas', 'python'],
+    'numpy': ['numpy', 'np', 'python'],
+  };
+  static const _placeAlias = {
+    'united_states': ['us', 'usa', 'america', 'amerika', 'states', 'u.s'],
+    'united_kingdom': ['uk', 'england', 'britain', 'london', 'kingdom', 'u.k'],
+    'united_arab_emirates': ['uae', 'dubai', 'emirates', 'abu'],
+    'south_korea': ['korea', 'korean', 'seoul'],
+    'saudi_arabia': ['saudi', 'ksa'],
+    'new_zealand': ['nz', 'zealand'],
+    'hong_kong': ['hk', 'hongkong', 'hong'],
+    'czechia': ['czechia', 'czech'],
+    'turkiye': ['turkiye', 'turkey', 'türkiye'],
+    't_rkiye': ['turkiye', 'turkey', 'türkiye'],
+    'netherlands': ['netherlands', 'holland', 'amsterdam'],
+  };
+  static final _wordSplit = RegExp(r'[^\p{L}\p{N}+#.]+', unicode: true);
+
+  /// Ranggo ng ganoong entry kapag HINDI nabanggit ang wika o bansa; hindi rin ito "sure".
+  static const unnamedFactor = 0.25;
+
+  /// Para sa isang wika o bansa ba ang entry [uid] pero wala iyon sa [asked]?
+  /// "paano gawing fahrenheit ang celsius" ≠ Python · "emergency number" ≠ emergency sa Japan.
+  static bool unnamedScope(String uid, String asked) {
+    List<String>? need;
+    if (_codeUid.firstMatch(uid) case final m?) {
+      need = _codeAlias[m[1]] ?? [m[1]!];
+    } else if (_placeUid.firstMatch(uid) case final m?) {
+      final place = m[1]!.replaceFirst('the_', '');
+      need = _placeAlias[place] ?? [for (final w in place.split('_')) if (w.length > 3) w];
+    }
+    if (need == null || need.isEmpty) return false;
+    final words = {
+      for (final w in asked.toLowerCase().split(_wordSplit)) w.replaceAll(RegExp(r'^\.+|\.+$'), ''),
+    };
+    return !need.any(words.contains);
+  }
+
   /// Isang salita lang ang tanong → mas mataas na ranggo ang kailangan
   /// ("ano ang selula" oo; "kailan gamit" hindi).
   static const singleTermFactor = 2.0;

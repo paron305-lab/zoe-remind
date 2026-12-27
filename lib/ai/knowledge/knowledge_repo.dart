@@ -140,12 +140,15 @@ class KnowledgeRepo {
         for (final s in scored.skip(40).take(maxExact)) if (exact.contains(s.$1)) s,
       ];
       final items = await _items([for (final t in top) t.$1]);
+      bool unnamed(String uid) => KnowledgeSearch.unnamedScope(uid, ask.text);
       final ranked = <(KnowledgeItem, KnowledgeScore, double, double)>[];
       for (final (id, s) in top) {
         final item = items[id];
         if (item == null) continue;
         final bonus = KnowledgeSearch.typeScore(q.type, item.type);
-        ranked.add((item, s, bonus, KnowledgeSearch.rank(s.score, s.coverage, bonus)));
+        // H6+4: "paano mag-sort ng list" ≠ Python; "emergency number" ≠ isang piling bansa.
+        final scope = unnamed(item.uid) ? KnowledgeSearch.unnamedFactor : 1.0;
+        ranked.add((item, s, bonus, KnowledgeSearch.rank(s.score, s.coverage, bonus) * scope));
       }
       ranked.sort((a, b) {
         // H6+0: kaparehong tanong muna ("what is a wolf?" → wolves, hindi "plural of wolf").
@@ -174,6 +177,7 @@ class KnowledgeRepo {
         // Kaparehong tanong (at iisa lang ang ganoon) → sure na, maliban kung personal.
         final same = exact.contains(item.id);
         final sure = i == 0 &&
+            (same || !unnamed(item.uid)) &&
             (same && exact.length == 1 && !ask.personal ||
                 KnowledgeSearch.isSure(r, s.coverage,
                         groups: s.groups, strong: s.strong, strict: ask.strict, personal: ask.personal) &&

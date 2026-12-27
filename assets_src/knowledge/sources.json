@@ -528,6 +528,54 @@
    "url": "https://d2l.ai",
    "license": "CC BY-SA 4.0",
    "tier": "REF"
+  },
+  {
+   "id": "openstax_python",
+   "title": "OpenStax Introduction to Python Programming",
+   "author": "OpenStax (Rice University)",
+   "url": "https://openstax.org/details/books/introduction-python-programming",
+   "license": "CC BY-NC-SA 4.0",
+   "tier": "REF"
+  },
+  {
+   "id": "open_data_structures",
+   "title": "Open Data Structures",
+   "author": "Pat Morin",
+   "url": "https://opendatastructures.org",
+   "license": "CC BY 2.5",
+   "tier": "SHIP"
+  },
+  {
+   "id": "database_design_watt",
+   "title": "Database Design, 2nd Edition",
+   "author": "Adrienne Watt (BCcampus)",
+   "url": "https://opentextbc.ca/dbdesign01/",
+   "license": "CC BY 4.0",
+   "tier": "SHIP"
+  },
+  {
+   "id": "pro_git",
+   "title": "Pro Git, 2nd Edition",
+   "author": "Scott Chacon and Ben Straub",
+   "url": "https://git-scm.com/book",
+   "license": "CC BY-NC-SA 3.0",
+   "tier": "REF"
+  },
+  {
+   "id": "who",
+   "title": "World Health Organization (fact sheets)",
+   "author": "WHO",
+   "url": "https://www.who.int/news-room/fact-sheets",
+   "license": "CC BY-NC-SA 3.0 IGO — facts in own words",
+   "tier": "REF"
+  },
+  {
+   "id": "un_treaties",
+   "title": "United Nations (treaties, human rights, courts)",
+   "author": "United Nations",
+   "url": "https://treaties.un.org",
+   "license": "Facts only, in own words",
+   "tier": "CHECK"
   }
  ]
 }

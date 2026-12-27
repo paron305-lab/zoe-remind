@@ -104,6 +104,8 @@ class Report:
 
 def norm_q(q: str) -> str:
     q = q.lower()
+    q = re.sub(r'\bc\+\+', 'cplusplus', q)  # C, C++ at C# ay magkakaibang wika
+    q = re.sub(r'\bc#', 'csharp', q)
     q = re.sub(r"[^\w\s]", ' ', q)
     return re.sub(r'\s+', ' ', q).strip()
 
