@@ -27,13 +27,26 @@ class InferenceConfig {
   /// Aayusin ayon sa sukat sa phone (Developer › 14).
   static const speakTimeout = Duration(seconds: 8);
 
-  /// Dec 5 (script muna): sa chat, lumalabas agad ang script line ni Zoe at
-  /// pinapalitan ng sagot ni Qwen kapag dumating at pumasa sa Sandbox.
-  /// Ito ang hintay sa background (walang "typing…" na nakikita ang user).
-  /// Dec 5 (AC): hayaan si Qwen — 30 s → 120 s. Safety net lang ito kung
-  /// ma-stuck; sa normal, kusang natatapos si Qwen (≤ 40 token) at hinihinto
-  /// kapag nag-send ulit ang user o isinara ang chat.
+  /// Polish 2 (Dec 28): ISANG sagot lang ang lumalabas sa chat — hindi na
+  /// pinapalitan ang bubble (inalis ang "script muna, palitan pagkatapos" ng
+  /// Dec 5). Hinihintay si Qwen hanggang [speakTimeout]; kapag 2 beses na
+  /// magkasunod siyang hindi umabot, script line agad (SpeakGate).
+  /// Ang mensaheng walang script ("Hindi ko naintindihan…") lang ang may mas
+  /// mahabang hintay, dahil wala namang ibang maisasagot si Zoe:
+  static const unknownTimeout = Duration(seconds: 20);
+
+  /// Developer › 20 lang (pang-sukat); hindi na ginagamit sa chat.
   static const speakBackgroundTimeout = Duration(seconds: 120);
+
+  // ───────────── Polish 2: paliwanag ng Zoe Knowledge (Plus) ─────────────
+
+  /// Ipapaliwanag ba ni Qwen + boses ni Zoe (LoRA) ang sagot ng Knowledge?
+  /// OFF muna: ang LoRA v1 ay hindi sinanay magpaliwanag ng facts at mabagal pa
+  /// (Dec 5: ~5 tok/s). I-ON kapag pasado na ang LoRA v2 sa phone.
+  /// OFF → ang buod na gawa ng code (KnowledgeAnswerer.compose) ang sagot.
+  static const knowledgeQwen = false;
+  static const knowledgeMaxTokens = 140;
+  static const knowledgeTimeout = Duration(seconds: 20);
 
   /// Pinakamahabang mensahe ng user na ibibigay kay Qwen (letra).
   static const speakMaxInput = 300;

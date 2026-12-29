@@ -354,7 +354,47 @@ class KnowledgeSearch {
 
   /// Ipinaparami sa ranggo ng entry [uid]: [unnamedFactor], [namedFactor] o 1.
   static double scopeFactor(String uid, String asked) =>
-      unnamedScope(uid, asked) ? unnamedFactor : (_placeUid.hasMatch(uid) ? namedFactor : 1);
+      (unnamedScope(uid, asked) ? unnamedFactor : (_placeUid.hasMatch(uid) ? namedFactor : 1)) *
+      numberFactor(uid, asked);
+
+  static final _smallNumber = RegExp(r'(?<![\d.,])\d{1,2}(?![\d.,%]|\s*%)');
+  static final _topicNumber = RegExp(r'_(\d{1,2})(?=[._])');
+
+  /// Polish 2: "world war 2" ≠ World War 1. Hindi salitang hinahanap ang maliit
+  /// na numero, kaya dito tinitingnan: may numero ang tanong at ang paksa ng entry
+  /// pero magkaiba → mababa; pareho → lamang.
+  static double numberFactor(String uid, String asked) {
+    final topic = _topicNumber.firstMatch(uid)?[1];
+    if (topic == null) return 1;
+    final said = {for (final m in _smallNumber.allMatches(asked)) m[0]!};
+    if (said.isEmpty) return 1;
+    return said.contains(topic) ? namedFactor : unnamedFactor;
+  }
+
+  static final _whatLead = RegExp(
+    r"^(?:(?:please|paki|zoe|can you|could you)\s+)*(?:explain|define|describe|ipaliwanag(?: mo)?|i-?explain(?: mo)?|tell me about|teach me(?: about)?|turuan mo ako ng"
+    r"|(?:ano|anu)(?: (?:ba|nga|po|naman|bang|ulit|uli))* (?:ang|yung|iyong)?|what(?:'s| is| are)(?: (?:an?|the))?)\s+",
+    caseSensitive: false,
+  );
+
+  // "how does bluetooth work" / "paano gumagana ang bluetooth": ang kahulugan ang
+  // sagot kapag walang sariling "how" ang db.
+  static final _works = RegExp(r'^how (?:does|do) (?:(?:an?|the) )?(.{2,40}?) works?$|^paano (?:ba |nga )?gumagana (?:ba )?(?:ang|yung) (.{2,40}?)(?: natin)?$');
+
+  /// Polish 2: "explain gravity" / "ano ba yung gravity" ay kapareho ng "what is
+  /// gravity?" at "ano ang gravity?" para sa [exactIds].
+  static List<String> plainForms(String query) {
+    final q = query.trim();
+    final works = _works.firstMatch(q);
+    if (works != null) return ['what is ${works[1] ?? works[2]}', 'ano ang ${works[1] ?? works[2]}'];
+    final m = _whatLead.firstMatch(q);
+    if (m == null) return const [];
+    final subject = q.substring(m.end).trim();
+    if (subject.isEmpty || subject.split(' ').length > 5) return const [];
+    // "ano ang protein" = "What are proteins?" (isahan / maramihan).
+    final other = subject.endsWith('s') ? subject.substring(0, subject.length - 1) : '${subject}s';
+    return ['what is $subject', 'ano ang $subject', if (subject.length > 3) 'what is $other'];
+  }
 
   /// Pangalan lang ba ng wika ang natirang salita ("ano ang Tagalog ng give up?")?
   static bool onlyLanguageName(KnowledgeQuery q) =>
@@ -464,6 +504,43 @@ class KnowledgeSearch {
     }
     return const {};
   }
+
+  /// Polish 2b — CHECKER: mas tiyak ba ang entry kaysa sa tinanong? Maikling tanong
+  /// lang (≤ 2 salitang paksa): "paano humihinga" ≠ "How do fish breathe?",
+  /// "what is tesla" ≠ "What is a Tesla coil?". true = LAHAT ng tanong ng entry ay may
+  /// paksang hindi binanggit → "Baka ito…" lang, hindi tiyak na sagot.
+  static bool tooSpecific(KnowledgeQuery q, Iterable<String> forms) {
+    if (q.terms.isEmpty || q.terms.length > 2) return false;
+    final said = <String>{
+      for (final t in q.terms)
+        for (final a in t.alts) QueryTerms.bare(a),
+    };
+    bool covered(String w) =>
+        KnowledgeDetector.isStop(w) ||
+        w.length < 3 ||
+        said.contains(w) ||
+        said.contains(Stemmer.stem(w)) ||
+        said.any((s) => s.length >= QueryTerms.prefixMin && w.startsWith(s));
+    var any = false;
+    for (final f in forms) {
+      if (f.trim().isEmpty) continue;
+      any = true;
+      if (QueryTerms.tokens(f).every(covered)) return false;
+    }
+    return any;
+  }
+
+  /// Isang pangalan lang ang tinanong ("sino si mama") → buong salita dapat ang
+  /// tumama, hindi simula lang ("mama" ≠ "Mamasapano").
+  static bool namesWhole(KnowledgeQuery q, Iterable<String> forms) {
+    if (q.terms.length != 1) return true;
+    final alts = {for (final a in q.terms.single.alts) QueryTerms.bare(a)};
+    return forms.any((f) => QueryTerms.tokens(f).any((w) => alts.contains(w) || alts.contains(Stemmer.stem(w))));
+  }
+
+  /// Ipinaparami sa ranggo ng entry na [tooSpecific] — nauuna ang pangkalahatan
+  /// ("bakit umuulan" ≠ "Why is the internet slow when it rains?").
+  static const specificFactor = 0.6;
 
   /// Malinaw bang panalo ang una kontra sa pangalawa?
   static bool clearWinner(double top, double topCoverage, double? second, double? secondCoverage) {

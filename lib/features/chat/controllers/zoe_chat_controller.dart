@@ -68,10 +68,9 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// ("Good morning! …" + agenda), isa lang bawat window ([_dailyOnOpen]).
 /// Z4c: walang ginagawa ang user nang 20 s → EpisodeSummarizer (Plus: buod ni
 /// Qwen ng isang araw; e5 vector ng buod). Nag-send → hinihinto agad ([_armIdle]).
-/// Dec 5 (script muna): sa Plus, lumalabas agad ang script line ni Zoe; ang
-/// sagot ni Qwen ay ginagawa sa background (≤ 30 s) at ipinapalit sa parehong
-/// bubble kapag pumasa sa Sandbox ([_upgrade]). Bagong mensahe → hinihinto ang
-/// naghihintay (nananatili ang script line).
+/// Polish 2 (Dec 28): ISANG sagot lang bawat mensahe. Buo na ang sagot bago
+/// lumabas ang bubble (si Qwen kapag umabot, kung hindi ay script line) at hindi
+/// na ito pinapalitan pagkatapos (inalis ang "script muna" ng Dec 5).
 /// H2c: ZoeHope HopeFlow — chips [🎧 Kwento] [💡 Plano] [😄 Pampagaan] /
 /// [topic] [Iba pa] → [pickHope]. Ang type na sagot ay sa brain (HopeFlow
 /// session). HarmGuard / bagong chat → tapos ang usapan ([ChatPreviewBrain.resetHope]).
@@ -79,16 +78,12 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// Edit → done line ng ZoeHope; Cancel / "wag na" → skip line ([_hopeDone]).
 /// "Hatiin sa 3 steps" card → 3 hiwalay na task ngayong araw ([updateSteps]).
 /// Ang 🏆 panalo ay card din (hindi auto-save) — kind = win.
-/// H3c (Plus): ang choice / close line ng ZoeHope ay may `upgrade` (remix ni
-/// Qwen) — pareho ng [_upgrade]. Steps card na may [ConfirmEntry.stepsUpgrade]
-/// → papalitan ang mga row kapag dumating ang hakbang ni Qwen, pending pa ang
-/// card at hindi pa binago ng user ([_upgradeSteps]).
 /// H5e: 👍 / 👎 sa linya ng zoe_hope.db ([rateLine], Lite din) — nasa huling
 /// ganoong bubble lang at sa mga na-rate na ([canRateLine]). 👎 → hindi na
-/// ipapakita ang linya; 👍 → hindi na papalitan ng sagot ni Qwen.
+/// ipapakita ang linya.
 class ZoeChatController extends ChangeNotifier {
   ZoeChatController({ChatPreviewBrain? brain, HabitWatcher? habits, ExampleBank? bank, HopeVotesRepository? votes})
-      : _brain = brain ?? ChatPreviewBrain(scriptFirst: true),
+      : _brain = brain ?? ChatPreviewBrain(),
         _habits = habits ?? HabitWatcher(),
         _bank = bank ?? ExampleBank.instance,
         _votes = votes ?? HopeVotesRepository();
@@ -139,9 +134,6 @@ class ZoeChatController extends ChangeNotifier {
 
   /// Z4c: timer ng idle (EpisodeSummarizer).
   Timer? _idle;
-
-  /// Dec 5: ilang sagot ni Qwen ang hinihintay pa sa background.
-  int _upgrading = 0;
 
   // ───────────────────────── Lifecycle ─────────────────────────
 
@@ -201,7 +193,7 @@ class ZoeChatController extends ChangeNotifier {
   /// 20 s na walang ginagawa → isang takbo ng EpisodeSummarizer. May nagawa →
   /// subukan ulit sa susunod na idle (susunod na araw / vector).
   Future<void> _onIdle() async {
-    if (_disposed || thinking || _upgrading > 0) return;
+    if (_disposed || thinking) return;
     final run = await EpisodeSummarizer.instance.runOnce(language);
     if (run.didWork && !_disposed && !thinking) _armIdle();
   }
@@ -211,7 +203,7 @@ class ZoeChatController extends ChangeNotifier {
     _disposed = true;
     _idle?.cancel();
     unawaited(EpisodeSummarizer.instance.cancel());
-    if (_upgrading > 0) QwenEngine.instance.stop(); // Dec 5
+    if (thinking) QwenEngine.instance.stop(); // isinara ang chat habang sumasagot
     SettingsRepository.changes.removeListener(_loadSettings);
     ChatHistoryRepository.changes.removeListener(_onHistoryChanged);
     super.dispose();
@@ -290,9 +282,6 @@ class ZoeChatController extends ChangeNotifier {
     // Z4c: may ginagawa si Qwen sa idle (buod) → ihinto agad para sa user.
     _idle?.cancel();
     final stopping = EpisodeSummarizer.instance.cancel();
-    // Dec 5: may hinihintay pang sagot ni Qwen (script muna) → ihinto; script
-    // line na lang ang matitira sa bubble na iyon.
-    if (_upgrading > 0) QwenEngine.instance.stop();
 
     // Card na naghihintay (bago idagdag ang mensahe ng user).
     final card = _pendingCardOnTop();
@@ -678,76 +667,11 @@ class ZoeChatController extends ChangeNotifier {
         _ => null,
       };
       if (line != null) {
-        final id = await _save('zoe', line);
-        // Dec 5: script muna → hintayin ang sagot ni Qwen sa background.
-        if (r is TextEntry && r.upgrade != null) unawaited(_upgrade(r, id));
+        await _save('zoe', line);
       }
-      // H3c: hakbang ni Qwen para sa steps card (Plus).
-      if (r is ConfirmEntry && r.stepsUpgrade != null) unawaited(_upgradeSteps(r));
     }
-    // Z4c: bagong idle pagkatapos ng bawat sinabi ni Zoe (pagkatapos ng
-    // sagot ni Qwen kung may hinihintay pa — tingnan ang [_upgrade]).
-    if (_upgrading == 0) _armIdle();
-  }
-
-  // ───────────────────────── Dec 5: script muna, Qwen pagkatapos ─────────────────────────
-
-  /// Hintayin ang sagot ni Qwen para sa [e] (script line na nakikita na).
-  /// Pasa → ipalit sa parehong bubble (may ⋯ / 👍 👎) at palitan din ang
-  /// naka-save sa chat history ([id]). Bagsak / timeout / na-stop → walang
-  /// nagbabago. Hindi nagta-throw.
-  Future<void> _upgrade(TextEntry e, int? id) async {
-    _upgrading++;
-    try {
-      final ai = await e.upgrade!;
-      if (ai == null || _disposed) return;
-      if (e.line?.feedback == 1) return; // H5e: nagustuhan na ang linyang ito
-      final i = entries.indexOf(e);
-      if (i < 0) return; // na-clear ang chat
-      entries[i] = ai;
-      _notify();
-      if (id != null) {
-        final f = _saveQueue.then((_) => _updateNow(id, ai.text));
-        _saveQueue = f;
-        await f;
-      }
-    } catch (err) {
-      debugPrint('Zoe chat: Qwen upgrade failed: $err');
-    } finally {
-      _upgrading--;
-      if (_upgrading == 0 && !_disposed && !thinking) _armIdle();
-    }
-  }
-
-  /// H3c: hintayin ang 3 hakbang ni Qwen para sa steps card [e]. Papalitan
-  /// lang kapag pending pa ang card, hindi pa binago ng user (Edit), at nasa
-  /// chat pa. Bagsak / timeout / na-stop → template ang naiiwan. Hindi nagta-throw.
-  Future<void> _upgradeSteps(ConfirmEntry e) async {
-    _upgrading++;
-    try {
-      final steps = await e.stepsUpgrade!;
-      final d = e.steps;
-      if (steps == null || steps.length != 3 || _disposed || d == null) return;
-      if (!e.isPending || d.edited || !entries.contains(e)) return;
-      e.steps = d.copyWith(steps: steps, fromZoe: true);
-      _notify();
-    } catch (err) {
-      debugPrint('Zoe chat: Qwen steps failed: $err');
-    } finally {
-      _upgrading--;
-      if (_upgrading == 0 && !_disposed && !thinking) _armIdle();
-    }
-  }
-
-  Future<void> _updateNow(int id, String content) async {
-    _writingHistory = true;
-    try {
-      await _history.updateMessage(id, content);
-    } catch (e) {
-      debugPrint('Updating chat message failed: $e');
-    } finally {
-      _writingHistory = false;
-    }
+    // Z4c: bagong idle pagkatapos ng bawat sinabi ni Zoe.
+    _armIdle();
   }
 
   // ───────────────────────── Auto memory ─────────────────────────
@@ -1037,12 +961,19 @@ class ZoeChatController extends ChangeNotifier {
   /// H2c: pinindot ang chip ng HopeFlow — [🎧 Kwento] [💡 Plano] [😄 Pampagaan]
   /// (ngayon lang, hindi sine-save) o [topic] [Iba pa].
   Future<void> pickHope(ClarifyEntry c, ClarifyChip chip) async {
-    if (c.answered || !c.asksHope || chip.hope == null) return;
+    if (c.answered || thinking || !c.asksHope || chip.hope == null) return;
     c.answered = true;
     _brain.resetSession();
     entries.add(TextEntry(fromZoe: false, text: chip.label));
     _notify();
     unawaited(_save('user', chip.label));
+    // Polish 2: hinihintay si Qwen bago lumabas ang sagot → "typing…" muna.
+    _idle?.cancel();
+    await EpisodeSummarizer.instance.cancel();
+    final typing = TypingEntry();
+    thinking = true;
+    entries.add(typing);
+    _notify();
     List<ChatEntry> next;
     try {
       next = await _brain.hopeChip(c, chip, language);
@@ -1052,6 +983,8 @@ class ZoeChatController extends ChangeNotifier {
         TextEntry(fromZoe: true, text: t("I'm here. Tell me more.", 'Nandito lang ako. Kwento ka lang.')),
       ];
     }
+    entries.remove(typing);
+    thinking = false;
     await _zoeSays(next);
   }
 

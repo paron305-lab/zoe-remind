@@ -1,0 +1,257 @@
+# Polish 2b — mga tanong na IBA ang salita sa db (e5).
+# tanong <TAB> regex ng uid ("-" = walang tamang sagot, dapat walang ipakita) <TAB> daan sa chat:
+#   ask  = malinaw na tanong, walang nahanap ang salita → e5
+#   chat = walang tanong na salita ("yung sakit na galing sa lamok") → e5, mas mahigpit
+#   word = nasagot na ng salita, none = hindi umaabot sa Knowledge (hindi sinusukat dito)
+perang itinatabi para sa biglaang gastos	emergency_fund	chat
+money saved only for unexpected problems	emergency_fund	chat
+what do you call animals that eat only plants	herbivore	ask
+hayop na kumakain lang ng damo	herbivore	chat
+why does my money buy less every year	inflation|prices_rise	chat
+bakit parang lumiliit ang halaga ng pera ko	inflation|prices_rise	chat
+yung sakit na galing sa lamok	dengue|malaria	chat
+illness you get from mosquito bites	dengue|malaria	chat
+ano ang nagpoprotekta sa computer laban sa hacker	firewall|antivirus	ask
+program that removes viruses from a laptop	antivirus	chat
+paano gumagawa ng sariling pagkain ang halaman	photosynthesis|autotroph	word
+how plants turn sunlight into food	photosynthesis	word
+what stops bleeding in our blood	platelet|clot	word
+cells that help a wound stop bleeding	platelet|clot	chat
+planeta na may singsing	saturn	word
+the planet with the big rings	saturn	chat
+yung pulang planeta	mars[._]|planet_mars	chat
+the red planet	mars[._]|planet_mars	chat
+bakit nahuhulog ang mga bagay pababa	gravity	word
+force that pulls things to the ground	gravity	word
+bakit may pana-panahong tag-init at taglamig	season	ask
+why is it cold in december and hot in june in america	season	ask
+sino ang nakaisip ng bumbilya	bulb|edison	ask
+the man who said e equals mc squared	einstein	word
+unang taong nakatapak sa buwan	armstrong|moon_landing|moon_walk	word
+who walked on the moon before anyone else	armstrong|moon_landing|moon_walk	ask
+dating kapitan ng barkong unang umikot sa mundo	magellan|circumnavigation|elcano	chat
+who led the first trip around the world by ship	magellan|circumnavigation|elcano	word
+kasunduan na nagbenta ng pilipinas sa amerika	treaty_of_paris	word
+deal where spain gave the philippines to the us	treaty_of_paris	chat
+lihim na samahan ni bonifacio	katipunan	word
+secret group that fought spain in the philippines	katipunan	chat
+babaeng unang naging pangulo ng pilipinas	cory|aquino	word
+first woman to lead the philippines	cory|aquino	chat
+pader sa germany na bumagsak noong 1989	berlin_wall	word
+the wall that split a german city	berlin_wall	chat
+sakit na pumatay sa napakaraming tao sa europa noong unang panahon	black_death|plague	none
+disease that killed a third of medieval europe	black_death|plague	chat
+barkong lumubog dahil sa yelo	titanic	chat
+ship that hit an iceberg	titanic	word
+bawal na utang na sobrang taas ang tubo	loan_shark|5_6|five_six|usur|predatory	chat
+paying interest on top of interest	compound_interest	chat
+tubo na tumutubo rin	compound_interest	chat
+hatiin ang sweldo sa pangangailangan luho at ipon	50_30_20|budget	word
+rule for splitting your salary into needs wants and savings	50_30_20|budget	word
+scam na bagong sali ang nagbabayad sa mga nauna	ponzi|pyramid	chat
+fraud where new investors pay the old ones	ponzi|pyramid	ask
+pinakamalaking organ ng katawan	skin	word
+the part of the body that pumps blood	heart	word
+bahagi ng katawan na nagbobomba ng dugo	heart	word
+organ na naglilinis ng dugo at gumagawa ng ihi	kidney	chat
+organ that filters blood and makes urine	kidney	chat
+why do we close our eyes and rest at night	sleep	ask
+gamot na hindi tumatalab sa virus	antibiotic|virus_bacteria	chat
+medicine that kills bacteria	antibiotic	chat
+ano gagawin pag may nabilaukan	chok	none
+someone is choking what now	chok	word
+pagpisil sa dibdib kapag tumigil ang puso	cpr	chat
+pressing on the chest when the heart stops	cpr	ask
+mensaheng nagpapanggap na bangko para nakawin ang password	phish	chat
+fake email that tricks you into giving your password	phish	chat
+lugar sa internet para mag-imbak ng files	cloud	chat
+saving files on the internet instead of your phone	cloud	chat
+utak ng computer	cpu|processor	chat
+the brain of a computer	cpu|processor	chat
+memory na nawawala pag pinatay ang computer	ram[._]	chat
+memory that disappears when you turn the pc off	ram[._]	ask
+function na tinatawag ang sarili niya	recursion	chat
+a function that calls itself	recursion	chat
+hakbang-hakbang na paraan para lutasin ang problema	algorithm	chat
+step by step way to solve a problem	algorithm	chat
+computer na natututo sa mga halimbawa	machine_learning	word
+computers that learn from examples	machine_learning	chat
+pinakamalalim na parte ng dagat	mariana|challenger|deepest	chat
+deepest place in the ocean	mariana|challenger|deepest	word
+pinakamainit na disyerto	sahara|desert	word
+bansang may pinakamaraming tao	populous	word
+bundok na pinakamataas sa buong mundo	everest	word
+hugis na may tatlong gilid	triangle	chat
+shape with three sides	triangle	chat
+side ng right triangle na pinakamahaba	pythag|hypotenuse	word
+longest side of a right triangle	pythag|hypotenuse	word
+number that can only be divided by one and itself	prime	chat
+numerong mahahati lang sa isa at sa sarili	prime	chat
+salitang naglalarawan sa pangngalan	adjective|parts_of_speech	chat
+word that shows action	verbs?[._]|parts_of_speech	chat
+batas na nagpoprotekta sa personal na impormasyon	data_privacy|privacy	chat
+law that protects your personal information	data_privacy|privacy	chat
+paraan ng pag-aaral na 25 minuto tapos pahinga	pomodoro	word
+study method with 25 minutes work and a short break	pomodoro	word
+hanging sobrang lakas na umiikot galing sa dagat	typhoon|cyclone|hurricane	chat
+spinning storm that starts over warm sea	typhoon|cyclone|hurricane	word
+pagyanig ng lupa	earthquake	chat
+shaking of the ground	earthquake	chat
+bakit makulay ang bahaghari	rainbow	word
+colors that appear in the sky after rain	rainbow	chat
+hayop na nagbabago ng kulay	chameleon|octopus|cuttlefish	chat
+animal that sleeps all winter	hibernat	word
+insekto na gumagawa ng pulot	bees?[._]	chat
+insect that makes honey	bees?[._]	chat
+gas na kailangan natin para huminga	oxygen	chat
+gas we need to breathe	oxygen	chat
+metal na likido sa normal na temperatura	mercury	word
+metal that is liquid at room temperature	mercury	word
+who is the best basketball player right now	-	chat
+magkano ang bigas ngayon sa palengke	-	none
+sino ang crush ng bayan ngayon	-	none
+what time does the mall close	-	ask
+saan masarap kumain malapit dito	-	chat
+who won the game last night	-	ask
+ano ang ulam natin mamaya	-	chat
+what should i name my cat	-	none
+paano ko siya mapapasagot	-	chat
+does he still love me	-	chat
+anong magandang regalo sa nanay ko	-	none
+which phone should i buy	-	word
+kailan ang susunod na concert ng bts	-	ask
+what is the plot of the new spiderman movie	-	ask
+sino ang kapitbahay namin	-	chat
+is my boss mad at me	-	none
+bakit hindi nagrereply ang kaibigan ko	-	chat
+ano ang wifi password dito	-	none
+what did i eat yesterday	-	none
+saan ko nilagay ang susi	-	none
+how do i level up faster in this game	-	ask
+magkano pamasahe papuntang cubao	-	ask
+who is the owner of the store near us	-	chat
+anong kanta ang uso ngayon	-	none
+taong nag-aaral ng mga bituin	astronom	chat
+scientist who studies stars	astronom	ask
+scientist who studies fossils	paleonto	ask
+likidong metal na lumalabas sa bulkan	lava|magma	chat
+hot melted rock under the ground	magma|lava	chat
+kuryente galing sa sikat ng araw	solar_(?:panel|power|energy)	chat
+turning sunlight into electricity	solar_(?:panel|power|energy)|photovolt	chat
+sound that bounces back to you	echo	chat
+tunog na bumabalik	echo	chat
+the closest star to earth	sun[._]|proxima	chat
+bituin na pinakamalapit sa atin	sun[._]|proxima	chat
+when the moon blocks the sun	eclipse	ask
+pag natakpan ng buwan ang araw	eclipse	chat
+water turning into vapor	evaporat	chat
+tubig na nagiging singaw	evaporat	chat
+ice turning into water	melt	chat
+basic unit of life	cells?[._]	word
+pinakamaliit na bahagi ng buhay na bagay	cells?[._]	chat
+sugar problem where the body lacks insulin	diabetes	ask
+sakit na mataas ang asukal sa dugo	diabetes	word
+high pressure in the blood vessels	blood_pressure|hypertension	word
+mataas na presyon ng dugo	blood_pressure|hypertension	word
+paghuhugas ng kamay para hindi magkasakit	hand|wash	chat
+injection that prepares the body to fight disease	vaccin	chat
+turok na panlaban sa sakit	vaccin	chat
+money the government collects from people	tax	chat
+perang kinokolekta ng gobyerno sa sweldo	tax|withholding	chat
+payment you get after retiring	pension|retire	chat
+perang natatanggap pag nagretiro na	pension|retire	chat
+owning a small part of a company	stock|share	chat
+pagmamay-ari ng maliit na bahagi ng kumpanya	stock|share	chat
+the same thing getting more expensive over time	inflation|price	chat
+when the economy shrinks for months	recession	ask
+panahon na bagsak ang ekonomiya	recession|depression	chat
+all the goods and services a country makes	gdp|gross_domestic	chat
+kabuuang halaga ng produkto ng bansa	gdp|gross_domestic	chat
+law that is the highest in the country	constitution	chat
+pinakamataas na batas ng bansa	constitution	chat
+right to stay silent when arrested	miranda|arrest	word
+paper that proves you own land	title|deed	chat
+papel na nagpapatunay na sa iyo ang lupa	title|deed	chat
+copying someone's work without credit	plagiaris	chat
+pangongopya ng gawa ng iba	plagiaris	chat
+using the same password everywhere is bad why	password	word
+second code after typing the password	two_factor|2fa|otp|mfa|authentic	chat
+code na pinapadala sa phone para makapag-login	two_factor|2fa|otp|mfa|authentic	word
+mistake in a program	bug[._]|debug|software_bug	chat
+mali sa code ng program	bug[._]|debug|software_bug	chat
+saving old versions of your code	git[._]|version_control	chat
+place where websites live	host|server	ask
+computer na nagbibigay ng website sa iba	host|server	chat
+turning messages into secret code	encrypt|cryptograph	chat
+ginagawang lihim ang mensahe gamit ang susi	encrypt|cryptograph	chat
+war between north and south america states over slavery	civil_war	chat
+bombs dropped on japan in 1945	hiroshima|atomic|nagasaki	word
+bombang binagsak sa japan	hiroshima|atomic|nagasaki	chat
+queen that ruled egypt and loved mark antony	cleopatra	chat
+big tombs built for pharaohs	pyramid	word
+malalaking libingan ng mga paraon	pyramid	chat
+leader of nazi germany	hitler|nazi	chat
+unang lalaking nakaikot sa mundo gamit ang rocket	gagarin	chat
+first person to travel in space	gagarin	chat
+nobela ni rizal tungkol kay ibarra	noli	word
+heneral na nakapatay kay magellan	lapu	chat
+diktador na nagdeklara ng martial law	marcos|martial	word
+president who declared martial law in the philippines	marcos|martial	word
+line that cuts the earth in half	equator	word
+guhit sa gitna ng mundo	equator	chat
+animals that carry babies in a pouch	marsupial|kangaroo	word
+hayop na may bulsa sa tiyan	marsupial|kangaroo	chat
+fastest land animal	cheetah|fastest	word
+pinakamabilis tumakbo na hayop	cheetah|fastest	chat
+largest animal that ever lived	blue_whale|largest_animal	chat
+pinakamalaking hayop sa dagat	blue_whale|largest_animal	word
+who invented the banana cue	-	ask
+what is the name of the oldest tree in quezon city hall	-	ask
+what color is the president's car	-	ask
+ano ang paboritong kulay ni jollibee	-	none
+who is the tallest player in the uaap	-	ask
+best milk tea flavor	-	chat
+masarap na luto sa galunggong	-	chat
+how to beat the last boss in elden ring	-	ask
+what is the ending of the walking dead	-	ask
+sino ang bida sa ang probinsyano	-	ask
+who sang my heart will go on	-	none
+how many followers does blackpink have	-	ask
+ano ang pinakamagandang pangalan ng aso	-	ask
+where can i park in bgc	-	ask
+which jeep goes to sm north	-	ask
+presyo ng iphone sa greenhills	-	chat
+how much is a haircut in makati	-	ask
+what is the wifi name of starbucks	-	none
+is it going to rain in davao tomorrow	-	chat
+traffic ba sa edsa ngayon	-	none
+sino nanalo sa miss universe	-	ask
+who won the voice philippines	-	word
+what is the best anime this year	-	chat
+magandang kdrama na nakakaiyak	-	chat
+kailan lalabas ang susunod na iphone	-	ask
+what happened in the last episode	-	ask
+how old is the owner of this app	-	ask
+bakit sarado ang mcdo sa kanto	-	ask
+anong oras ang last trip ng lrt	-	ask
+who is the mayor's wife	-	ask
+magkano ang ticket sa concert	-	ask
+where to buy cheap shoes in divisoria	-	ask
+best resort in batangas	-	chat
+murang hotel sa baguio	-	chat
+sino ang pinakagwapong artista	-	ask
+which nba team is the best	-	chat
+funniest joke about dentists	-	chat
+ano ang magandang caption sa beach	-	ask
+pick up line tungkol sa kape	-	chat
+words that rhyme with orange	-	chat
+what does my dream about falling teeth mean	-	none
+ano ang kapalaran ko ngayong taon	-	none
+will leo and virgo be compatible	-	chat
+what is the meaning of the name aaron	-	word
+lucky numbers for tonight	-	chat
+how do i get rid of ants in my sugar jar	-	ask
+paano tanggalin ang mantsa ng ketchup sa puting damit	-	word
+how to fold a fitted sheet	-	ask
+recipe for leche flan	-	chat
+gaano katagal pakuluan ang mais	-	ask

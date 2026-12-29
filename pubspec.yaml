@@ -56,6 +56,8 @@ flutter:
     # H6b: Zoe Knowledge (tool/knowledge/build_knowledge_db.py)
     - assets/zoe_knowledge.db
     - assets/zoe_knowledge_meta.json
+    # Polish 2b: e5 vectors ng Knowledge (tool/knowledge/build_knowledge_vectors.py)
+    - assets/knowledge_vec/
 
   fonts:
     - family: Poppins

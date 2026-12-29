@@ -23,6 +23,7 @@ import 'package:zoe_remind/rag/retriever.dart';
 /// H6b sa Zoe Chat (ChatPreviewBrain) gamit ang TOTOONG zoe_knowledge.db:
 ///   "ano ang photosynthesis?"      → 📚 card (Agham, Batay sa: …)
 ///   "sino si Kim Taehyung?"         → "Wala pa akong alam diyan." (walang imbento)
+///   halo-halong tanong              → isang card, lahat ng bahagi (Polish 2)
 ///   "dagdag pa" / "kailan?"         → follow-up
 ///   pera / kalusugan                → paalala + "Datos noong …"
 ///   crisis / personal / malungkot   → hindi Knowledge
@@ -99,7 +100,7 @@ void main() {
   test('"Algebra explain to me" / "turuan mo ako ng algebra" → card (algebra)', () async {
     final c = await card(brain(), 'Algebra explain to me', lang: en);
     expect(c.uid, 'al0.algebra.define');
-    expect(c.more, isNotNull);
+    expect(c.text, contains('\n\n'), reason: 'nasa sagot na ang "Dagdag pa" (Polish 2)');
     final t = await card(brain(), 'turuan mo ako ng algebra');
     expect(t.uid, 'al0.algebra.define');
   });
@@ -144,14 +145,81 @@ void main() {
     expect(c.uid, 'ge7.capital_japan.what');
   });
 
-  test('"dagdag pa" → Dagdag pa ng entry', () async {
+  test('Polish 2: buo na ang paliwanag sa unang sagot; "dagdag pa" ay hindi umuulit', () async {
     final b = brain();
     final first = await card(b, 'ano ang dengue?');
-    expect(first.more, isNotNull);
-    final more = await card(b, 'dagdag pa');
-    expect(more.header, 'Dagdag pa:');
-    expect(more.text, first.more);
-    expect(more.more, isNull);
+    expect(first.more, isNull);
+    expect(first.text.split('\n\n').length, greaterThanOrEqualTo(2));
+    final r = await b.reply('dagdag pa', tl);
+    expect((r.single as TextEntry).text, KnowledgeReply.noMoreLine(tl));
+  });
+
+  group('Polish 2: halo-halong tanong', () {
+    Future<List<String>> uids(String q, {ZoeLanguage lang = tl}) async => (await card(brain(), q, lang: lang)).uid.split('+');
+
+    test('dalawang tanong → parehong nasagot sa isang card', () async {
+      expect(await uids('ano ang inflation at paano mag budget?'), ['fl7.inflation.define', 'fl1.budget.how']);
+      expect(await uids('sino si andres bonifacio at ano ang katipunan?'), ['ph3.bonifacio.who', 'ph3.katipunan.what']);
+      expect(await uids('what causes earthquakes and how are they measured?', lang: en),
+          ['sc4.earthquake.what', 'sd10.how_earthquake_measured.how']);
+    });
+
+    test('listahan', () async {
+      expect(await uids('ano ang capital ng france, germany at italy?'),
+          ['ge7.capital_france.what', 'ge1.germany.capital', 'ge7.capital_italy.what']);
+      expect(await uids('kabisera ng japan at china'), ['ge7.capital_japan.what', 'ge7.capital_china.what']);
+    });
+
+    test('"at" sa loob ng isang tanong → hindi hinahati', () async {
+      expect(await uids('ano ang pagkakaiba ng virus at bacteria?'), ['sc1.virus_bacteria.compare']);
+    });
+
+    test('kuwento + tanong → ang tanong ang sinasagot', () async {
+      expect(await uids('nagbabasa ako kanina tungkol sa history tapos nacurious ako sino ba si lapu-lapu?'), ['ph2.lapulapu.who']);
+      expect(await uids('zoe pa explain naman yung compound interest kasi di ko gets'), ['fl3.compound_interest.how']);
+    });
+
+    test('bahaging walang sagot → sinasabi ni Zoe, walang imbento', () async {
+      final c = await card(brain(), 'kailan nagsimula ang world war 2 at sino ang nanalo?');
+      expect(c.uid, 'wh8.world_war_2.when');
+      expect(c.text, contains('Hindi ko pa alam ang bahaging ito: "sino ang nanalo"'));
+    });
+
+    test('maling baybay → tinatanong kung iyon ang ibig sabihin', () async {
+      final c = await card(brain(), 'what is photosynthsis', lang: en);
+      expect(c.uid, 'sc1.photosynthesis.what');
+      expect(c.header, 'Did you mean "photosynthesis"?');
+    });
+
+    test('walang source sa sagot', () async {
+      for (final (q, lang) in [
+        ('ilan ang populasyon ng rizal?', tl),
+        ('what is the population of spain?', en),
+        ('how many towns are in rizal?', en),
+      ]) {
+        final c = await card(brain(), q, lang: lang);
+        for (final x in ['PSGC', 'World Bank', 'census', 'Source', 'Batay sa', 'ccording to']) {
+          expect(c.text, isNot(contains(x)), reason: q);
+        }
+      }
+    });
+
+    test('damdamin at kuwento tungkol sa ibang tao → hindi Knowledge', () async {
+      for (final q in [
+        'ang dami kong gagawin, hindi ko na alam saan magsisimula',
+        'nalilito ako kung ano ang pipiliin',
+        'bakit siya umalis at bakit hindi siya bumalik',
+        "i don't know what to do and why is this happening",
+      ]) {
+        final r = await brain().reply(q, tl);
+        expect(r.whereType<KnowledgeAnswerEntry>(), isEmpty, reason: q);
+      }
+    });
+
+    test('may personal na tanong → hindi hinahati (notes ang bahala)', () async {
+      final r = await brain().reply('ano ang wifi password ko at ano ang dna?', tl);
+      expect(r.whereType<KnowledgeAnswerEntry>(), isEmpty);
+    });
   });
 
   test('"kailan?" → entry ng parehong topic na "when"', () async {

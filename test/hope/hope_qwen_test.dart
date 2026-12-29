@@ -29,7 +29,7 @@ import 'package:zoe_remind/rag/retriever.dart';
 ///   • choice line (advice / listen) → remix ni Qwen kapag pumasa; bagsak → script
 ///   • close line → remix (USER = ang mensahe ngayon)
 ///   • Lite → script lang · pera sa usapan → script lang
-///   • steps card → template muna + stepsUpgrade (hakbang ni Qwen)
+///   • steps card → hakbang ni Qwen, o template kapag bagsak
 
 class _NoQwen extends IntentClassifier {
   @override
@@ -259,27 +259,25 @@ void main() {
       return card.whereType<ConfirmEntry>().single;
     }
 
-    test('Plus → template muna, saka hakbang ni Qwen (stepsUpgrade)', () async {
+    test('Plus → hakbang ni Qwen agad sa card (walang nagbabago pagkatapos)', () async {
       final b = brain();
       final card = await stepsCard(b);
-      expect(card.steps!.steps, ['Buksan ang notes', 'Sagutin ang isang item', 'I-check ang sagot']);
-      expect(card.steps!.fromZoe, isFalse);
-      expect(card.stepsUpgrade, isNotNull);
-      expect(await card.stepsUpgrade, ['Buksan ang module', 'Sagutin ang unang tanong', 'I-check ang sagot']);
+      expect(card.steps!.steps, ['Buksan ang module', 'Sagutin ang unang tanong', 'I-check ang sagot']);
+      expect(card.steps!.fromZoe, isTrue);
       expect(qwen.prompts.last, 'TASK: math homework');
     });
 
-    test('bagsak na hakbang ni Qwen (imbentong oras) → null (template ang naiiwan)', () async {
+    test('bagsak na hakbang ni Qwen (imbentong oras) → template', () async {
       final b = brain();
       qwen.steps = 'Buksan ang module ng 9am\nSagutin ang unang tanong\nI-check ang sagot';
       final card = await stepsCard(b);
-      expect(await card.stepsUpgrade, isNull);
+      expect(card.steps!.steps, ['Buksan ang notes', 'Sagutin ang isang item', 'I-check ang sagot']);
       expect(card.steps!.fromZoe, isFalse);
     });
 
-    test('Lite → walang stepsUpgrade', () async {
+    test('Lite → template', () async {
       final card = await stepsCard(brain(plus: false));
-      expect(card.stepsUpgrade, isNull);
+      expect(card.steps!.fromZoe, isFalse);
     });
   });
 }

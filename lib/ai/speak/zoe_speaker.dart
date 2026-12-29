@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
 import 'package:zoe_remind/ai/inference/qwen_engine.dart';
+import 'package:zoe_remind/ai/safety/harm_guard.dart';
+import 'package:zoe_remind/ai/sandbox/knowledge_checker.dart';
 import 'package:zoe_remind/ai/sandbox/reply_checker.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
@@ -462,6 +464,61 @@ class ZoeSpeaker {
         ),
     };
   }
+
+  // ───────────────────────── Polish 2: paliwanag ng Knowledge ─────────────────────────
+
+  /// Huling resulta ng [explain].
+  static String lastExplain = '–';
+
+  /// Mas malinaw na paliwanag ng [facts] (galing sa zoe_knowledge.db) para sa
+  /// [question], sa boses ni Zoe (LoRA — v1 ngayon, v2 kapag napalitan ang
+  /// adapter; walang babaguhin dito). [KnowledgeChecker] ang Sandbox.
+  /// Hindi Plus / timeout / bagsak → null (ang text ng db ang ipapakita).
+  /// Hindi nagta-throw.
+  Future<String?> explain(
+    String question, {
+    required String facts,
+    required ZoeLanguage language,
+    Duration? timeout,
+  }) async {
+    if (!await canSpeak()) {
+      lastExplain = 'hindi Plus';
+      return null;
+    }
+    if (HarmGuard.unsafeFact(question)) return null;
+    final watch = Stopwatch()..start();
+    final buf = StringBuffer();
+    try {
+      final stream = _generateMax(
+        explainMessagesFor(question, facts, language),
+        maxTokens: InferenceConfig.knowledgeMaxTokens,
+        voice: true,
+      );
+      await stream.forEach(buf.write).timeout(timeout ?? InferenceConfig.knowledgeTimeout);
+    } on TimeoutException {
+      _stop();
+      lastExplain = 'timeout · ${watch.elapsed.inSeconds}s';
+      return null;
+    } catch (e) {
+      debugPrint('ZoeSpeaker explain failed: $e');
+      lastExplain = 'error';
+      return null;
+    }
+    final text = buf.toString().trim();
+    final issues = KnowledgeChecker.check(text, facts: facts, question: question, language: language);
+    lastExplain = issues.isEmpty ? 'pasa · ${watch.elapsed.inSeconds}s' : 'bagsak: ${issues.join(', ')}';
+    return issues.isEmpty ? text : null;
+  }
+
+  /// Ang prompt ng [explain]. Ito rin ang format na gagamitin sa LoRA v2
+  /// ("knowledge" na bahagi ng dataset) — kapag binago ito, baguhin din doon.
+  static List<BrainMessage> explainMessagesFor(String question, String facts, ZoeLanguage language) => [
+        BrainMessage.system('You are Zoe, a warm and clear teacher. Explain FACTS to answer QUESTION in 2-4 short, simple sentences.\n'
+            '- Use only FACTS. Keep every name, number and date exactly. Add nothing new.\n'
+            '- No sources, links, lists or titles.\n'
+            '- ${_languageRule(language)}'),
+        BrainMessage.user('FACTS:\n$facts\n\nQUESTION: ${question.trim()}'),
+      ];
 
   // ─────────────────────────────── H3c: steps ───────────────────────────────
 

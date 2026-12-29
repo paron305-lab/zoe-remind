@@ -1,4 +1,6 @@
+import 'package:zoe_remind/ai/knowledge/knowledge_answer.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_models.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_text.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/features/chat/models/chat_entry.dart';
 
@@ -7,7 +9,8 @@ import 'package:zoe_remind/features/chat/models/chat_entry.dart';
 ///
 /// Mga patakaran (claude/zoehope-h6-plan.md §3):
 ///   • galing sa db ang text — walang imbento, walang Qwen sa H6
-///   • laging may source ("Batay sa: …")
+///   • WALANG source sa sagot (pasya ni AC, Dec 20 at 28); nasa report at
+///     Developer › 23 lang
 ///   • nagbabagong datos → "Datos noong Marso 2025" (hindi "ngayon")
 ///   • pera / kalusugan / batas → paliwanag lang, may paalala
 class KnowledgeReply {
@@ -44,7 +47,7 @@ class KnowledgeReply {
     bool followUp = false,
     String? textOverride,
   }) {
-    final text = textOverride ?? item.answer(lang);
+    final text = KnowledgeText.clean(textOverride ?? item.answer(lang));
     return KnowledgeAnswerEntry(
       uid: item.uid,
       chip: '📚 Zoe Knowledge · ${KnowledgeSubjects.label(item.subject, lang)}',
@@ -58,6 +61,43 @@ class KnowledgeReply {
           ? _t(lang, 'This might be what you mean:', 'Baka ito ang hinahanap mo:')
           : followUp
               ? _t(lang, 'More on this:', 'Dagdag pa:')
+              : null,
+      question: question,
+      version: version,
+      lang: langCode(lang),
+    );
+  }
+
+  /// Polish 2: isang card para sa buong [answer] (isa o higit pang tanong, may
+  /// kaugnay na paliwanag). [text] = ang ipapakita ([KnowledgeAnswerer.compose]
+  /// o ang paliwanag ni Qwen na pumasa sa Sandbox).
+  static KnowledgeAnswerEntry answerCard(
+    KnowledgeAnswer answer, {
+    required String text,
+    required ZoeLanguage lang,
+    required Map<String, KnowledgeSource> sources,
+    required String question,
+    required String version,
+    bool maybe = false,
+  }) {
+    final items = answer.items;
+    final first = items.first;
+    // Pinakaluma ang ipinapakitang petsa; bawat paalala (pera, batas…) ay isang beses.
+    final dates = [for (final i in items) if (i.asOf case final d? when d.isNotEmpty) d]..sort();
+    final care = <String>{for (final i in items) if (careLine(i.subject, lang) case final c?) c};
+    final fixed = answer.fixed.values.join(', ');
+    return KnowledgeAnswerEntry(
+      uid: [for (final i in items) i.uid].join('+'),
+      chip: '📚 Zoe Knowledge · ${KnowledgeSubjects.label(first.subject, lang)}',
+      text: text,
+      moreLabel: _t(lang, 'Tell me more →', 'Dagdag pa →'),
+      sourceLine: sourceLine(first, sources, lang),
+      updated: updatedLine(dates.isEmpty ? null : dates.first, lang),
+      care: care.isEmpty ? null : care.join('\n'),
+      header: fixed.isNotEmpty
+          ? _t(lang, 'Did you mean "$fixed"?', '"$fixed" ba ang ibig mong sabihin?')
+          : maybe
+              ? _t(lang, 'This might be what you mean:', 'Baka ito ang hinahanap mo:')
               : null,
       question: question,
       version: version,

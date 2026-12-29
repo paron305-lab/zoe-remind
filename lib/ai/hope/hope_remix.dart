@@ -8,7 +8,7 @@ import 'package:zoe_remind/features/chat/models/chat_entry.dart';
 /// kung aling bubble ang pwedeng sabihin ni Qwen sa sariling salita
 /// ([HopeRemix]) at kung aling steps card ang pwedeng palitan ng hakbang ni
 /// Qwen ([StepsAsk]). Ang ChatPreviewBrain ang tumatawag sa ZoeSpeaker
-/// (kapag Plus) at nagkakabit ng `upgrade` sa bubble / `stepsUpgrade` sa card.
+/// (kapag Plus) at hinihintay ang sagot bago ipakita ang bubble / card.
 ///
 /// Aling bubble ang nire-remix (decision 4 ng H3 plan):
 ///   • ang choice line (listen / advice / lighten) sa turn ng pinili, at

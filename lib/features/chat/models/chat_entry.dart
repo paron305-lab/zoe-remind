@@ -18,17 +18,11 @@ sealed class ChatEntry {
 /// na "I-report ang sagot na ito". Z3: + 👍 / 👎 (example bank).
 /// H5e: [line] != null → linya ng zoe_hope.db na pwedeng i-👍 / 👎 (Lite din).
 class TextEntry extends ChatEntry {
-  TextEntry({required this.fromZoe, required this.text, this.footnote, this.ai, this.upgrade, this.line});
+  TextEntry({required this.fromZoe, required this.text, this.footnote, this.ai, this.line});
   final bool fromZoe;
   final String text;
   final String? footnote;
   final AiReply? ai;
-
-  /// Dec 5 (script muna): ang script line ang ipinapakita agad; kapag
-  /// dumating ang sagot ni Qwen at pumasa sa Sandbox, ito ang ipapalit
-  /// (ZoeChatController). null = walang hinihintay. Ang Future ay hindi
-  /// nagta-throw (null kapag bagsak / timeout / pumalya).
-  final Future<TextEntry?>? upgrade;
 
   /// H5e: ang linya ng zoe_hope.db sa likod ng bubble na ito. Sa remix ni Qwen
   /// ([ai] != null) ay naiiwan ito para malaman kung aling tulong ang na-👍.
@@ -37,8 +31,7 @@ class TextEntry extends ChatEntry {
 
 /// H5e: aling linya ng zoe_hope.db ang ipinakita, para sa 👍 / 👎.
 ///   👎 → hindi na ipapakita ang linyang ito (hope_votes)
-///   👍 → nakatulong ang [help] sa [topic] (hope_stats), at hindi na ito
-///         papalitan ng sagot ni Qwen
+///   👍 → nakatulong ang [help] sa [topic] (hope_stats)
 /// Walang mensahe ng user dito.
 class LineRef {
   LineRef({required this.uid, required this.slotKey, required this.text, this.topic, this.help});
@@ -162,13 +155,6 @@ class ConfirmEntry extends ChatEntry {
 
   /// H3b: galing sa alok ng ZoeHope (null = karaniwang card).
   final HopeCard? hope;
-
-  /// H3c: steps card — 3 hakbang ni Qwen (Plus) na ginagawa sa background.
-  /// Kapag dumating (hindi null) at pending pa ang card at hindi pa binago ng
-  /// user ([StepsDraft.edited]) → papalitan ng controller ang mga row
-  /// ([StepsDraft.fromZoe]). Ang Future ay hindi nagta-throw (null = template
-  /// na lang). null = walang hinihintay.
-  Future<List<String>?>? stepsUpgrade;
 
   DraftStatus status = DraftStatus.pending;
 
@@ -379,11 +365,11 @@ class AnswerEntry extends ChatEntry {
 }
 
 /// H6b: sagot mula sa Zoe Knowledge (assets/zoe_knowledge.db) —
-/// "📚 Zoe Knowledge · Agham" chip + sagot + "Dagdag pa →" + "Batay sa: …"
-/// + "Datos noong …" (kapag nagbabago ang datos) + paalala sa pera / kalusugan /
+/// sagot (walang source, Polish 2) + "Datos noong …" (kapag nagbabago ang datos) + paalala sa pera / kalusugan /
 /// batas + ⋯ report.
 ///
-/// Laging galing sa db ang text (hindi gawa ni Qwen) — kaya walang 👍 / 👎;
+/// Galing sa db ang text (o paliwanag ni Qwen na pumasa sa KnowledgeChecker) —
+/// kaya walang 👍 / 👎;
 /// ang ⋯ ay para i-report ang maling entry ([report]).
 class KnowledgeAnswerEntry extends ChatEntry {
   KnowledgeAnswerEntry({

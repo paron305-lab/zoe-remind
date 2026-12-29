@@ -18,6 +18,7 @@ class KnowledgeItem {
     this.moreEn,
     this.moreTl,
     this.keywords = const [],
+    this.questions = const [],
     this.years = const [],
     this.src = const [],
     this.asOf,
@@ -40,6 +41,9 @@ class KnowledgeItem {
   final String? moreEn;
   final String? moreTl;
   final List<String> keywords;
+
+  /// Mga tanong na sinasagot nito (EN + TL) — para sa checker (Polish 2b).
+  final List<String> questions;
   final List<int> years;
 
   /// Mga source id (sources table).
@@ -72,6 +76,7 @@ class KnowledgeItem {
         moreEn: r['more_en'] as String?,
         moreTl: r['more_tl'] as String?,
         keywords: _split(r['keywords'] as String?, ' | '),
+        questions: _split(r['questions'] as String?, '\n'),
         years: _split(r['years'] as String?, ',').map(int.tryParse).whereType<int>().toList(),
         src: _split(r['src'] as String?, ','),
         asOf: r['as_of'] as String?,

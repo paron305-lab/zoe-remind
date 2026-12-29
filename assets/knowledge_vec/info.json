@@ -1,0 +1,12 @@
+{
+  "enabled": false,
+  "knowledge": "a9d380558ae5",
+  "model": "me5-small-q8",
+  "count": 12619,
+  "dims": 384,
+  "mix": "isa b0.0",
+  "z_ask": 5.296,
+  "z_chat": 5.907,
+  "shown": 0.2,
+  "right": 0.9167
+}

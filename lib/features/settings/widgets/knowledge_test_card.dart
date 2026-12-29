@@ -6,6 +6,7 @@ import 'package:zoe_remind/ai/knowledge/knowledge_misses.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_models.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_repo.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_search.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_vectors.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 
 /// Developer › 23 (H6b): Zoe Knowledge.
@@ -53,6 +54,7 @@ class _KnowledgeTestCardState extends State<KnowledgeTestCard> {
   Future<void> _load() async {
     setState(() => _busy = true);
     final s = await _repo.status();
+    await KnowledgeVectors.instance.open(s.version); // Polish 2b
     if (!mounted) return;
     setState(() {
       _status = s;
@@ -93,6 +95,11 @@ class _KnowledgeTestCardState extends State<KnowledgeTestCard> {
             '${top.item.asOf == null ? '' : ' · as_of ${top.item.asOf}'}');
       }
     }
+    // Polish 2b: pinakamalapit ang kahulugan (e5) — ginagamit sa chat kapag hindi SURE.
+    final version = _status?.version ?? await _repo.version();
+    final near = await KnowledgeVectors.instance.nearest(q, version: version, asked: ask != null);
+    final items = await _repo.byIds([for (final n in near) n.id]);
+    b.writeln('\ne5: ${near.isEmpty ? 'walang sapat na malapit (${KnowledgeVectors.instance.note})' : near.map((n) => '${items[n.id]?.uid} z${n.z.toStringAsFixed(2)}').join(' · ')}');
     if (!mounted) return;
     setState(() {
       _tryOut = b.toString();
@@ -117,6 +124,7 @@ class _KnowledgeTestCardState extends State<KnowledgeTestCard> {
     return 'v${s.version} · schema ${s.schema} · ${s.count} entries · $mb MB ($per KB/entry)\n'
         '${s.note} · built ${s.builtAt} · cutoff ${s.cutoff}\n'
         'FTS4: ${s.fts}\n'
+        'e5: ${KnowledgeVectors.instance.note}\n'
         '${s.bySubject.entries.map((e) => '${KnowledgeSubjects.label(e.key, ZoeLanguage.english)} ${e.value}').join(' · ')}';
   }
 

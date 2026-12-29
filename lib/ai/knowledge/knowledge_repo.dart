@@ -9,6 +9,7 @@ import 'package:zoe_remind/ai/knowledge/knowledge_detector.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_memory_index.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_models.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_search.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_spell.dart';
 
 /// H6b — Zoe Knowledge (`assets/zoe_knowledge.db`, read-only).
 ///
@@ -137,7 +138,7 @@ class KnowledgeRepo {
       // "anong number tatawagan pag emergency sa dubai" (57 entry na halos magkakapareho).
       final early = {for (final (id, s) in scored) id: KnowledgeSearch.rank(s.score, s.coverage, 0)};
       scored.sort((a, b) => early[b.$1]!.compareTo(early[a.$1]!));
-      final exact = await _exact([ask.text, ask.query], [for (final s in scored.take(maxExact)) s.$1]);
+      final exact = await _exact([ask.text, ask.query, ...KnowledgeSearch.plainForms(ask.query)], [for (final s in scored.take(maxExact)) s.$1]);
       final top = [
         ...scored.take(40),
         for (final s in scored.skip(40).take(maxExact)) if (exact.contains(s.$1)) s,
@@ -147,13 +148,19 @@ class KnowledgeRepo {
       final translateOnly = KnowledgeSearch.onlyLanguageName(q);
       bool unnamed(String uid) => KnowledgeSearch.unnamedScope(uid, ask.text);
       final ranked = <(KnowledgeItem, KnowledgeScore, double, double)>[];
+      final tooNarrow = <int>{}; // Polish 2b: mas tiyak kaysa sa tinanong
       for (final (id, s) in top) {
         final item = items[id];
         if (item == null) continue;
         final bonus = KnowledgeSearch.typeScore(q.type, item.type);
         // H6+4: "paano mag-sort ng list" ≠ Python; "emergency number" ≠ isang piling bansa.
         // H6+5: "bakit lumulutang ang yelo" ≠ bokabularyo.
-        final scope = KnowledgeSearch.scopeFactor(item.uid, ask.text);
+        final narrow = !exact.contains(id) &&
+            ((item.type == 'who' || q.type == 'who') &&
+                    !KnowledgeSearch.namesWhole(q, [...item.questions, ...item.keywords]) ||
+                item.type != 'who' && KnowledgeSearch.tooSpecific(q, [...item.questions, ...item.keywords]));
+        if (narrow) tooNarrow.add(id);
+        final scope = KnowledgeSearch.scopeFactor(item.uid, ask.text) * (narrow ? KnowledgeSearch.specificFactor : 1);
         ranked.add((item, s, bonus, KnowledgeSearch.rank(s.score, s.coverage, bonus) * scope));
       }
       ranked.sort((a, b) {
@@ -185,6 +192,7 @@ class KnowledgeRepo {
         final sure = i == 0 &&
             (same || !translateOnly) &&
             (same || !unnamed(item.uid)) &&
+            (same || !tooNarrow.contains(item.id)) &&
             (same && exact.length == 1 && !ask.personal ||
                 KnowledgeSearch.isSure(r, s.coverage,
                         groups: s.groups, strong: s.strong, strict: ask.strict, personal: ask.personal) &&
@@ -264,6 +272,16 @@ class KnowledgeRepo {
     return {for (final r in rows) r['id']! as int: KnowledgeItem.fromRow(r)};
   }
 
+  /// Polish 2b: mga entry ayon sa row id (para sa KnowledgeVectors). Pumalya → wala.
+  Future<Map<int, KnowledgeItem>> byIds(List<int> ids) async {
+    try {
+      return await _items(ids);
+    } catch (e) {
+      debugPrint('KnowledgeRepo.byIds: $e');
+      return const {};
+    }
+  }
+
   /// Follow-up: ang [type] ng [topic] ("eh bakit?" → why). null = wala.
   Future<KnowledgeItem?> byTopic(String topic, String type) async {
     try {
@@ -275,6 +293,21 @@ class KnowledgeRepo {
       return null;
     }
   }
+
+  Future<KnowledgeSpell?>? _spell;
+
+  /// Polish 2: diksyunaryo para sa maling baybay (mga salita sa tanong ng db).
+  /// Ginagawa lang sa unang tanong na walang nahanap; pagkatapos ay naka-cache.
+  Future<KnowledgeSpell?> spell() => _spell ??= () async {
+        try {
+          final db = await database;
+          final rows = await db.query('entries', columns: ['questions']);
+          return KnowledgeSpell.from([for (final r in rows) '${r['questions']}']);
+        } catch (e) {
+          debugPrint('KnowledgeRepo.spell: $e');
+          return null;
+        }
+      }();
 
   /// Ang entry na may [uid], o null.
   Future<KnowledgeItem?> byUid(String uid) async {
@@ -366,6 +399,7 @@ class KnowledgeRepo {
     final f = _opening;
     _opening = null;
     _sources = null;
+    _spell = null;
     if (f != null) await (await f).close();
   }
 }

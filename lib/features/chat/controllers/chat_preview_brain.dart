@@ -11,14 +11,17 @@ import 'package:zoe_remind/ai/hope/hope_repo.dart';
 import 'package:zoe_remind/ai/hope/mood_matrix.dart';
 import 'package:zoe_remind/ai/hope/small_talk_lines.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_answer.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_detector.dart';
 import 'package:zoe_remind/ai/math/math_solver.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_follow.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_misses.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_models.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_parts.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_repo.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_reply.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_search.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_vectors.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/ai/parser/intent_classifier.dart';
 import 'package:zoe_remind/ai/parser/intent_rules.dart';
@@ -27,6 +30,8 @@ import 'package:zoe_remind/ai/parser/text_normalizer.dart';
 import 'package:zoe_remind/ai/parser/when_parser.dart';
 import 'package:zoe_remind/ai/safety/crisis_check.dart';
 import 'package:zoe_remind/ai/sandbox/reply_checker.dart' show HopeCheck;
+import 'package:zoe_remind/ai/safety/harm_guard.dart';
+import 'package:zoe_remind/ai/speak/speak_gate.dart';
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
@@ -171,10 +176,10 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///   [X] o sa [Y]?" [X] [Y] [Iba pa]; Iba pa / walang kandidato → lumang script.
 ///   Utos sa gitna → card (naka-pause ang usapan). Crisis / HarmGuard → reset.
 ///   H3c (Zoe Plus lang — [_hopeQwen]): ang choice line (listen / advice /
-///   lighten) o close line → script agad, saka ang remix ni Qwen sa background
-///   ([TextEntry.upgrade], [ZoeSpeaker.remix], pack = [ContextPack.forHope]).
-///   Steps card → template agad, saka ang 3 hakbang ni Qwen
-///   ([ConfirmEntry.stepsUpgrade], [ZoeSpeaker.steps]). Lite → script lang.
+///   lighten) o close line → hinihintay ang remix ni Qwen ([ZoeSpeaker.remix],
+///   pack = [ContextPack.forHope]); hindi umabot → script. Steps card → 3 hakbang
+///   ni Qwen ([ZoeSpeaker.steps]) o template. Lite → script lang.
+///   Polish 2: ISANG sagot lang — walang pinapalitan pagkatapos ([SpeakGate]).
 ///
 /// H5d follow-ups + Mood matrix ([_moodReply], [HopeChat.onMood]):
 ///   Pagkatapos ng listen / advice / lighten → "ganun pa rin" (iba naman),
@@ -252,8 +257,12 @@ class ChatPreviewBrain {
     Future<HopeLine?> Function(HopeQuery q)? talkPick,
     DailyCompanion? daily,
     KnowledgeRepo? knowledge,
-    bool scriptFirst = false,
-  })  : _scriptFirst = scriptFirst,
+    KnowledgeVectors? knowledgeVectors,
+    SpeakGate? gate,
+    bool knowledgeQwen = InferenceConfig.knowledgeQwen,
+  })  : _knowledgeQwen = knowledgeQwen,
+        // Polish 2: ang app → iisang gate; test → sariling gate.
+        _gate = gate ?? (speaker == null && retriever == null ? SpeakGate.instance : SpeakGate()),
         _reminders = reminders ?? ReminderRepository(),
         _tasks = tasks ?? TaskRepository(),
         _retriever = retriever ?? Retriever(),
@@ -302,7 +311,8 @@ class ChatPreviewBrain {
         _daily = daily ?? (retriever == null && classifier == null ? DailyCompanion.app() : null),
         // H6b: ang app → zoe_knowledge.db. Mga lumang test → walang Knowledge
         // (maliban kung ipinasa — knowledge_chat_test).
-        _knowledge = knowledge ?? (retriever == null && classifier == null ? KnowledgeRepo.instance : null);
+        _knowledge = knowledge ?? (retriever == null && classifier == null ? KnowledgeRepo.instance : null),
+        _vectors = knowledgeVectors ?? (retriever == null && classifier == null ? KnowledgeVectors.instance : null);
 
   /// Settings key: naitanong na ba ang "Kapag stressed ka, ano'ng nakakatulong?"
   /// (Binubura ng "Burahin lahat".)
@@ -317,8 +327,12 @@ class ChatPreviewBrain {
   /// H6b: Zoe Knowledge (null = wala; mga lumang test).
   final KnowledgeRepo? _knowledge;
 
+  /// Polish 2b: Knowledge ayon sa kahulugan (e5). null = salita lang (mga test).
+  final KnowledgeVectors? _vectors;
+
   /// H6b: huling sagot ng Knowledge — para sa "dagdag pa", "bakit?", "kailan?".
-  ({KnowledgeItem item, DateTime at, String question})? _know;
+  /// `told` = nasa sagot na ang "Dagdag pa" ng entry (hindi na uulitin).
+  ({KnowledgeItem item, DateTime at, String question, bool told})? _know;
 
   /// RAG: hinahanap ang sagot sa notes + memories.
   final Retriever _retriever;
@@ -371,9 +385,12 @@ class ChatPreviewBrain {
   /// Z2: si Qwen na nagsasalita (Plus lang). Default: ZoeSpeaker.instance.
   final ZoeSpeaker _speaker;
 
-  /// Dec 5: true (app) → script line agad + sagot ni Qwen sa background
-  /// ([TextEntry.upgrade]); false (tests / dati) → hinihintay si Qwen (8 s).
-  final bool _scriptFirst;
+  /// Polish 2: hihintayin ba si Qwen, o script agad? Isang sagot lang ang
+  /// lumalabas — walang pinapalitan pagkatapos ([SpeakGate]).
+  final SpeakGate _gate;
+
+  /// Polish 2: ipapaliwanag ba ni Qwen ang sagot ng Knowledge ([InferenceConfig.knowledgeQwen]).
+  final bool _knowledgeQwen;
 
   /// Z2: Context Pack para sa mensahe. Default: ContextPackBuilder.
   final Future<ContextPack> Function(String message) _packOf;
@@ -557,6 +574,14 @@ class ChatPreviewBrain {
     if (route.route == ZoeRoute.unknown && !tone.isDown) {
       final answer = await _knowledgeReply(text, lower);
       if (answer != null) return answer;
+    }
+    // Polish 2b: "hi zoe, can you tell me what an atom is?" — bati + tanong.
+    if (route.route == ZoeRoute.greeting && route.talk == null && !tone.isDown) {
+      final rest = text.trim().replaceFirst(_hello, '');
+      if (rest != text.trim() && (KnowledgeDetector.read(rest)?.clear ?? false)) {
+        final know = await _knowledgeAnswer(rest);
+        if (know != null) return [know];
+      }
     }
 
     // H2c: ZoeHope (HopeFlow) — ack → ask → listen / advice / lighten → close.
@@ -888,14 +913,38 @@ class ChatPreviewBrain {
   ///   hindi sigurado      → "Baka ito ang hinahanap mo:" + card (malinaw na tanong lang)
   ///   wala + malinaw      → "Wala pa akong alam diyan." (walang imbento; walang Qwen)
   ///   wala + hindi malinaw / usapan ng ZoeHope → null (dating daan)
+  ///
+  /// Polish 2: hati → hanap → salain → suriin → buod ([KnowledgeAnswerer]):
+  ///   halo-halong tanong  → isang card na may sagot sa BAWAT tanong
+  ///   maling baybay        → "\"photosynthesis\" ba ang ibig mong sabihin?"
   Future<List<ChatEntry>?> _knowledgeReply(String text, String lower) async {
-    final ask = KnowledgeDetector.read(text);
-    if (ask == null || ask.personal) return null;
     final repo = _knowledge;
     if (repo == null) return null;
+    final answerer = KnowledgeAnswerer(repo);
+    if (!(_hope?.talking ?? false)) {
+      final mixed = await answerer.mixed(text);
+      if (mixed != null) {
+        for (final m in mixed.missing) {
+          KnowledgeMisses.record(m, closest: mixed.first.uid);
+        }
+        return [await _knowledgeSay(mixed, text)];
+      }
+    }
+    final ask = KnowledgeDetector.read(text);
+    if (ask == null || ask.personal) return null;
     final hits = await repo.search(ask, limit: 2);
     final top = hits.isEmpty ? null : hits.first;
-    if (top != null && top.sure) return [await _knowledgeCard(top.item, text)];
+    if (top != null && top.sure) {
+      final extra = await answerer.related(ask, top.item, _lang);
+      return [
+        await _knowledgeSay(
+          KnowledgeAnswer(pieces: [
+            KnowledgePiece(part: KnowledgePart(ask.query, text), item: top.item, extra: extra),
+          ]),
+          text,
+        ),
+      ];
+    }
 
     // Payo sa pera / kalusugan / batas na walang tiyak na sagot → paliwanag
     // lang ang kaya ni Zoe (plan §3), may mungkahing tanong. Hindi kay Qwen.
@@ -914,24 +963,105 @@ class ChatPreviewBrain {
         ask.type == null;
     if (quiet) return null;
 
-    if (top != null && top.coverage >= KnowledgeSearch.minCoverage && top.strong >= KnowledgeSearch.minStrong) {
-      KnowledgeMisses.record(text, closest: top.item.uid, maybe: true);
-      return [await _knowledgeCard(top.item, text, maybe: true)];
+    // Hindi tiyak: maling baybay muna, saka ang kahulugan (e5), saka ang salita.
+    final maybe = top != null && top.coverage >= KnowledgeSearch.minCoverage && top.strong >= KnowledgeSearch.minStrong;
+    KnowledgeMisses.record(text, closest: top?.item.uid, maybe: maybe);
+    if (!maybe) {
+      final respelled = await answerer.respelled(ask);
+      if (respelled != null) return [await _knowledgeSay(respelled, text)];
     }
-    KnowledgeMisses.record(text, closest: top?.item.uid);
+    final near = await _nearKnowledge(ask.query, asked: true, prefer: maybe ? top.item.uid : null);
+    if (near != null) return [await _knowledgeCard(near, text, maybe: true)];
+    if (maybe) return [await _knowledgeCard(top.item, text, maybe: true)];
     return [TextEntry(fromZoe: true, text: KnowledgeReply.missLine(_lang))];
   }
 
-  /// Sigurado lang (para sa fallback ng notes search). null = wala.
+  /// Isang card para sa buong [answer]. Zoe Plus + [_knowledgeQwen]: si Qwen
+  /// (boses ni Zoe / LoRA) ang nagpapaliwanag, saka ang Sandbox
+  /// ([ZoeSpeaker.explain]); bagsak o mabagal → ang buod ng code. Pera,
+  /// kalusugan, batas at sagot na may kulang na bahagi → code lang palagi.
+  Future<KnowledgeAnswerEntry> _knowledgeSay(KnowledgeAnswer answer, String question) async {
+    final repo = _knowledge!;
+    var text = KnowledgeAnswerer.compose(answer, _lang);
+    const limit = InferenceConfig.knowledgeTimeout;
+    if (_knowledgeQwen &&
+        answer.missing.isEmpty &&
+        answer.fixed.isEmpty &&
+        !answer.items.any((i) => KnowledgeSubjects.needsCare(i.subject)) &&
+        await _mayWait(limit)) {
+      final facts = text;
+      text = await _timed(limit, () => _speaker.explain(question, facts: facts, language: _lang, timeout: limit)) ?? facts;
+    }
+    final card = KnowledgeReply.answerCard(
+      answer,
+      text: text,
+      lang: _lang,
+      sources: await repo.sources(),
+      question: question,
+      version: await repo.version(),
+    );
+    // Naipakita na ang "Dagdag pa" ng entry kapag iisa ang tanong.
+    _know = (item: answer.first, at: _now(), question: question, told: answer.pieces.length == 1 && answer.missing.isEmpty);
+    return card;
+  }
+
+  /// Polish 2b: mukhang tanong tungkol sa sariling data ("natapos", "ginawa",
+  /// "nasaan") pero tanong pala ng kaalaman: halo-halong tanong na may tiyak na
+  /// sagot, o EKSAKTONG tanong ng db. null = hindi.
+  Future<ChatEntry?> _knowledgeInstead(String text) async {
+    final repo = _knowledge;
+    if (repo == null) return null;
+    final mixed = await KnowledgeAnswerer(repo).mixed(text);
+    if (mixed != null) return _knowledgeSay(mixed, text);
+    final ask = KnowledgeDetector.read(text);
+    if (ask == null || ask.personal || !ask.clear) return null;
+    final hits = await repo.search(ask, limit: 1);
+    if (hits.isEmpty || !hits.first.exact || !hits.first.sure) return null;
+    return _knowledgeSay(
+      KnowledgeAnswer(pieces: [KnowledgePiece(part: KnowledgePart(ask.query, text), item: hits.first.item)]),
+      text,
+    );
+  }
+
+  /// Polish 2b: entry na pinakamalapit ang KAHULUGAN sa [text] (e5), o null.
+  /// Laging "Baka ito ang hinahanap mo:" — hindi kailanman tiyak.
+  /// [prefer] = ang nahanap ng salita; kapag nasa unang 3 rin ng e5, iyon na.
+  Future<KnowledgeItem?> _nearKnowledge(String text, {required bool asked, String? prefer}) async {
+    final repo = _knowledge;
+    final vectors = _vectors;
+    if (repo == null || vectors == null) return null;
+    if (HarmGuard.unsafeFact(text) || CrisisGuard.matches(text)) return null;
+    final near = await vectors.nearest(text, version: await repo.version(), asked: asked);
+    if (near.isEmpty) return null;
+    final items = await repo.byIds([for (final n in near) n.id]);
+    for (final n in near) {
+      if (items[n.id]?.uid == prefer) return items[n.id];
+    }
+    return items[near.first.id];
+  }
+
+  static final _hello = RegExp(
+    r'^(?:(?:hi|hello|hey|uy|oy|yo|good (?:morning|afternoon|evening|day)|magandang (?:umaga|hapon|gabi|araw))\b[\s,!.]*(?:po\b[\s,!.]*)?)+(?:zoe\b[\s,!.]*)?',
+    caseSensitive: false,
+  );
+
+  /// Sigurado lang (para sa fallback ng notes search, at bati + tanong). null = wala.
+  /// [strict] = tanong na parang tungkol sa sariling data: eksaktong tanong ng db
+  /// ("ano nga ulit yung kabisera ng france") o halos lahat ng salita ay tumama.
   Future<ChatEntry?> _knowledgeAnswer(String text, {bool strict = false}) async {
     final repo = _knowledge;
     if (repo == null) return null;
-    var ask = KnowledgeDetector.read(text);
+    final ask = KnowledgeDetector.read(text);
     if (ask == null) return null;
-    if (strict) ask = ask.asPersonal();
-    final hits = await repo.search(ask, limit: 1);
+    var hits = await repo.search(ask, limit: 1);
+    if (strict && !(hits.isNotEmpty && hits.first.exact && !ask.personal)) {
+      hits = await repo.search(ask.asPersonal(), limit: 1);
+    }
     if (hits.isEmpty || !hits.first.sure) return null;
-    return _knowledgeCard(hits.first.item, text);
+    return _knowledgeSay(
+      KnowledgeAnswer(pieces: [KnowledgePiece(part: KnowledgePart(ask.query, text), item: hits.first.item)]),
+      text,
+    );
   }
 
   Future<KnowledgeAnswerEntry> _knowledgeCard(
@@ -952,14 +1082,14 @@ class ChatPreviewBrain {
       followUp: followUp,
       textOverride: textOverride,
     );
-    _know = (item: item, at: _now(), question: question);
+    _know = (item: item, at: _now(), question: question, told: textOverride != null);
     return card;
   }
 
   /// "dagdag pa" → ang "Dagdag pa" ng entry; "bakit?" / "kailan?" → entry ng
   /// parehong topic na may ganoong type; wala → "Iyan pa lang ang alam ko…".
   Future<List<ChatEntry>> _knowledgeFollow(
-    ({KnowledgeItem item, DateTime at, String question}) know,
+    ({KnowledgeItem item, DateTime at, String question, bool told}) know,
     KnowledgeFollowKind kind,
   ) async {
     final item = know.item;
@@ -971,10 +1101,10 @@ class ChatPreviewBrain {
         return [await _knowledgeCard(sibling, know.question, followUp: true)];
       }
     }
-    if (more != null && (kind == KnowledgeFollowKind.more || kind == KnowledgeFollowKind.why || kind == KnowledgeFollowKind.how)) {
+    if (more != null && !know.told && (kind == KnowledgeFollowKind.more || kind == KnowledgeFollowKind.why || kind == KnowledgeFollowKind.how)) {
       return [await _knowledgeCard(item, know.question, followUp: true, textOverride: more)];
     }
-    _know = (item: item, at: _now(), question: know.question);
+    _know = (item: item, at: _now(), question: know.question, told: true);
     return [TextEntry(fromZoe: true, text: KnowledgeReply.noMoreLine(_lang))];
   }
 
@@ -1018,8 +1148,8 @@ class ChatPreviewBrain {
 
   /// "may joke ka?", "ilang taon ka na?", "sino gumawa sa'yo?"… → isang linya
   /// mula sa zoe_hope.db (section smalltalk, walang ulit), o ang
-  /// [SmallTalkLines.fallback]. Zoe Plus → ang script muna, saka ang remix ni
-  /// Qwen sa background (gaya ng H3c), maliban sa [SmallTalk.scriptOnly]
+  /// [SmallTalkLines.fallback]. Zoe Plus → hinihintay ang remix ni
+  /// Qwen (gaya ng H3c), maliban sa [SmallTalk.scriptOnly]
   /// (sino gumawa sa'yo / girlfriend / insulto). Hindi nagta-throw.
   Future<TextEntry> _smallTalk(String text, SmallTalk talk, UserTone tone) async {
     var script = SmallTalkLines.fallback(talk, _lang) ?? _say(ZoeSituation.greeting);
@@ -1040,30 +1170,21 @@ class ChatPreviewBrain {
     }
     final entry = TextEntry(fromZoe: true, text: script, line: ref);
     if (talk.scriptOnly) return entry;
-    try {
-      if (!await _speaker.canSpeak()) return entry;
-    } catch (_) {
-      return entry;
-    }
-    Future<TextEntry?> remix({Duration? timeout}) => _remixLine(
-          userText: text,
-          topic: null,
-          step: 'smalltalk',
-          userTone: tone.name,
-          zoeMood: _mood.name,
-          script: script,
-          line: ref,
-          timeout: timeout,
-        );
-    if (_scriptFirst) {
-      return TextEntry(
-        fromZoe: true,
-        text: script,
-        line: ref,
-        upgrade: remix(timeout: InferenceConfig.speakBackgroundTimeout),
-      );
-    }
-    return await remix() ?? entry;
+    const limit = InferenceConfig.speakTimeout;
+    if (!await _mayWait(limit)) return entry;
+    return await _timed(
+          limit,
+          () => _remixLine(
+            userText: text,
+            topic: null,
+            step: 'smalltalk',
+            userTone: tone.name,
+            zoeMood: _mood.name,
+            script: script,
+            line: ref,
+          ),
+        ) ??
+        entry;
   }
 
   // ───────────────────────── H4d: Daily companion ─────────────────────────
@@ -1114,45 +1235,54 @@ class ChatPreviewBrain {
     return DailyLines.fallback(slot, _lang) ?? _say(ZoeSituation.greeting);
   }
 
+  // ───────────────────────── Polish 2: isang sagot lang ─────────────────────────
+
+  /// Puwede at sulit bang hintayin si Qwen nang hanggang [limit]?
+  Future<bool> _mayWait(Duration limit) async {
+    try {
+      return _gate.open(limit) && await _speaker.canSpeak();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Patakbuhin ang [ask] at itala kung umabot si Qwen sa [limit].
+  Future<T?> _timed<T>(Duration limit, Future<T?> Function() ask) async {
+    final watch = Stopwatch()..start();
+    final r = await ask();
+    _gate.record(limit, took: watch.elapsed, timedOut: watch.elapsed >= limit);
+    return r;
+  }
+
   // ───────────────────────── H3c: Qwen sa ZoeHope (Plus) ─────────────────────────
 
   /// Ang mga bubble ng [r], pero sa Zoe Plus:
-  ///   • [HopeReply.remix] → ang script line ay may `upgrade` (remix ni Qwen sa
-  ///     background, [TextEntry.upgrade]); sa test na walang script muna →
-  ///     hinihintay ang remix (pasa → kapalit, bagsak → script).
-  ///   • [HopeReply.stepsAsk] → ang steps card ay may `stepsUpgrade`.
+  ///   • [HopeReply.remix] → hinihintay ang remix ni Qwen (pasa → iyon ang
+  ///     bubble; bagsak / timeout / mabagal na phone → script).
+  ///   • [HopeReply.stepsAsk] → hinihintay ang 3 hakbang ni Qwen bago ipakita
+  ///     ang card (wala → template).
+  /// Polish 2: buo na ang sagot bago lumabas; walang nagbabago pagkatapos.
   /// Lite / walang model / pumalya → ang mga bubble mismo. Hindi nagta-throw.
   Future<List<ChatEntry>> _hopeQwen(HopeReply r) async {
     final remix = r.remix;
     final ask = r.stepsAsk;
     if (remix == null && ask == null) return r.entries;
-    try {
-      if (!await _speaker.canSpeak()) return r.entries;
-    } catch (_) {
-      return r.entries;
-    }
+    const limit = InferenceConfig.speakTimeout;
+    if (!await _mayWait(limit)) return r.entries;
     var out = r.entries;
     if (remix != null) {
       final i = out.indexOf(remix.entry);
       if (i >= 0) {
-        TextEntry? swap;
-        if (_scriptFirst) {
-          swap = TextEntry(
-            fromZoe: true,
-            text: remix.entry.text,
-            footnote: remix.entry.footnote,
-            line: remix.entry.line,
-            upgrade: _hopeRemix(remix, timeout: InferenceConfig.speakBackgroundTimeout),
-          );
-        } else {
-          swap = await _hopeRemix(remix);
-        }
+        final swap = await _timed(limit, () => _hopeRemix(remix));
         if (swap != null) out = [...out]..[i] = swap;
       }
     }
     if (ask != null) {
-      ask.card.stepsUpgrade =
-          _hopeSteps(ask, timeout: _scriptFirst ? InferenceConfig.speakBackgroundTimeout : null);
+      final steps = await _timed(limit, () => _hopeSteps(ask, timeout: limit));
+      final draft = ask.card.steps;
+      if (steps != null && steps.length == 3 && draft != null) {
+        ask.card.steps = draft.copyWith(steps: steps, fromZoe: true);
+      }
     }
     return out;
   }
@@ -1344,6 +1474,9 @@ class ChatPreviewBrain {
       case ZoeIntent.createTask:
         return [_task(text, lower)];
       case ZoeIntent.getDone:
+        // Polish 2b: "kailan natapos ang world war 2" ≠ mga natapos ng user.
+        final fact = await _knowledgeInstead(text);
+        if (fact != null) return [fact];
         // "kahapon", "last week", "this month", "noong Lunes"… (default: kahapon)
         final doneRange = HistoryQuery.range(lower, now: _now()) ??
             _guessRange(guess) ??
@@ -1375,6 +1508,10 @@ class ChatPreviewBrain {
         }
         return [TextEntry(fromZoe: true, text: _say(ZoeSituation.greeting))];
       case ZoeIntent.unknown:
+        // Polish 2b: "yung sakit na galing sa lamok" — walang tanong na salita, pero
+        // malapit ang kahulugan sa isang entry (mas mataas na threshold).
+        final near = lower.split(' ').length < 3 ? null : await _nearKnowledge(text, asked: false);
+        if (near != null) return [await _knowledgeCard(near, text, maybe: true)];
         // Z2: Plus → sariling sagot ni Zoe (walang facts → walang imbento).
         // Kung hindi → "Hindi ko naintindihan" + halimbawa (footnote).
         // (Para sa bilis ni Qwen: Developer › Brain Test / › 14.)
@@ -1383,6 +1520,7 @@ class ChatPreviewBrain {
             text,
             _say(ZoeSituation.unknown),
             footnote: 'Try: "remind me…", "add task…", "i-note mo…"',
+            limit: InferenceConfig.unknownTimeout,
           ),
         ];
     }
@@ -1396,22 +1534,20 @@ class ChatPreviewBrain {
   ///     (I-report), bagsak / timeout → [script].
   /// Memory na talagang nabanggit → +1 use_count (R7). Hindi nagta-throw.
   /// [line] (H5e) = ang linya ng zoe_hope.db na pinanggalingan ng [script].
-  Future<TextEntry> _speak(String message, String script, {String? footnote, LineRef? line}) async {
+  /// Polish 2: isang sagot lang ang lumalabas — hinihintay si Qwen hanggang
+  /// [limit], o script agad kapag mabagal ang phone ([SpeakGate]).
+  Future<TextEntry> _speak(
+    String message,
+    String script, {
+    String? footnote,
+    LineRef? line,
+    Duration limit = InferenceConfig.speakTimeout,
+  }) async {
     TextEntry plain() => TextEntry(fromZoe: true, text: script, footnote: footnote, line: line);
     try {
-      if (!await _speaker.canSpeak()) return plain();
-      if (_scriptFirst) {
-        // Dec 5: script line agad; sagot ni Qwen sa background (≤ 30 s) →
-        // ipapalit ng ZoeChatController kapag pumasa.
-        return TextEntry(
-          fromZoe: true,
-          text: script,
-          footnote: footnote,
-          line: line,
-          upgrade: _qwenReply(message, script, line: line, timeout: InferenceConfig.speakBackgroundTimeout),
-        );
-      }
-      return await _qwenReply(message, script, line: line) ?? plain();
+      if (!await _mayWait(limit)) return plain();
+      final timeout = limit == InferenceConfig.speakTimeout ? null : limit;
+      return await _timed(limit, () => _qwenReply(message, script, line: line, timeout: timeout)) ?? plain();
     } catch (_) {
       return plain();
     }
@@ -1914,7 +2050,7 @@ class ChatPreviewBrain {
     // H6b: wala sa notes → baka tanong ng kaalaman ("ano ang inflation?").
     // Mahigpit dito (parang personal): tanong tungkol sa sariling data ito.
     if (hits.isEmpty) {
-      final know = await _knowledgeAnswer(lower, strict: true);
+      final know = await _knowledgeInstead(lower) ?? await _knowledgeAnswer(lower, strict: true);
       if (know != null) return know;
     }
     return _searchResult(query, hits, miss: lower, searched: words);
