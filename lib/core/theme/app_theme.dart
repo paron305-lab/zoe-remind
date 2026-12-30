@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
 
 /// Material theme para sa light at dark mode.
 /// Fixed na kulay dito (hindi ang ZoeTheme getters) kasi parehong theme
@@ -42,14 +43,17 @@ class AppTheme {
     required Color ink,
     required Color primary,
   }) {
-    final base = brightness == Brightness.dark ? ThemeData.dark() : ThemeData.light();
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-    );
+    final dark = brightness == Brightness.dark;
+    final base = dark ? ThemeData.dark() : ThemeData.light();
+    final tint = dark ? const Color(0xFF2E2A48) : const Color(0xFFEDEAFB);
+    const solid = Color(0xFF6E5BD6);
+    WidgetStateColor onOff(Color on, Color off) =>
+        WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? on : off);
+    const shape = RoundedRectangleBorder(borderRadius: ZoeRadius.card);
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      fontFamily: 'Poppins',
+      fontFamily: ZoeType.font,
       scaffoldBackgroundColor: bg,
       colorScheme: ColorScheme.fromSeed(
         seedColor: _lavender,
@@ -61,14 +65,60 @@ class AppTheme {
         surface: card,
         onSurface: ink,
       ),
-      textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
+      // 3c: dating nawawala ang Poppins dito (Roboto ang lumalabas sa onboarding,
+      // dialog at picker) dahil ang base theme ay walang font.
+      textTheme: base.textTheme.apply(fontFamily: ZoeType.font, bodyColor: ink, displayColor: ink),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       cardTheme: CardThemeData(color: card, elevation: 0, shape: shape),
-      dialogTheme: DialogThemeData(backgroundColor: card, surfaceTintColor: Colors.transparent),
+      dialogTheme: DialogThemeData(
+        backgroundColor: card,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: ZoeRadius.hero),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: card,
         surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: ZoeRadius.sheet),
       ),
-      popupMenuTheme: PopupMenuThemeData(color: card, surfaceTintColor: Colors.transparent),
+      popupMenuTheme: PopupMenuThemeData(
+        color: card,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: ZoeRadius.card),
+      ),
+      // Orasan at kalendaryo ng phone, sa kulay ni Zoe.
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: card,
+        shape: const RoundedRectangleBorder(borderRadius: ZoeRadius.hero),
+        dialBackgroundColor: tint,
+        dialHandColor: solid,
+        dialTextColor: onOff(Colors.white, ink),
+        hourMinuteColor: onOff(solid, tint),
+        hourMinuteTextColor: onOff(Colors.white, ink),
+        hourMinuteShape: const RoundedRectangleBorder(borderRadius: ZoeRadius.small),
+        dayPeriodColor: onOff(solid, Colors.transparent),
+        dayPeriodTextColor: onOff(Colors.white, ink),
+        dayPeriodShape: const RoundedRectangleBorder(borderRadius: ZoeRadius.small),
+        dayPeriodBorderSide: BorderSide(color: tint, width: 1.5),
+        entryModeIconColor: ink,
+        helpTextStyle: TextStyle(fontFamily: ZoeType.font, fontSize: ZoeType.label, fontWeight: FontWeight.w600, color: ink),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: card,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: ZoeRadius.hero),
+        headerBackgroundColor: tint,
+        headerForegroundColor: ink,
+        dayForegroundColor: onOff(Colors.white, ink),
+        dayBackgroundColor: onOff(solid, Colors.transparent),
+        todayForegroundColor: onOff(Colors.white, primary),
+        todayBackgroundColor: onOff(solid, Colors.transparent),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: dark ? primary : solid,
+          textStyle: const TextStyle(fontFamily: ZoeType.font, fontSize: ZoeType.body, fontWeight: FontWeight.w600),
+        ),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: bg,
         foregroundColor: ink,

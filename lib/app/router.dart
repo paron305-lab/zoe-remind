@@ -137,17 +137,12 @@ final appRouter = GoRouter(
     ),
 
     StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => Scaffold(
-        // No SafeArea here — each screen handles its own top inset,
-        // so Home's gradient can sit behind the status bar.
+      builder: (context, state, shell) => ZoeShell(
         body: shell,
-        bottomNavigationBar: ZoeBottomNav(
-          currentIndex: shell.currentIndex,
-          onTap: (i) =>
-              shell.goBranch(i, initialLocation: i == shell.currentIndex),
-        ),
+        currentIndex: shell.currentIndex,
+        onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
       ),
-      // Order MUST match ZoeBottomNav: Home, Zoe, Tasks, Notes, Settings
+      // Dapat tugma sa ZoeShell: Home, Tasks, Zoe, Notes, Settings
       branches: [
         StatefulShellBranch(routes: [
           GoRoute(
@@ -163,8 +158,8 @@ final appRouter = GoRouter(
             ],
           ),
         ]),
-        StatefulShellBranch(routes: [GoRoute(path: '/chat', builder: (c, s) => const ZoeChatScreen())]),
         StatefulShellBranch(routes: [GoRoute(path: '/tasks', builder: (c, s) => const TasksScreen())]),
+        StatefulShellBranch(routes: [GoRoute(path: '/chat', builder: (c, s) => const ZoeChatScreen())]),
         StatefulShellBranch(routes: [GoRoute(path: '/notes', builder: (c, s) => const NotesScreen())]),
         StatefulShellBranch(routes: [GoRoute(path: '/settings', builder: (c, s) => const SettingsScreen())]),
       ],
