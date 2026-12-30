@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zoe_remind/core/constants/asset_paths.dart';
 import 'package:zoe_remind/core/constants/policy.dart';
-import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/theme/colors.dart';
 import 'package:zoe_remind/features/onboarding/controllers/onboarding_permissions.dart';
 import 'package:zoe_remind/features/onboarding/models/onboarding_result.dart';
-import 'package:zoe_remind/features/onboarding/widgets/language_page.dart';
 import 'package:zoe_remind/features/onboarding/widgets/onboarding_background.dart';
 import 'package:zoe_remind/features/onboarding/widgets/onboarding_buttons.dart';
 import 'package:zoe_remind/features/onboarding/widgets/page_dots.dart';
@@ -15,7 +13,7 @@ import 'package:zoe_remind/features/onboarding/widgets/profile_page.dart';
 import 'package:zoe_remind/features/onboarding/widgets/welcome_page.dart';
 
 /// First-launch flow:
-/// Welcome → Language → Permissions + AI choice → Profile (name, age, policy).
+/// Welcome → Permissions + AI choice → Profile (name, age, policy).
 ///
 /// Steps move only by buttons (no swiping), so nothing can be skipped.
 /// Android back goes to the previous step.
@@ -35,7 +33,7 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  static const _pageCount = 4;
+  static const _pageCount = 3;
 
   final PageController _pageController = PageController();
   final TextEditingController _nameController = TextEditingController();
@@ -43,7 +41,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final AppLifecycleListener _lifecycle;
 
   int _page = 0;
-  ZoeLanguage? _language;
   bool _notificationsGranted = false;
   bool _exactAlarmGranted = false;
   bool _downloadModel = false;
@@ -133,7 +130,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   /// Both AI buttons record the choice, then go to the profile step.
   void _chooseDownload(bool download) {
     _downloadModel = download;
-    _goTo(3);
+    _goTo(2);
   }
 
   void _finish() {
@@ -142,7 +139,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     widget.onFinish(
       OnboardingResult(
-        language: _language ?? ZoeLanguage.both,
         downloadModel: _downloadModel,
         name: _name,
         age: _age!,
@@ -157,10 +153,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             onPressed: () => _goTo(1),
           ),
         1 => OnboardingPrimaryButton(
-            label: 'Continue',
-            onPressed: _language == null ? null : () => _goTo(2),
-          ),
-        2 => OnboardingPrimaryButton(
             label: "Let's get my brain ready",
             iconPath: ZoeAssets.icDownload,
             onPressed: () => _chooseDownload(true),
@@ -173,12 +165,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _secondaryButton() => switch (_page) {
         0 => const SizedBox.shrink(),
-        1 => OnboardingTextButton(label: 'Back', onPressed: () => _goTo(0)),
-        2 => OnboardingTextButton(
+        1 => OnboardingTextButton(
             label: 'Maybe later',
             onPressed: () => _chooseDownload(false),
           ),
-        _ => OnboardingTextButton(label: 'Back', onPressed: () => _goTo(2)),
+        _ => OnboardingTextButton(label: 'Back', onPressed: () => _goTo(1)),
       };
 
   @override
@@ -206,10 +197,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       onPageChanged: (i) => setState(() => _page = i),
                       children: [
                         const WelcomePage(),
-                        LanguagePage(
-                          selected: _language,
-                          onSelected: (l) => setState(() => _language = l),
-                        ),
                         PermissionsPage(
                           notificationsGranted: _notificationsGranted,
                           exactAlarmGranted: _exactAlarmGranted,

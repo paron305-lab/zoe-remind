@@ -1508,6 +1508,20 @@ class ChatPreviewBrain {
         }
         return [TextEntry(fromZoe: true, text: _say(ZoeSituation.greeting))];
       case ZoeIntent.unknown:
+        // 3b: "ok" / "sige" / "noted" na walang hinihintay si Zoe → maikling
+        // sagot lang (dati: "Sorry, I didn't get that").
+        if (_bareAck.hasMatch(lower)) {
+          return [
+            TextEntry(
+              fromZoe: true,
+              text: switch (_lang) {
+                ZoeLanguage.english => "Okay! I'm here when you need me.",
+                ZoeLanguage.tagalog => 'Sige! Nandito lang ako kapag kailangan mo.',
+                ZoeLanguage.both => 'Sige! Nandito lang ako kung may kailangan ka.',
+              },
+            ),
+          ];
+        }
         // Polish 2b: "yung sakit na galing sa lamok" — walang tanong na salita, pero
         // malapit ang kahulugan sa isang entry (mas mataas na threshold).
         final near = lower.split(' ').length < 3 ? null : await _nearKnowledge(text, asked: false);
@@ -1519,12 +1533,15 @@ class ChatPreviewBrain {
           await _speak(
             text,
             _say(ZoeSituation.unknown),
-            footnote: 'Try: "remind me…", "add task…", "i-note mo…"',
+            footnote: 'Try: "Remind me…", "Add a task…", "Save a note…"',
             limit: InferenceConfig.unknownTimeout,
           ),
         ];
     }
   }
+
+  static final _bareAck = RegExp(
+      r'^(?:ah |ay |oh |yes |yep |oo |sige )?(?:ok|okay|okie|oks|sige|noted|got it|gets|alright|all right|copy|cge)(?: na| po| lang| zoe| sige| thanks| salamat)?[.! ]*$');
 
   // ───────────────────────── Z2: si Zoe na nagsasalita ─────────────────────────
 

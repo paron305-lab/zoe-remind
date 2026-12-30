@@ -8,7 +8,6 @@ import 'package:zoe_remind/core/constants/ai_constants.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/core/device/device_memory.dart';
 import 'package:zoe_remind/core/theme/zoe_theme.dart';
-import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/services/data_wipe.dart';
 import 'package:zoe_remind/core/widgets/zoe_snackbar.dart';
 import 'package:zoe_remind/database/models/model_info.dart';
@@ -29,7 +28,7 @@ import 'package:zoe_remind/features/settings/widgets/settings_tiles.dart';
 import 'package:zoe_remind/supabase/model_config_service.dart';
 
 /// Settings tab (Screen 09).
-/// Profile · Zoe Chat · Zoe's Brain · Reminders · Privacy & Memory ·
+/// Profile · Zoe's Brain · Reminders · Privacy & Memory ·
 /// Appearance · About · Developer (hidden — 7 taps sa app version).
 /// Lahat ng value ay galing / sine-save sa zoe.db (settings, user_profile,
 /// model_state, ai_messages, memories, mood_log).
@@ -51,7 +50,6 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   bool _busy = false;
 
   UserProfile? _profile;
-  ZoeLanguage _language = ZoeLanguage.both;
 
   /// Estado ng bawat model sa phone (model_state).
   Map<ModelTier, ModelInfo> _models = const {};
@@ -132,7 +130,6 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       await _alarms.loadEnabled();
       final results = await Future.wait([
         _settings.getProfile(),
-        _settings.getLanguage(),
         _settings.getAllModels(),
         _settings.isLongTermMemoryOn(),
         _settings.isDeveloperUnlocked(),
@@ -141,11 +138,10 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       if (!mounted) return;
       setState(() {
         _profile = results[0] as UserProfile?;
-        _language = results[1] as ZoeLanguage;
-        _models = results[2] as Map<ModelTier, ModelInfo>;
-        _longTermMemory = results[3] as bool;
-        _developer = results[4] as bool;
-        _activeTier = results[5] as ModelTier;
+        _models = results[1] as Map<ModelTier, ModelInfo>;
+        _longTermMemory = results[2] as bool;
+        _developer = results[3] as bool;
+        _activeTier = results[4] as ModelTier;
         _loading = false;
       });
     } catch (e) {
@@ -245,13 +241,6 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       final profile = await _settings.getProfile();
       if (mounted) setState(() => _profile = profile);
     }, ok: 'Hi, $name! ✨');
-  }
-
-  // ───────────────────────── Zoe Chat ─────────────────────────
-
-  Future<void> _setLanguage(ZoeLanguage lang) async {
-    setState(() => _language = lang);
-    await _save(() => _settings.setLanguage(lang), ok: lang.description);
   }
 
   // ───────────────────────── Zoe's Brain ─────────────────────────
@@ -634,25 +623,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                         onEdit: _editName,
                       ),
 
-                      // 2. Zoe Chat
-                      SettingsSection('Zoe language', palette: p),
-                      SettingsSegmented<ZoeLanguage>(
-                        values: ZoeLanguage.values,
-                        selected: _language,
-                        label: (l) => l.label,
-                        onChanged: _setLanguage,
-                        palette: p,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
-                        child: Text(
-                          'Para sa Zoe Chat lang. Naiintindihan ka pa rin ni Zoe '
-                          'sa English, Tagalog o Taglish.',
-                          style: SettingsText.body(p).copyWith(fontSize: 13),
-                        ),
-                      ),
-
-                      // 3. Zoe's Brain — isang card kada model
+                      // 2. Zoe's Brain — isang card kada model
                       SettingsSection("Zoe's brain", palette: p),
                       for (final tier in ModelTier.values)
                         if (_visible(tier)) ...[
@@ -683,7 +654,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                           ),
                         ],
 
-                      // 4. Reminders
+                      // 3. Reminders
                       SettingsSection('Reminders', palette: p),
                       SettingsTile.toggle(
                         icon: remindersOn
@@ -729,7 +700,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                         showDivider: false,
                       ),
 
-                      // 5. Privacy & Memory
+                      // 4. Privacy & Memory
                       SettingsSection('Privacy & memory', palette: p),
                       _PrivacyBanner(palette: p),
                       SettingsTile(
@@ -791,7 +762,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                         ),
                       ),
 
-                      // 6. Appearance
+                      // 5. Appearance
                       SettingsSection('Appearance', palette: p),
                       SettingsTile.toggle(
                         icon: Icons.dark_mode_outlined,
@@ -803,7 +774,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                         showDivider: false,
                       ),
 
-                      // 7. About (+ 8. Developer kapag na-unlock)
+                      // 6. About (+ 7. Developer kapag na-unlock)
                       SettingsSection('About', palette: p),
                       SettingsTile(
                         icon: Icons.info_outline_rounded,

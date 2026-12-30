@@ -5,6 +5,7 @@ import 'package:zoe_remind/ai/hope/action_bridge.dart';
 import 'package:zoe_remind/ai/inference/qwen_engine.dart';
 import 'package:zoe_remind/ai/model_manager/model_downloader.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
+import 'package:zoe_remind/ai/parser/language_detector.dart';
 import 'package:zoe_remind/ai/safety/crisis_check.dart';
 import 'package:zoe_remind/ai/safety/harm_guard.dart';
 import 'package:zoe_remind/ai/safety/medical_guard.dart';
@@ -122,7 +123,9 @@ class ZoeChatController extends ChangeNotifier {
 
   final List<ChatEntry> entries = [];
   ModelInfo model = ModelInfo.none;
-  ZoeLanguage language = ZoeLanguage.both;
+  /// 3b: ang wika ng huling mensahe ng user ([LanguageDetector]). Kusa lang —
+  /// walang picker. Bagong user → English.
+  ZoeLanguage language = ZoeLanguage.english;
   String userName = '';
   bool loading = true;
   bool thinking = false;
@@ -226,7 +229,8 @@ class ZoeChatController extends ChangeNotifier {
   Future<void> _loadSettings() async {
     try {
       model = await _settings.getModelInfo();
-      language = await _settings.getLanguage();
+      // Sa simula lang binabasa; pagkatapos noon, ang usapan ang nagsasabi.
+      if (loading) language = await _settings.getLanguage();
       userName = (await _settings.getUserName()) ?? '';
     } catch (e) {
       debugPrint('Zoe chat: loading settings failed: $e');
@@ -279,28 +283,40 @@ class ZoeChatController extends ChangeNotifier {
 
   String t(String en, String tl) => language == ZoeLanguage.english ? en : tl;
 
-  String get inputHint => switch (language) {
-        ZoeLanguage.english => 'Message Zoe…',
-        ZoeLanguage.tagalog => 'Mag-message kay Zoe…',
-        ZoeLanguage.both => 'Message Zoe in Taglish…',
-      };
+  static const inputHint = 'Message Zoe…';
 
-  List<String> get suggestions => [
-        t('What do I have today?', 'Ano gagawin ko today?'),
-        t('Remind me tomorrow at 7 PM to…', 'Remind me bukas ng 7 PM to…'),
-        t('What did I miss?', 'Ano na-miss ko?'),
-        t('Save a note…', 'I-note mo: …'),
-      ];
+  /// UI ito (hindi bubble ni Zoe) → laging English.
+  static const suggestions = [
+    'What do I have today?',
+    'Remind me to…',
+    'What did I miss?',
+    'Save a note: …',
+  ];
+
+  // ───────────────────────── Wika (3b) ─────────────────────────
+
+  /// Basahin ang wika ng mensahe. Hindi tiyak ("ok", "7 PM") → walang nagbabago.
+  /// Maikling sagot sa tanong ni Zoe ("meeting with boss" sa "Ano ang title?")
+  /// → hindi rin, dahil laman iyon ng reminder at hindi usapan.
+  void _hear(String text) {
+    final heard = LanguageDetector.detect(text);
+    if (heard == null || heard == language) return;
+    if (_openClarify() != null && text.trim().split(RegExp(r'\s+')).length <= 4) return;
+    language = heard;
+    unawaited(_settings.setLanguage(heard).catchError((Object e) => debugPrint('Saving language failed: $e')));
+  }
 
   // ───────────────────────── Sending ─────────────────────────
 
   /// Ipadala ang mensahe ng user.
   /// Returns ang card na na-ACCEPT sa pamamagitan ng "oo" / "sige" (para ma-check
   /// ng screen ang alarm permissions), o null.
-  Future<ConfirmEntry?> send(String raw) async {
+  /// [typed] = false kapag suggestion chip ang pinindot (hindi nagpapalit ng wika).
+  Future<ConfirmEntry?> send(String raw, {bool typed = true}) async {
     var text = raw.trim();
     if (text.isEmpty || thinking || !canChat) return null;
     if (text.length > maxInput) text = text.substring(0, maxInput);
+    if (typed) _hear(text);
 
     // Z4c: may ginagawa si Qwen sa idle (buod) → ihinto agad para sa user.
     _idle?.cancel();
@@ -1374,7 +1390,7 @@ class ZoeChatController extends ChangeNotifier {
     _notify();
   }
 
-  // ───────────────────────── Menu / language ─────────────────────────
+  // ───────────────────────── Menu ─────────────────────────
 
   /// "Clear chat" → bagong conversation. Nasa Settings › Chat history pa rin ang luma.
   void clearChat() {
@@ -1383,26 +1399,6 @@ class ZoeChatController extends ChangeNotifier {
     _brain.resetSession(); // R5: walang follow-up sa bagong chat
     _brain.resetHope(); // H2c: bagong chat → walang ZoeHope na usapan
     _notify();
-  }
-
-  Future<void> setLanguage(ZoeLanguage lang) async {
-    if (lang == language) return;
-    language = lang;
-    entries.add(InfoEntry('Language: ${lang.label}'));
-    entries.add(TextEntry(
-      fromZoe: true,
-      text: switch (lang) {
-        ZoeLanguage.english => "Okay! I'll reply in English from now on.",
-        ZoeLanguage.tagalog => 'Sige! Sasagot na ako sa Tagalog.',
-        ZoeLanguage.both => 'Game! Taglish tayo — halo English at Tagalog.',
-      },
-    ));
-    _notify();
-    try {
-      await _settings.setLanguage(lang);
-    } catch (e) {
-      debugPrint('Saving language failed: $e');
-    }
   }
 
   // ───────────────────────── History (ai_messages) ─────────────────────────

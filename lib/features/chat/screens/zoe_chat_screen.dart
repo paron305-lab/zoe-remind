@@ -91,7 +91,7 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
       _input.selection = TextSelection.collapsed(offset: _input.text.length);
       _focus.requestFocus();
     } else {
-      _chat.send(s);
+      _chat.send(s, typed: false);
     }
   }
 
@@ -276,47 +276,6 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
     if (msg != null) ZoeSnack.show(context, msg, error: r == RateResult.failed);
   }
 
-  Future<void> _pickLanguage() async {
-    final picked = await showModalBottomSheet<ZoeLanguage>(
-      context: context,
-      backgroundColor: HomeColors.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 20, 8, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(20, 0, 20, 4),
-                child: Text('Zoe Chat language', style: ChatText.title),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Text('Naiintindihan pa rin ni Zoe ang English, Tagalog, at Taglish.',
-                    style: ChatText.footnote),
-              ),
-              for (final l in ZoeLanguage.values)
-                ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                  title: Text(l.label, style: ChatText.cardTitle),
-                  subtitle: Text(l.description, style: ChatText.footnote),
-                  trailing: l == _chat.language
-                      ? Icon(Icons.check_rounded, color: HomeColors.lavender)
-                      : null,
-                  onTap: () => Navigator.pop(ctx, l),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (picked != null) await _chat.setLanguage(picked);
-  }
-
   /// Laki ng Zoe Lite (Qwen + e5), para sa banner.
   String _brainSize = BrainBundle.size(BrainBundle.fallbackLiteBytes);
 
@@ -340,10 +299,8 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
 
   String get _greeting {
     final h = DateTime.now().hour;
-    if (_chat.language == ZoeLanguage.english) {
-      return h < 12 ? 'Good morning' : (h < 18 ? 'Good afternoon' : 'Good evening');
-    }
-    return h < 12 ? 'Magandang umaga' : (h < 18 ? 'Magandang hapon' : 'Magandang gabi');
+    if (h < 5 || h >= 18) return 'Good evening';
+    return h < 12 ? 'Good morning' : 'Good afternoon';
   }
 
   @override
@@ -359,7 +316,6 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
           children: [
             ChatHeader(
               status: chat.status,
-              onLanguageTap: _pickLanguage,
               onMenu: _menu,
             ),
             if (chat.status == ZoeChatStatus.downloading)
@@ -384,13 +340,13 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
             Expanded(child: _body()),
             if (chat.canChat && !chat.loading) ...[
               if (chat.isEmpty) ...[
-                SuggestionRow(items: chat.suggestions, onTap: _suggestion),
+                SuggestionRow(items: ZoeChatController.suggestions, onTap: _suggestion),
                 const SizedBox(height: 10),
               ],
               ChatInputBar(
                 controller: _input,
                 focusNode: _focus,
-                hint: chat.inputHint,
+                hint: ZoeChatController.inputHint,
                 enabled: chat.canChat,
                 busy: chat.thinking,
                 maxLength: ZoeChatController.maxInput,
@@ -413,12 +369,8 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
       return ChatWelcome(
         name: chat.userName,
         greeting: _greeting,
-        body: chat.t(
-          'Ask me to remind you, add a task, save a note, or ask what you did. '
-              'Everything stays on your phone. 🔒',
-          'Sabihin mo lang: remind, task, o note — o itanong kung ano ginawa mo. '
-              'Lahat ng data mo ay nasa phone mo lang. 🔒',
-        ),
+        body: 'Ask me to remind you, add a task, save a note, or ask what you did. '
+            'Everything stays on your phone.',
       );
     }
 

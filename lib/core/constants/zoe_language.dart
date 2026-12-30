@@ -1,13 +1,14 @@
-/// Zoe's prompt-level language mode. One model, three modes.
+/// Ang wika ng sagot ni Zoe. Kusang binabasa sa mensahe ng user
+/// (LanguageDetector) — walang pinipili ang user.
+///   english = English · tagalog = Tagalog · both = Taglish
 enum ZoeLanguage {
-  english('English', "I'll reply in English.", 'assets/prompts/english.json'),
-  tagalog('Tagalog', 'Sasagot ako sa Filipino.', 'assets/prompts/tagalog.json'),
-  both('Both', 'Halo — English at Tagalog/Taglish.', 'assets/prompts/both.json');
+  english('English', 'assets/prompts/english.json'),
+  tagalog('Tagalog', 'assets/prompts/tagalog.json'),
+  both('Taglish', 'assets/prompts/both.json');
 
-  const ZoeLanguage(this.label, this.description, this.promptAsset);
+  const ZoeLanguage(this.label, this.promptAsset);
 
   final String label;
-  final String description;
 
   /// Used later in Phase 6 (Local AI). Not loaded during onboarding.
   final String promptAsset;

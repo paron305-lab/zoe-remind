@@ -5,17 +5,15 @@ import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 
 enum ChatMenuAction { clear, history }
 
-/// White header: Zoe avatar + name + status · language button · "…" menu.
+/// White header: Zoe avatar + name + status · "…" menu.
 /// Sumasampa sa likod ng status bar (walang SafeArea sa shell).
 class ChatHeader extends StatelessWidget {
   final ZoeChatStatus status;
-  final VoidCallback onLanguageTap;
   final ValueChanged<ChatMenuAction> onMenu;
 
   const ChatHeader({
     super.key,
     required this.status,
-    required this.onLanguageTap,
     required this.onMenu,
   });
 
@@ -76,11 +74,6 @@ class ChatHeader extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          IconButton(
-            tooltip: 'Chat language',
-            onPressed: onLanguageTap,
-            icon: Icon(Icons.language_rounded, color: HomeColors.inkSoft, size: 28),
           ),
           PopupMenuButton<ChatMenuAction>(
             tooltip: 'More',

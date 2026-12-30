@@ -55,7 +55,6 @@ class SettingsRepository {
         result.downloadModel ? ModelStatus.pending : ModelStatus.skipped;
 
     await db.transaction((txn) async {
-      await _put(txn, _kLanguage, result.language.name, now);
       await txn.insert(
         'model_state',
         {
@@ -115,9 +114,11 @@ class SettingsRepository {
 
   // ───────────────────────── Zoe Chat language ─────────────────────────
 
+  /// Wika ng huling mensahe ng user (3b: LanguageDetector — walang picker).
+  /// Bagong user, o hindi kilalang value → English.
   Future<ZoeLanguage> getLanguage() async {
     final value = await _get(_kLanguage);
-    return ZoeLanguage.values.asNameMap()[value] ?? ZoeLanguage.both;
+    return ZoeLanguage.values.asNameMap()[value] ?? ZoeLanguage.english;
   }
 
   Future<void> setLanguage(ZoeLanguage language) async {
