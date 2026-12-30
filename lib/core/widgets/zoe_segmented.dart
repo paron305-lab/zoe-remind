@@ -25,34 +25,49 @@ class ZoeSegmented<T> extends StatelessWidget {
 
   static Color get _on => ZoeTheme.pick(const Color(0xFFD3CBF5), const Color(0xFF4A4378));
 
+  /// 40 ang itsura, 48 ang napipindot.
+  static const _tap = EdgeInsets.symmetric(vertical: 7);
+
   @override
-  Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minHeight: ZoeSize.segmented + 4),
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(color: HomeColors.lavenderLight, borderRadius: ZoeRadius.small),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final v in values)
-                Expanded(
-                  child: ZoePress(
-                    selected: v == selected,
-                    onTap: onChanged == null
-                        ? null
-                        : () {
-                            if (v == selected) return;
-                            HapticFeedback.selectionClick();
-                            onChanged!(v);
-                          },
-                    child: v == selected
-                        ? ZoeInset(color: _on, radius: ZoeRadius.icon, depth: 1.6, child: _text(v, true))
-                        : _text(v, false),
-                  ),
-                ),
-            ],
+  Widget build(BuildContext context) => Stack(
+        children: [
+          Positioned.fill(
+            top: 4,
+            bottom: 4,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: HomeColors.lavenderLight, borderRadius: ZoeRadius.small),
+            ),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final v in values)
+                    Expanded(
+                      child: ZoePress(
+                        selected: v == selected,
+                        onTap: onChanged == null
+                            ? null
+                            : () {
+                                if (v == selected) return;
+                                HapticFeedback.selectionClick();
+                                onChanged!(v);
+                              },
+                        child: Padding(
+                          padding: _tap,
+                          child: v == selected
+                              ? ZoeInset(color: _on, radius: ZoeRadius.icon, depth: 1.6, child: _text(v, true))
+                              : _text(v, false),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
       );
 
   Widget _text(T v, bool on) => Padding(

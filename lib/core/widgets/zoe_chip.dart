@@ -54,7 +54,7 @@ class ZoeChip extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: dense ? 5 : (ZoeSize.tap - ZoeSize.chip) / 2),
         child: AnimatedContainer(
           duration: ZoeMotion.select,
-          constraints: const BoxConstraints(minHeight: ZoeSize.chip),
+          constraints: BoxConstraints(minHeight: ZoeSize.chip, minWidth: label.isEmpty ? ZoeSize.button : 0),
           padding: EdgeInsets.symmetric(horizontal: label.isEmpty ? 8 : (compact ? 10 : 14), vertical: 5),
           decoration: BoxDecoration(
             color: bg,
@@ -63,6 +63,7 @@ class ZoeChip extends StatelessWidget {
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (dot != null) ...[
                 Container(

@@ -233,6 +233,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     return GestureDetector(
       // tap sa bakanteng parte → diretso sa content
       behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
       onTap: () => _contentFocus.requestFocus(),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

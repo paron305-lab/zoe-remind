@@ -160,6 +160,7 @@ class _ZoeFieldState extends State<ZoeField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GestureDetector(
+          excludeFromSemantics: true, // ang TextField na ang binabasa ng TalkBack
           onTap: w.enabled ? _focus.requestFocus : null,
           // Iisang ayos ng widgets naka-focus man o hindi. Kapag nagpalit ng
           // balot, nabubuo ulit ang TextField at nawawala ang keyboard.
