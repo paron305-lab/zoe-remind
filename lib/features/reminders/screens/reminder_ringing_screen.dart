@@ -2,13 +2,22 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:alarm/alarm.dart';
+import 'package:alarm/utils/alarm_set.dart';
 import 'package:flutter/material.dart';
-import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zoe_remind/core/theme/app_shadows.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_snackbar.dart';
+import 'package:zoe_remind/core/widgets/zoe_tag.dart';
+import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.dart';
-import 'package:alarm/utils/alarm_set.dart';
 
+/// Lalabas kapag tumunog ang reminder (kahit naka-lock ang phone).
+/// Mas malaki ang oras at mga button dito kaysa sa ibang screen: bagong gising,
+/// madilim, at nagmamadali ang gumagamit.
 class ReminderRingingScreen extends StatefulWidget {
   const ReminderRingingScreen({super.key, required this.alarm});
   final AlarmSettings alarm;
@@ -19,16 +28,8 @@ class ReminderRingingScreen extends StatefulWidget {
 
 class _ReminderRingingScreenState extends State<ReminderRingingScreen>
     with SingleTickerProviderStateMixin {
-  // Palette (Mobile UI Design Concept)
   static const _gradTop = Color(0xFF7B6FD6);
   static const _gradBottom = Color(0xFF4FADE0);
-  static const _lavender = Color(0xFF8B7FE0);
-  static const _coral = Color(0xFFF0768E);
-  static const _mint = Color(0xFF3FBE93);
-  static Color get _ink => HomeColors.ink;
-  static Color get _cream => HomeColors.cream;
-  static const _muted = Color(0xFF8E8AA3);
-  static const _font = 'Poppins';
 
   static const _days = [
     'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
@@ -48,7 +49,6 @@ class _ReminderRingingScreenState extends State<ReminderRingingScreen>
   StreamSubscription<AlarmSet>? _ringSub;
   DateTime _now = DateTime.now();
   bool _busy = false;
-  bool _showSnooze = false;
 
   @override
   void initState() {
@@ -84,23 +84,23 @@ class _ReminderRingingScreenState extends State<ReminderRingingScreen>
     HapticFeedback.mediumImpact();
     await action();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ZoeSnack.show(context, message);
     _leave();
   }
 
   void _snooze(int minutes) => _run(
         () => ReminderAlarmService.instance.snooze(widget.alarm, minutes),
-        'Sige! I-reremind kita ulit in $minutes min.',
+        "Okay, I'll remind you again in $minutes minutes.",
       );
 
   void _done() => _run(
         () => ReminderAlarmService.instance.markDone(widget.alarm),
-        'Nice! Tapos na "${_info.title}" ✓',
+        'Done: ${_info.title}',
       );
 
   void _dismiss() => _run(
         () => ReminderAlarmService.instance.dismiss(widget.alarm),
-        'Okay, dinismiss ko muna. Pending pa rin siya.',
+        'Dismissed. It stays on your list.',
       );
 
   void _leave() {
@@ -108,16 +108,16 @@ class _ReminderRingingScreenState extends State<ReminderRingingScreen>
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go('/home'); // palitan kung iba ang home path mo
+      context.go('/home');
     }
   }
 
   // ───────────────────────── Helpers ─────────────────────────
 
-  String _hm(DateTime t, {bool withAmPm = true}) {
+  String _hm(DateTime t) {
     final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
     final m = t.minute.toString().padLeft(2, '0');
-    return withAmPm ? '$h:$m ${t.hour < 12 ? 'AM' : 'PM'}' : '$h:$m';
+    return '$h:$m ${t.hour < 12 ? 'AM' : 'PM'}';
   }
 
   String _dateLabel(DateTime d) =>
@@ -136,319 +136,166 @@ class _ReminderRingingScreenState extends State<ReminderRingingScreen>
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false, // bawal i-back; Snooze / Done / Dismiss lang
-      child: Scaffold(
-        backgroundColor: _gradBottom,
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [_gradTop, _gradBottom],
+      canPop: false, // bawal i-back; Mark done / Snooze / Dismiss lang
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+        child: Scaffold(
+          backgroundColor: _gradBottom,
+          body: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [_gradTop, _gradBottom],
+              ),
             ),
-          ),
-          child: Stack(
-            children: [
-              Positioned(top: -90, right: -130, child: _blob(340)),
-              Positioned(bottom: 260, left: -110, child: _blob(220)),
-              SafeArea(
-                bottom: false,
-                child: Column(
-                  children: [
-                    const SizedBox(height: 28),
-                    Text(
-                      _hm(_now, withAmPm: false),
-                      style: const TextStyle(
-                        fontFamily: _font,
-                        fontSize: 84,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        height: 1,
-                      ),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: -70,
+                  right: -120,
+                  child: Container(
+                    width: 300,
+                    height: 300,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.1),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _dateLabel(_now),
-                      style: TextStyle(
-                        fontFamily: _font,
-                        fontSize: 18,
-                        color: Colors.white.withValues(alpha: 0.9),
+                  ),
+                ),
+                SafeArea(
+                  bottom: false,
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 20),
+                      Text(
+                        _hm(_now),
+                        style: ZoeText.display.copyWith(
+                          fontSize: ZoeType.alarmTime,
+                          color: Colors.white,
+                          height: 1.1,
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 24, vertical: 12),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
+                      Text(_dateLabel(_now), style: ZoeText.label.copyWith(color: Colors.white)),
+                      // Si Zoe ang unang liliit kapag maliit ang phone o malaki
+                      // ang font. Laging buo ang card at mga button.
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(ZoeSpace.screen, 16, ZoeSpace.screen, 18),
+                          child: LayoutBuilder(
+                            builder: (context, box) => Column(
                               children: [
-                                _zoe(),
-                                const SizedBox(height: 4),
-                                _reminderCard(),
+                                Expanded(child: Center(child: _zoe())),
+                                const SizedBox(height: 12),
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(maxHeight: math.max(0, box.maxHeight - 12)),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: SizedBox(width: box.maxWidth, child: _reminderCard()),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    _actionSheet(context),
-                  ],
+                      _actions(context),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _blob(double size) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.10),
+  Widget _zoe() => ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _bob,
+          builder: (_, child) {
+            final t = Curves.easeInOut.transform(_bob.value);
+            return Transform.translate(
+              offset: Offset(0, -10 * t),
+              child: Transform.rotate(angle: math.sin(t * math.pi) * 0.03, child: child),
+            );
+          },
+          child: Image.asset('assets/images/logo/02_happy.png', height: 220),
         ),
-      );
-
-  Widget _zoe() => AnimatedBuilder(
-        animation: _bob,
-        builder: (_, child) {
-          final t = Curves.easeInOut.transform(_bob.value);
-          return Transform.translate(
-            offset: Offset(0, -10 * t),
-            child: Transform.rotate(angle: math.sin(t * math.pi) * 0.03, child: child),
-          );
-        },
-        child: Image.asset('assets/images/logo/02_happy.png', height: 220),
       );
 
   Widget _reminderCard() => Container(
-        width: 320,
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 22),
-        decoration: BoxDecoration(
-          color: HomeColors.card,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: HomeColors.lavenderLight, width: 4),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
+        width: double.infinity,
+        padding: const EdgeInsets.all(ZoeSpace.hero),
+        decoration: ZoeBox.hero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-              decoration: BoxDecoration(
-                color: _coral.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Text(
-                'REMINDER',
-                style: TextStyle(
-                  fontFamily: _font,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                  color: _coral,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
+            const ZoeTag('Reminder', tone: ZoeTone.coral, icon: Icons.notifications_active_outlined),
+            const SizedBox(height: 8),
             Text(
               _info.title,
-              maxLines: 2,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: _font,
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                color: _ink,
-                height: 1.2,
-              ),
+              style: ZoeText.h1.copyWith(fontSize: ZoeType.alarmTitle, height: 1.25),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 2),
             Text(
               '${_dayLabel(_info.originalTime)} · ${_hm(_info.originalTime)}',
-              style: const TextStyle(
-                fontFamily: _font,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: _muted,
-              ),
+              style: ZoeText.bodySoft,
             ),
           ],
         ),
       );
 
-  Widget _actionSheet(BuildContext context) => Container(
-        width: double.infinity,
-        padding: EdgeInsets.fromLTRB(
-            24, 14, 24, 24 + MediaQuery.paddingOf(context).bottom),
-        decoration: BoxDecoration(
-          color: _cream,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 48,
-              height: 5,
-              decoration: BoxDecoration(
-                color: HomeColors.divider,
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-            const SizedBox(height: 18),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOut,
-              child: _showSnooze
-                  ? _snoozeOptions()
-                  : const SizedBox(width: double.infinity),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                _circleAction(
-                  icon: Icons.snooze_rounded,
-                  label: 'Snooze',
-                  size: 68,
-                  bg: _lavender.withValues(alpha: 0.15),
-                  fg: _lavender,
-                  onTap: () => setState(() => _showSnooze = !_showSnooze),
-                ),
-                _circleAction(
-                  icon: Icons.check_rounded,
-                  label: 'Mark done',
-                  size: 84,
-                  bg: _mint,
-                  fg: Colors.white,
-                  onTap: _done,
-                ),
-                _circleAction(
-                  icon: Icons.close_rounded,
-                  label: 'Dismiss',
-                  size: 68,
-                  bg: HomeColors.lavenderLight,
-                  fg: _muted,
-                  border: HomeColors.divider,
-                  onTap: _dismiss,
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-
-  Widget _snoozeOptions() => Padding(
-        padding: const EdgeInsets.only(bottom: 20),
-        child: Column(
-          children: [
-            const Text(
-              'SNOOZE FOR',
-              style: TextStyle(
-                fontFamily: _font,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.4,
-                color: _muted,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                for (final m in ReminderAlarmService.snoozeOptions)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: _snoozeChip(m),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      );
-
-  /// Ang default snooze (Settings › Reminders) ay naka-fill na lavender.
-  Widget _snoozeChip(int minutes) {
-    final isDefault = minutes == ReminderAlarmService.instance.defaultSnooze.value;
-    return Material(
-      color: isDefault ? _lavender : HomeColors.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: _lavender.withValues(alpha: 0.5), width: 1.5),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: _busy ? null : () => _snooze(minutes),
-        child: SizedBox(
-          height: 52,
-          child: Center(
-            child: Text(
-              '$minutes min',
-              style: TextStyle(
-                fontFamily: _font,
-                fontSize: 16,
-                fontWeight: isDefault ? FontWeight.w700 : FontWeight.w600,
-                color: isDefault ? Colors.white : _lavender,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _circleAction({
-    required IconData icon,
-    required String label,
-    required double size,
-    required Color bg,
-    required Color fg,
-    required VoidCallback onTap,
-    Color? border,
-  }) =>
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Material(
-            color: bg,
-            shape: CircleBorder(
-              side: border == null
-                  ? BorderSide.none
-                  : BorderSide(color: border, width: 3),
-            ),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: _busy ? null : onTap,
-              child: SizedBox(
-                width: size,
-                height: size,
-                child: Icon(icon, color: fg, size: size * 0.45),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: _font,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: _muted,
+  /// Mark done (pinakamalaki) → Snooze (isang pindot lang) → Dismiss.
+  Widget _actions(BuildContext context) {
+    final bigText = MediaQuery.textScalerOf(context).scale(ZoeType.label) > ZoeType.label * 1.15;
+    final label = Text('Snooze', style: ZoeText.bodyStrong);
+    final options = Row(
+      children: [
+        for (final (i, m) in ReminderAlarmService.snoozeOptions.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: ZoeButton(
+              label: '$m min',
+              kind: ZoeButtonKind.outline,
+              height: ZoeSize.alarmSecondary,
+              // Ang default snooze (Settings › Reminders) ay may kulay.
+              fill: m == ReminderAlarmService.instance.defaultSnooze.value ? HomeColors.lavenderLight : null,
+              onTap: _busy ? null : () => _snooze(m),
             ),
           ),
         ],
-      );
+      ],
+    );
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(
+          ZoeSpace.screen, 18, ZoeSpace.screen, 12 + MediaQuery.paddingOf(context).bottom),
+      decoration: BoxDecoration(color: HomeColors.cream, borderRadius: ZoeRadius.sheet),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ZoeButton(
+            label: 'Mark done',
+            icon: Icons.check_rounded,
+            kind: ZoeButtonKind.done,
+            height: ZoeSize.alarmPrimary,
+            onTap: _busy ? null : _done,
+          ),
+          const SizedBox(height: 14),
+          if (bigText) ...[
+            Align(alignment: Alignment.centerLeft, child: label),
+            const SizedBox(height: 6),
+            options,
+          ] else
+            Row(children: [label, const SizedBox(width: 12), Expanded(child: options)]),
+          const SizedBox(height: 8),
+          ZoeButton(label: 'Dismiss', kind: ZoeButtonKind.text, height: ZoeSize.tap, onTap: _busy ? null : _dismiss),
+        ],
+      ),
+    );
+  }
 }

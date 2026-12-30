@@ -1,4 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/core/theme/app_shadows.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_card.dart';
+import 'package:zoe_remind/core/widgets/zoe_row.dart';
+import 'package:zoe_remind/core/widgets/zoe_sheet.dart';
+import 'package:zoe_remind/core/widgets/zoe_tag.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart';
@@ -15,15 +23,6 @@ class ReminderSetupScreen extends StatefulWidget {
 
 class _ReminderSetupScreenState extends State<ReminderSetupScreen>
     with WidgetsBindingObserver {
-  static const _lavender = Color(0xFF8B7FE0);
-  static const _mint = Color(0xFF3FBE93);
-  static const _coral = Color(0xFFF0768E);
-  static const _amber = Color(0xFFF0AA45);
-  static Color get _ink => HomeColors.ink;
-  static Color get _cream => HomeColors.cream;
-  static Color get _muted => HomeColors.navInactive;
-  static const _font = 'Poppins';
-
   final _perms = ReminderPermissions.instance;
   SetupStatus? _status;
   bool _openedAutostart = false;
@@ -65,22 +64,22 @@ class _ReminderSetupScreenState extends State<ReminderSetupScreen>
   String _title(SetupItem i) => switch (i) {
         SetupItem.notifications => 'Notifications',
         SetupItem.exactAlarm => 'Alarms & reminders',
-        SetupItem.fullScreen => 'Full screen notifications',
-        SetupItem.battery => 'Battery: Unrestricted',
+        SetupItem.fullScreen => 'Full-screen notifications',
+        SetupItem.battery => 'Unrestricted battery',
         SetupItem.overlay => 'Display over other apps',
-        SetupItem.autostart => 'Autostart at background',
+        SetupItem.autostart => 'Autostart and background',
       };
 
   String _why(SetupItem i) => switch (i) {
-        SetupItem.notifications => 'Para makapagpakita si Zoe ng reminder.',
-        SetupItem.exactAlarm => 'Para tumunog sa eksaktong oras, hindi late.',
+        SetupItem.notifications => 'Lets Zoe show your reminders.',
+        SetupItem.exactAlarm => 'Lets reminders ring at the exact time.',
         SetupItem.fullScreen =>
-          'Para lumabas ang screen ni Zoe kahit naka-lock ang phone.',
+          'Shows the reminder screen even when your phone is locked.',
         SetupItem.battery =>
-          'Para hindi patayin ng battery saver ang alarm. Piliin ang "Allow".',
+          'Keeps battery saver from stopping your alarms. Choose "Allow".',
         SetupItem.overlay =>
-          'Para lumabas ang buong screen ni Zoe kahit gamit mo ang phone '
-          '(nasa ibang app o home screen). Hanapin ang Zoe at i-ON.',
+          'Shows the reminder screen while you are using another app. '
+          'Find Zoe in the list and turn it on.',
         SetupItem.autostart => _autostartTip(_status?.manufacturer ?? ''),
       };
 
@@ -96,36 +95,37 @@ class _ReminderSetupScreenState extends State<ReminderSetupScreen>
   bool _critical(SetupItem i) =>
       i == SetupItem.notifications || i == SetupItem.exactAlarm;
 
+  /// Ang mga nasa panipi ay ang eksaktong tawag sa Settings ng bawat brand.
   String _autostartTip(String m) {
     switch (m) {
       case 'xiaomi':
       case 'redmi':
       case 'poco':
-        return 'I-ON ang Autostart ng Zoe. Sa "Other permissions", i-ON din ang '
-            '"Show on Lock screen" at "Display pop-up windows while running in background".';
+        return 'Turn on Autostart for Zoe. Then, in "Other permissions", turn on '
+            '"Show on Lock screen" and "Display pop-up windows while running in background".';
       case 'oppo':
       case 'realme':
       case 'oneplus':
-        return 'I-ON ang "Allow auto launch" / "Auto startup" ng Zoe. '
-            'Sa Battery, piliin ang "Allow background activity".';
+        return 'Turn on "Allow auto launch" or "Auto startup" for Zoe. '
+            'In Battery, choose "Allow background activity".';
       case 'vivo':
       case 'iqoo':
-        return 'I-ON ang "Autostart" / "Background startup" ng Zoe. '
-            'Sa Battery, piliin ang "Allow high background power consumption".';
+        return 'Turn on "Autostart" or "Background startup" for Zoe. '
+            'In Battery, choose "Allow high background power consumption".';
       case 'huawei':
       case 'honor':
-        return 'Sa App launch, i-OFF ang "Manage automatically", tapos i-ON lahat: '
-            'Auto-launch, Secondary launch, Run in background.';
+        return 'In App launch, turn off "Manage automatically" for Zoe. Then turn on '
+            'Auto-launch, Secondary launch and Run in background.';
       case 'samsung':
-        return 'Sa Battery → Background usage limits, siguraduhing WALA si Zoe sa '
-            '"Sleeping apps" at "Deep sleeping apps".';
+        return 'In Battery, open "Background usage limits". Make sure Zoe is not in '
+            '"Sleeping apps" or "Deep sleeping apps".';
       case 'infinix':
       case 'tecno':
       case 'itel':
-        return 'Sa Phone Master → Auto-start management, i-ON ang Zoe. '
-            'I-lock din ang Zoe sa Recents para hindi ma-clear.';
+        return 'In Phone Master, open "Auto-start management" and turn on Zoe. '
+            'Also lock Zoe in your recent apps so it does not get cleared.';
       default:
-        return 'I-ON ang Autostart / background activity ng Zoe sa settings ng phone.';
+        return "Turn on autostart or background activity for Zoe in your phone's settings.";
     }
   }
 
@@ -137,179 +137,166 @@ class _ReminderSetupScreenState extends State<ReminderSetupScreen>
   Widget build(BuildContext context) {
     final s = _status;
     return Scaffold(
-      backgroundColor: _cream,
-      appBar: AppBar(
-        backgroundColor: _cream,
-        elevation: 0,
-        foregroundColor: _ink,
-        title: const Text('Reminder Setup',
-            style: TextStyle(fontFamily: _font, fontWeight: FontWeight.w700)),
-      ),
-      body: s == null
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _refresh,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-                children: [
-                  _summary(s),
-                  const SizedBox(height: 16),
-                  for (final item in s.items) _stepCard(s, item),
-                  const SizedBox(height: 8),
-                  TextButton.icon(
-                    onPressed: _perms.openAppDetails,
-                    icon: const Icon(Icons.open_in_new_rounded),
-                    label: const Text('Buksan ang App info ng Zoe'),
-                  ),
-                  Text(
-                    'Phone: ${s.manufacturer} · Android SDK ${s.sdkInt}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: _muted),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    height: 52,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                          backgroundColor: s.criticalOk ? _mint : _muted),
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      child: Text(s.allOk ? 'Tapos na! 🎉' : 'Mamaya na lang'),
+      backgroundColor: HomeColors.cream,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const ZoeAppBar(title: 'Reminder Setup'),
+            Expanded(
+              child: s == null
+                  ? Center(child: CircularProgressIndicator(color: HomeColors.lavender))
+                  : RefreshIndicator(
+                      color: HomeColors.lavender,
+                      onRefresh: _refresh,
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(ZoeSpace.screen, 4, ZoeSpace.screen, 24),
+                        children: [
+                          _summary(s),
+                          const SizedBox(height: 14),
+                          ZoeCardList(children: [for (final item in s.items) _step(s, item)]),
+                          const SizedBox(height: 8),
+                          Center(
+                            child: ZoeLink("Open Zoe's app info", onTap: _perms.openAppDetails),
+                          ),
+                          Text(
+                            'Phone: ${s.manufacturer} · Android SDK ${s.sdkInt}',
+                            textAlign: TextAlign.center,
+                            style: ZoeText.caption,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
             ),
+            if (s != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(ZoeSpace.screen, 8, ZoeSpace.screen, 12),
+                child: ZoeButton(
+                  label: s.allOk ? 'Done' : 'Finish later',
+                  kind: s.allOk ? ZoeButtonKind.primary : ZoeButtonKind.outline,
+                  onTap: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _summary(SetupStatus s) {
     final total = s.items.length;
-    final color = s.allOk ? _mint : (s.criticalOk ? _amber : _coral);
-    final text = s.allOk
-        ? 'Ready na si Zoe! Tutunog ang reminders mo kahit naka-lock o naka-close ang app.'
+    final tone = s.allOk ? ZoeTone.mint : (s.criticalOk ? ZoeTone.amber : ZoeTone.coral);
+    final (title, text) = s.allOk
+        ? ('Zoe is ready', 'Your reminders will ring even when the app is closed or your phone is locked.')
         : s.criticalOk
-            ? 'Tutunog na si Zoe, pero ayusin pa ang natitira para siguradong '
-                'lalabas ang screen niya at hindi papatayin ng phone.'
-            : 'Hindi pa tutunog ang reminders. Ayusin muna ang may pulang ❗.';
+            ? ('Almost there', 'Reminders will ring. Finish the rest so your phone never blocks them.')
+            : ("Reminders won't ring yet", 'Turn on the items marked Required first.');
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
+      padding: const EdgeInsets.all(ZoeSpace.card),
+      decoration: ZoeBox.tint(tone.soft),
       child: Row(
         children: [
-          SizedBox(
-            width: 58,
-            height: 58,
+          SizedBox.square(
+            dimension: 44,
             child: Stack(
               alignment: Alignment.center,
+              fit: StackFit.expand,
               children: [
                 CircularProgressIndicator(
                   value: total == 0 ? 1 : s.readyCount / total,
-                  strokeWidth: 6,
-                  color: color,
+                  strokeWidth: 5,
+                  color: tone.strong,
                   backgroundColor: HomeColors.card,
                 ),
-                Text('${s.readyCount}/$total',
-                    style: TextStyle(
-                        fontFamily: _font, fontWeight: FontWeight.w700, color: color)),
+                Center(
+                  child: Text('${s.readyCount}/$total',
+                      textScaler: TextScaler.noScaling, style: ZoeText.captionStrong),
+                ),
               ],
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
-            child: Text(text,
-                style: TextStyle(fontFamily: _font, fontSize: 14, color: _ink)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: ZoeText.title),
+                const SizedBox(height: 2),
+                Text(text, style: ZoeText.caption),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _stepCard(SetupStatus s, SetupItem item) {
+  /// Tapos na → isang linya at check. Hindi pa → paliwanag + button.
+  Widget _step(SetupStatus s, SetupItem item) {
     final ok = s.isOk(item);
-    final critical = _critical(item);
-    final badColor = critical ? _coral : _amber;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: HomeColors.card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: ok ? _mint.withValues(alpha: 0.4) : badColor.withValues(alpha: 0.5),
-          width: 1.5,
-        ),
-      ),
-      child: Column(
+    final tone = ok ? ZoeTone.mint : (_critical(item) ? ZoeTone.coral : ZoeTone.amber);
+    final auto = item == SetupItem.autostart;
+    final icon = ZoeIconBox(_icon(item), color: tone.strong, fill: tone.soft);
+    if (ok) {
+      return ZoeRow(
+        leading: icon,
+        title: _title(item),
+        trailing: auto
+            ? ZoeLink('Redo', onTap: () => _confirmAutostart(false))
+            : const Icon(Icons.check_circle_rounded, size: 22, color: HomeColors.mint, semanticLabel: 'Ready'),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(ZoeSpace.card, 12, ZoeSpace.card, 6),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(_icon(item), color: ok ? _mint : badColor),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(_title(item),
-                    style: TextStyle(
-                        fontFamily: _font,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: _ink)),
-              ),
-              Icon(
-                ok ? Icons.check_circle_rounded : Icons.error_rounded,
-                color: ok ? _mint : badColor,
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(_why(item), style: TextStyle(fontSize: 13, color: _muted)),
-          if (!ok) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+          icon,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: _lavender),
-                  onPressed: () => _fix(item),
-                  child: Text(item == SetupItem.autostart ? 'Buksan' : 'Ayusin'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(_title(item), style: ZoeText.title),
+                    if (_critical(item)) const ZoeTag('Required', tone: ZoeTone.coral),
+                  ],
                 ),
-                if (item == SetupItem.autostart && _isXiaomi)
-                  OutlinedButton(
-                    onPressed: _perms.openOemPermissions,
-                    child: const Text('Other permissions'),
-                  ),
-                // Walang API para i-check ang autostart → user ang magkukumpirma
-                if (item == SetupItem.autostart)
-                  OutlinedButton(
-                    onPressed: _openedAutostart
-                        ? () async {
-                            await _perms.confirmAutostart(true);
-                            await _refresh();
-                          }
-                        : null,
-                    child: const Text('Na-ON ko na ✓'),
-                  ),
+                const SizedBox(height: 2),
+                Text(_why(item), style: ZoeText.caption),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    ZoeButton.small(label: auto ? 'Open settings' : 'Turn on', onTap: () => _fix(item)),
+                    if (auto && _isXiaomi)
+                      ZoeButton.small(
+                        label: 'Other permissions',
+                        kind: ZoeButtonKind.outline,
+                        onTap: _perms.openOemPermissions,
+                      ),
+                    // Walang API para i-check ang autostart → user ang magkukumpirma.
+                    if (auto)
+                      ZoeButton.small(
+                        label: "I've turned it on",
+                        kind: ZoeButtonKind.outline,
+                        onTap: _openedAutostart ? () => _confirmAutostart(true) : null,
+                      ),
+                  ],
+                ),
               ],
             ),
-          ],
-          if (ok && item == SetupItem.autostart)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () async {
-                  await _perms.confirmAutostart(false);
-                  await _refresh();
-                },
-                child: const Text('Ulitin'),
-              ),
-            ),
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmAutostart(bool done) async {
+    await _perms.confirmAutostart(done);
+    await _refresh();
   }
 }

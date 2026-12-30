@@ -67,7 +67,7 @@ class ReminderAlarmService {
   Future<void> scheduleTest({Duration delay = const Duration(seconds: 10)}) =>
       _setAlarm(
         id: testAlarmId,
-        title: 'Test reminder ni Zoe',
+        title: 'Test reminder from Zoe',
         dateTime: DateTime.now().add(delay),
       );
 
@@ -325,7 +325,7 @@ class ReminderAlarmService {
         fadeDuration: const Duration(seconds: 3),
       ),
       notificationSettings: NotificationSettings(
-        title: 'Zoe Reminder',
+        title: 'Reminder from Zoe',
         body: title,
         androidStopAlarmOnDismiss: false, // bawal patayin sa swipe ng notif
         icon: 'notification_icon', // Zoe logo (res/drawable-*/notification_icon.png)
