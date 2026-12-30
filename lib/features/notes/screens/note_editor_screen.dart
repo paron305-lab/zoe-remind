@@ -3,13 +3,15 @@ import 'package:zoe_remind/core/theme/zoe_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_sheet.dart';
 import 'package:zoe_remind/core/widgets/zoe_snackbar.dart';
 import 'package:zoe_remind/database/models/note.dart';
 import 'package:zoe_remind/database/repositories/note_repository.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/notes/widgets/note_dialogs.dart';
 import 'package:zoe_remind/features/notes/widgets/note_styles.dart';
-import 'package:zoe_remind/features/reminders/widgets/new_reminder_widgets.dart';
 
 /// New / Edit Note — full screen, walang bottom nav.
 /// Pops with 'saved', 'deleted', o null (cancel).
@@ -88,7 +90,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
   /// May binago kumpara sa naka-save (o may na-type sa bagong note).
   bool get _dirty {
     final o = _original;
-    if (o == null) return !_isEmpty || _pinned;
+    if (o == null) return !_isEmpty;
     return _title.text.trim() != o.title ||
         _content.text.trim() != o.content ||
         _pinned != o.pinned;
@@ -159,8 +161,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     final o = _original;
     if (o == null) return null;
     final c = o.createdAtTime;
-    final created =
-        'Created ${ZoeDate.pretty(c)} · ${ZoeDate.prettyTime(TimeOfDay.fromDateTime(c))}';
+    final created = 'Created ${ZoeDate.pretty(c)} · ${ZoeDate.prettyTime(TimeOfDay.fromDateTime(c))}';
     if (!o.wasEdited) return created;
     final u = o.updatedAtTime;
     return '$created\nEdited ${ZoeDate.relative(u)} · '
@@ -184,49 +185,33 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
           body: SafeArea(
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                  child: Row(
-                    children: [
-                      ReminderBackButton(onTap: _back),
-                      const SizedBox(width: 18),
-                      Expanded(
-                        child: Text(_isEdit ? 'Note' : 'New Note',
-                            style: ReminderText.screenTitle),
+                ZoeAppBar(
+                  title: _isEdit ? 'Note' : 'New Note',
+                  onBack: _back,
+                  actions: [
+                    ZoeIconButton(
+                      icon: _pinned ? Icons.star_rounded : Icons.star_border_rounded,
+                      label: _pinned ? 'Unpin' : 'Pin to top',
+                      color: _pinned ? NoteColors.amber : HomeColors.inkSoft,
+                      onTap: _loading ? null : () => setState(() => _pinned = !_pinned),
+                    ),
+                    if (_isEdit && _original != null)
+                      ZoeIconButton(
+                        icon: Icons.delete_outline_rounded,
+                        label: 'Delete note',
+                        color: HomeColors.coral,
+                        onTap: _delete,
                       ),
-                      _SquareButton(
-                        icon: _pinned ? Icons.star_rounded : Icons.star_border_rounded,
-                        color: NoteColors.amber,
-                        background: HomeColors.amberLight,
-                        tooltip: _pinned ? 'Unpin' : 'Pin to top',
-                        onTap: _loading ? null : () => setState(() => _pinned = !_pinned),
-                      ),
-                      if (_isEdit && _original != null) ...[
-                        const SizedBox(width: 10),
-                        _SquareButton(
-                          icon: Icons.delete_outline_rounded,
-                          color: HomeColors.coral,
-                          background: HomeColors.coralLight,
-                          tooltip: 'Delete note',
-                          onTap: _delete,
-                        ),
-                      ],
-                    ],
-                  ),
+                    // Nasa itaas ang Save para hindi kinakain ang lugar sa keyboard.
+                    ZoeButton.small(label: 'Save', loading: _saving, onTap: _canSave ? _save : null),
+                    const SizedBox(width: 8),
+                  ],
                 ),
                 Expanded(
                   child: _loading
                       ? Center(
                           child: CircularProgressIndicator(color: HomeColors.lavender))
                       : _body(meta),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: GradientButton(
-                    label: _isEdit ? 'Save changes' : 'Save note',
-                    loading: _saving,
-                    onTap: _canSave ? _save : null,
-                  ),
                 ),
               ],
             ),
@@ -250,25 +235,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       behavior: HitTestBehavior.translucent,
       onTap: () => _contentFocus.requestFocus(),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 26, 24, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
-          Row(
-            children: [
-              NoteSourcePill(fromZoe: _original?.fromZoe ?? false),
-              if (_pinned) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                  decoration: BoxDecoration(
-                      color: HomeColors.amberLight, borderRadius: BorderRadius.circular(14)),
-                  child: Text('PINNED',
-                      style: NoteText.pill.copyWith(color: const Color(0xFFD48A1E))),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 18),
           TextField(
             controller: _title,
             autofocus: !_isEdit,
@@ -278,19 +247,28 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
             textInputAction: TextInputAction.next,
             onSubmitted: (_) => _contentFocus.requestFocus(),
             cursorColor: HomeColors.lavender,
-            style: NoteText.editorTitle,
+            style: ZoeText.h1,
             decoration: noBorder.copyWith(
               hintText: 'Title',
-              hintStyle: NoteText.editorTitleHint,
+              hintStyle: ZoeText.h1.copyWith(color: ZoeText.hintColor),
             ),
           ),
           if (meta != null) ...[
             const SizedBox(height: 8),
-            Text(meta, style: NoteText.meta.copyWith(height: 1.5)),
+            // Ang pinanggalingan ay makikita lang sa naka-save nang note.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                NoteSourceTag(fromZoe: _original!.fromZoe),
+                const SizedBox(width: 8),
+                Expanded(child: Text(meta, style: ZoeText.caption)),
+              ],
+            ),
           ],
-          const SizedBox(height: 16),
-          Divider(color: HomeColors.divider, height: 1),
-          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Divider(color: HomeColors.divider, height: 1),
+          ),
           TextField(
             controller: _content,
             focusNode: _contentFocus,
@@ -300,45 +278,13 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
             cursorColor: HomeColors.lavender,
-            style: NoteText.editorBody,
+            style: ZoeText.body.copyWith(height: 1.6),
             decoration: noBorder.copyWith(
-              hintText: 'Isulat mo dito… ideas, lists, kahit ano.',
-              hintStyle: NoteText.editorBodyHint,
+              hintText: 'Write ideas, lists, anything.',
+              hintStyle: ZoeText.hint.copyWith(height: 1.6),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SquareButton extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final Color background;
-  final String tooltip;
-  final VoidCallback? onTap;
-
-  const _SquareButton({
-    required this.icon,
-    required this.color,
-    required this.background,
-    required this.tooltip,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: SizedBox(width: 56, height: 56, child: Icon(icon, color: color, size: 28)),
-        ),
       ),
     );
   }

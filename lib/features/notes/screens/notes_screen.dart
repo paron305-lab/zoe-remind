@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_card.dart';
+import 'package:zoe_remind/core/widgets/zoe_empty_state.dart';
 import 'package:zoe_remind/core/widgets/zoe_snackbar.dart';
 import 'package:zoe_remind/database/models/note.dart';
 import 'package:zoe_remind/database/repositories/note_repository.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
-import 'package:zoe_remind/features/home/widgets/zoe_fab.dart';
 import 'package:zoe_remind/features/notes/controllers/note_list_logic.dart';
 import 'package:zoe_remind/features/notes/widgets/note_card.dart';
 import 'package:zoe_remind/features/notes/widgets/note_dialogs.dart';
-import 'package:zoe_remind/features/notes/widgets/note_styles.dart';
 import 'package:zoe_remind/features/notes/widgets/notes_header.dart';
 
 /// Notes tab: lahat ng sine-save ni Zoe at tinype mo, searchable.
@@ -106,7 +108,7 @@ class _NotesScreenState extends State<NotesScreen> with WidgetsBindingObserver {
     HapticFeedback.selectionClick();
     try {
       await _repo.setPinned(id, pinned);
-      if (mounted) ZoeSnack.show(context, pinned ? 'Pinned to top 📌' : 'Unpinned');
+      if (mounted) ZoeSnack.show(context, pinned ? 'Pinned to top' : 'Unpinned');
     } catch (e) {
       debugPrint('Pinning note failed: $e');
       if (!mounted) return;
@@ -178,31 +180,38 @@ class _NotesScreenState extends State<NotesScreen> with WidgetsBindingObserver {
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
         backgroundColor: HomeColors.cream,
-        floatingActionButton: ZoeFab(onTap: _openNew, size: 64),
+        floatingActionButton: ZoeFab(label: 'New note', onTap: _openNew),
         body: RefreshIndicator(
           color: HomeColors.lavender,
           onRefresh: _load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.only(bottom: 110),
+            padding: const EdgeInsets.only(bottom: 90),
             children: [
               NotesHeader(search: _search, onSortTap: _pickSort),
-              const SizedBox(height: 22),
+              const SizedBox(height: 6),
               NoteFilterChips(
                 selected: _filter,
                 onChanged: (f) => setState(() => _filter = f),
               ),
               if (_loading)
                 Padding(
-                  padding: EdgeInsets.all(48),
+                  padding: const EdgeInsets.all(48),
                   child: Center(child: CircularProgressIndicator(color: HomeColors.lavender)),
                 )
               else if (_failed)
-                _ErrorState(onRetry: () {
-                  setState(() => _loading = true);
-                  _load();
-                })
+                ZoeEmptyState(
+                  title: "Couldn't load your notes",
+                  body: 'Something went wrong. Your notes are still saved.',
+                  action: ZoeButton.small(
+                    label: 'Try again',
+                    onTap: () {
+                      setState(() => _loading = true);
+                      _load();
+                    },
+                  ),
+                )
               else if (groups.isEmpty)
                 NotesEmptyState(filter: _filter, searching: query.trim().isNotEmpty)
               else
@@ -215,13 +224,10 @@ class _NotesScreenState extends State<NotesScreen> with WidgetsBindingObserver {
   }
 
   List<Widget> _buildGroup(NoteGroup g, DateTime now) => [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 30, 24, 14),
-          child: Text(g.label.toUpperCase(), style: NoteText.groupLabel),
-        ),
+        Padding(padding: ZoeSpace.screenSides, child: ZoeSection(g.label, top: 12)),
         for (final n in g.notes)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            padding: const EdgeInsets.fromLTRB(ZoeSpace.screen, 0, ZoeSpace.screen, ZoeSpace.gap),
             child: NoteCard(
               key: ValueKey('note-${n.id}'),
               note: n,
@@ -232,34 +238,4 @@ class _NotesScreenState extends State<NotesScreen> with WidgetsBindingObserver {
             ),
           ),
       ];
-}
-
-class _ErrorState extends StatelessWidget {
-  final VoidCallback onRetry;
-  const _ErrorState({required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(40),
-      child: Column(
-        children: [
-          Text('Hindi ko ma-load ang notes mo',
-              textAlign: TextAlign.center, style: NoteText.emptyTitle),
-          const SizedBox(height: 6),
-          Text('Something went wrong reading your notes.',
-              textAlign: TextAlign.center, style: NoteText.emptyBody),
-          const SizedBox(height: 16),
-          TextButton(
-            onPressed: onRetry,
-            child: Text('Try again',
-                style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w700,
-                    color: HomeColors.lavender)),
-          ),
-        ],
-      ),
-    );
-  }
 }

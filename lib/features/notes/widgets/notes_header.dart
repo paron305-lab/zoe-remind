@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_chip.dart';
+import 'package:zoe_remind/core/widgets/zoe_field.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/notes/controllers/note_list_logic.dart';
 import 'package:zoe_remind/features/notes/widgets/note_styles.dart';
 
-/// Gradient header: "Notes" + sort button + search bar.
+/// Header na may gradient: "Notes" + sort + search.
 /// Sumasampa sa likod ng status bar (gaya ng Home).
 class NotesHeader extends StatelessWidget {
   final TextEditingController search;
@@ -12,79 +17,59 @@ class NotesHeader extends StatelessWidget {
   const NotesHeader({super.key, required this.search, required this.onSortTap});
 
   @override
-  Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(26),
-      borderSide: BorderSide.none,
-    );
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(22, topInset + 18, 22, 22),
-      decoration: const BoxDecoration(gradient: NoteColors.headerGradient),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text('Notes', style: NoteText.screenTitle)),
-              Material(
-                color: Colors.white.withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(20),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: onSortTap,
-                  child: const SizedBox(
-                    width: 56,
-                    height: 56,
-                    child: Icon(Icons.sort_rounded, color: Colors.white, size: 28,
-                        semanticLabel: 'Sort notes'),
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: EdgeInsets.fromLTRB(ZoeSpace.screen, MediaQuery.paddingOf(context).top + 6, 12, 16),
+        decoration: const BoxDecoration(gradient: NoteColors.headerGradient, borderRadius: ZoeRadius.header),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text('Notes', style: ZoeText.h1.copyWith(color: Colors.white)),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          // ValueListenableBuilder → lalabas ang X kapag may na-type.
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: search,
-            builder: (context, value, _) => TextField(
-              controller: search,
-              textInputAction: TextInputAction.search,
-              cursorColor: HomeColors.lavender,
-              style: NoteText.search,
-              decoration: InputDecoration(
-                hintText: 'Search your notes…',
-                hintStyle: NoteText.searchHint,
-                prefixIcon: Padding(
-                  padding: EdgeInsets.only(left: 18, right: 8),
-                  child: Icon(Icons.search_rounded, color: HomeColors.inkSoft, size: 26),
+                ZoeIconButton(
+                  icon: Icons.sort_rounded,
+                  label: 'Sort notes',
+                  color: Colors.white,
+                  fill: Colors.white.withValues(alpha: 0.2),
+                  onTap: onSortTap,
                 ),
-                prefixIconConstraints: const BoxConstraints(minWidth: 52),
-                suffixIcon: value.text.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'Clear search',
-                        icon: Icon(Icons.close_rounded, color: HomeColors.inkSoft),
-                        onPressed: search.clear,
-                      ),
-                filled: true,
-                fillColor: NoteColors.searchFill,
-                contentPadding: const EdgeInsets.symmetric(vertical: 20),
-                border: border,
-                enabledBorder: border,
-                focusedBorder: border,
+              ],
+            ),
+            const SizedBox(height: 4),
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              // Lalabas ang X kapag may na-type.
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: search,
+                builder: (context, value, _) => ZoeField.search(
+                  controller: search,
+                  hint: 'Search your notes…',
+                  fill: NoteColors.searchFill,
+                  trailing: value.text.isEmpty
+                      ? null
+                      : ZoePress(
+                          label: 'Clear search',
+                          onTap: search.clear,
+                          child: SizedBox(
+                            width: 40,
+                            height: ZoeSize.search,
+                            child: Icon(Icons.close_rounded, size: 18, color: HomeColors.inkSoft),
+                          ),
+                        ),
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      );
 }
 
-/// All / Pinned / From Zoe / Typed — parehong one-tap pattern ng Tasks.
+/// All / Pinned / From Zoe / Typed — kasya ang apat sa isang linya.
 class NoteFilterChips extends StatelessWidget {
   final NoteFilter selected;
   final ValueChanged<NoteFilter> onChanged;
@@ -92,38 +77,10 @@ class NoteFilterChips extends StatelessWidget {
   const NoteFilterChips({super.key, required this.selected, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Row(
+  Widget build(BuildContext context) => ZoeChipRow(
         children: [
-          for (final f in NoteFilter.values) ...[
-            Semantics(
-              selected: f == selected,
-              button: true,
-              child: Material(
-                color: f == selected ? const Color(0xFF8B7FE0) : HomeColors.lavenderLight,
-                borderRadius: BorderRadius.circular(26),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(26),
-                  onTap: () => onChanged(f),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                    child: Text(
-                      f.label,
-                      style: NoteText.chip.copyWith(
-                        color: f == selected ? Colors.white : HomeColors.inkSoft,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (f != NoteFilter.values.last) const SizedBox(width: 12),
-          ],
+          for (final f in NoteFilter.values)
+            ZoeChip(label: f.label, selected: f == selected, onTap: () => onChanged(f)),
         ],
-      ),
-    );
-  }
+      );
 }
