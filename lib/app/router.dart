@@ -1,6 +1,7 @@
 import 'package:alarm/alarm.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zoe_remind/ai/model_manager/brain_auto_download.dart';
 import 'package:zoe_remind/core/widgets/zoe_bottom_nav.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
 import 'package:zoe_remind/features/chat/models/chat_drafts.dart';
@@ -49,6 +50,8 @@ final appRouter = GoRouter(
             debugPrint('Saving onboarding failed: $e');
           }
           onboardingDone.value = true; // redirect sends the user to /home
+          // "Get my brain ready" → magsisimula na agad (sa Wi-Fi lang).
+          if (result.downloadModel) BrainAutoDownload.instance.check(now: true);
         },
       ),
     ),

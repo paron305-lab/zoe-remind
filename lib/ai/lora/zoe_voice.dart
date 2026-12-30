@@ -98,10 +98,11 @@ class ZoeVoice {
   /// paulit-ulit: isa lang ang tatakbo, at may pahinga pagkatapos pumalya.
   static void ensureDownloaded() {
     if (!canDownload()) return;
-    unawaited(_download());
+    unawaited(download());
   }
 
-  static Future<void> _download() async {
+  /// Kasama ng Zoe Plus (BrainBundle). null = tapos na, kung hindi ay ang dahilan.
+  static Future<String?> download() async {
     final err = await LoraStore.instance.download(spec);
     lastDownloadError = err;
     if (err != null) {
@@ -111,6 +112,7 @@ class ZoeVoice {
       _downloadBlockedUntil = null;
       _brokenUntil = null; // bagong file → subukan ulit
     }
+    return err;
   }
 
   /// Burahin ang adapter (kasama ng Zoe Plus). Itinitigil muna ang download.

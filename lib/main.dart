@@ -1,5 +1,6 @@
 import 'package:alarm/alarm.dart';
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/ai/model_manager/brain_auto_download.dart';
 import 'package:zoe_remind/app/app.dart';
 import 'package:zoe_remind/app/router.dart';
 import 'package:zoe_remind/core/theme/zoe_theme.dart';
@@ -33,4 +34,7 @@ Future<void> main() async {
 
   // Mood log (Level 2): ON/OFF + burahin ang mas luma sa 7 araw.
   MoodLog.instance.start();
+
+  // Polish 3a: ituloy sa Wi-Fi ang brain na hiniling na pero hindi pa tapos.
+  BrainAutoDownload.instance.start();
 }

@@ -65,7 +65,7 @@ class EmbedStatus {
 ///   [queryVector]  → vector ng tanong (para sa SemanticSearch). null =
 ///                    keyword lang (walang model, kulang RAM, Developer OFF…)
 ///   [syncSoon]     → kusang gumagawa ng vector ng bago / nabagong item
-///   [autoDownload] → kasama ng download ng Zoe Lite / Plus
+///   [download]     → kasama ng download ng Zoe Lite / Plus (BrainBundle)
 ///
 /// Patakaran sa RAM (spike, Nov 30: e5-small = +286 MB sa app):
 ///   • nilo-load lang kapag kailangan, at kapag sapat ang libreng RAM NGAYON
@@ -245,22 +245,7 @@ class EmbedService {
 
   // ───────────────────────── Download / delete ─────────────────────────
 
-  /// Kasama ng download ng Zoe Lite / Plus: kapag kaya ng phone at wala pa
-  /// ang e5-small, i-download din. Hindi nagta-throw.
-  Future<void> autoDownload() async {
-    try {
-      final p = await profile(refresh: true);
-      if (!p.usesEmbeddings || await modelReady() || _store.isRunning) return;
-      final err = await _store.download(spec);
-      if (err != null) status.value = status.value.copyWith(lastError: err);
-      await refreshStatus();
-      syncSoon();
-    } catch (e) {
-      debugPrint('[EmbedService] autoDownload failed: $e');
-    }
-  }
-
-  /// Settings › Download.
+  /// Kasama ng Zoe Lite / Plus (BrainBundle). null = tapos na.
   Future<String?> download() async {
     final err = await _store.download(spec);
     await refreshStatus();
@@ -268,7 +253,7 @@ class EmbedService {
     return err;
   }
 
-  /// Settings › Delete: tanggal sa RAM + burahin ang file. Naiiwan ang
+  /// Kapag wala nang brain sa phone: tanggal sa RAM + burahin ang file. Naiiwan ang
   /// vectors (maliit; magagamit ulit kapag na-download ulit ang parehong model).
   Future<void> deleteModel() async {
     _recent.clear();

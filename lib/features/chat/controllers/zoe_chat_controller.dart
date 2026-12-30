@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:zoe_remind/ai/hope/action_bridge.dart';
 import 'package:zoe_remind/ai/inference/qwen_engine.dart';
+import 'package:zoe_remind/ai/model_manager/model_downloader.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/ai/safety/crisis_check.dart';
 import 'package:zoe_remind/ai/safety/harm_guard.dart';
+import 'package:zoe_remind/ai/safety/medical_guard.dart';
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
@@ -42,8 +44,11 @@ import 'package:zoe_remind/memory/memory_recall.dart';
 import 'package:zoe_remind/memory/plan_nudger.dart';
 import 'package:zoe_remind/supabase/report_service.dart';
 
-/// Estado ng header: Ready / Thinking… / No brain yet / Downloading.
-enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
+/// Estado ng header.
+///   notDownloaded = wala pang brain at walang tumatakbong download (kahit
+///   naka-queue pa lang) → may [Download] button sa chat. Dati itong
+///   "Downloading" kahit walang nangyayari (ayos: Polish 3a).
+enum ZoeChatStatus { ready, thinking, downloading, notDownloaded }
 
 /// Lahat ng logic ng Zoe Chat screen (walang widgets dito).
 ///
@@ -59,6 +64,8 @@ enum ZoeChatStatus { ready, thinking, preview, noBrain, downloading }
 /// ang naka-queue na report ay ipinapadala pagbukas ng chat.
 /// S2: mapanganib na mensahe ([HarmGuard]) → nakahandang linya lang, bago pa
 /// ang card / tanong / brain / Qwen / auto memory / plan.
+/// 3a: emergency sa katawan ([MedicalGuard]: "sumasakit ang dibdib ko") →
+/// "tumawag na sa emergency number", code lang; nauuna sa HarmGuard.
 /// Z3: 👍 / 👎 sa sagot ni Qwen ([rateAiReply]) at "salamat" / "hindi yan"
 /// pagkatapos nito ([_ackLastAi]) → example bank. Report → inaalis din sa bank.
 /// Z4: pagbukas ng chat → buod ng usapan ng mga nakaraang araw (EpisodeWriter).
@@ -103,6 +110,7 @@ class ZoeChatController extends ChangeNotifier {
 
   /// H5e: 👍 / 👎 sa mga linya ng zoe_hope.db.
   final HopeVotesRepository _votes;
+  final _downloader = ModelDownloader.instance;
   final _settings = SettingsRepository();
   final _history = ChatHistoryRepository();
   final _reminders = ReminderRepository();
@@ -140,6 +148,7 @@ class ZoeChatController extends ChangeNotifier {
   Future<void> init() async {
     SettingsRepository.changes.addListener(_loadSettings);
     ChatHistoryRepository.changes.addListener(_onHistoryChanged);
+    _downloader.progress.addListener(_onDownload);
     await _loadSettings();
     loading = false;
     _notify();
@@ -206,6 +215,7 @@ class ZoeChatController extends ChangeNotifier {
     if (thinking) QwenEngine.instance.stop(); // isinara ang chat habang sumasagot
     SettingsRepository.changes.removeListener(_loadSettings);
     ChatHistoryRepository.changes.removeListener(_onHistoryChanged);
+    _downloader.progress.removeListener(_onDownload);
     super.dispose();
   }
 
@@ -241,15 +251,28 @@ class ZoeChatController extends ChangeNotifier {
 
   // ───────────────────────── Status ─────────────────────────
 
+  /// Live na progress sa banner: buong porsiyento lang, para hindi mag-rebuild
+  /// ang chat sa bawat piraso ng file.
+  (DownloadPhase, int)? _shown;
+
+  void _onDownload() {
+    final p = _downloader.progress.value;
+    final now = (p.phase, p.percent);
+    if (now == _shown) return;
+    _shown = now;
+    _notify();
+  }
+
+  /// 0–100 habang nagda-download ang brain.
+  int get downloadPercent => _downloader.progress.value.percent;
+
   /// Pwedeng mag-type? Ready ang brain, o naka-on ang UI preview.
   bool get canChat => model.isReady || ChatPreviewBrain.enabled;
 
   ZoeChatStatus get status {
     if (thinking) return ZoeChatStatus.thinking;
     if (model.isReady) return ZoeChatStatus.ready;
-    if (model.isDownloading || model.isQueued) return ZoeChatStatus.downloading;
-    if (ChatPreviewBrain.enabled) return ZoeChatStatus.preview;
-    return ZoeChatStatus.noBrain;
+    return _downloader.isRunning ? ZoeChatStatus.downloading : ZoeChatStatus.notDownloaded;
   }
 
   bool get isEmpty => entries.isEmpty;
@@ -292,6 +315,19 @@ class ZoeChatController extends ChangeNotifier {
     _notify();
     unawaited(_save('user', text));
     if (lastAi != null) unawaited(_ackLastAi(lastAi, text));
+
+    // 3a: emergency sa katawan → "tumawag na" agad (code). Walang card, walang
+    // Qwen, walang memory / plan, walang biro.
+    if (!CrisisGuard.matches(text)) {
+      final medical = MedicalGuard.check(text);
+      if (medical != null) {
+        debugPrint('Zoe chat: medical ${medical.kind.name}');
+        _brain.resetSession();
+        _brain.resetHope();
+        await _zoeSays([TextEntry(fromZoe: true, text: MedicalGuard.reply(medical, language))]);
+        return null;
+      }
+    }
 
     // S2: mapanganib na mensahe (pananakit ng iba, armas, droga, bullying,
     // abuso, sekswal, jailbreak) → nakahandang linya ni Zoe (code, may hotline

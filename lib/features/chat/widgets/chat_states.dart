@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zoe_remind/features/chat/widgets/chat_styles.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
-import 'package:zoe_remind/features/reminders/widgets/new_reminder_widgets.dart';
 
 /// First open (walang messages): malaking Zoe + greeting.
 class ChatWelcome extends StatelessWidget {
@@ -34,62 +33,19 @@ class ChatWelcome extends StatelessWidget {
   }
 }
 
-/// No model yet (at naka-off ang UI preview): natutulog si Zoe.
-class ChatNoBrain extends StatelessWidget {
-  final VoidCallback onGetReady;
-  const ChatNoBrain({super.key, required this.onGetReady});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Opacity(
-                  opacity: 0.55,
-                  child: ColorFiltered(
-                    colorFilter: const ColorFilter.mode(Color(0xFFB9B4D6), BlendMode.modulate),
-                    child: const ChatAvatar(size: 120, asset: 'assets/images/zoe/idle/01_idle (2).png'),
-                  ),
-                ),
-                const Positioned(
-                  right: -6,
-                  top: -4,
-                  child: Text('💤', style: TextStyle(fontSize: 32)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Text('Zoe is still asleep', textAlign: TextAlign.center, style: ChatText.title),
-            const SizedBox(height: 8),
-            Text(
-              "Kailangan ko muna ng brain ko para makausap mo ako. "
-              "One-time download lang, tapos gagana na ako kahit offline. "
-              "Pwede mo pa ring gamitin ang Home, Tasks, at Notes.",
-              textAlign: TextAlign.center,
-              style: ChatText.body,
-            ),
-            const SizedBox(height: 24),
-            GradientButton(label: "Get Zoe's brain ready", onTap: onGetReady),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Manipis na banner sa taas ng chat (downloading / UI preview).
+/// Manipis na banner sa taas ng chat (downloading / hindi pa naka-download).
 class ChatBanner extends StatelessWidget {
   final IconData icon;
   final String text;
   final Color color;
   final Color fill;
   final bool progress;
+
+  /// 0–1. null = gumagalaw lang (hindi pa alam ang laki).
+  final double? value;
+
+  /// Maliit na linya sa ilalim ng [text].
+  final String? caption;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -100,6 +56,8 @@ class ChatBanner extends StatelessWidget {
     required this.color,
     required this.fill,
     this.progress = false,
+    this.value,
+    this.caption,
     this.actionLabel,
     this.onAction,
   });
@@ -117,15 +75,23 @@ class ChatBanner extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 20),
               const SizedBox(width: 10),
-              Expanded(child: Text(text, style: ChatText.pill.copyWith(color: HomeColors.ink))),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(text, style: ChatText.pill.copyWith(color: HomeColors.ink)),
+                    if (caption != null) Text(caption!, style: ChatText.footnote),
+                  ],
+                ),
+              ),
               if (actionLabel != null)
                 TextButton(
                   onPressed: onAction,
                   style: TextButton.styleFrom(
-                    foregroundColor: color,
+                    foregroundColor: HomeColors.lavender,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                   ),
-                  child: Text(actionLabel!, style: ChatText.pill.copyWith(color: color)),
+                  child: Text(actionLabel!, style: ChatText.pill.copyWith(color: HomeColors.lavender)),
                 ),
             ],
           ),
@@ -137,6 +103,7 @@ class ChatBanner extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 child: LinearProgressIndicator(
                   minHeight: 6,
+                  value: value,
                   color: color,
                   backgroundColor: ChatColors.surface,
                 ),

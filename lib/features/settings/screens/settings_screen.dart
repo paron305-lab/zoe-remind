@@ -1,8 +1,7 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zoe_remind/ai/lora/zoe_voice.dart';
+import 'package:zoe_remind/ai/model_manager/brain_bundle.dart';
 import 'package:zoe_remind/ai/model_manager/model_downloader.dart';
 import 'package:zoe_remind/app/app_config.dart';
 import 'package:zoe_remind/core/constants/ai_constants.dart';
@@ -21,12 +20,12 @@ import 'package:zoe_remind/features/companion/models/user_tone.dart';
 import 'package:zoe_remind/features/onboarding/widgets/profile_page.dart' show showPolicySheet;
 import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart';
+import 'package:zoe_remind/features/settings/brain_download_flow.dart';
 import 'package:zoe_remind/features/settings/widgets/brain_card.dart';
 import 'package:zoe_remind/features/settings/widgets/profile_card.dart';
 import 'package:zoe_remind/features/settings/widgets/settings_dialogs.dart';
 import 'package:zoe_remind/features/settings/widgets/settings_styles.dart';
 import 'package:zoe_remind/features/settings/widgets/settings_tiles.dart';
-import 'package:zoe_remind/features/settings/widgets/understanding_tile.dart';
 import 'package:zoe_remind/supabase/model_config_service.dart';
 
 /// Settings tab (Screen 09).
@@ -57,6 +56,12 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   /// Estado ng bawat model sa phone (model_state).
   Map<ModelTier, ModelInfo> _models = const {};
 
+  /// Polish 3a: kulang na kasamang file (e5 / Zoe Voice) ng bawat brain na nasa phone.
+  Map<ModelTier, int> _missing = const {};
+
+  /// Kaya ba ng phone ang e5 (matalinong paghahanap)?
+  bool _understands = true;
+
   /// Info ng bawat model galing sa Supabase. Walang laman kapag offline.
   Map<ModelTier, ModelConfig> _configs = const {};
 
@@ -77,9 +82,6 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   /// 7 taps sa app version → lalabas ang Developer.
   int _versionTaps = 0;
   static const _tapsToUnlock = 7;
-
-  /// Dagdag na free space na kailangan bukod sa size ng model.
-  static const _storageMarginMb = 300;
 
   SettingsPalette get _p => SettingsPalette(ZoeTheme.isDark);
   bool get _darkMode => ZoeTheme.isDark;
@@ -150,7 +152,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       debugPrint('Loading settings failed: $e');
       if (mounted) setState(() => _loading = false);
     }
-    await Future.wait([_loadCounts(), _loadSetup(), _loadBrainExtras()]);
+    await Future.wait([_loadCounts(), _loadSetup(), _loadBrainExtras(), _loadFiles()]);
   }
 
   Future<void> _loadCounts() async {
@@ -184,6 +186,21 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     setState(() {
       _models = models;
       _activeTier = active;
+    });
+    await _loadFiles();
+  }
+
+  /// Kumpleto ba ang mga file ng bawat brain sa phone?
+  Future<void> _loadFiles() async {
+    final understands = await BrainBundle.understands();
+    final missing = <ModelTier, int>{
+      for (final tier in ModelTier.values)
+        tier: _info(tier).isReady ? (await BrainBundle.missing(tier)).length : 0,
+    };
+    if (!mounted) return;
+    setState(() {
+      _understands = understands;
+      _missing = missing;
     });
   }
 
@@ -271,7 +288,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     if (config == null || ram == null || config.minRamMb <= 0) return null;
     if (_info(tier).isReady || ram >= config.minRamMb) return null;
     final gb = (config.minRamMb / 1024).ceil();
-    return 'Kailangan ng $gb GB RAM pataas';
+    return 'Needs $gb GB of RAM or more';
   }
 
   /// Bawat update ng ModelDownloader: i-refresh ang card; snackbar sa dulo.
@@ -282,7 +299,11 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     switch (pr.phase) {
       case DownloadPhase.done:
         _loadModels();
-        ZoeSnack.show(context, '${_name(pr.tier)} is ready 🧠✨');
+        if (pr.filesLeft == 0) {
+          ZoeSnack.show(context, '${_name(pr.tier)} is ready 🧠✨');
+        } else {
+          ZoeSnack.show(context, "Zoe can chat now. One file didn't finish, so tap Retry on Wi-Fi.");
+        }
       case DownloadPhase.failed:
         _loadModels();
         ZoeSnack.show(context, pr.message ?? 'Download failed', error: true);
@@ -294,96 +315,25 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     }
   }
 
-  /// wifi / mobile / none (ethernet at VPN = wifi para sa decision na ito).
-  Future<String> _network() async {
-    try {
-      final r = await Connectivity().checkConnectivity();
-      if (r.contains(ConnectivityResult.wifi) ||
-          r.contains(ConnectivityResult.ethernet) ||
-          r.contains(ConnectivityResult.vpn)) {
-        return 'wifi';
-      }
-      if (r.contains(ConnectivityResult.mobile)) return 'mobile';
-      return 'none';
-    } catch (_) {
-      return 'wifi'; // hindi ma-check → ituloy, may confirm dialog pa rin
-    }
-  }
-
-  /// [Download] / [Resume]: kunin ang config sa Supabase → RAM at storage
-  /// check → confirm → start.
+  /// [Download] / [Resume]: iisang daan sa Settings at Zoe Chat.
   Future<void> _downloadModel(ModelTier tier) async {
-    if (_downloader.isRunning) {
-      ZoeSnack.show(context, 'May dina-download pa. Hintayin munang matapos.');
-      return;
-    }
     setState(() => _busy = true);
     try {
-      final net = await _network();
-      if (net == 'none') {
-        if (mounted) ZoeSnack.show(context, 'No internet. Connect to Wi-Fi first.', error: true);
-        return;
-      }
-      final config = await _downloader.latestConfig(tier);
-      if (!mounted) return;
-      if (config == null) {
-        ZoeSnack.show(context, "Couldn't reach Zoe's server. Try again later.", error: true);
-        return;
-      }
-
-      // Kaya ba ng phone? (Zoe Plus: 6 GB RAM pataas)
-      if (config.minRamMb > 0) {
-        final ram = _ramMb ?? await DeviceMemory.totalRamMb();
-        if (!mounted) return;
-        if (ram != null && ram < config.minRamMb) {
-          ZoeSnack.show(context, 'Kulang ang RAM ng phone para sa ${config.displayName}.',
-              error: true);
-          return;
-        }
-      }
-
-      // May sapat bang space? (hindi na chine-check kapag Resume)
-      final resuming = _info(tier).isDownloading;
-      if (!resuming) {
-        final free = await DeviceMemory.freeStorageMb();
-        if (!mounted) return;
-        final needMb = config.sizeBytes ~/ (1024 * 1024) + _storageMarginMb;
-        if (free != null && free < needMb) {
-          ZoeSnack.show(
-              context,
-              'Kulang ang storage. Kailangan ng mga '
-              '${BrainCard.formatBytes(needMb * 1024 * 1024)} na free space.',
-              error: true);
-          return;
-        }
-      }
-
-      final size = BrainCard.formatBytes(config.sizeBytes);
-      final ok = await confirmAction(
-        context,
-        palette: _p,
-        danger: false,
-        title: resuming ? 'Resume download?' : 'Download ${config.displayName}?',
-        message: net == 'mobile'
-            ? 'Naka-mobile data ka. $size ang model na ito — mas mainam sa Wi-Fi. '
-                'Ituloy pa rin?'
-            : '$size ang model (v${config.version}). Isang beses lang ito. '
-                'Huwag isara si Zoe hanggang matapos.',
-        confirmLabel: resuming ? 'Resume' : 'Download',
-      );
-      if (!ok || !mounted) return;
-      _downloader.start(tier); // hindi ina-await — live update sa card
+      await BrainDownloadFlow.start(context, tier);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  /// [Retry]: tapusin ang kulang na file (e5 / Zoe Voice).
+  Future<void> _retryExtras(ModelTier tier) => BrainDownloadFlow.retry(context, tier);
 
   void _cancelDownload() => _downloader.cancel();
 
   /// [Update]: ikumpara ang naka-install sa active model sa Supabase.
   Future<void> _updateModel(ModelTier tier) async {
     if (_downloader.isRunning) {
-      ZoeSnack.show(context, 'May dina-download pa. Hintayin munang matapos.');
+      ZoeSnack.show(context, 'A download is already running. Please wait for it to finish.');
       return;
     }
     setState(() => _busy = true);
@@ -403,8 +353,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         palette: _p,
         danger: false,
         title: 'Update to v${config.version}?',
-        message: 'Ida-download ang bagong model (${BrainCard.formatBytes(config.sizeBytes)}) '
-            'at papalitan ang luma. Mas mainam sa Wi-Fi.',
+        message: 'The new version (${BrainBundle.size(config.sizeBytes)}) will replace the old one. '
+            'Wi-Fi is recommended.',
         confirmLabel: 'Update',
       );
       if (!ok || !mounted) return;
@@ -428,12 +378,12 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final String message;
     if (otherReady) {
       final switching =
-          _inUse == tier ? 'Lilipat si Zoe sa ${_name(other)}. ' : '';
-      message = 'Matatanggal ang $name sa phone mo. $switching'
-          'Hindi mabubura ang tasks, reminders at notes mo.';
+          _inUse == tier ? 'Zoe will switch to ${_name(other)}. ' : '';
+      message = '$name will be removed from this phone. $switching'
+          'Your tasks, reminders and notes stay.';
     } else {
-      message = 'Matatanggal ang AI model sa phone mo. Hindi muna makakapag-chat si Zoe '
-          'hanggang i-download mo ulit. Hindi mabubura ang tasks, reminders at notes mo.';
+      message = "Zoe's brain will be removed from this phone. Her replies will be simpler "
+          'until you download it again. Your tasks, reminders and notes stay.';
     }
     final ok = await confirmAction(
       context,
@@ -450,21 +400,22 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     await _save(() async {
       freed = await _settings.deleteModel(tier);
       await _downloader.clearPartials(fileName);
-      // Z5d: walang silbi ang boses ni Zoe nang walang Zoe Plus.
-      if (tier == ModelTier.plus) await ZoeVoice.deleteFile();
+      // Kasama ring binubura ang Zoe Voice (Plus), at ang e5 kapag wala nang
+      // ibang brain sa phone (dati ay naiiwan ang 126 MB).
+      freed += await BrainBundle.removeExtras(tier, otherInstalled: otherReady);
     });
     await _loadModels();
     if (!mounted) return;
     setState(() => _busy = false);
     ZoeSnack.show(context,
-        freed > 0 ? 'Deleted — ${BrainCard.formatBytes(freed)} freed' : '$name removed');
+        freed > 0 ? 'Deleted. ${BrainBundle.size(freed)} freed' : '$name removed');
   }
 
-  /// [Gamitin]: piliin ang model na ito bilang gamit ni Zoe.
+  /// [Use]: piliin ang model na ito bilang gamit ni Zoe.
   Future<void> _useModel(ModelTier tier) async {
     if (!_info(tier).isReady) return;
     await _save(() => _settings.setActiveTier(tier),
-        ok: 'Si ${_name(tier)} na ang gamit ni Zoe ✨');
+        ok: 'Zoe is now using ${_name(tier)} ✨');
     await _loadModels();
   }
 
@@ -717,18 +668,20 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                             active: inUse == tier,
                             lockedNote: _lockedNote(tier),
                             otherBusy: runningTier != null && runningTier != tier,
-                            downloadBytes: _configs[tier]?.sizeBytes,
+                            files: BrainBundle.files(
+                              tier,
+                              chatBytes: _info(tier).sizeBytes ?? _configs[tier]?.sizeBytes,
+                              understands: _understands,
+                            ),
+                            filesLeft: _missing[tier] ?? 0,
                             onDownload: () => _downloadModel(tier),
                             onCancel: _cancelDownload,
                             onUpdate: () => _updateModel(tier),
                             onDelete: () => _deleteModel(tier),
                             onUse: () => _useModel(tier),
+                            onRetry: () => _retryExtras(tier),
                           ),
                         ],
-                      // Z1b: pag-unawa sa kahulugan (e5-small) — kasama ng
-                      // Zoe Lite / Plus ang download.
-                      const SizedBox(height: 6),
-                      UnderstandingTile(palette: p),
 
                       // 4. Reminders
                       SettingsSection('Reminders', palette: p),

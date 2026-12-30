@@ -20,11 +20,10 @@ class ChatHeader extends StatelessWidget {
   });
 
   (String, Color) get _statusLabel => switch (status) {
-        ZoeChatStatus.ready => ('online · offline AI', ChatColors.online),
+        ZoeChatStatus.ready => ('Ready · offline', ChatColors.online),
         ZoeChatStatus.thinking => ('Thinking…', HomeColors.lavender),
-        ZoeChatStatus.preview => ('UI preview · no AI yet', ChatColors.amber),
-        ZoeChatStatus.downloading => ('Getting my brain ready…', HomeColors.sky),
-        ZoeChatStatus.noBrain => ('Sleeping · no brain yet', HomeColors.navInactive),
+        ZoeChatStatus.downloading => ('Downloading…', HomeColors.sky),
+        ZoeChatStatus.notDownloaded => ('Not downloaded yet', ChatColors.amber),
       };
 
   @override

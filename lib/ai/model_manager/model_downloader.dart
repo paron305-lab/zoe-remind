@@ -5,8 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:zoe_remind/ai/embed/embed_service.dart';
-import 'package:zoe_remind/ai/lora/zoe_voice.dart';
+import 'package:zoe_remind/ai/model_manager/brain_bundle.dart';
 import 'package:zoe_remind/ai/model_manager/model_verifier.dart';
 import 'package:zoe_remind/app/app_config.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
@@ -14,7 +13,18 @@ import 'package:zoe_remind/database/repositories/settings_repository.dart';
 import 'package:zoe_remind/supabase/model_config_service.dart';
 
 /// Saan na ang download ngayon.
-enum DownloadPhase { idle, fetchingConfig, downloading, verifying, done, failed, cancelled }
+enum DownloadPhase {
+  idle,
+  fetchingConfig,
+  downloading,
+  verifying,
+
+  /// Tapos na ang Qwen (puwede nang mag-chat); tinatapos ang e5 / Zoe Voice.
+  extras,
+  done,
+  failed,
+  cancelled,
+}
 
 /// Snapshot ng progress — pinapakinggan ng Settings › Zoe's Brain.
 class DownloadProgress {
@@ -24,6 +34,7 @@ class DownloadProgress {
     this.received = 0,
     this.total = 0,
     this.message,
+    this.filesLeft = 0,
   });
 
   final DownloadPhase phase;
@@ -31,17 +42,23 @@ class DownloadProgress {
   /// Aling model ang tinutukoy ng progress na ito.
   final ModelTier tier;
   final int received;
+
+  /// Buong laki ng brain (Qwen + mga kasama).
   final int total;
 
   /// Dahilan kapag failed (English, pinapakita sa snackbar).
   final String? message;
+
+  /// Kapag [DownloadPhase.done]: ilang kasamang file ang hindi natapos (Retry).
+  final int filesLeft;
 
   static const idle = DownloadProgress(phase: DownloadPhase.idle);
 
   bool get isActive =>
       phase == DownloadPhase.fetchingConfig ||
       phase == DownloadPhase.downloading ||
-      phase == DownloadPhase.verifying;
+      phase == DownloadPhase.verifying ||
+      phase == DownloadPhase.extras;
 
   /// 0.0–1.0 (null = indeterminate).
   double? get fraction => total > 0 ? (received / total).clamp(0.0, 1.0) : null;
@@ -58,9 +75,9 @@ class DownloadProgress {
 /// Dalawang model (Zoe Lite / Zoe Plus), pero isang download lang
 /// sa isang pagkakataon.
 ///
-/// Z1b: pagkatapos ma-download ang Zoe Lite / Plus, kusang dina-download din
-/// ang e5-small (pag-unawa sa kahulugan) — EmbedService.autoDownload.
-/// Z5d-2: kapag Zoe Plus, kasama rin ang boses ni Zoe (ZoeVoice, LoRA).
+/// Polish 3a: isang brain = isang download ([BrainBundle]). Qwen muna, saka ang
+/// e5-small at Zoe Voice (Plus) sa iisang progress bar. Pagkatapos ng Qwen ay
+/// puwede nang mag-chat; kapag may hindi natapos → [finishExtras] (Retry).
 class ModelDownloader {
   ModelDownloader._();
   static final instance = ModelDownloader._();
@@ -77,6 +94,9 @@ class ModelDownloader {
 
   /// Ang tier ng kasalukuyan (o huling) download.
   ModelTier _tier = ModelTier.lite;
+
+  /// Laki ng mga kasamang file na dina-download pagkatapos ng Qwen.
+  int _extraBytes = 0;
 
   bool get isRunning => progress.value.isActive;
 
@@ -102,6 +122,7 @@ class ModelDownloader {
   Future<void> start([ModelTier tier = ModelTier.lite]) async {
     if (isRunning) return;
     _tier = tier;
+    _extraBytes = 0;
     _cancel = CancelToken();
     _emit(DownloadPhase.fetchingConfig);
 
@@ -121,6 +142,7 @@ class ModelDownloader {
       final finalPath = p.join(dir.path, '${config.modelName}.gguf');
       final partPath = '$finalPath.part';
       final total = config.sizeBytes;
+      _extraBytes = BrainBundle.total(await BrainBundle.missing(tier));
 
       // 2. Baka na-download na dati (hal. na-delete lang ang DB row).
       if (await ModelVerifier.matches(
@@ -129,6 +151,7 @@ class ModelDownloader {
         expectedSha256: config.sha256,
       )) {
         await _register(config, finalPath);
+        await _extras(tier, base: total);
         return;
       }
 
@@ -141,14 +164,14 @@ class ModelDownloader {
       }
 
       await _settings.setModelStatus(ModelStatus.downloading, tier: tier);
-      _emit(DownloadPhase.downloading, received: existing, total: total);
+      _emit(DownloadPhase.downloading, received: existing, total: total + _extraBytes);
 
       if (existing < total) {
         await _download(config.url, part, existing, total);
       }
 
       // 4. Secure Design: i-verify bago gamitin.
-      _emit(DownloadPhase.verifying, received: total, total: total);
+      _emit(DownloadPhase.verifying, received: total, total: total + _extraBytes);
       final ok = await ModelVerifier.matches(
         path: partPath,
         expectedBytes: total,
@@ -163,6 +186,9 @@ class ModelDownloader {
       // 5. Ready.
       await part.rename(finalPath);
       await _register(config, finalPath);
+
+      // 6. Mga kasama: e5-small at Zoe Voice.
+      await _extras(tier, base: total);
     } on DioException catch (e) {
       if (CancelToken.isCancel(e)) {
         await _settings.setModelStatus(ModelStatus.skipped, tier: tier);
@@ -179,8 +205,32 @@ class ModelDownloader {
     }
   }
 
+  /// [Retry]: tapusin ang kulang na kasamang file ng brain na nasa phone na.
+  Future<void> finishExtras(ModelTier tier) async {
+    if (isRunning) return;
+    _tier = tier;
+    _cancel = CancelToken();
+    _emit(DownloadPhase.fetchingConfig); // isang takbo lang kahit dalawang pindot
+    try {
+      final info = await _settings.getModelInfo(tier);
+      if (!info.isReady) {
+        progress.value = DownloadProgress.idle;
+        return;
+      }
+      await _extras(tier, base: info.sizeBytes ?? 0);
+    } catch (e) {
+      debugPrint('[ModelDownloader] extras failed: $e');
+      _emit(DownloadPhase.done, filesLeft: 1);
+    } finally {
+      _cancel = null;
+    }
+  }
+
   /// Hinihinto ang download. Iniiwan ang .part para ma-resume.
-  void cancel() => _cancel?.cancel('user');
+  void cancel() {
+    _cancel?.cancel('user');
+    BrainBundle.cancel();
+  }
 
   /// Burahin ang mga naiwang .part (tinatawag ng [Delete] sa Settings).
   /// May [modelName] (hal. Qwen3.5-2B-Q4_K_M) → .part ng model na iyon lang.
@@ -228,7 +278,7 @@ class ModelDownloader {
       await for (final chunk in response.data!.stream) {
         sink.add(chunk);
         received += chunk.length;
-        _emit(DownloadPhase.downloading, received: received, total: total);
+        _emit(DownloadPhase.downloading, received: received, total: total + _extraBytes);
       }
       await sink.flush();
     } finally {
@@ -244,14 +294,31 @@ class ModelDownloader {
       filePath: path,
       sizeBytes: config.sizeBytes,
     );
-    _emit(DownloadPhase.done,
-        received: config.sizeBytes, total: config.sizeBytes);
-    // Z1b: kasama ng Zoe Lite / Plus ang pag-unawa (e5-small, 132 MB) kapag
-    // kaya ng phone at wala pa. Sa likod lang — hindi hinihintay.
-    unawaited(EmbedService.instance.autoDownload());
-    // Z5d-2: kasama ng Zoe Plus ang boses ni Zoe (LoRA, 21 MB) → may boses
-    // na kahit sa unang sagot. Sa likod lang; walang gagawin kapag nandiyan na.
-    if (config.tier == ModelTier.plus) ZoeVoice.ensureDownloaded();
+  }
+
+  /// Isa-isang kinukuha ang kulang. [base] = laki ng Qwen na nasa phone na.
+  /// Hindi nito binabago ang model_state: ready na si Zoe kahit may pumalya.
+  Future<void> _extras(ModelTier tier, {required int base}) async {
+    final files = await BrainBundle.missing(tier);
+    final total = base + BrainBundle.total(files);
+    var done = base;
+    for (final f in files) {
+      if (_cancel?.isCancelled ?? false) break;
+      _emit(DownloadPhase.extras, received: done, total: total);
+      final error = await BrainBundle.download(
+        f,
+        (n) {
+          if (n > 0) _emit(DownloadPhase.extras, received: done + n, total: total);
+        },
+      );
+      if (error != null) {
+        debugPrint('[ModelDownloader] ${f.label}: $error');
+        break;
+      }
+      done += f.bytes;
+    }
+    final left = (await BrainBundle.missing(tier)).length;
+    _emit(DownloadPhase.done, received: done, total: total, filesLeft: left);
   }
 
   Future<void> _fail(String message) async {
@@ -274,6 +341,7 @@ class ModelDownloader {
     int received = 0,
     int total = 0,
     String? message,
+    int filesLeft = 0,
   }) {
     progress.value = DownloadProgress(
       phase: phase,
@@ -281,6 +349,7 @@ class ModelDownloader {
       received: received,
       total: total,
       message: message,
+      filesLeft: filesLeft,
     );
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zoe_remind/ai/embed/embed_service.dart';
+import 'package:zoe_remind/ai/model_manager/brain_bundle.dart';
+import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/core/theme/zoe_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +24,7 @@ import 'package:zoe_remind/features/chat/widgets/steps_sheet.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart';
 import 'package:zoe_remind/features/reminders/widgets/new_reminder_widgets.dart';
+import 'package:zoe_remind/features/settings/brain_download_flow.dart';
 import 'package:zoe_remind/memory/example_bank.dart';
 import 'package:zoe_remind/memory/memory_rules.dart';
 import 'package:zoe_remind/supabase/report_service.dart';
@@ -48,6 +51,7 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
     super.initState();
     _chat.addListener(_refresh);
     _chat.init();
+    _loadBrainSize();
     // Z1b: ihanda ang pag-unawa (load + vector ng bagong notes) habang
     // nagta-type pa ang user, para mabilis ang unang tanong.
     EmbedService.instance.syncSoon(delay: const Duration(seconds: 2));
@@ -313,6 +317,16 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
     if (picked != null) await _chat.setLanguage(picked);
   }
 
+  /// Laki ng Zoe Lite (Qwen + e5), para sa banner.
+  String _brainSize = BrainBundle.size(BrainBundle.fallbackLiteBytes);
+
+  Future<void> _loadBrainSize() async {
+    final files = BrainBundle.files(ModelTier.lite, understands: await BrainBundle.understands());
+    if (mounted) setState(() => _brainSize = BrainBundle.size(BrainBundle.total(files)));
+  }
+
+  Future<void> _downloadBrain() => BrainDownloadFlow.start(context, ModelTier.lite);
+
   void _menu(ChatMenuAction action) {
     switch (action) {
       case ChatMenuAction.clear:
@@ -351,19 +365,21 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
             if (chat.status == ZoeChatStatus.downloading)
               ChatBanner(
                 icon: Icons.downloading_rounded,
-                text: "Downloading Zoe's brain… pwede mo pa ring gamitin ang app.",
+                text: "Downloading Zoe's brain · ${chat.downloadPercent}%",
                 color: HomeColors.sky,
                 fill: HomeColors.skyLight,
                 progress: true,
+                value: chat.downloadPercent > 0 ? chat.downloadPercent / 100 : null,
               )
-            else if (chat.status == ZoeChatStatus.preview)
+            else if (chat.status == ZoeChatStatus.notDownloaded && !chat.loading)
               ChatBanner(
-                icon: Icons.science_outlined,
-                text: 'UI preview — wala pang AI. Simple rules muna ang sagot ni Zoe.',
-                color: ChatColors.amber,
-                fill: ChatColors.amberLight,
-                actionLabel: 'Brain',
-                onAction: () => context.go('/settings'),
+                icon: Icons.psychology_alt_rounded,
+                text: "Zoe's brain isn't downloaded yet.",
+                caption: '$_brainSize · Wi-Fi recommended',
+                color: HomeColors.sky,
+                fill: HomeColors.skyLight,
+                actionLabel: 'Download',
+                onAction: _downloadBrain,
               ),
             Expanded(child: _body()),
             if (chat.canChat && !chat.loading) ...[
@@ -392,9 +408,6 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
     final chat = _chat;
     if (chat.loading) {
       return Center(child: CircularProgressIndicator(color: HomeColors.lavender));
-    }
-    if (!chat.canChat) {
-      return ChatNoBrain(onGetReady: () => context.go('/settings'));
     }
     if (chat.isEmpty) {
       return ChatWelcome(

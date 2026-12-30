@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/ai/model_manager/brain_bundle.dart';
 import 'package:zoe_remind/ai/model_manager/model_downloader.dart';
-import 'package:zoe_remind/core/constants/ai_constants.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/database/models/model_info.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
 import 'package:zoe_remind/features/settings/widgets/settings_styles.dart';
 
 /// Settings › Zoe's Brain: isang card kada model (Zoe Lite / Zoe Plus).
-/// status · version · size + [Gamitin] [Download] [Update] [Delete].
+/// mga file · status · kabuuang laki + [Use] [Download] [Retry] [Update] [Delete].
 /// Binabasa ang model_state (SQLite) at ang live progress ng [ModelDownloader].
 class BrainCard extends StatelessWidget {
   final ModelTier tier;
@@ -32,14 +32,18 @@ class BrainCard extends StatelessWidget {
   /// May ibang model na dina-download → bawal muna mag-Download dito.
   final bool otherBusy;
 
-  /// Size ng download ayon sa server (kapag hindi pa na-download).
-  final int? downloadBytes;
+  /// Polish 3a: lahat ng file ng brain na ito (Qwen + e5 + Zoe Voice).
+  final List<BrainFile> files;
+
+  /// Ilang kasamang file ang kulang pa (Qwen ay nandiyan na) → [Retry].
+  final int filesLeft;
 
   final VoidCallback onDownload;
   final VoidCallback onCancel;
   final VoidCallback onUpdate;
   final VoidCallback onDelete;
   final VoidCallback onUse;
+  final VoidCallback onRetry;
 
   const BrainCard({
     super.key,
@@ -54,11 +58,13 @@ class BrainCard extends StatelessWidget {
     required this.onUpdate,
     required this.onDelete,
     required this.onUse,
+    required this.onRetry,
+    required this.files,
+    this.filesLeft = 0,
     this.description,
     this.active = false,
     this.lockedNote,
     this.otherBusy = false,
-    this.downloadBytes,
   });
 
   bool get _running => progress.isActive && progress.tier == tier;
@@ -68,7 +74,10 @@ class BrainCard extends StatelessWidget {
 
   bool get _locked => lockedNote != null;
 
-  /// Ready pero hindi ito ang ginagamit → may [Gamitin] button.
+  /// Puwede nang mag-chat, pero may kulang pang kasamang file.
+  bool get _almost => info.isReady && filesLeft > 0 && !_running;
+
+  /// Ready pero hindi ito ang ginagamit → may [Use] button.
   bool get _canUse => info.isReady && !active && !_running;
 
   (String, Color) _status() {
@@ -76,52 +85,46 @@ class BrainCard extends StatelessWidget {
       return switch (progress.phase) {
         DownloadPhase.fetchingConfig => ('Connecting…', palette.accent),
         DownloadPhase.verifying => ('Checking file…', palette.accent),
-        _ => ('Downloading… ${progress.percent}%', palette.accent),
+        _ => ('Downloading · $_progressSize', palette.accent),
       };
+    }
+    if (_almost) {
+      return ('Almost done · $filesLeft ${filesLeft == 1 ? 'file' : 'files'} left', palette.amber);
     }
     return switch (info.status) {
       ModelStatus.ready => ('Ready', palette.mint),
-      ModelStatus.downloading => ('Paused — tap Resume', palette.amber),
-      ModelStatus.pending => ('Waiting to download', palette.amber),
+      ModelStatus.downloading => ('Paused', palette.amber),
+      ModelStatus.pending => ('Waiting for Wi-Fi', palette.amber),
       ModelStatus.failed => ('Download failed', palette.coral),
       ModelStatus.skipped || null => ('Not downloaded', palette.inkSoft),
     };
   }
 
-  static String formatBytes(int bytes) {
-    if (bytes >= 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
-    }
-    return '${(bytes / (1024 * 1024)).round()} MB';
-  }
-
-  String get _size {
-    if (_running && progress.total > 0) {
-      return '${formatBytes(progress.received)} / ${formatBytes(progress.total)}';
-    }
-    final b = info.sizeBytes;
-    if (b != null && b > 0) return formatBytes(b);
-    final d = downloadBytes;
-    if (d != null && d > 0) return '${formatBytes(d)} download';
-    if (tier == ModelTier.lite) return '~${AiConstants.estimatedSizeMb} MB download';
-    return '—';
+  /// "412 of 634 MB"
+  String get _progressSize {
+    if (progress.total <= 0) return '${progress.percent}%';
+    final done = BrainBundle.size(progress.received);
+    final all = BrainBundle.size(progress.total);
+    // Pareho ang unit → isang beses lang isulat.
+    final unit = all.split(' ').last;
+    return done.endsWith(unit) ? '${done.split(' ').first} of $all' : '$done of $all';
   }
 
   String get _explain {
     if (_running) {
-      return 'Keep Zoe open until this finishes. The rest of the app works as usual.';
+      return progress.phase == DownloadPhase.extras && info.isReady
+          ? 'Zoe can chat now. Finishing the last files.'
+          : 'Keep Zoe open until this finishes. The rest of the app works as usual.';
     }
+    if (_almost) return 'Zoe can chat now. Smart search still needs to finish.';
     return switch (info.status) {
       ModelStatus.ready => active
-          ? 'Zoe thinks on your phone — no internet needed.'
-          : (description ?? 'Ready to use. Tap Gamitin to switch.'),
-      ModelStatus.downloading =>
-        'Download was interrupted. Tap Resume to continue where it stopped.',
-      ModelStatus.pending =>
-        'Tap Download when you are on Wi-Fi. The rest of the app works as usual.',
-      ModelStatus.failed => 'Something went wrong. Try downloading again.',
-      _ => description ??
-          'Download once so Zoe can chat and understand you, even offline.',
+          ? 'Zoe thinks on your phone. No internet needed.'
+          : (description ?? 'Ready to use. Tap Use to switch.'),
+      ModelStatus.downloading => 'The download was interrupted. Tap Resume to continue where it stopped.',
+      ModelStatus.pending => 'Starts by itself on Wi-Fi, or tap Download to start now.',
+      ModelStatus.failed => 'Something went wrong. Please try again.',
+      _ => description ?? 'Download once so Zoe can chat and understand you, even offline.',
     };
   }
 
@@ -194,13 +197,16 @@ class BrainCard extends StatelessWidget {
                       ),
                       if (active) ...[
                         const SizedBox(width: 10),
-                        _Chip('Ginagamit', palette),
+                        _Chip('In use', palette),
                       ],
                     ],
                   ),
                   const SizedBox(height: 16),
-                  _InfoRow('Version', info.version == null ? '—' : 'v${info.version}', palette),
-                  _InfoRow('Size', _size, palette),
+                  Text(BrainBundle.names(files),
+                      style: SettingsText.body(palette)
+                          .copyWith(color: palette.ink, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  _InfoRow('Size', BrainBundle.size(BrainBundle.total(files)), palette),
                   const SizedBox(height: 10),
                   Text(_explain, style: SettingsText.body(palette)),
                 ],
@@ -224,7 +230,7 @@ class BrainCard extends StatelessWidget {
               _LockedNote(lockedNote!, palette)
             else ...[
               if (_canUse) ...[
-                _Btn('Gamitin', Icons.check_circle_outline_rounded, onUse, palette,
+                _Btn('Use', Icons.check_circle_outline_rounded, onUse, palette,
                     filled: true, enabled: !busy),
                 const SizedBox(height: 12),
               ],
@@ -241,8 +247,11 @@ class BrainCard extends StatelessWidget {
     if (_running) {
       primary = _Btn('Cancel', Icons.close_rounded, onCancel, palette,
           filled: false, enabled: !busy);
+    } else if (_almost) {
+      primary = _Btn('Retry', Icons.refresh_rounded, onRetry, palette,
+          filled: true, enabled: !busy && !otherBusy);
     } else if (info.isReady) {
-      // Kapag may [Gamitin] na sa itaas, outlined na lang ang Update.
+      // Kapag may [Use] na sa itaas, outlined na lang ang Update.
       primary = _Btn('Update', Icons.system_update_alt_rounded, onUpdate, palette,
           filled: !_canUse, enabled: !busy && !otherBusy);
     } else if (_paused) {
@@ -265,7 +274,7 @@ class BrainCard extends StatelessWidget {
   }
 }
 
-/// Maliit na "Ginagamit" chip sa card ng model na gamit ngayon.
+/// Maliit na "In use" chip sa card ng model na gamit ngayon.
 class _Chip extends StatelessWidget {
   final String label;
   final SettingsPalette palette;
