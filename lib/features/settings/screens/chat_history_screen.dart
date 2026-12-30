@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:zoe_remind/core/theme/zoe_theme.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_card.dart';
+import 'package:zoe_remind/core/widgets/zoe_empty_state.dart';
+import 'package:zoe_remind/core/widgets/zoe_row.dart';
+import 'package:zoe_remind/core/widgets/zoe_sheet.dart';
 import 'package:zoe_remind/core/widgets/zoe_snackbar.dart';
 import 'package:zoe_remind/database/models/chat_message.dart';
 import 'package:zoe_remind/database/repositories/chat_history_repository.dart';
-import 'package:zoe_remind/features/settings/widgets/settings_dialogs.dart';
-import 'package:zoe_remind/features/settings/widgets/settings_styles.dart';
+import 'package:zoe_remind/features/chat/widgets/chat_bubbles.dart';
+import 'package:zoe_remind/features/chat/widgets/chat_styles.dart';
+import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 
 /// Settings › Privacy & Memory › Chat history.
 /// Listahan ng usapan kay Zoe (pinakabago sa taas) + Clear all.
@@ -19,7 +26,6 @@ class ChatHistoryScreen extends StatefulWidget {
 
 class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
   final _repo = ChatHistoryRepository();
-  SettingsPalette get _p => SettingsPalette(ZoeTheme.isDark);
   List<ChatConversation> _items = const [];
   bool _loading = true;
 
@@ -51,12 +57,12 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
   }
 
   Future<void> _clearAll() async {
-    final ok = await confirmAction(
+    final ok = await showZoeConfirm(
       context,
-      palette: _p,
       title: 'Clear chat history?',
-      message: 'Mabubura ang lahat ng usapan ninyo ni Zoe. Hindi ito mababawi.',
-      confirmLabel: 'Clear',
+      message: "All your chats with Zoe will be deleted. This can't be undone.",
+      confirm: 'Clear',
+      danger: true,
     );
     if (!ok) return;
     try {
@@ -68,12 +74,12 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
   }
 
   Future<void> _delete(ChatConversation c) async {
-    final ok = await confirmAction(
+    final ok = await showZoeConfirm(
       context,
-      palette: _p,
       title: 'Delete this chat?',
-      message: '"${c.title}" · ${c.messageCount} messages',
-      confirmLabel: 'Delete',
+      message: '"${c.title}" will be deleted. This can\'t be undone.',
+      confirm: 'Delete',
+      danger: true,
     );
     if (!ok) return;
     try {
@@ -86,45 +92,68 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final p = _p;
-    return SettingsSubScaffold(
-      palette: p,
+    return _SubScreen(
       title: 'Chat history',
       actions: [
         if (_items.isNotEmpty)
-          TextButton(
-            onPressed: _clearAll,
-            child: Text('Clear all', style: SettingsText.button.copyWith(color: p.coral)),
-          ),
+          ZoeLink('Clear all', onTap: _clearAll),
       ],
       child: _loading
-          ? Center(child: CircularProgressIndicator(color: p.accent))
+          ? Center(child: CircularProgressIndicator(color: HomeColors.lavender))
           : _items.isEmpty
-              ? SettingsEmptyState(
-                  palette: p,
-                  icon: Icons.forum_outlined,
-                  title: 'Wala pang chat history',
-                  body: 'Dito lalabas ang mga usapan ninyo ni Zoe. '
-                      'Naka-save lang ito sa phone mo.',
+              ? const Center(
+                  child: SingleChildScrollView(
+                    child: ZoeEmptyState(
+                      top: 0,
+                      title: 'No chats yet',
+                      body: 'Your chats with Zoe show up here. They stay on this phone.',
+                    ),
+                  ),
                 )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-                  itemCount: _items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (_, i) {
-                    final c = _items[i];
-                    return SettingsListCard(
-                      palette: p,
-                      title: c.title,
-                      body: c.lastMessage,
-                      meta: '${c.messageCount} messages · ${relativeDay(c.updatedAt)}',
-                      onTap: () => context.push('/settings/chat-history/${c.id}'),
-                      onLongPress: () => _delete(c),
-                    );
-                  },
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(ZoeSpace.screen, 4, ZoeSpace.screen, 32),
+                  children: [
+                    ZoeCardList(
+                      children: [
+                        for (final c in _items)
+                          Semantics(
+                            hint: 'Press and hold to delete',
+                            child: ZoeRow(
+                              title: c.title,
+                              maxTitleLines: 1,
+                              captionWidget: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (c.lastMessage.isNotEmpty)
+                                    Text(
+                                      c.lastMessage,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: ZoeText.label.copyWith(
+                                          fontWeight: FontWeight.w400, color: HomeColors.inkSoft),
+                                    ),
+                                  const SizedBox(height: 4),
+                                  Text('${_messages(c.messageCount)} · ${relativeDay(c.updatedAt)}',
+                                      style: ZoeText.caption),
+                                ],
+                              ),
+                              trailing:
+                                  Icon(Icons.chevron_right_rounded, size: 20, color: HomeColors.inkSoft),
+                              onTap: () => context.push('/settings/chat-history/${c.id}'),
+                              onLongPress: () => _delete(c),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text('Press and hold a chat to delete it.',
+                        textAlign: TextAlign.center, style: ZoeText.caption),
+                  ],
                 ),
     );
   }
+
+  static String _messages(int n) => n == 1 ? '1 message' : '$n messages';
 }
 
 /// Basahin ang isang usapan (read-only).
@@ -138,7 +167,6 @@ class ChatConversationScreen extends StatefulWidget {
 }
 
 class _ChatConversationScreenState extends State<ChatConversationScreen> {
-  SettingsPalette get _p => SettingsPalette(ZoeTheme.isDark);
   List<ChatMessage> _messages = const [];
   bool _loading = true;
 
@@ -164,43 +192,27 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final p = _p;
-    return SettingsSubScaffold(
-      palette: p,
+    return _SubScreen(
       title: 'Chat',
       child: _loading
-          ? Center(child: CircularProgressIndicator(color: p.accent))
+          ? Center(child: CircularProgressIndicator(color: HomeColors.lavender))
           : _messages.isEmpty
-              ? SettingsEmptyState(
-                  palette: p,
-                  icon: Icons.forum_outlined,
-                  title: 'Walang laman',
-                  body: 'Na-delete na siguro ang usapang ito.',
+              ? const Center(
+                  child: SingleChildScrollView(
+                    child: ZoeEmptyState(top: 0, title: 'Nothing here', body: 'This chat may have been deleted.'),
+                  ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+                  padding: const EdgeInsets.fromLTRB(ZoeSpace.screen, 8, ZoeSpace.screen, 32),
                   itemCount: _messages.length,
                   itemBuilder: (_, i) {
                     final m = _messages[i];
-                    return Align(
-                      alignment: m.fromZoe ? Alignment.centerLeft : Alignment.centerRight,
-                      child: Container(
-                        constraints: BoxConstraints(
-                            maxWidth: MediaQuery.sizeOf(context).width * 0.78),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: m.fromZoe ? p.card : p.accent,
-                          borderRadius: BorderRadius.circular(20),
-                          border: m.fromZoe ? Border.all(color: p.divider) : null,
-                        ),
-                        child: Text(
-                          m.content,
-                          style: SettingsText.body(p).copyWith(
-                            color: m.fromZoe ? p.ink : Colors.white,
-                            fontSize: 16,
-                          ),
-                        ),
+                    if (!m.fromZoe) return UserBubble(m.content);
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 48, bottom: 10),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: ZoeSurface(child: Text(m.content, style: ChatText.bubble)),
                       ),
                     );
                   },
@@ -209,149 +221,26 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
   }
 }
 
-// ───────────────────────── shared sub-screen widgets ─────────────────────────
-
-/// Scaffold ng Settings sub-screens (Chat history, Memories): back + title.
-class SettingsSubScaffold extends StatelessWidget {
-  final SettingsPalette palette;
+/// ← title + laman. Para sa dalawang screen dito.
+class _SubScreen extends StatelessWidget {
   final String title;
   final List<Widget> actions;
   final Widget child;
 
-  const SettingsSubScaffold({
-    super.key,
-    required this.palette,
-    required this.title,
-    required this.child,
-    this.actions = const [],
-  });
+  const _SubScreen({required this.title, required this.child, this.actions = const []});
 
   @override
-  Widget build(BuildContext context) {
-    final p = palette;
-    return Scaffold(
-      backgroundColor: p.bg,
-      appBar: AppBar(
-        backgroundColor: p.bg,
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: p.ink,
-        title: Text(title,
-            style: TextStyle(
-                fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w700, color: p.ink)),
-        actions: actions,
-      ),
-      body: SafeArea(top: false, child: child),
-    );
-  }
-}
-
-class SettingsEmptyState extends StatelessWidget {
-  final SettingsPalette palette;
-  final IconData icon;
-  final String title;
-  final String body;
-
-  const SettingsEmptyState({
-    super.key,
-    required this.palette,
-    required this.icon,
-    required this.title,
-    required this.body,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = palette;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(40),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(color: p.iconBg, shape: BoxShape.circle),
-              child: Icon(icon, color: p.accent, size: 38),
-            ),
-            const SizedBox(height: 18),
-            Text(title, textAlign: TextAlign.center, style: SettingsText.tileTitle(p)),
-            const SizedBox(height: 6),
-            Text(body, textAlign: TextAlign.center, style: SettingsText.body(p)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Card sa listahan: title · 2-line preview · meta.
-class SettingsListCard extends StatelessWidget {
-  final SettingsPalette palette;
-  final String title;
-  final String body;
-  final String meta;
-  final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
-  final Widget? trailing;
-  final int titleMaxLines;
-
-  const SettingsListCard({
-    super.key,
-    required this.palette,
-    required this.title,
-    required this.body,
-    required this.meta,
-    this.onTap,
-    this.onLongPress,
-    this.trailing,
-    this.titleMaxLines = 1,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = palette;
-    return Material(
-      color: p.card,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 10, 16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: HomeColors.cream,
+        body: SafeArea(
+          child: Column(
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        maxLines: titleMaxLines,
-                        overflow: TextOverflow.ellipsis,
-                        style: SettingsText.tileTitle(p).copyWith(fontSize: 17)),
-                    if (body.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(body,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: SettingsText.body(p)),
-                    ],
-                    const SizedBox(height: 8),
-                    Text(meta,
-                        style: SettingsText.body(p)
-                            .copyWith(fontSize: 13, color: p.sectionLabel)),
-                  ],
-                ),
-              ),
-              if (trailing != null) trailing!,
+              ZoeAppBar(title: title, actions: actions),
+              Expanded(child: child),
             ],
           ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// "Today" / "Yesterday" / "Nov 3".

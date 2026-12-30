@@ -9,6 +9,12 @@ import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/core/device/device_memory.dart';
 import 'package:zoe_remind/core/theme/zoe_theme.dart';
 import 'package:zoe_remind/core/services/data_wipe.dart';
+import 'package:zoe_remind/core/theme/app_shadows.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_card.dart';
+import 'package:zoe_remind/core/widgets/zoe_sheet.dart';
 import 'package:zoe_remind/core/widgets/zoe_snackbar.dart';
 import 'package:zoe_remind/database/models/model_info.dart';
 import 'package:zoe_remind/database/repositories/chat_history_repository.dart';
@@ -16,6 +22,7 @@ import 'package:zoe_remind/database/repositories/settings_repository.dart';
 import 'package:zoe_remind/features/companion/controllers/mood_log.dart';
 import 'package:zoe_remind/features/companion/models/mood_week.dart';
 import 'package:zoe_remind/features/companion/models/user_tone.dart';
+import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/onboarding/widgets/profile_page.dart' show showPolicySheet;
 import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart';
@@ -23,7 +30,6 @@ import 'package:zoe_remind/features/settings/brain_download_flow.dart';
 import 'package:zoe_remind/features/settings/widgets/brain_card.dart';
 import 'package:zoe_remind/features/settings/widgets/profile_card.dart';
 import 'package:zoe_remind/features/settings/widgets/settings_dialogs.dart';
-import 'package:zoe_remind/features/settings/widgets/settings_styles.dart';
 import 'package:zoe_remind/features/settings/widgets/settings_tiles.dart';
 import 'package:zoe_remind/supabase/model_config_service.dart';
 
@@ -81,7 +87,6 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   int _versionTaps = 0;
   static const _tapsToUnlock = 7;
 
-  SettingsPalette get _p => SettingsPalette(ZoeTheme.isDark);
   bool get _darkMode => ZoeTheme.isDark;
 
   @override
@@ -234,7 +239,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   // ───────────────────────── Profile ─────────────────────────
 
   Future<void> _editName() async {
-    final name = await showEditNameDialog(context, _profile?.name ?? '', _p);
+    final name = await showEditNameDialog(context, _profile?.name ?? '');
     if (name == null || name == _profile?.name || !mounted) return;
     await _save(() async {
       await _settings.setUserName(name);
@@ -289,7 +294,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       case DownloadPhase.done:
         _loadModels();
         if (pr.filesLeft == 0) {
-          ZoeSnack.show(context, '${_name(pr.tier)} is ready 🧠✨');
+          ZoeSnack.show(context, '${_name(pr.tier)} is ready ✨');
         } else {
           ZoeSnack.show(context, "Zoe can chat now. One file didn't finish, so tap Retry on Wi-Fi.");
         }
@@ -298,7 +303,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         ZoeSnack.show(context, pr.message ?? 'Download failed', error: true);
       case DownloadPhase.cancelled:
         _loadModels();
-        ZoeSnack.show(context, 'Download paused — tap Resume anytime');
+        ZoeSnack.show(context, 'Download paused. Tap Resume anytime.');
       default:
         break;
     }
@@ -337,14 +342,12 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         ZoeSnack.show(context, '${config.displayName} is up to date (v${config.version})');
         return;
       }
-      final ok = await confirmAction(
+      final ok = await showZoeConfirm(
         context,
-        palette: _p,
-        danger: false,
         title: 'Update to v${config.version}?',
         message: 'The new version (${BrainBundle.size(config.sizeBytes)}) will replace the old one. '
             'Wi-Fi is recommended.',
-        confirmLabel: 'Update',
+        confirm: 'Update',
       );
       if (!ok || !mounted) return;
       // deleteModel() ay lumilipat sa kabilang model kapag ito ang pinili;
@@ -374,12 +377,12 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       message = "Zoe's brain will be removed from this phone. Her replies will be simpler "
           'until you download it again. Your tasks, reminders and notes stay.';
     }
-    final ok = await confirmAction(
+    final ok = await showZoeConfirm(
       context,
-      palette: _p,
       title: 'Delete $name?',
       message: message,
-      confirmLabel: 'Delete',
+      confirm: 'Delete',
+      danger: true,
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
@@ -413,20 +416,20 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   Future<void> _setRemindersOn(bool on) async {
     HapticFeedback.lightImpact();
     await _save(() => _alarms.setEnabled(on),
-        ok: on ? 'Reminders ON 🔔 — tutunog na si Zoe' : 'Reminders OFF 🔕 — walang tutunog');
+        ok: on ? 'Reminders are on' : 'Reminders are off. Nothing will ring.');
   }
 
   Future<void> _pickSound() async {
-    final s = await showSoundPicker(context, _p, _alarms.sound.value);
+    final s = await showSoundPicker(context, _alarms.sound.value);
     if (s == null || s == _alarms.sound.value) return;
     await _save(() => _alarms.setSound(s), ok: 'Alarm sound: ${s.label}');
   }
 
   Future<void> _setVibrate(bool on) =>
-      _save(() => _alarms.setVibrate(on), ok: on ? 'Vibration ON' : 'Vibration OFF');
+      _save(() => _alarms.setVibrate(on), ok: on ? 'Vibration is on' : 'Vibration is off');
 
   Future<void> _pickSnooze() async {
-    final m = await showSnoozePicker(context, _p, _alarms.defaultSnooze.value);
+    final m = await showSnoozePicker(context, _alarms.defaultSnooze.value);
     if (m == null || m == _alarms.defaultSnooze.value) return;
     await _save(() => _alarms.setDefaultSnooze(m), ok: 'Default snooze: $m minutes');
   }
@@ -439,13 +442,13 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   // ───────────────────────── Privacy & Memory ─────────────────────────
 
   Future<void> _clearChats() async {
-    final ok = await confirmAction(
+    final ok = await showZoeConfirm(
       context,
-      palette: _p,
       title: 'Clear chat history?',
-      message: 'Mabubura ang lahat ng usapan ninyo ni Zoe. '
-          'Hindi ito mababawi. Hindi mabubura ang tasks, reminders at notes.',
-      confirmLabel: 'Clear',
+      message: "All your chats with Zoe will be deleted. This can't be undone. "
+          'Your tasks, reminders and notes stay.',
+      confirm: 'Clear',
+      danger: true,
     );
     if (!ok) return;
     await _save(_chats.clearAll, ok: 'Chat history cleared');
@@ -454,53 +457,51 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   Future<void> _setLongTermMemory(bool on) async {
     setState(() => _longTermMemory = on);
     await _save(() => _settings.setLongTermMemory(on),
-        ok: on ? 'Zoe will learn and remember what you tell her 💭' : "Zoe won't save new memories");
+        ok: on ? 'Zoe will remember what you tell her' : "Zoe won't save new memories");
   }
 
   /// ON → magbibilang si Zoe. OFF → titigil at buburahin ang laman (may confirm).
   Future<void> _setMoodLog(bool on) async {
     if (!on) {
-      final ok = await confirmAction(
+      final ok = await showZoeConfirm(
         context,
-        palette: _p,
-        title: 'I-off ang mood log?',
-        message: 'Hindi na magbibilang si Zoe kung ilang araw kang pagod o stressed, '
-            'at mabubura ang laman ngayon. Pwede mo itong i-on ulit kahit kailan.',
-        confirmLabel: 'I-off',
+        title: 'Turn off the mood log?',
+        message: 'Zoe will stop counting moods, and what she has now will be deleted. '
+            'You can turn it back on anytime.',
+        confirm: 'Turn off',
+        danger: true,
       );
       if (!ok || !mounted) return;
     }
     await _save(() => _moodLog.setEnabled(on),
-        ok: on ? 'Mood log ON — sa phone mo lang 🔒' : 'Mood log OFF — nabura na ang laman');
+        ok: on ? 'Mood log is on. It stays on this phone.' : 'Mood log is off and cleared');
     if (mounted) setState(() {});
     await _loadCounts();
   }
 
   Future<void> _clearMoodLog() async {
-    final ok = await confirmAction(
+    final ok = await showZoeConfirm(
       context,
-      palette: _p,
-      title: 'Burahin ang mood log?',
-      message: 'Mabubura ang bilang ng pagod, stressed at iba pa sa huling 7 araw. '
-          'Hindi ito mababawi. Hindi mabubura ang chats, tasks, reminders at notes.',
-      confirmLabel: 'Burahin',
+      title: "Clear this week's mood?",
+      message: "The moods counted in the last 7 days will be deleted. This can't be undone.",
+      confirm: 'Clear',
+      danger: true,
     );
     if (!ok) return;
-    await _save(_moodLog.clearAll, ok: 'Nabura na ang mood log');
+    await _save(_moodLog.clearAll, ok: 'Mood log cleared');
   }
 
-  /// Iisang "Burahin lahat ng data" (DataWipe). Isang tanong lang —
+  /// Iisang "Delete all data" (DataWipe). Isang tanong lang —
   /// malinaw ang mabubura at hindi mababawi. Pagkatapos: dito pa rin sa app.
   Future<void> _wipeAll() async {
-    final ok0 = await confirmAction(
+    final ok0 = await showZoeConfirm(
       context,
-      palette: _p,
-      title: 'Burahin lahat ng data?',
-      message: 'Mabubura ang lahat ng tasks, reminders (at alarms), notes, '
-          'usapan ninyo ni Zoe, memories, mood at history. '
-          'Hindi na ito mababawi.\n\n'
-          'Maiiwan: pangalan mo, language, settings ng app, at ang na-download na Zoe.',
-      confirmLabel: 'Burahin lahat',
+      title: 'Delete all data?',
+      message: 'Your tasks, reminders, alarms, notes, chats, memories, moods and history '
+          "will be deleted. This can't be undone.\n\n"
+          "Zoe keeps your name, your settings and her downloaded brain.",
+      confirm: 'Delete all',
+      danger: true,
     );
     if (!ok0 || !mounted) return;
 
@@ -510,23 +511,23 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     setState(() => _busy = false);
     ZoeSnack.show(
       context,
-      ok ? 'Nabura na lahat. Bagong simula tayo 🌱' : "Hindi natapos ang pagbura. Subukan ulit.",
+      ok ? 'All data deleted. Fresh start 🌱' : "Couldn't delete everything. Please try again.",
       error: !ok,
     );
     await _load();
   }
 
-  /// "Pagod 2 · Stressed 1 · Masaya 3" — o "Wala pa" kapag walang laman.
+  /// "Tired 2 · Stressed 1 · Happy 3"
   String _moodWeekSubtitle() {
-    if (!_moodLog.enabled.value) return 'OFF';
-    if (_moodWeek.isEmpty) return 'Wala pa sa huling 7 araw';
+    if (!_moodLog.enabled.value) return 'The mood log is off';
+    if (_moodWeek.isEmpty) return 'Nothing in the last 7 days';
     const order = [
-      (UserTone.tired, 'Pagod'),
+      (UserTone.tired, 'Tired'),
       (UserTone.stressed, 'Stressed'),
-      (UserTone.sad, 'Malungkot'),
-      (UserTone.upset, 'Inis'),
-      (UserTone.worried, 'Kabado'),
-      (UserTone.happy, 'Masaya'),
+      (UserTone.sad, 'Sad'),
+      (UserTone.upset, 'Upset'),
+      (UserTone.worried, 'Worried'),
+      (UserTone.happy, 'Happy'),
     ];
     return [
       for (final (tone, label) in order)
@@ -552,7 +553,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final left = _tapsToUnlock - _versionTaps;
     if (left <= 0) {
       _versionTaps = 0;
-      await _save(() => _settings.setDeveloperUnlocked(true), ok: 'Developer options unlocked 🛠️');
+      await _save(() => _settings.setDeveloperUnlocked(true), ok: 'Developer options are on');
       if (mounted) setState(() => _developer = true);
     } else if (left <= 3) {
       ZoeSnack.show(context, '$left more ${left == 1 ? 'tap' : 'taps'} to developer options');
@@ -572,16 +573,16 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   String _setupSubtitle() {
     final s = _setup;
     if (s == null) return 'Checking…';
-    if (s.allOk) return 'All set — ${s.readyCount}/${s.items.length} ready';
-    if (!s.criticalOk) return 'Needs setup — reminders may not ring';
-    return '${s.readyCount}/${s.items.length} ready · tap to finish';
+    if (s.allOk) return 'All set · ${s.readyCount} of ${s.items.length} ready';
+    if (!s.criticalOk) return 'Needs setup. Reminders may not ring.';
+    return '${s.readyCount} of ${s.items.length} ready · tap to finish';
   }
 
   Color? _setupColor() {
     final s = _setup;
     if (s == null) return null;
-    if (s.allOk) return _p.mint;
-    return s.criticalOk ? _p.amber : _p.coral;
+    if (s.allOk) return HomeColors.mint;
+    return s.criticalOk ? HomeColors.amber : HomeColors.coral;
   }
 
   String _count(int n, String one, String many) => n == 0
@@ -590,7 +591,6 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
 
   @override
   Widget build(BuildContext context) {
-    final p = _p;
     final remindersOn = _alarms.enabled.value;
     final inUse = _inUse;
     final runningTier = _downloader.runningTier;
@@ -599,22 +599,20 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       value: (_darkMode ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
           .copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        backgroundColor: p.bg,
+        backgroundColor: HomeColors.cream,
         body: SafeArea(
           bottom: false,
           child: _loading
-              ? Center(child: CircularProgressIndicator(color: p.accent))
+              ? Center(child: CircularProgressIndicator(color: HomeColors.lavender))
               : RefreshIndicator(
-                  color: p.accent,
+                  color: HomeColors.lavender,
                   onRefresh: _load,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 40),
+                    padding: const EdgeInsets.fromLTRB(ZoeSpace.screen, 12, ZoeSpace.screen, 32),
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 28, 24, 26),
-                        child: Text('Settings', style: SettingsText.title(p)),
-                      ),
+                      Semantics(header: true, child: Text('Settings', style: ZoeText.h1)),
+                      const SizedBox(height: 12),
 
                       // 1. Profile
                       ProfileCard(
@@ -624,17 +622,16 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                       ),
 
                       // 2. Zoe's Brain — isang card kada model
-                      SettingsSection("Zoe's brain", palette: p),
+                      const ZoeSection("Zoe's brain"),
                       for (final tier in ModelTier.values)
                         if (_visible(tier)) ...[
-                          if (tier != ModelTier.lite) const SizedBox(height: 14),
+                          if (tier != ModelTier.lite) const SizedBox(height: ZoeSpace.gap),
                           BrainCard(
                             tier: tier,
                             title: _name(tier),
                             description: _configs[tier]?.description,
                             info: _info(tier),
                             progress: _downloader.progress.value,
-                            palette: p,
                             busy: _busy,
                             active: inUse == tier,
                             lockedNote: _lockedNote(tier),
@@ -655,158 +652,153 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                         ],
 
                       // 3. Reminders
-                      SettingsSection('Reminders', palette: p),
-                      SettingsTile.toggle(
-                        icon: remindersOn
-                            ? Icons.notifications_active_outlined
-                            : Icons.notifications_off_outlined,
-                        title: 'Reminders',
-                        subtitle: remindersOn
-                            ? 'Zoe will ring for your reminders'
-                            : 'OFF — no reminder will ring',
-                        value: remindersOn,
-                        onChanged: _setRemindersOn,
-                        palette: p,
-                      ),
-                      SettingsTile.nav(
-                        icon: Icons.music_note_outlined,
-                        title: 'Alarm sound',
-                        subtitle: _alarms.sound.value.label,
-                        onTap: _pickSound,
-                        palette: p,
-                      ),
-                      SettingsTile.toggle(
-                        icon: Icons.vibration_rounded,
-                        title: 'Vibration',
-                        subtitle: 'Vibrate while a reminder rings',
-                        value: _alarms.vibrate.value,
-                        onChanged: _setVibrate,
-                        palette: p,
-                      ),
-                      SettingsTile.nav(
-                        icon: Icons.snooze_rounded,
-                        title: 'Default snooze',
-                        subtitle: '${_alarms.defaultSnooze.value} minutes',
-                        onTap: _pickSnooze,
-                        palette: p,
-                      ),
-                      SettingsTile.nav(
-                        icon: Icons.tune_rounded,
-                        title: 'Reminder Setup',
-                        subtitle: _setupSubtitle(),
-                        subtitleColor: _setupColor(),
-                        onTap: _openReminderSetup,
-                        palette: p,
-                        showDivider: false,
+                      const ZoeSection('Reminders'),
+                      ZoeCardList(
+                        children: [
+                          SettingsRow.toggle(
+                            icon: remindersOn
+                                ? Icons.notifications_active_outlined
+                                : Icons.notifications_off_outlined,
+                            title: 'Reminders',
+                            caption: remindersOn
+                                ? 'Zoe will ring for your reminders'
+                                : 'Off. No reminder will ring.',
+                            value: remindersOn,
+                            onChanged: _setRemindersOn,
+                          ),
+                          SettingsRow.nav(
+                            icon: Icons.music_note_outlined,
+                            title: 'Alarm sound',
+                            caption: _alarms.sound.value.label,
+                            onTap: _pickSound,
+                          ),
+                          SettingsRow.toggle(
+                            icon: Icons.vibration_rounded,
+                            title: 'Vibration',
+                            caption: 'Vibrate while a reminder rings',
+                            value: _alarms.vibrate.value,
+                            onChanged: _setVibrate,
+                          ),
+                          SettingsRow.nav(
+                            icon: Icons.snooze_rounded,
+                            title: 'Default snooze',
+                            caption: '${_alarms.defaultSnooze.value} minutes',
+                            onTap: _pickSnooze,
+                          ),
+                          SettingsRow.nav(
+                            icon: Icons.tune_rounded,
+                            title: 'Reminder setup',
+                            caption: _setupSubtitle(),
+                            captionColor: _setupColor(),
+                            onTap: _openReminderSetup,
+                          ),
+                        ],
                       ),
 
                       // 4. Privacy & Memory
-                      SettingsSection('Privacy & memory', palette: p),
-                      _PrivacyBanner(palette: p),
-                      SettingsTile(
-                        icon: Icons.forum_outlined,
-                        title: 'Chat history',
-                        subtitle: _count(_chatCount, 'message', 'messages'),
-                        onTap: () => context.push('/settings/chat-history'),
-                        palette: p,
-                        trailing: _ClearButton(
-                          palette: p,
-                          onTap: _chatCount == 0 ? null : _clearChats,
-                        ),
+                      const ZoeSection('Privacy & memory'),
+                      const _PrivacyBanner(),
+                      const SizedBox(height: ZoeSpace.gap),
+                      ZoeCardList(
+                        children: [
+                          SettingsRow(
+                            icon: Icons.forum_outlined,
+                            title: 'Chat history',
+                            caption: _count(_chatCount, 'message', 'messages'),
+                            onTap: () => context.push('/settings/chat-history'),
+                            trailing: _chatCount == 0 ? null : ZoeLink('Clear', onTap: _clearChats),
+                          ),
+                          SettingsRow.toggle(
+                            icon: Icons.psychology_outlined,
+                            title: 'Long-term memory',
+                            // Auto-save: natututunan ni Zoe ang sinasabi mo (walang tanong).
+                            // Hindi ipinapakita ang listahan ng memories — ON/OFF lang.
+                            caption: _longTermMemory
+                                ? 'Zoe remembers what you tell her'
+                                : "Zoe won't save new memories",
+                            value: _longTermMemory,
+                            onChanged: _setLongTermMemory,
+                          ),
+                          SettingsRow.toggle(
+                            icon: Icons.insights_outlined,
+                            title: 'Mood log',
+                            caption: _moodLog.enabled.value
+                                ? 'Counts moods like tired or stressed. Clears after 7 days.'
+                                : "Off. Zoe isn't counting moods.",
+                            value: _moodLog.enabled.value,
+                            onChanged: _setMoodLog,
+                          ),
+                          SettingsRow(
+                            icon: Icons.calendar_view_week_outlined,
+                            title: "This week's mood",
+                            caption: _moodWeekSubtitle(),
+                            trailing: _moodWeek.isEmpty ? null : ZoeLink('Clear', onTap: _clearMoodLog),
+                          ),
+                        ],
                       ),
-                      SettingsTile.toggle(
-                        icon: Icons.psychology_outlined,
-                        title: 'Long-term memory',
-                        // Auto-save: natututunan ni Zoe ang sinasabi mo (walang tanong).
-                        // Hindi ipinapakita ang listahan ng memories — ON/OFF lang.
-                        subtitle: _longTermMemory
-                            ? 'Zoe learns and remembers what you tell her'
-                            : "Zoe won't save new memories",
-                        value: _longTermMemory,
-                        onChanged: _setLongTermMemory,
-                        palette: p,
-                      ),
-                      SettingsTile.toggle(
-                        icon: Icons.insights_outlined,
-                        title: 'Mood log (7 araw)',
-                        subtitle: _moodLog.enabled.value
-                            ? 'Bilang lang ng pagod, stressed… sa phone mo lang. '
-                                'Kusang nabubura after 7 days.'
-                            : 'OFF — hindi nagbibilang si Zoe',
-                        value: _moodLog.enabled.value,
-                        onChanged: _setMoodLog,
-                        palette: p,
-                      ),
-                      SettingsTile(
-                        icon: Icons.calendar_view_week_outlined,
-                        title: 'Ngayong linggo',
-                        subtitle: _moodWeekSubtitle(),
-                        palette: p,
-                        trailing: _ClearButton(
-                          palette: p,
-                          label: 'Burahin',
-                          onTap: _moodWeek.isEmpty ? null : _clearMoodLog,
-                        ),
-                      ),
-                      SettingsTile(
-                        icon: Icons.delete_forever_outlined,
-                        title: 'Burahin lahat ng data',
-                        subtitle: 'Tasks, reminders, notes, chats, memories at mood. '
-                            'Maiiwan ang pangalan mo, settings at si Zoe (model).',
-                        palette: p,
-                        showDivider: false,
-                        trailing: _ClearButton(
-                          palette: p,
-                          label: _busy ? '…' : 'Burahin',
-                          onTap: _busy ? null : _wipeAll,
-                        ),
+                      const SizedBox(height: ZoeSpace.gap),
+                      // Hiwalay na card para hindi mapindot nang di sinasadya.
+                      ZoeCardList(
+                        children: [
+                          SettingsRow(
+                            icon: Icons.delete_forever_outlined,
+                            iconColor: HomeColors.coral,
+                            title: 'Delete all data',
+                            caption: "Keeps your name, settings and Zoe's brain.",
+                            trailing: ZoeButton.small(
+                              label: 'Delete',
+                              kind: ZoeButtonKind.danger,
+                              onTap: _busy ? null : _wipeAll,
+                            ),
+                          ),
+                        ],
                       ),
 
                       // 5. Appearance
-                      SettingsSection('Appearance', palette: p),
-                      SettingsTile.toggle(
-                        icon: Icons.dark_mode_outlined,
-                        title: 'Dark mode',
-                        subtitle: 'Easier on the eyes at night',
-                        value: _darkMode,
-                        onChanged: _setDarkMode,
-                        palette: p,
-                        showDivider: false,
+                      const ZoeSection('Appearance'),
+                      ZoeCardList(
+                        children: [
+                          SettingsRow.toggle(
+                            icon: Icons.dark_mode_outlined,
+                            title: 'Dark mode',
+                            caption: 'Easier on the eyes at night',
+                            value: _darkMode,
+                            onChanged: _setDarkMode,
+                          ),
+                        ],
                       ),
 
                       // 6. About (+ 7. Developer kapag na-unlock)
-                      SettingsSection('About', palette: p),
-                      SettingsTile(
-                        icon: Icons.info_outline_rounded,
-                        title: 'App version',
-                        subtitle: '${AppConfig.version} (build ${AppConfig.build})',
-                        onTap: _tapVersion,
-                        palette: p,
+                      const ZoeSection('About'),
+                      ZoeCardList(
+                        children: [
+                          SettingsRow(
+                            icon: Icons.info_outline_rounded,
+                            title: 'App version',
+                            caption: '${AppConfig.version} (build ${AppConfig.build})',
+                            onTap: _tapVersion,
+                          ),
+                          SettingsRow(
+                            icon: Icons.favorite_outline_rounded,
+                            title: AppConfig.appName,
+                            caption: 'Made by ${AppConfig.company}',
+                          ),
+                          SettingsRow.nav(
+                            icon: Icons.shield_outlined,
+                            title: 'Terms & privacy',
+                            caption: 'How Zoe keeps your data safe',
+                            onTap: () => showPolicySheet(context),
+                          ),
+                          if (_developer)
+                            SettingsRow.nav(
+                              icon: Icons.build_outlined,
+                              iconColor: HomeColors.amber,
+                              title: 'Developer',
+                              caption: 'Alarm check and debug tools',
+                              onTap: _openDeveloper,
+                            ),
+                        ],
                       ),
-                      SettingsTile(
-                        icon: Icons.favorite_outline_rounded,
-                        title: AppConfig.appName,
-                        subtitle: 'Made by ${AppConfig.company}',
-                        palette: p,
-                      ),
-                      SettingsTile.nav(
-                        icon: Icons.shield_outlined,
-                        title: 'Terms & Privacy',
-                        subtitle: 'How Zoe keeps your data safe',
-                        onTap: () => showPolicySheet(context),
-                        palette: p,
-                        showDivider: _developer,
-                      ),
-                      if (_developer)
-                        SettingsTile.nav(
-                          icon: Icons.build_outlined,
-                          title: 'Developer',
-                          subtitle: 'Alarm Check & debug tools',
-                          onTap: _openDeveloper,
-                          palette: p,
-                          showDivider: false,
-                          iconColor: p.amber,
-                        ),
                     ],
                   ),
                 ),
@@ -816,62 +808,29 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   }
 }
 
-/// "Lahat ng data mo ay nasa phone mo lang" — mint banner.
+/// "Your data stays on this phone" — tapat: may exception ang Report.
 class _PrivacyBanner extends StatelessWidget {
-  final SettingsPalette palette;
-  const _PrivacyBanner({required this.palette});
+  const _PrivacyBanner();
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: palette.mint.withValues(alpha: palette.dark ? 0.16 : 0.12),
-          borderRadius: BorderRadius.circular(20),
-        ),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: ZoeBox.tint(HomeColors.mintLight),
         child: Row(
           children: [
-            Icon(Icons.lock_outline_rounded, color: palette.mint, size: 26),
-            const SizedBox(width: 14),
+            const Icon(Icons.lock_outline_rounded, color: HomeColors.mint, size: 22),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Lahat ng data mo ay nasa phone mo lang',
-                      style: SettingsText.tileTitle(palette).copyWith(fontSize: 16)),
+                  Text('Your data stays on this phone', style: ZoeText.title),
                   const SizedBox(height: 2),
-                  Text('Walang account, walang upload. Your data stays on this phone.',
-                      style: SettingsText.body(palette).copyWith(fontSize: 13)),
+                  Text('No account. A reply is sent only if you choose to report it.', style: ZoeText.caption),
                 ],
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Maliit na "Clear" button sa dulo ng row. null onTap = disabled (walang laman).
-class _ClearButton extends StatelessWidget {
-  final SettingsPalette palette;
-  final VoidCallback? onTap;
-  final String label;
-  const _ClearButton({required this.palette, required this.onTap, this.label = 'Clear'});
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: onTap,
-      style: TextButton.styleFrom(
-        foregroundColor: palette.coral,
-        disabledForegroundColor: palette.sectionLabel.withValues(alpha: 0.5),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-      child: Text(label, style: SettingsText.button),
-    );
-  }
+      );
 }

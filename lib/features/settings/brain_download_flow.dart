@@ -4,11 +4,9 @@ import 'package:zoe_remind/ai/model_manager/model_downloader.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/core/device/device_memory.dart';
 import 'package:zoe_remind/core/device/net_status.dart';
-import 'package:zoe_remind/core/theme/zoe_theme.dart';
+import 'package:zoe_remind/core/widgets/zoe_sheet.dart';
 import 'package:zoe_remind/core/widgets/zoe_snackbar.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
-import 'package:zoe_remind/features/settings/widgets/settings_dialogs.dart';
-import 'package:zoe_remind/features/settings/widgets/settings_styles.dart';
 
 /// Polish 3a — iisang daan ng [Download] / [Resume] para sa Settings at Zoe Chat:
 /// internet → config → RAM → libreng space → tanong → simula.
@@ -70,15 +68,13 @@ class BrainDownloadFlow {
     }
 
     final size = BrainBundle.size(bytes);
-    final ok = await confirmAction(
+    final ok = await showZoeConfirm(
       context,
-      palette: SettingsPalette(ZoeTheme.isDark),
-      danger: false,
       title: resuming ? 'Resume download?' : 'Download ${config.displayName}?',
       message: net == NetKind.mobile
           ? "You're on mobile data. This download is $size, so Wi-Fi is better. Continue anyway?"
           : '$size, one time only. Keep Zoe open until it finishes.',
-      confirmLabel: resuming ? 'Resume' : 'Download',
+      confirm: resuming ? 'Resume' : 'Download',
     );
     if (!ok) return false;
     downloader.start(tier); // hindi ina-await — live ang update
