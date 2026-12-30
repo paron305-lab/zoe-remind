@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:zoe_remind/core/constants/asset_paths.dart';
+import 'package:zoe_remind/ai/model_manager/brain_bundle.dart';
+import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/core/constants/policy.dart';
+import 'package:zoe_remind/core/theme/app_shadows.dart';
 import 'package:zoe_remind/core/theme/colors.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/onboarding/controllers/onboarding_permissions.dart';
 import 'package:zoe_remind/features/onboarding/models/onboarding_result.dart';
+import 'package:zoe_remind/features/onboarding/widgets/floating_logo.dart';
 import 'package:zoe_remind/features/onboarding/widgets/onboarding_background.dart';
-import 'package:zoe_remind/features/onboarding/widgets/onboarding_buttons.dart';
 import 'package:zoe_remind/features/onboarding/widgets/page_dots.dart';
 import 'package:zoe_remind/features/onboarding/widgets/permissions_page.dart';
 import 'package:zoe_remind/features/onboarding/widgets/profile_page.dart';
@@ -35,7 +41,6 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _pageCount = 3;
 
-  final PageController _pageController = PageController();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _ageController = TextEditingController();
   late final AppLifecycleListener _lifecycle;
@@ -47,12 +52,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool _policyAccepted = false;
   bool _finished = false;
 
+  /// Laki ng Zoe Lite sa phone na ito (Qwen + e5 kung kaya).
+  int _brainBytes = BrainBundle.total(BrainBundle.files(ModelTier.lite, understands: true));
+
   @override
   void initState() {
     super.initState();
     // Exact alarms are granted in system Settings; re-check on return.
     _lifecycle = AppLifecycleListener(onResume: _refreshPermissions);
     _refreshPermissions();
+    _loadBrainSize();
     _nameController.addListener(_onFormChanged);
     _ageController.addListener(_onFormChanged);
   }
@@ -60,10 +69,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   void dispose() {
     _lifecycle.dispose();
-    _pageController.dispose();
     _nameController.dispose();
     _ageController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadBrainSize() async {
+    final understands = await BrainBundle.understands();
+    if (!mounted) return;
+    setState(() {
+      _brainBytes = BrainBundle.total(BrainBundle.files(ModelTier.lite, understands: understands));
+    });
   }
 
   // ---------- Profile validation ----------
@@ -120,11 +136,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (page < 0 || page >= _pageCount) return;
     FocusManager.instance.primaryFocus?.unfocus(); // close the keyboard
     setState(() => _page = page);
-    _pageController.animateToPage(
-      page,
-      duration: const Duration(milliseconds: 380),
-      curve: Curves.easeOutCubic,
-    );
   }
 
   /// Both AI buttons record the choice, then go to the profile step.
@@ -147,38 +158,49 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _primaryButton() => switch (_page) {
-        0 => OnboardingPrimaryButton(
-            label: 'Get started',
-            onPressed: () => _goTo(1),
+  Widget _content() => switch (_page) {
+        0 => const WelcomePage(),
+        1 => PermissionsPage(
+            notificationsGranted: _notificationsGranted,
+            exactAlarmGranted: _exactAlarmGranted,
+            showExactAlarm: widget.permissions.isAndroid,
+            onAllowNotifications: _requestNotifications,
+            onAllowExactAlarm: _requestExactAlarm,
           ),
-        1 => OnboardingPrimaryButton(
-            label: "Let's get my brain ready",
-            iconPath: ZoeAssets.icDownload,
-            onPressed: () => _chooseDownload(true),
-          ),
-        _ => OnboardingPrimaryButton(
-            label: 'Start using Zoe',
-            onPressed: _profileValid ? _finish : null,
+        _ => ProfilePage(
+            nameController: _nameController,
+            ageController: _ageController,
+            ageError: _ageError,
+            policyAccepted: _policyAccepted,
+            onPolicyChanged: (v) => setState(() => _policyAccepted = v),
           ),
       };
 
-  Widget _secondaryButton() => switch (_page) {
-        0 => const SizedBox.shrink(),
-        1 => OnboardingTextButton(
-            label: 'Maybe later',
-            onPressed: () => _chooseDownload(false),
-          ),
-        _ => OnboardingTextButton(label: 'Back', onPressed: () => _goTo(1)),
+  List<Widget> _buttons() => switch (_page) {
+        0 => [
+            ZoeButton(label: 'Get started', onTap: () => _goTo(1)),
+            const SizedBox(height: 16),
+          ],
+        1 => [
+            ZoeButton(label: 'Get my brain ready', icon: Icons.download_rounded, onTap: () => _chooseDownload(true)),
+            const SizedBox(height: 6),
+            Text('${BrainBundle.size(_brainBytes)} · Wi-Fi recommended',
+                textAlign: TextAlign.center, style: ZoeText.caption),
+            ZoeButton(label: 'Maybe later', kind: ZoeButtonKind.text, onTap: () => _chooseDownload(false)),
+          ],
+        _ => [
+            ZoeButton(label: 'Start using Zoe', onTap: _profileValid ? _finish : null),
+            ZoeButton(label: 'Back', kind: ZoeButtonKind.text, onTap: () => _goTo(1)),
+          ],
       };
 
   @override
   Widget build(BuildContext context) {
-    // Hide the dots while typing, to leave more room above the keyboard.
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // Habang nagta-type: tago si Zoe at ang mga tuldok, para may lugar ang form.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: PopScope(
         canPop: _page == 0,
         onPopInvokedWithResult: (didPop, result) {
@@ -188,52 +210,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           backgroundColor: ZoeColors.lavender,
           body: OnboardingBackground(
             child: SafeArea(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: PageView(
-                      controller: _pageController,
-                      physics: const NeverScrollableScrollPhysics(),
-                      onPageChanged: (i) => setState(() => _page = i),
-                      children: [
-                        const WelcomePage(),
-                        PermissionsPage(
-                          notificationsGranted: _notificationsGranted,
-                          exactAlarmGranted: _exactAlarmGranted,
-                          showExactAlarm: widget.permissions.isAndroid,
-                          onAllowNotifications: _requestNotifications,
-                          onAllowExactAlarm: _requestExactAlarm,
-                        ),
-                        ProfilePage(
-                          nameController: _nameController,
-                          ageController: _ageController,
-                          ageError: _ageError,
-                          policyAccepted: _policyAccepted,
-                          onPolicyChanged: (v) =>
-                              setState(() => _policyAccepted = v),
-                        ),
-                      ],
+              bottom: false,
+              child: LayoutBuilder(
+                builder: (context, box) => Column(
+                  children: [
+                    Expanded(child: typing ? const SizedBox() : _Hero(size: _page == 0 ? 256 : 158)),
+                    // Hindi lalampas ang sheet: may natitira para kay Zoe, at
+                    // puwedeng i-scroll ang laman kapag maliit ang phone.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: box.maxHeight - (typing ? 8 : 96)),
+                      child: _sheet(typing),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (!keyboardOpen) ...[
-                          PageDots(count: _pageCount, index: _page),
-                          const SizedBox(height: 20),
-                        ],
-                        _primaryButton(),
-                        const SizedBox(height: 4),
-                        SizedBox(
-                          height: 48,
-                          child: Center(child: _secondaryButton()),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -241,4 +230,69 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ),
     );
   }
+
+  Widget _sheet(bool typing) => Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: HomeColors.cream,
+          borderRadius: ZoeRadius.sheet,
+          boxShadow: ZoeShadow.sheet,
+        ),
+        child: SafeArea(
+          top: false,
+          child: AnimatedSize(
+            duration: ZoeMotion.sheet,
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    key: ValueKey(_page),
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
+                    child: _content(),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!typing) ...[
+                        PageDots(count: _pageCount, index: _page),
+                        const SizedBox(height: 14),
+                      ],
+                      ..._buttons(),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// Si Zoe sa loob ng malabong bilog; lumiliit kapag kulang ang lugar.
+class _Hero extends StatelessWidget {
+  final double size;
+  const _Hero({required this.size});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(12),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.55), shape: BoxShape.circle),
+              child: FloatingLogo(size: size * 0.74),
+            ),
+          ),
+        ),
+      );
 }

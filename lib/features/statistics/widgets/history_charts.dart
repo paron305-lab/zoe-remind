@@ -1,36 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:zoe_remind/core/theme/zoe_theme.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_card.dart';
+import 'package:zoe_remind/core/widgets/zoe_tag.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 
-/// Kulay na pang-History lang (charts).
-class HistoryColors {
-  HistoryColors._();
-
-  /// Bar na hindi naka-highlight.
-  static Color get barSoft =>
-      ZoeTheme.pick(const Color(0xFFDDD8F6), const Color(0xFF3A3558));
-
-  /// Track sa likod ng bar / donut.
-  static Color get track =>
-      ZoeTheme.pick(const Color(0xFFF0EEFA), const Color(0xFF2E2A42));
-
-  /// Fill ng monthly bars.
-  static Color get barFill =>
-      ZoeTheme.pick(const Color(0xFFB3A9EA), const Color(0xFF6E62B8));
-
-  static const highlight = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF8B7FE0), Color(0xFF4FADE0)],
-  );
-
-  static const highlightRow = LinearGradient(
-    colors: [Color(0xFF8B7FE0), Color(0xFF4FADE0), Color(0xFF3FBE93)],
-  );
-}
-
+/// 1234567 → "1,234,567".
 String formatCount(int n) {
   final s = n.toString();
   final b = StringBuffer();
@@ -41,17 +18,10 @@ String formatCount(int n) {
   return b.toString();
 }
 
-const _f = 'Poppins';
+/// "1 task" / "2 tasks" / "1,204 tasks".
+String countOf(int n, String one, [String? many]) => '${formatCount(n)} ${n == 1 ? one : many ?? '${one}s'}';
 
-BoxDecoration historyCardDecoration() => BoxDecoration(
-      color: HomeColors.card,
-      borderRadius: BorderRadius.circular(28),
-      border: Border.all(color: HomeColors.divider, width: 1.5),
-    );
-
-// ───────────────────────── Donut card ─────────────────────────
-
-/// "84 Tasks" donut + completed / pending.
+/// Bilog na may bilang ng tasks + tapos at hindi pa.
 class TaskDonutCard extends StatelessWidget {
   final int done;
   final int open;
@@ -62,145 +32,60 @@ class TaskDonutCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = done + open;
     final ratio = total == 0 ? 0.0 : done / total;
-    final pct = (ratio * 100).round();
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 22, 22, 22),
-      decoration: historyCardDecoration(),
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: ratio),
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeOutCubic,
-        builder: (context, value, _) => Row(
+    return ZoeCard(
+      child: MergeSemantics(
+        child: Row(
           children: [
-            SizedBox(
-              width: 104,
-              height: 104,
-              child: CustomPaint(
-                painter: _DonutPainter(
-                  value: value,
-                  track: HomeColors.lavenderLight,
-                  color: HomeColors.mint,
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: ratio),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, child) => SizedBox.square(
+                dimension: 72,
+                child: CustomPaint(
+                  painter: _DonutPainter(value: value, track: HomeColors.lavenderLight, color: HomeColors.mint),
+                  child: child,
                 ),
-                child: Center(
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        formatCount(total),
-                        style: TextStyle(
-                          fontFamily: _f,
-                          fontSize: total > 999 ? 22 : 28,
-                          fontWeight: FontWeight.w700,
-                          color: HomeColors.ink,
-                          height: 1.1,
-                        ),
-                      ),
-                      Text(
-                        total == 1 ? 'Task' : 'Tasks',
-                        style: TextStyle(
-                          fontFamily: _f,
-                          fontSize: 12,
-                          color: HomeColors.inkSoft,
-                        ),
-                      ),
+                      Text(formatCount(total), style: ZoeText.stat.copyWith(height: 1.1)),
+                      Text(total == 1 ? 'Task' : 'Tasks', style: ZoeText.nav.copyWith(color: HomeColors.inkSoft)),
                     ],
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 22),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Legend(
-                    color: HomeColors.mint,
-                    title: '${formatCount(done)} completed',
-                    sub: total == 0 ? 'No tasks yet' : '$pct% completion rate',
-                  ),
-                  const SizedBox(height: 14),
-                  _Legend(
-                    color: HomeColors.amber,
-                    title: '${formatCount(open)} pending',
-                    sub: open == 0 ? 'Nothing left open' : 'Still open',
-                  ),
-                  const SizedBox(height: 16),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: SizedBox(
-                      height: 10,
-                      child: Stack(
-                        children: [
-                          Container(color: HistoryColors.track),
-                          FractionallySizedBox(
-                            widthFactor: value.clamp(0.0, 1.0),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: HomeColors.mint,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  _legend(HomeColors.mint, '${formatCount(done)} completed'),
+                  const SizedBox(height: 6),
+                  _legend(HomeColors.amber, '${formatCount(open)} pending'),
                 ],
               ),
             ),
+            if (total > 0) Text('${(ratio * 100).round()}%', style: ZoeText.h2),
           ],
         ),
       ),
     );
   }
-}
 
-class _Legend extends StatelessWidget {
-  final Color color;
-  final String title;
-  final String sub;
-  const _Legend({required this.color, required this.title, required this.sub});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 12,
-          height: 12,
-          margin: const EdgeInsets.only(top: 6),
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontFamily: _f,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: HomeColors.ink,
-                ),
-              ),
-              Text(
-                sub,
-                style: TextStyle(
-                  fontFamily: _f,
-                  fontSize: 12,
-                  color: HomeColors.inkSoft,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _legend(Color color, String text) => Row(
+        children: [
+          ZoeDot(color),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: ZoeText.button.copyWith(color: HomeColors.ink))),
+        ],
+      );
 }
 
 class _DonutPainter extends CustomPainter {
@@ -211,89 +96,98 @@ class _DonutPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const stroke = 16.0;
-    final rect = Rect.fromLTWH(
-        stroke / 2, stroke / 2, size.width - stroke, size.height - stroke);
-    final base = Paint()
+    const stroke = 9.0;
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    final paint = Paint()
       ..color = track
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
-    canvas.drawArc(rect, 0, math.pi * 2, false, base);
-
+    canvas.drawArc(rect, 0, math.pi * 2, false, paint);
     if (value <= 0) return;
-    final arc = Paint()
+    paint
       ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
       ..strokeCap = value >= 1 ? StrokeCap.butt : StrokeCap.round;
-    canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * value.clamp(0.0, 1.0), false, arc);
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * value.clamp(0.0, 1.0), false, paint);
   }
 
   @override
-  bool shouldRepaint(_DonutPainter old) =>
-      old.value != value || old.track != track || old.color != color;
+  bool shouldRepaint(_DonutPainter old) => old.value != value || old.track != track || old.color != color;
 }
 
-// ───────────────────────── Weekly bars ─────────────────────────
+class HistoryBar {
+  /// Nakikita sa ilalim ("D", "W1", "2026").
+  final String label;
 
-/// "Tasks completed / week" — W1…W5. Ang pinakamataas ay naka-gradient.
-class WeekBarChart extends StatelessWidget {
-  final List<int> values;
-  const WeekBarChart({super.key, required this.values});
+  /// Buong tawag para sa TalkBack ("December").
+  final String name;
+  final int value;
 
-  static const _maxBar = 96.0;
+  /// Ngayong buwan / linggo / taon.
+  final bool now;
+  const HistoryBar(this.label, this.value, {String? name, this.now = false}) : name = name ?? label;
+}
+
+/// Mga patayong bar: 12 buwan o 4–5 linggo sa isang tingin.
+class HistoryBarChart extends StatelessWidget {
+  final List<HistoryBar> bars;
+  final double height;
+  final double barWidth;
+
+  const HistoryBarChart({super.key, required this.bars, this.height = 84, this.barWidth = 14});
 
   @override
   Widget build(BuildContext context) {
-    final maxV = values.fold<int>(0, math.max);
-    final best = maxV == 0 ? -1 : values.indexOf(maxV);
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 20, 12, 16),
-      decoration: historyCardDecoration(),
+    final top = bars.fold<int>(0, (m, b) => math.max(m, b.value));
+    final baseline = BorderSide(color: HomeColors.divider);
+    return ZoeCard(
+      padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 600),
+        duration: const Duration(milliseconds: 500),
         curve: Curves.easeOutCubic,
         builder: (context, t, _) => Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            for (var i = 0; i < values.length; i++)
+            for (final b in bars)
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${values[i]}',
-                      style: TextStyle(
-                        fontFamily: _f,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: i == best ? HomeColors.lavender : HomeColors.inkSoft,
+                child: Semantics(
+                  label: '${b.name}: ${b.value}',
+                  excludeSemantics: true,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Walang numero ang 0 — mas malinis tingnan.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(b.value == 0 ? '' : formatCount(b.value), style: ZoeText.captionStrong),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      width: values.length > 4 ? 46 : 56,
-                      height: maxV == 0
-                          ? 8
-                          : math.max(8.0, _maxBar * (values[i] / maxV) * t),
-                      decoration: BoxDecoration(
-                        gradient: i == best ? HistoryColors.highlight : null,
-                        color: i == best ? null : HistoryColors.barSoft,
-                        borderRadius: BorderRadius.circular(16),
+                      const SizedBox(height: 2),
+                      Container(
+                        width: double.infinity,
+                        alignment: Alignment.bottomCenter,
+                        decoration: BoxDecoration(border: Border(bottom: baseline)),
+                        child: Container(
+                          width: barWidth,
+                          height: top == 0 ? 4 : math.max(4, height * b.value / top * t),
+                          decoration: BoxDecoration(
+                            color: b.value == 0
+                                ? HomeColors.lavenderLight
+                                : b.now
+                                    ? HomeColors.lavender
+                                    : HomeColors.lavender.withValues(alpha: 0.45),
+                            borderRadius: ZoeRadius.bar,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'W${i + 1}',
-                      style: TextStyle(
-                        fontFamily: _f,
-                        fontSize: 13,
-                        color: HomeColors.inkSoft,
+                      const SizedBox(height: 6),
+                      Text(
+                        b.label,
+                        style: b.now
+                            ? ZoeText.captionStrong.copyWith(color: HomeColors.lavender)
+                            : ZoeText.caption,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
           ],
@@ -303,94 +197,52 @@ class WeekBarChart extends StatelessWidget {
   }
 }
 
-// ───────────────────────── Horizontal rows ─────────────────────────
-
-class OverviewRow {
-  final String label;
-  final int value;
-  final bool highlight;
-  const OverviewRow(this.label, this.value, {this.highlight = false});
-}
-
-/// "Monthly overview" (Year) o "Yearly overview" (All time).
-class OverviewBarChart extends StatelessWidget {
-  final List<OverviewRow> rows;
-  const OverviewBarChart({super.key, required this.rows});
+/// Bawat taon: pahigang bar (All time).
+class YearRows extends StatelessWidget {
+  final List<HistoryBar> bars;
+  const YearRows({super.key, required this.bars});
 
   @override
   Widget build(BuildContext context) {
-    final maxV = rows.fold<int>(0, (m, r) => math.max(m, r.value));
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-      decoration: historyCardDecoration(),
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 600),
-        curve: Curves.easeOutCubic,
-        builder: (context, t, _) => Column(
-          children: [
-            for (final r in rows)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 9),
+    final top = bars.fold<int>(0, (m, b) => math.max(m, b.value));
+    return ZoeCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      child: Column(
+        children: [
+          for (final b in bars)
+            Semantics(
+              label: '${b.name}: ${b.value}',
+              excludeSemantics: true,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
                 child: Row(
                   children: [
-                    SizedBox(
-                      width: 48,
-                      child: Text(
-                        r.label,
-                        style: TextStyle(
-                          fontFamily: _f,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: r.highlight ? HomeColors.lavender : HomeColors.ink,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
+                    Text(b.label, style: ZoeText.button.copyWith(color: b.now ? HomeColors.lavender : HomeColors.ink)),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: SizedBox(
-                          height: 22,
-                          child: Stack(
-                            children: [
-                              Container(color: HistoryColors.track),
-                              FractionallySizedBox(
-                                widthFactor:
-                                    maxV == 0 ? 0 : (r.value / maxV * t).clamp(0.0, 1.0),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    gradient:
-                                        r.highlight ? HistoryColors.highlightRow : null,
-                                    color: r.highlight ? null : HistoryColors.barFill,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                              ),
-                            ],
+                        borderRadius: ZoeRadius.pill,
+                        child: Container(
+                          height: 12,
+                          color: HomeColors.lavenderLight,
+                          alignment: Alignment.centerLeft,
+                          child: FractionallySizedBox(
+                            widthFactor: top == 0 ? 0 : b.value / top,
+                            child: const DecoratedBox(
+                              decoration: BoxDecoration(gradient: HomeColors.fabGradient, borderRadius: ZoeRadius.pill),
+                              child: SizedBox.expand(),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                    SizedBox(
-                      width: 62,
-                      child: Text(
-                        formatCount(r.value),
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                          fontFamily: _f,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: r.highlight ? HomeColors.lavender : HomeColors.inkSoft,
-                        ),
-                      ),
-                    ),
+                    const SizedBox(width: 12),
+                    Text(formatCount(b.value), style: ZoeText.button.copyWith(color: HomeColors.ink)),
                   ],
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

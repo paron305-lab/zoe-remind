@@ -46,33 +46,3 @@ class HomeColors {
     colors: [Color(0xFF8B7FE0), Color(0xFF52C2B4)],
   );
 }
-
-class HomeText {
-  HomeText._();
-  static const _f = 'Poppins';
-
-  static TextStyle get greetingSmall => TextStyle(
-      fontFamily: _f, fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xE6FFFFFF));
-  static TextStyle get greetingName => TextStyle(
-      fontFamily: _f, fontSize: 28, fontWeight: FontWeight.w700, color: Colors.white, height: 1.2);
-  static TextStyle get bannerTitle => TextStyle(
-      fontFamily: _f, fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white);
-  static TextStyle get bannerSub => TextStyle(
-      fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w400, color: Color(0xF2FFFFFF));
-  static TextStyle get time => TextStyle(
-      fontFamily: _f, fontSize: 14, fontWeight: FontWeight.w600, color: HomeColors.inkSoft);
-  static TextStyle get itemTitle => TextStyle(
-      fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w700, color: HomeColors.ink);
-  static TextStyle get sectionTitle => TextStyle(
-      fontFamily: _f, fontSize: 17, fontWeight: FontWeight.w700, color: HomeColors.ink);
-  static TextStyle get link => TextStyle(
-      fontFamily: _f, fontSize: 14, fontWeight: FontWeight.w700, color: HomeColors.lavender);
-  static TextStyle get statNumber => TextStyle(
-      fontFamily: _f, fontSize: 24, fontWeight: FontWeight.w700);
-  static TextStyle get statLabel => TextStyle(
-      fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w600, color: HomeColors.inkSoft);
-  static TextStyle get tag => TextStyle(
-      fontFamily: _f, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.6);
-  static TextStyle get navLabel => TextStyle(
-      fontFamily: _f, fontSize: 12, fontWeight: FontWeight.w600);
-}

@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:zoe_remind/core/constants/asset_paths.dart';
-import 'package:zoe_remind/features/onboarding/widgets/floating_logo.dart';
-import 'package:zoe_remind/features/onboarding/widgets/glass_pill.dart';
-import 'package:zoe_remind/features/onboarding/widgets/onboarding_page_body.dart';
-import 'package:zoe_remind/features/onboarding/widgets/onboarding_styles.dart';
-import 'package:zoe_remind/features/onboarding/widgets/permission_row.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_card.dart';
+import 'package:zoe_remind/core/widgets/zoe_row.dart';
+import 'package:zoe_remind/core/widgets/zoe_tag.dart';
+import 'package:zoe_remind/features/onboarding/widgets/onboarding_note.dart';
 
-/// Step 3 — reminder permissions, then the AI download choice
-/// (the download buttons live in the screen's bottom bar).
+/// Hakbang 2 — permissions ng reminder. Ang pagpili ng brain (Get my brain
+/// ready / Maybe later) ay nasa mga button sa ibaba ng screen.
 class PermissionsPage extends StatelessWidget {
   const PermissionsPage({
     super.key,
@@ -25,50 +24,33 @@ class PermissionsPage extends StatelessWidget {
   final VoidCallback onAllowExactAlarm;
 
   @override
-  Widget build(BuildContext context) {
-    return OnboardingPageBody(
-      children: [
-        const Spacer(),
-        const FloatingLogo(size: 88),
-        const SizedBox(height: 24),
-        const Text(
-          'Almost ready!',
-          style: OnboardingStyles.heading,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'Let me remind you on time. Then download my AI brain once, '
-          'and I’ll work fully offline after that.',
-          style: OnboardingStyles.body,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 24),
-        PermissionRow(
-          iconPath: ZoeAssets.icBell,
-          title: 'Notifications',
-          subtitle: 'So your reminders actually show up.',
-          granted: notificationsGranted,
-          onAllow: onAllowNotifications,
-        ),
-        if (showExactAlarm) ...[
-          const SizedBox(height: 12),
-          PermissionRow(
-            iconPath: ZoeAssets.icAlarmClock,
-            title: 'Exact alarms',
-            subtitle: 'So I ring at the exact minute you set.',
-            granted: exactAlarmGranted,
-            onAllow: onAllowExactAlarm,
+  Widget build(BuildContext context) => Column(
+        children: [
+          const OnboardingTitle(
+            'Almost ready!',
+            "Let me remind you on time. Then download my AI brain once, and I'll work offline.",
           ),
+          const SizedBox(height: 14),
+          ZoeCardList(
+            children: [
+              _row(Icons.notifications_rounded, 'Notifications', 'So reminders show up.',
+                  notificationsGranted, onAllowNotifications),
+              if (showExactAlarm)
+                _row(Icons.alarm_rounded, 'Exact alarms', 'So I ring on time.', exactAlarmGranted,
+                    onAllowExactAlarm),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const OnboardingNote('Your data stays on this phone.'),
         ],
-        const SizedBox(height: 20),
-        const GlassPill(
-          iconPath: ZoeAssets.icLock,
-          iconSize: 18,
-          label: 'Everything stays on your device. Always.',
-        ),
-        const Spacer(),
-      ],
-    );
-  }
+      );
+
+  Widget _row(IconData icon, String title, String why, bool granted, VoidCallback onAllow) => ZoeRow(
+        leading: ZoeIconBox(icon),
+        title: title,
+        caption: why,
+        trailing: granted
+            ? const ZoeTag('Allowed', tone: ZoeTone.mint, icon: Icons.check_circle_outline_rounded)
+            : ZoeButton.small(label: 'Allow', onTap: onAllow),
+      );
 }
