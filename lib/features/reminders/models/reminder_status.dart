@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zoe_remind/features/home/widgets/home_styles.dart';
-import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
+import 'package:zoe_remind/core/widgets/zoe_tag.dart';
 import 'package:zoe_remind/database/models/reminder.dart';
 
 /// Estado ng isang reminder sa isang araw.
@@ -39,27 +38,26 @@ extension ReminderStatusX on ReminderStatus {
   bool get canMarkLate =>
       this == ReminderStatus.dismissed || this == ReminderStatus.missed;
 
-  /// Text sa right side ng card (sumusunod sa language setting).
-  String label(ZoeLanguage lang) => switch (this) {
-        ReminderStatus.history => lang == ZoeLanguage.tagalog ? 'Tapos na ✓' : 'Done ✓',
-        ReminderStatus.dismissed =>
-          lang == ZoeLanguage.tagalog ? 'Nilaktawan' : 'Dismissed',
-        ReminderStatus.missed => lang == ZoeLanguage.english ? 'Missed' : 'Na-miss',
+  /// Tag sa kanan ng row.
+  String get label => switch (this) {
+        ReminderStatus.history => 'Done',
+        ReminderStatus.dismissed => 'Dismissed',
+        ReminderStatus.missed => 'Missed',
         _ => '',
       };
 
-  Color get color => switch (this) {
-        ReminderStatus.history => const Color(0xFF3FBE93), // mint
-        ReminderStatus.dismissed => const Color(0xFFF0AA45), // amber
-        ReminderStatus.missed => const Color(0xFFF0768E), // coral
-        _ => const Color(0xFF8B7FE0),
+  ZoeTone get tone => switch (this) {
+        ReminderStatus.history => ZoeTone.mint,
+        ReminderStatus.dismissed => ZoeTone.amber,
+        ReminderStatus.missed => ZoeTone.coral,
+        _ => ZoeTone.lavender,
       };
 
-  Color get background => switch (this) {
-        ReminderStatus.history => HomeColors.mintLight,
-        ReminderStatus.dismissed => HomeColors.amberLight,
-        ReminderStatus.missed => HomeColors.coralLight,
-        _ => HomeColors.lavenderLight,
+  IconData get icon => switch (this) {
+        ReminderStatus.history => Icons.check_circle_rounded,
+        ReminderStatus.dismissed => Icons.notifications_off_rounded,
+        ReminderStatus.missed => Icons.schedule_rounded,
+        _ => Icons.notifications_rounded,
       };
 }
 

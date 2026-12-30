@@ -290,8 +290,10 @@ class ZoeLines {
     return _lines[situation]?[lang] ?? const <String>[];
   }
 
-  /// Pumili ng bati sa Home ayon sa oras (0–23).
+  /// Pumili ng bati sa Home ayon sa oras (0–23). Bago mag-5 AM ay gabi pa
+  /// (dating "Good morning" + "It's late" nang 4 AM).
   static ZoeSituation homeGreetingFor(int hour) {
+    if (hour < 5) return ZoeSituation.homeEvening;
     if (hour < 12) return ZoeSituation.homeMorning;
     if (hour < 18) return ZoeSituation.homeAfternoon;
     return ZoeSituation.homeEvening;

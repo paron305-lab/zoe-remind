@@ -1,74 +1,60 @@
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_tag.dart';
 import 'package:zoe_remind/features/chat/controllers/zoe_chat_controller.dart';
 import 'package:zoe_remind/features/chat/widgets/chat_styles.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 
 enum ChatMenuAction { clear, history }
 
-/// White header: Zoe avatar + name + status · "…" menu.
-/// Sumasampa sa likod ng status bar (walang SafeArea sa shell).
+/// Header ng chat (56): avatar · Zoe + status · "…" menu.
 class ChatHeader extends StatelessWidget {
   final ZoeChatStatus status;
   final ValueChanged<ChatMenuAction> onMenu;
 
-  const ChatHeader({
-    super.key,
-    required this.status,
-    required this.onMenu,
-  });
+  const ChatHeader({super.key, required this.status, required this.onMenu});
 
   (String, Color) get _statusLabel => switch (status) {
-        ZoeChatStatus.ready => ('Ready · offline', ChatColors.online),
+        ZoeChatStatus.ready => ('Ready · offline', HomeColors.mint),
         ZoeChatStatus.thinking => ('Thinking…', HomeColors.lavender),
         ZoeChatStatus.downloading => ('Downloading…', HomeColors.sky),
-        ZoeChatStatus.notDownloaded => ('Not downloaded yet', ChatColors.amber),
+        ZoeChatStatus.notDownloaded => ('Not downloaded yet', HomeColors.amber),
       };
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
     final (label, color) = _statusLabel;
-
     return Container(
-      padding: EdgeInsets.fromLTRB(20, top + 12, 8, 12),
+      padding: EdgeInsets.fromLTRB(ZoeSpace.screen, MediaQuery.paddingOf(context).top, 4, 0),
+      constraints: BoxConstraints(minHeight: MediaQuery.paddingOf(context).top + ZoeSize.appBar),
       decoration: BoxDecoration(
         color: ChatColors.surface,
         border: Border(bottom: BorderSide(color: HomeColors.divider)),
       ),
       child: Row(
         children: [
-          ChatAvatar(
-            size: 50,
-            asset: status == ZoeChatStatus.thinking
-                ? 'assets/images/zoe/thinking/03_thinking (2).png'
-                : 'assets/images/logo/02_happy.png',
+          ExcludeSemantics(
+            child: ChatAvatar(
+              size: 36,
+              asset: status == ZoeChatStatus.thinking
+                  ? 'assets/images/zoe/thinking/03_thinking (2).png'
+                  : 'assets/images/logo/02_happy.png',
+            ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Zoe', style: ChatText.name),
-                const SizedBox(height: 2),
+                Semantics(header: true, child: Text('Zoe', style: ChatText.name)),
                 Row(
                   children: [
-                    Container(
-                      width: 9,
-                      height: 9,
-                      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                    ),
-                    const SizedBox(width: 6),
+                    ZoeDot(color),
+                    const SizedBox(width: 5),
                     Flexible(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 200),
-                        child: Text(
-                          label,
-                          key: ValueKey(label),
-                          overflow: TextOverflow.ellipsis,
-                          style: ChatText.status.copyWith(color: color),
-                        ),
-                      ),
+                      child: Text(label, overflow: TextOverflow.ellipsis, style: ChatText.status),
                     ),
                   ],
                 ),
@@ -76,41 +62,27 @@ class ChatHeader extends StatelessWidget {
             ),
           ),
           PopupMenuButton<ChatMenuAction>(
-            tooltip: 'More',
-            icon: Icon(Icons.more_horiz_rounded, color: HomeColors.inkSoft, size: 28),
-            color: ChatColors.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            tooltip: 'More options',
+            icon: Icon(Icons.more_horiz_rounded, color: HomeColors.inkSoft, size: 22),
             onSelected: onMenu,
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: ChatMenuAction.clear,
-                child: _MenuRow(Icons.refresh_rounded, 'New chat'),
-              ),
-              PopupMenuItem(
-                value: ChatMenuAction.history,
-                child: _MenuRow(Icons.history_rounded, 'Chat history'),
-              ),
+            itemBuilder: (_) => [
+              _item(ChatMenuAction.clear, Icons.add_comment_outlined, 'New chat'),
+              _item(ChatMenuAction.history, Icons.history_rounded, 'Chat history'),
             ],
           ),
         ],
       ),
     );
   }
-}
 
-class _MenuRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _MenuRow(this.icon, this.label);
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, color: HomeColors.lavender, size: 22),
-        const SizedBox(width: 12),
-        Text(label, style: ChatText.input),
-      ],
-    );
-  }
+  PopupMenuItem<ChatMenuAction> _item(ChatMenuAction value, IconData icon, String label) => PopupMenuItem(
+        value: value,
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: HomeColors.lavender),
+            const SizedBox(width: 10),
+            Text(label, style: ZoeText.body),
+          ],
+        ),
+      );
 }

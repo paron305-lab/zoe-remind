@@ -1,144 +1,101 @@
 import 'package:flutter/material.dart';
-import 'package:zoe_remind/features/chat/widgets/chat_styles.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_chip.dart';
+import 'package:zoe_remind/core/widgets/zoe_empty_state.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 
-/// First open (walang messages): malaking Zoe + greeting.
+/// Unang bukas (walang mensahe).
 class ChatWelcome extends StatelessWidget {
   final String name;
   final String greeting;
-  final String body;
-  const ChatWelcome({super.key, required this.name, required this.greeting, required this.body});
+  const ChatWelcome({super.key, required this.name, required this.greeting});
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ChatAvatar(size: 120, asset: 'assets/images/zoe/idle/01_idle (2).png'),
-            const SizedBox(height: 18),
-            Text(
-              name.isEmpty ? '$greeting 👋' : '$greeting, $name! 👋',
-              textAlign: TextAlign.center,
-              style: ChatText.title,
-            ),
-            const SizedBox(height: 8),
-            Text(body, textAlign: TextAlign.center, style: ChatText.body),
-          ],
+  Widget build(BuildContext context) => Center(
+        child: SingleChildScrollView(
+          child: ZoeEmptyState(
+            top: 24,
+            title: name.isEmpty ? '$greeting 👋' : '$greeting, $name 👋',
+            body: 'Ask me to remind you, add a task, save a note, or ask what you did. '
+                'Everything stays on your phone.',
+          ),
         ),
-      ),
-    );
-  }
+      );
 }
 
-/// Manipis na banner sa taas ng chat (downloading / hindi pa naka-download).
+/// Manipis na banner sa taas ng chat: hindi pa naka-download ang brain, o
+/// kasalukuyang nagda-download.
 class ChatBanner extends StatelessWidget {
-  final IconData icon;
   final String text;
-  final Color color;
-  final Color fill;
-  final bool progress;
-
-  /// 0–1. null = gumagalaw lang (hindi pa alam ang laki).
-  final double? value;
-
-  /// Maliit na linya sa ilalim ng [text].
   final String? caption;
+
+  /// Hindi null = may progress bar. 0–1; negatibo = gumagalaw lang (hindi pa
+  /// alam ang laki).
+  final double? progress;
   final String? actionLabel;
   final VoidCallback? onAction;
 
   const ChatBanner({
     super.key,
-    required this.icon,
     required this.text,
-    required this.color,
-    required this.fill,
-    this.progress = false,
-    this.value,
     this.caption,
+    this.progress,
     this.actionLabel,
     this.onAction,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: fill,
-      padding: const EdgeInsets.fromLTRB(18, 10, 8, 10),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: color, size: 20),
-              const SizedBox(width: 10),
-              Expanded(
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        color: HomeColors.skyLight,
+        padding: const EdgeInsets.fromLTRB(ZoeSpace.screen, 4, 12, 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(text, style: ChatText.pill.copyWith(color: HomeColors.ink)),
-                    if (caption != null) Text(caption!, style: ChatText.footnote),
+                    Text(text, style: ZoeText.label),
+                    if (caption != null) Text(caption!, style: ZoeText.caption),
+                    if (progress != null) ...[
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: ZoeRadius.bar,
+                        child: LinearProgressIndicator(
+                          minHeight: 6,
+                          value: progress! < 0 ? null : progress,
+                          color: HomeColors.lavender,
+                          backgroundColor: HomeColors.card,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
-              if (actionLabel != null)
-                TextButton(
-                  onPressed: onAction,
-                  style: TextButton.styleFrom(
-                    foregroundColor: HomeColors.lavender,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                  ),
-                  child: Text(actionLabel!, style: ChatText.pill.copyWith(color: HomeColors.lavender)),
-                ),
-            ],
-          ),
-          if (progress) ...[
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  minHeight: 6,
-                  value: value,
-                  color: color,
-                  backgroundColor: ChatColors.surface,
-                ),
-              ),
             ),
+            if (actionLabel != null) ...[
+              const SizedBox(width: 12),
+              ZoeButton.small(label: actionLabel!, onTap: onAction),
+            ],
           ],
-        ],
-      ),
-    );
-  }
+        ),
+      );
 }
 
-/// Quick suggestions sa taas ng input (kapag walang laman ang chat).
+/// Mabilis na simula sa itaas ng input. UI ito → laging English.
 class SuggestionRow extends StatelessWidget {
   final List<String> items;
   final ValueChanged<String> onTap;
   const SuggestionRow({super.key, required this.items, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 46,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, i) => ActionChip(
-          label: Text(items[i], style: ChatText.chip),
-          backgroundColor: ChatColors.surface,
-          side: BorderSide(color: ChatColors.chipBorder, width: 1.5),
-          shape: const StadiumBorder(),
-          onPressed: () => onTap(items[i]),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ZoeChipRow(
+        children: [
+          for (final s in items) ZoeChip(label: s, outlined: true, onTap: () => onTap(s)),
+        ],
+      );
 }

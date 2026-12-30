@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/core/theme/app_shadows.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
 import 'package:zoe_remind/features/chat/models/chat_entry.dart';
 import 'package:zoe_remind/features/chat/widgets/chat_bubbles.dart';
 import 'package:zoe_remind/features/chat/widgets/chat_styles.dart';
@@ -9,13 +12,14 @@ import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 ///   (Baka ito ang hinahanap mo:)
 ///   Ang photosynthesis ay…
 ///   Dagdag pa →                ← lalabas ang "Dagdag pa" na text
-///   🕒 Datos noong Marso 2025 — puwedeng nagbago na
+///   Datos noong Marso 2025 — puwedeng nagbago na
 ///   Paliwanag lang ito — hindi personal na payo sa pera.
-///                                              ⋯  ← report
+///   ⋯  ← report (sa ilalim ng bubble)
 ///
-/// Walang chip ("📚 Zoe Knowledge · …") at walang "Batay sa: …" sa card
-/// (pasya ni AC, Dec 20). Nasa entry pa rin ang [KnowledgeAnswerEntry.chip] at
-/// [KnowledgeAnswerEntry.sourceLine] para sa report at Developer › 23.
+/// Bubble ito ni Zoe, kaya sumusunod sa wika ng user.
+/// Walang source sa card (pasya ni AC, Dec 20 at 28). Nasa entry pa rin ang
+/// [KnowledgeAnswerEntry.chip] at [KnowledgeAnswerEntry.sourceLine] para sa
+/// report at Developer › 23.
 class KnowledgeCard extends StatefulWidget {
   final KnowledgeAnswerEntry entry;
   final VoidCallback? onReport;
@@ -31,71 +35,48 @@ class _KnowledgeCardState extends State<KnowledgeCard> {
     final e = widget.entry;
     final report = e.reported ? null : widget.onReport;
     final card = ZoeSurface(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           if (e.header case final header?) ...[
-            Text(header, style: ChatText.footnote.copyWith(fontStyle: FontStyle.italic)),
-            const SizedBox(height: 8),
+            Text(header, style: ChatText.footnote),
+            const SizedBox(height: 4),
           ],
           Text(e.text, style: ChatText.bubble),
-          if (e.more case final more?) ...[
+          if (e.more case final more?)
             if (e.expanded) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(more, style: ChatText.bubble),
-            ] else ...[
-              const SizedBox(height: 6),
-              InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: () => setState(() => e.expanded = true),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(
-                    e.moreLabel,
-                    style: ChatText.button.copyWith(color: HomeColors.lavender, fontSize: 14),
-                  ),
-                ),
-              ),
-            ],
-          ],
+            ] else
+              ZoeLink(e.moreLabel, onTap: () => setState(() => e.expanded = true)),
           if (e.updated case final updated?) ...[
-            const SizedBox(height: 10),
-            Text('🕒 $updated', style: ChatText.footnote),
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.schedule_rounded, size: 15, color: HomeColors.inkSoft),
+                const SizedBox(width: 5),
+                Expanded(child: Text(updated, style: ChatText.footnote)),
+              ],
+            ),
           ],
           if (e.care case final care?) ...[
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: ChatColors.amberLight,
-                borderRadius: BorderRadius.circular(12),
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: ZoeBox.tint(ChatColors.amberLight, radius: ZoeRadius.small),
               child: Text(care, style: ChatText.footnote.copyWith(color: HomeColors.ink)),
             ),
           ],
-          if (report != null)
-            Align(
-              alignment: Alignment.centerRight,
-              child: Semantics(
-                button: true,
-                label: 'Report this answer',
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: report,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-                    child: Icon(Icons.more_horiz_rounded, size: 20, color: HomeColors.inkSoft),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
-    return ZoeRow(
+    return ZoeMessage(
+      below: report == null
+          ? null
+          : BubbleAction(icon: Icons.more_horiz_rounded, label: 'Report this answer', onTap: report),
       child: report == null ? card : GestureDetector(onLongPress: report, child: card),
     );
   }

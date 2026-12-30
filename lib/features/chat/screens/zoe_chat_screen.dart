@@ -5,9 +5,7 @@ import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/core/theme/zoe_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/widgets/zoe_snackbar.dart';
-import 'package:zoe_remind/database/models/note.dart';
 import 'package:zoe_remind/features/chat/controllers/zoe_chat_controller.dart';
 import 'package:zoe_remind/features/chat/models/chat_drafts.dart';
 import 'package:zoe_remind/features/chat/models/chat_entry.dart';
@@ -23,17 +21,14 @@ import 'package:zoe_remind/features/chat/widgets/report_sheet.dart';
 import 'package:zoe_remind/features/chat/widgets/steps_sheet.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_permissions.dart';
-import 'package:zoe_remind/features/reminders/widgets/new_reminder_widgets.dart';
 import 'package:zoe_remind/features/settings/brain_download_flow.dart';
 import 'package:zoe_remind/memory/example_bank.dart';
-import 'package:zoe_remind/memory/memory_rules.dart';
 import 'package:zoe_remind/supabase/report_service.dart';
 
 /// Zoe Chat tab.
 ///
-/// UI-first: gumagana ito ngayon gamit ang ChatPreviewBrain (simple rules).
-/// Kapag handa na si Qwen + Sandbox, ang controller lang ang papalitan —
-/// hindi ang mga widget dito.
+/// Ang logic ay nasa ZoeChatController; mga widget lang dito.
+/// English ang lahat ng UI; ang mga bubble ni Zoe ay sumusunod sa wika ng user.
 class ZoeChatScreen extends StatefulWidget {
   const ZoeChatScreen({super.key});
 
@@ -164,17 +159,6 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
       time = await showTimePicker(
         context: context,
         initialTime: TimeOfDay(hour: next.hour, minute: 0),
-        builder: (ctx, child) => Theme(
-          data: Theme.of(ctx).copyWith(
-            colorScheme: Theme.of(ctx).colorScheme.copyWith(
-                  primary: HomeColors.lavender,
-                  onPrimary: Colors.white,
-                  surface: HomeColors.card,
-                  onSurface: HomeColors.ink,
-                ),
-          ),
-          child: child!,
-        ),
       );
     }
     if (time != null) await _chat.pickTime(c, time);
@@ -185,8 +169,7 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
   Future<void> _report(TextEntry t) async {
     final ai = t.ai;
     if (ai == null) return;
-    final english = _chat.language == ZoeLanguage.english;
-    final outcome = await showReportSheet(context, ai: ai, reply: t.text, english: english);
+    final outcome = await showReportSheet(context, ai: ai, reply: t.text);
     if (!mounted) return;
     switch (outcome) {
       case ReportOutcome.sent:
@@ -195,15 +178,13 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
         ZoeSnack.show(
           context,
           outcome == ReportOutcome.sent
-              ? _chat.t('Thanks! Report sent 💜', 'Salamat! Naipadala ang report 💜')
-              : _chat.t("Thanks! I'll send it when you're online 💜",
-                  'Salamat! Ipapadala ko kapag may internet na 💜'),
+              ? 'Thanks! Report sent 💜'
+              : "Thanks! I'll send it when you're online 💜",
         );
       case ReportOutcome.limit:
         ZoeSnack.show(
           context,
-          _chat.t('Too many reports today. Try again tomorrow.',
-              'Marami ka nang report ngayong araw. Subukan ulit bukas.'),
+          'Too many reports today. Try again tomorrow.',
           error: true,
         );
       case ReportOutcome.notSent:
@@ -215,8 +196,7 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
   /// id ng entry @ bersiyon ng db). Nananatili ang card (galing sa db ang
   /// text); nawawala lang ang ⋯.
   Future<void> _reportKnowledge(KnowledgeAnswerEntry k) async {
-    final english = _chat.language == ZoeLanguage.english;
-    final outcome = await showReportSheet(context, ai: k.report, reply: k.text, english: english);
+    final outcome = await showReportSheet(context, ai: k.report, reply: k.text);
     if (!mounted) return;
     switch (outcome) {
       case ReportOutcome.sent:
@@ -225,15 +205,13 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
         ZoeSnack.show(
           context,
           outcome == ReportOutcome.sent
-              ? _chat.t('Thanks! I\'ll check this answer 💜', 'Salamat! Susuriin ko ang sagot na ito 💜')
-              : _chat.t("Thanks! I'll send it when you're online 💜",
-                  'Salamat! Ipapadala ko kapag may internet na 💜'),
+              ? 'Thanks! I\'ll check this answer 💜'
+              : "Thanks! I'll send it when you're online 💜",
         );
       case ReportOutcome.limit:
         ZoeSnack.show(
           context,
-          _chat.t('Too many reports today. Try again tomorrow.',
-              'Marami ka nang report ngayong araw. Subukan ulit bukas.'),
+          'Too many reports today. Try again tomorrow.',
           error: true,
         );
       case ReportOutcome.notSent:
@@ -248,14 +226,11 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
     final r = await _chat.rateAiReply(t, value);
     if (!mounted || r == null || wasSame) return;
     final msg = switch (r) {
-      RateResult.saved => _chat.t("Thanks! I'll reply more like this 💜",
-          'Salamat! Ganito na ang mga sagot ko 💜'),
-      RateResult.removed => _chat.t("Got it — I'll avoid replies like that.",
-          'Sige — iiwasan ko ang ganyang sagot.'),
-      RateResult.off => _chat.t('Long-term memory is OFF, so I can\'t learn from this.',
-          'Naka-OFF ang long-term memory kaya hindi ko ito matatandaan.'),
+      RateResult.saved => "Thanks! I'll reply more like this 💜",
+      RateResult.removed => "Got it — I'll avoid replies like that.",
+      RateResult.off => 'Long-term memory is OFF, so I can\'t learn from this.',
       RateResult.skipped => null,
-      RateResult.failed => _chat.t("Sorry, I couldn't save that.", 'Pasensya, hindi ko na-save.'),
+      RateResult.failed => "Sorry, I couldn't save that.",
     };
     if (msg != null) ZoeSnack.show(context, msg, error: r == RateResult.failed);
   }
@@ -266,12 +241,11 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
     final r = await _chat.rateLine(t, value);
     if (!mounted || r == null || (undo && r == RateResult.removed)) return;
     final msg = switch (r) {
-      RateResult.saved => _chat.t("Thanks! I'm glad you liked that 💜", 'Salamat! Buti at nagustuhan mo 💜'),
-      RateResult.removed => _chat.t("Okay, I won't say that line again.", 'Sige, hindi ko na uulitin ang linyang iyan.'),
-      RateResult.off => _chat.t('Long-term memory is OFF, so I can\'t learn from this.',
-          'Naka-OFF ang long-term memory kaya hindi ko ito matatandaan.'),
+      RateResult.saved => "Thanks! I'm glad you liked that 💜",
+      RateResult.removed => "Okay, I won't say that line again.",
+      RateResult.off => 'Long-term memory is OFF, so I can\'t learn from this.',
       RateResult.skipped => null,
-      RateResult.failed => _chat.t("Sorry, I couldn't save that.", 'Pasensya, hindi ko na-save.'),
+      RateResult.failed => "Sorry, I couldn't save that.",
     };
     if (msg != null) ZoeSnack.show(context, msg, error: r == RateResult.failed);
   }
@@ -320,28 +294,23 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
             ),
             if (chat.status == ZoeChatStatus.downloading)
               ChatBanner(
-                icon: Icons.downloading_rounded,
                 text: "Downloading Zoe's brain · ${chat.downloadPercent}%",
-                color: HomeColors.sky,
-                fill: HomeColors.skyLight,
-                progress: true,
-                value: chat.downloadPercent > 0 ? chat.downloadPercent / 100 : null,
+                caption: 'You can keep using the app.',
+                progress: chat.downloadPercent > 0 ? chat.downloadPercent / 100 : -1,
               )
             else if (chat.status == ZoeChatStatus.notDownloaded && !chat.loading)
               ChatBanner(
-                icon: Icons.psychology_alt_rounded,
-                text: "Zoe's brain isn't downloaded yet.",
+                text: "Zoe's brain isn't downloaded yet",
                 caption: '$_brainSize · Wi-Fi recommended',
-                color: HomeColors.sky,
-                fill: HomeColors.skyLight,
                 actionLabel: 'Download',
                 onAction: _downloadBrain,
               ),
             Expanded(child: _body()),
             if (chat.canChat && !chat.loading) ...[
-              if (chat.isEmpty) ...[
+              // Kahit may bati na si Zoe: mga halimbawa hangga't walang sinasabi ang user.
+              if (chat.showSuggestions) ...[
                 SuggestionRow(items: ZoeChatController.suggestions, onTap: _suggestion),
-                const SizedBox(height: 10),
+                const SizedBox(height: 4),
               ],
               ChatInputBar(
                 controller: _input,
@@ -351,7 +320,6 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
                 busy: chat.thinking,
                 maxLength: ZoeChatController.maxInput,
                 onSend: _send,
-                onMic: () => ZoeSnack.show(context, 'Voice is coming in a later version 🎤'),
               ),
             ],
           ],
@@ -369,8 +337,6 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
       return ChatWelcome(
         name: chat.userName,
         greeting: _greeting,
-        body: 'Ask me to remind you, add a task, save a note, or ask what you did. '
-            'Everything stays on your phone.',
       );
     }
 
@@ -379,7 +345,7 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
     return ListView.builder(
       reverse: true,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
       itemCount: items.length,
       itemBuilder: (context, i) {
         final entry = items[items.length - 1 - i];
@@ -420,114 +386,4 @@ class _ZoeChatScreenState extends State<ZoeChatScreen> {
         KnowledgeAnswerEntry k => KnowledgeCard(entry: k, onReport: () => _reportKnowledge(k)),
         ErrorEntry err => ErrorBubble(entry: err, onRetry: () => _chat.retry(err)),
       };
-}
-
-/// Note card [Edit] → bottom sheet (title + content). Hindi pa nase-save.
-/// [memory] = Memory card [Edit]: walang title, hanggang 300 letra.
-Future<NoteDraft?> showNoteDraftSheet(BuildContext context, NoteDraft draft, {bool memory = false}) {
-  return showModalBottomSheet<NoteDraft>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: HomeColors.cream,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
-    builder: (_) => _NoteDraftSheet(draft: draft, memory: memory),
-  );
-}
-
-class _NoteDraftSheet extends StatefulWidget {
-  final NoteDraft draft;
-  final bool memory;
-  const _NoteDraftSheet({required this.draft, this.memory = false});
-
-  @override
-  State<_NoteDraftSheet> createState() => _NoteDraftSheetState();
-}
-
-class _NoteDraftSheetState extends State<_NoteDraftSheet> {
-  late final _title = TextEditingController(text: widget.draft.title);
-  late final _content = TextEditingController(text: widget.draft.content);
-
-  @override
-  void initState() {
-    super.initState();
-    _content.addListener(() => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _title.dispose();
-    _content.dispose();
-    super.dispose();
-  }
-
-  InputDecoration _box(String hint) {
-    OutlineInputBorder b(Color c, double w) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: BorderSide(color: c, width: w),
-        );
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: ReminderText.fieldHint,
-      counterText: '',
-      filled: true,
-      fillColor: HomeColors.fieldFill,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      enabledBorder: b(const Color(0xFFB7ACEB), 1.5),
-      focusedBorder: b(HomeColors.lavender, 2),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bottom = MediaQuery.viewInsetsOf(context).bottom;
-    final canSave = _content.text.trim().isNotEmpty;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 16 + bottom),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(widget.memory ? 'Edit memory' : 'Edit note', style: ReminderText.screenTitle),
-            if (!widget.memory) ...[
-              const FieldLabel('Title (optional)'),
-              TextField(
-                controller: _title,
-                maxLength: Note.maxTitle,
-                textCapitalization: TextCapitalization.sentences,
-                style: ReminderText.field,
-                cursorColor: HomeColors.lavender,
-                decoration: _box('Untitled note'),
-              ),
-            ],
-            FieldLabel(widget.memory ? 'What should Zoe remember?' : 'Note'),
-            TextField(
-              controller: _content,
-              maxLength: widget.memory ? MemoryRules.maxLength : Note.maxContent,
-              minLines: 3,
-              maxLines: 8,
-              textCapitalization: TextCapitalization.sentences,
-              style: ReminderText.field.copyWith(fontWeight: FontWeight.w500),
-              cursorColor: HomeColors.lavender,
-              decoration: _box('Write something…'),
-            ),
-            const SizedBox(height: 20),
-            GradientButton(
-              label: 'Done',
-              onTap: canSave
-                  ? () => Navigator.pop(
-                        context,
-                        NoteDraft(title: _title.text.trim(), content: _content.text.trim()),
-                      )
-                  : null,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

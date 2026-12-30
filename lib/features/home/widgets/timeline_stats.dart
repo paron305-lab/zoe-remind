@@ -1,111 +1,107 @@
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/core/theme/app_shadows.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_tag.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 
+/// "At a glance": natitira ngayong araw · reminders · sunod-sunod na araw.
 class TimelineStats extends StatelessWidget {
-  final int tasksLeft;
+  /// Reminders ngayong araw na hindi pa tapos. (Dating "Tasks left" — mali,
+  /// dahil reminders ang binibilang.)
+  final int left;
   final int reminders;
   final int streak;
-  final VoidCallback? onSeeAll;
+  final VoidCallback? onSeeHistory;
 
   const TimelineStats({
     super.key,
-    required this.tasksLeft,
+    required this.left,
     required this.reminders,
     required this.streak,
-    this.onSeeAll,
+    this.onSeeHistory,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
+  Widget build(BuildContext context) => Column(
         children: [
           Row(
             children: [
-              Text("Today's timeline", style: HomeText.sectionTitle),
-              const Spacer(),
-              // Mas malaking pindutan (hindi lang ang text mismo).
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: onSeeAll,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    child: Text('See all', style: HomeText.link),
-                  ),
-                ),
-              ),
+              Expanded(child: Text('At a glance', style: ZoeText.h2)),
+              ZoeLink('See history', onTap: onSeeHistory),
             ],
           ),
-          const SizedBox(height: 14),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ZoeStat(value: left, label: 'Left today', tone: ZoeTone.mint, icon: Icons.task_alt_rounded),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ZoeStat(
+                    value: reminders,
+                    label: reminders == 1 ? 'Reminder' : 'Reminders',
+                    tone: ZoeTone.coral,
+                    icon: Icons.notifications_rounded,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ZoeStat(
+                    value: streak,
+                    label: 'Day streak',
+                    tone: ZoeTone.sky,
+                    icon: Icons.local_fire_department_rounded,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+}
+
+/// Isang bilang: may kulay ang likod at icon, dark ang numero. Gamit din sa History.
+class ZoeStat extends StatelessWidget {
+  const ZoeStat({super.key, required this.value, required this.label, required this.tone, required this.icon, this.onTap});
+
+  final int value;
+  final String label;
+  final ZoeTone tone;
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final face = Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+      decoration: ZoeBox.tint(tone.soft),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Row(
             children: [
-              Expanded(
-                child: _StatChip(
-                  value: tasksLeft,
-                  label: tasksLeft == 1 ? 'Task left' : 'Tasks left',
-                  color: HomeColors.mint,
-                  background: HomeColors.mintLight,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _StatChip(
-                  value: reminders,
-                  label: reminders == 1 ? 'Reminder' : 'Reminders',
-                  color: HomeColors.coral,
-                  background: HomeColors.coralLight,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _StatChip(
-                  value: streak,
-                  label: 'Day streak',
-                  color: HomeColors.sky,
-                  background: HomeColors.skyLight,
-                ),
-              ),
+              Expanded(child: Text('$value', style: ZoeText.stat)),
+              Icon(icon, size: 18, color: tone.strong),
             ],
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              label,
+              style: ZoeText.caption.copyWith(color: HomeColors.ink, fontWeight: FontWeight.w500),
+            ),
           ),
         ],
       ),
     );
-  }
-}
-
-class _StatChip extends StatelessWidget {
-  final int value;
-  final String label;
-  final Color color;
-  final Color background;
-
-  const _StatChip({
-    required this.value,
-    required this.label,
-    required this.color,
-    required this.background,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('$value', style: HomeText.statNumber.copyWith(color: color)),
-          const SizedBox(height: 2),
-          Text(label,
-              style: HomeText.statLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
-        ],
-      ),
+    return Semantics(
+      label: '$value $label',
+      excludeSemantics: true,
+      child: onTap == null ? face : ZoePress(onTap: onTap, child: face),
     );
   }
 }

@@ -281,6 +281,9 @@ class ZoeChatController extends ChangeNotifier {
 
   bool get isEmpty => entries.isEmpty;
 
+  /// Wala pang sinasabi ang user sa chat na ito (kahit may bati na si Zoe).
+  bool get showSuggestions => !thinking && !entries.any((e) => e is! TextEntry || !e.fromZoe);
+
   String t(String en, String tl) => language == ZoeLanguage.english ? en : tl;
 
   static const inputHint = 'Message Zoe…';

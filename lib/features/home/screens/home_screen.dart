@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zoe_remind/core/constants/zoe_language.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_sheet.dart';
 import 'package:zoe_remind/core/widgets/zoe_snackbar.dart';
 import 'package:zoe_remind/database/models/reminder.dart';
 import 'package:zoe_remind/database/repositories/reminder_repository.dart';
@@ -18,7 +21,6 @@ import 'package:zoe_remind/features/home/widgets/home_header.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 import 'package:zoe_remind/features/home/widgets/reminder_board.dart';
 import 'package:zoe_remind/features/home/widgets/timeline_stats.dart';
-import 'package:zoe_remind/features/home/widgets/zoe_fab.dart';
 import 'package:zoe_remind/features/reminders/models/reminder_status.dart';
 import 'package:zoe_remind/features/reminders/screens/reminder_form_screen.dart';
 import 'package:zoe_remind/features/reminders/services/reminder_alarm_service.dart';
@@ -42,7 +44,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Sunod-sunod na araw na may natapos (galing sa completion_history).
   int _streak = 0;
-  ZoeLanguage _language = ZoeLanguage.both;
 
   /// Bawat minuto: i-refresh para maging "Missed" / "Done ✓" ang lumipas na.
   Timer? _tick;
@@ -59,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ReminderAlarmService.instance.changes.addListener(_loadItems);
     // Bell sa Home at master switch sa Settings → iisang value.
     ReminderAlarmService.instance.enabled.addListener(_onEnabledChanged);
-    // Pinalitan ang pangalan / language sa Settings → i-refresh.
+    // Pinalitan ang pangalan sa Settings → i-refresh.
     SettingsRepository.changes.addListener(_loadName);
     _loadRemindersOn();
     _tick = Timer.periodic(const Duration(minutes: 1), (_) => _loadItems());
@@ -85,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     ZoeSnack.show(
       context,
-      on ? 'Reminders ON 🔔 — tutunog na si Zoe' : 'Reminders OFF 🔕 — walang tutunog',
+      on ? 'Reminders are on 🔔' : 'Reminders are off. Nothing will ring.',
     );
   }
 
@@ -101,11 +102,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadName() async {
     final settings = SettingsRepository();
     final name = await settings.getUserName();
-    final language = await settings.getLanguage();
     if (!mounted) return;
     setState(() {
       _userName = (name == null || name.isEmpty) ? 'there' : name;
-      _language = language;
     });
   }
 
@@ -132,10 +131,9 @@ class _HomeScreenState extends State<HomeScreen> {
       id: '${r.id}',
       title: r.title,
       time: ZoeDate.parseTime(r.time),
-      type: HomeItemType.reminder,
       done: status.isDone,
       dateLabel: showDate ? ZoeDate.relative(day) : null,
-      repeats: r.repeat != ReminderRepeat.none,
+      repeat: r.repeat,
       day: day,
       status: status,
     );
@@ -194,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
               : i,
       ];
     });
-    await _reminders.setDoneOn(id, item.day ?? DateTime.now(), done);
+    await _reminders.setDoneOn(id, item.day, done);
     await ReminderAlarmService.instance.syncById(id); // cancel o next day
     await _loadItems();
   }
@@ -203,47 +201,19 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _markLate(HomeItem item) async {
     final id = int.tryParse(item.id);
     if (id == null || !item.status.canMarkLate) return;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: HomeColors.card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        title: Text(
-          'Tapos mo na ba ito?',
-          style: TextStyle(
-              fontFamily: 'Poppins', fontWeight: FontWeight.w700, color: HomeColors.ink),
-        ),
-        content: Text(
-          '"${item.title}" — ${item.status.label(_language)} kanina. '
-          'Kapag minark mo as done, mapupunta na ito sa history mo 🔒.',
-          style: TextStyle(
-              fontFamily: 'Poppins', fontSize: 15, color: HomeColors.inkSoft, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Hindi pa',
-                style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w700,
-                    color: HomeColors.inkSoft)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Mark as done',
-                style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w700,
-                    color: HomeColors.mint)),
-          ),
-        ],
-      ),
+    final ok = await showZoeConfirm(
+      context,
+      title: 'Did you finish this?',
+      message: '"${item.title}" was ${item.status.label.toLowerCase()} at ${item.timeLabel}. '
+          'If you mark it as done, it moves to your history.',
+      cancel: 'Not yet',
+      confirm: 'Mark as done',
     );
-    if (ok != true) return;
-    await _reminders.setDoneOn(id, item.day ?? DateTime.now(), true);
+    if (!ok || !mounted) return;
+    await _reminders.setDoneOn(id, item.day, true);
     await ReminderAlarmService.instance.syncById(id);
     await _loadItems();
-    if (mounted) ZoeSnack.show(context, 'Nice! Nasa history na ✓');
+    if (mounted) ZoeSnack.show(context, 'Nice! Added to your history');
   }
 
   // ---------- delete (swipe left) ----------
@@ -279,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) ZoeSnack.show(context, 'Reminder saved ✨');
   }
 
-  /// "See all" → Your Zoe History.
+  /// "See history" → Your Zoe History.
   /// go() (hindi push) dahil nasa loob ng Home branch ang /home/history —
   /// mas sigurado ito sa StatefulShellRoute. Nire-refresh ang Home ng
   /// mga listener (changes) at ng timer kaya walang kailangang i-await.
@@ -308,24 +278,22 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final done = _today.where((i) => i.done).length;
-    final left = _today.length - done;
-    final reminders = _today.where((i) => i.type == HomeItemType.reminder).length;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // puting status bar icons sa ibabaw ng gradient
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
         backgroundColor: HomeColors.cream,
-        floatingActionButton: ZoeFab(onTap: _openNewReminder),
+        floatingActionButton: ZoeFab(label: 'New reminder', onTap: _openNewReminder),
         body: RefreshIndicator(
           color: HomeColors.lavender,
           onRefresh: _loadItems,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 100),
+            padding: const EdgeInsets.only(bottom: 60),
             child: Column(
               children: [
-                // Nakikinig sa mood ni Zoe: nagbabago ang banner kapag may
+                // Nakikinig sa mood ni Zoe: nagbabago ang linya kapag may
                 // natapos, na-miss, o sinabi mo sa chat na pagod ka.
                 ValueListenableBuilder<ZoeMood>(
                   valueListenable: MoodController.instance.mood,
@@ -337,53 +305,53 @@ class _HomeScreenState extends State<HomeScreen> {
                     mood: MoodNow.of(mood, DateTime.now()),
                     remindersOn: _remindersOn,
                     onBellTap: _toggleReminders,
-                    language: _language,
                   ),
                 ),
-                // iaangat ng 44px para pumatong ang board sa header
+                // Nakapatong ang board sa header.
                 Transform.translate(
-                  offset: const Offset(0, -44),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (_loading)
-                        Padding(
-                          padding: EdgeInsets.all(40),
-                          child: Center(
-                            child: CircularProgressIndicator(color: HomeColors.lavender),
+                  offset: const Offset(0, -36),
+                  child: Padding(
+                    padding: ZoeSpace.screenSides,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (_loading)
+                          Padding(
+                            padding: const EdgeInsets.all(40),
+                            child: Center(child: CircularProgressIndicator(color: HomeColors.lavender)),
+                          )
+                        else
+                          ReminderBoard(
+                            hero: true,
+                            items: _today,
+                            onToggle: _toggle,
+                            onTap: _openEdit,
+                            confirmDelete: _confirmDelete,
+                            onDelete: _delete,
+                            onStatusTap: _markLate,
                           ),
-                        )
-                      else
-                        ReminderBoard(
-                          items: _today,
-                          language: _language,
-                          onToggle: _toggle,
-                          onTap: _openEdit,
-                          confirmDelete: _confirmDelete,
-                          onDelete: _delete,
-                          onStatusTap: _markLate,
+                        const SizedBox(height: 10),
+                        TimelineStats(
+                          left: _today.length - done,
+                          reminders: _today.length,
+                          streak: _streak,
+                          onSeeHistory: _openHistory,
                         ),
-                      const SizedBox(height: 20),
-                      TimelineStats(
-                        tasksLeft: left,
-                        reminders: reminders,
-                        streak: _streak,
-                        onSeeAll: _openHistory,
-                      ),
-                      if (_upcoming.isNotEmpty) ...[
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(20, 28, 20, 14),
-                          child: Text('Coming up', style: HomeText.sectionTitle),
-                        ),
-                        ReminderBoard(
-                          items: _upcoming,
-                          language: _language,
-                          onTap: _openEdit,
-                          confirmDelete: _confirmDelete,
-                          onDelete: _delete,
-                        ),
+                        if (_upcoming.isNotEmpty) ...[
+                          Padding(
+                            padding: const EdgeInsets.only(top: ZoeSpace.section, bottom: 10),
+                            child: Text('Coming up', style: ZoeText.h2),
+                          ),
+                          ReminderBoard(
+                            items: _upcoming,
+                            maxRows: 5,
+                            onTap: _openEdit,
+                            confirmDelete: _confirmDelete,
+                            onDelete: _delete,
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ],

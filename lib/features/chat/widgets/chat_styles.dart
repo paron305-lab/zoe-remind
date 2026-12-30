@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
 import 'package:zoe_remind/core/theme/zoe_theme.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
 
@@ -46,42 +47,23 @@ class ChatColors {
 
 class ChatText {
   ChatText._();
-  static const _f = 'Poppins';
 
-  static TextStyle get name => TextStyle(
-      fontFamily: _f, fontSize: 20, fontWeight: FontWeight.w700, color: HomeColors.ink);
-  static TextStyle get status => TextStyle(
-      fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w600);
-  static TextStyle get bubble => TextStyle(
-      fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w400,
-      color: HomeColors.ink, height: 1.45);
-  static TextStyle get bubbleUser => TextStyle(
-      fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w500,
-      color: Colors.white, height: 1.45);
-  static TextStyle get footnote => TextStyle(
-      fontFamily: _f, fontSize: 12.5, fontWeight: FontWeight.w400,
-      color: HomeColors.inkSoft, height: 1.35);
-  static TextStyle get cardHeader => TextStyle(
-      fontFamily: _f, fontSize: 15, fontWeight: FontWeight.w700, color: HomeColors.lavender);
-  static TextStyle get cardTitle => TextStyle(
-      fontFamily: _f, fontSize: 17, fontWeight: FontWeight.w700, color: HomeColors.ink);
-  static TextStyle get cardMeta => TextStyle(
-      fontFamily: _f, fontSize: 14.5, fontWeight: FontWeight.w500, color: HomeColors.inkSoft);
-  static TextStyle get button => TextStyle(
-      fontFamily: _f, fontSize: 15, fontWeight: FontWeight.w700);
-  static TextStyle get chip => TextStyle(
-      fontFamily: _f, fontSize: 14, fontWeight: FontWeight.w700, color: HomeColors.lavender);
-  static TextStyle get pill => TextStyle(
-      fontFamily: _f, fontSize: 12.5, fontWeight: FontWeight.w600, color: HomeColors.inkSoft);
-  static TextStyle get input => TextStyle(
-      fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w500, color: HomeColors.ink);
-  static TextStyle get inputHint => TextStyle(
-      fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w400, color: ZoeTheme.pick(const Color(0xFF8E8AA6), const Color(0xFF8E8BA3)));
-  static TextStyle get title => TextStyle(
-      fontFamily: _f, fontSize: 22, fontWeight: FontWeight.w700, color: HomeColors.ink);
-  static TextStyle get body => TextStyle(
-      fontFamily: _f, fontSize: 15, fontWeight: FontWeight.w400,
-      color: HomeColors.inkSoft, height: 1.5);
+  static TextStyle get name => ZoeText.title;
+  static TextStyle get status => ZoeText.caption;
+  static TextStyle get bubble => ZoeText.body.copyWith(height: 1.45);
+  static TextStyle get bubbleUser =>
+      ZoeText.body.copyWith(color: Colors.white, fontWeight: FontWeight.w500, height: 1.45);
+  static TextStyle get footnote => ZoeText.caption;
+  static TextStyle get cardHeader => ZoeText.captionStrong.copyWith(color: HomeColors.lavender);
+  static TextStyle get cardTitle => ZoeText.title;
+  static TextStyle get cardMeta => ZoeText.caption;
+  static TextStyle get button => ZoeText.buttonSmall;
+  static TextStyle get chip => ZoeText.chip.copyWith(color: HomeColors.lavender);
+  static TextStyle get pill => ZoeText.captionStrong.copyWith(color: HomeColors.inkSoft);
+  static TextStyle get input => ZoeText.field;
+  static TextStyle get inputHint => ZoeText.hint;
+  static TextStyle get title => ZoeText.h1;
+  static TextStyle get body => ZoeText.bodySoft;
 }
 
 /// Bilog na Zoe avatar (logo) sa tabi ng Zoe bubbles.

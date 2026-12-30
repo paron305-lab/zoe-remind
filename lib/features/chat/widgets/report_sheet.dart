@@ -1,40 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:zoe_remind/core/theme/app_shadows.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_chip.dart';
+import 'package:zoe_remind/core/widgets/zoe_field.dart';
+import 'package:zoe_remind/core/widgets/zoe_sheet.dart';
 import 'package:zoe_remind/features/chat/models/chat_entry.dart';
 import 'package:zoe_remind/features/chat/widgets/chat_styles.dart';
-import 'package:zoe_remind/features/home/widgets/home_styles.dart';
-import 'package:zoe_remind/features/reminders/widgets/new_reminder_widgets.dart';
 import 'package:zoe_remind/supabase/report_service.dart';
 
-/// Z2 — "I-report ang sagot na ito" (bottom sheet, sa loob ng app).
+/// Z2 — "Report this reply" (bottom sheet, sa loob ng app).
 ///
-///   Dahilan: Nakakasakit · Mali / imbento · Hindi ligtas · Iba pa
-///   Sulat (optional, ≤ 500 letra)
-///   "Ito lang ang ipapadala:" tanong mo + sagot ni Zoe
-///   [Huwag na]  [Ipadala]
+///   Why?  Offensive · Wrong / made up · Unsafe · Other
+///   Note (optional, ≤ 500 letra)
+///   "Only this will be sent:" tanong mo + sagot ni Zoe
+///   [Send report]  [Never mind]
 ///
 /// Returns: [ReportOutcome.sent] / [ReportOutcome.queued] / [ReportOutcome.limit]
-/// kapag "Ipadala"; [ReportOutcome.notSent] kapag "Huwag na" o isinara.
-/// Pagkatapos ng Ipadala, ang screen ang nagtatago ng sagot (→ script line).
+/// kapag "Send"; [ReportOutcome.notSent] kapag "Never mind" o isinara.
+/// Pagkatapos ng Send, ang screen ang nagtatago ng sagot (→ script line).
 Future<ReportOutcome> showReportSheet(
   BuildContext context, {
   required AiReply ai,
   required String reply,
-  required bool english,
   ReportService? service,
 }) async {
-  final outcome = await showModalBottomSheet<ReportOutcome>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: HomeColors.cream,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
-    builder: (_) => _ReportSheet(
-      ai: ai,
-      reply: reply,
-      english: english,
-      service: service ?? ReportService.instance,
-    ),
+  final outcome = await showZoeSheet<ReportOutcome>(
+    context,
+    title: 'Report this reply',
+    message: 'Thanks. This helps make Zoe safer.',
+    builder: (_) => _ReportSheet(ai: ai, reply: reply, service: service ?? ReportService.instance),
   );
   return outcome ?? ReportOutcome.notSent;
 }
@@ -42,15 +37,9 @@ Future<ReportOutcome> showReportSheet(
 class _ReportSheet extends StatefulWidget {
   final AiReply ai;
   final String reply;
-  final bool english;
   final ReportService service;
 
-  const _ReportSheet({
-    required this.ai,
-    required this.reply,
-    required this.english,
-    required this.service,
-  });
+  const _ReportSheet({required this.ai, required this.reply, required this.service});
 
   @override
   State<_ReportSheet> createState() => _ReportSheetState();
@@ -60,8 +49,6 @@ class _ReportSheetState extends State<_ReportSheet> {
   final _note = TextEditingController();
   ReportReason? _reason;
   bool _sending = false;
-
-  String _t(String en, String tl) => widget.english ? en : tl;
 
   @override
   void dispose() {
@@ -92,111 +79,54 @@ class _ReportSheetState extends State<_ReportSheet> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final bottom = MediaQuery.viewInsetsOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 16 + bottom),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Why?', style: ZoeText.label),
+          Wrap(
+            spacing: 8,
             children: [
-              Text(_t('Report this reply', 'I-report ang sagot na ito'),
-                  style: ReminderText.screenTitle),
-              const SizedBox(height: 6),
-              Text(
-                _t('Thanks — this helps make Zoe safer.',
-                    'Salamat — nakakatulong ito para mas ligtas si Zoe.'),
-                style: ChatText.footnote,
-              ),
-              FieldLabel(_t('Why?', 'Bakit?')),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final r in ReportReason.values)
-                    ChoiceChip(
-                      label: Text(widget.english ? r.en : r.tl, style: ChatText.chip),
-                      selected: _reason == r,
-                      selectedColor: HomeColors.lavenderLight,
-                      backgroundColor: ChatColors.surface,
-                      side: BorderSide(color: ChatColors.chipBorder, width: 1.5),
-                      shape: const StadiumBorder(),
-                      onSelected: _sending ? null : (_) => setState(() => _reason = r),
-                    ),
-                ],
-              ),
-              FieldLabel(_t('Note (optional)', 'Sulat (optional)')),
-              TextField(
-                controller: _note,
-                enabled: !_sending,
-                maxLength: ReportService.maxNote,
-                minLines: 2,
-                maxLines: 4,
-                textCapitalization: TextCapitalization.sentences,
-                style: ChatText.input,
-                cursorColor: HomeColors.lavender,
-                decoration: InputDecoration(
-                  hintText: _t('What was wrong?', 'Ano ang mali?'),
-                  hintStyle: ChatText.inputHint,
-                  filled: true,
-                  fillColor: HomeColors.fieldFill,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: BorderSide.none,
-                  ),
+              for (final r in ReportReason.values)
+                ZoeChip(
+                  dense: true,
+                  label: r.en,
+                  selected: _reason == r,
+                  onTap: _sending ? null : () => setState(() => _reason = r),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(_t('Only this will be sent:', 'Ito lang ang ipapadala:'),
-                  style: ChatText.cardMeta),
-              const SizedBox(height: 6),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: ChatColors.detailFill,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(_t('You', 'Ikaw'), style: ChatText.pill),
-                    Text(widget.ai.userMessage, style: ChatText.bubble),
-                    const SizedBox(height: 8),
-                    Text('Zoe', style: ChatText.pill),
-                    Text(widget.reply, style: ChatText.bubble),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _t('No name, no other chats, no memories or notes.',
-                    'Walang pangalan, ibang chat, memory o note na kasama.'),
-                style: ChatText.footnote,
-              ),
-              const SizedBox(height: 20),
-              GradientButton(
-                label: _t('Send', 'Ipadala'),
-                loading: _sending,
-                onTap: _reason == null ? null : _send,
-              ),
-              const SizedBox(height: 4),
-              Center(
-                child: TextButton(
-                  onPressed: _sending ? null : _cancel,
-                  child: Text(
-                    _t('Never mind', 'Huwag na'),
-                    style: ChatText.button.copyWith(color: HomeColors.inkSoft),
-                  ),
-                ),
-              ),
             ],
           ),
-        ),
-      ),
-    );
-  }
+          const ZoeFieldLabel('Note (optional)', top: 8),
+          ZoeField(
+            controller: _note,
+            enabled: !_sending,
+            maxLength: ReportService.maxNote,
+            minLines: 2,
+            maxLines: 4,
+            hint: 'What was wrong?',
+          ),
+          const ZoeFieldLabel('Only this will be sent'),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: ZoeBox.tint(ChatColors.detailFill),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('You', style: ChatText.pill),
+                Text(widget.ai.userMessage, style: ChatText.bubble),
+                const SizedBox(height: 8),
+                Text('Zoe', style: ChatText.pill),
+                Text(widget.reply, style: ChatText.bubble),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text('No name, no other chats, no memories or notes.', style: ZoeText.caption),
+          const SizedBox(height: 16),
+          ZoeButton(label: 'Send report', loading: _sending, onTap: _reason == null ? null : _send),
+          const SizedBox(height: 4),
+          ZoeButton(label: 'Never mind', kind: ZoeButtonKind.text, onTap: _sending ? null : _cancel),
+        ],
+      );
 }

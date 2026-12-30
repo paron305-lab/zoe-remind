@@ -42,7 +42,9 @@ void main() {
 
   group('Home greeting ayon sa oras', () {
     test('homeGreetingFor — morning / afternoon / evening boundaries', () {
-      expect(ZoeLines.homeGreetingFor(0), ZoeSituation.homeMorning);
+      expect(ZoeLines.homeGreetingFor(0), ZoeSituation.homeEvening);
+      expect(ZoeLines.homeGreetingFor(4), ZoeSituation.homeEvening);
+      expect(ZoeLines.homeGreetingFor(5), ZoeSituation.homeMorning);
       expect(ZoeLines.homeGreetingFor(11), ZoeSituation.homeMorning);
       expect(ZoeLines.homeGreetingFor(12), ZoeSituation.homeAfternoon);
       expect(ZoeLines.homeGreetingFor(17), ZoeSituation.homeAfternoon);
