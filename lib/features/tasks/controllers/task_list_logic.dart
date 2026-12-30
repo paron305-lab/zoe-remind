@@ -11,7 +11,7 @@ enum TaskFilter {
   const TaskFilter(this.label);
 }
 
-/// A day section on the Tasks screen ("TODAY", "TOMORROW", ...).
+/// A day section on the Tasks screen ("Today", "Tomorrow", …).
 class TaskGroup {
   final String label;
   final List<Task> tasks;
@@ -168,7 +168,9 @@ class TaskListLogic {
 
   static String weekSummaryText(({int left, int total}) s) {
     if (s.total == 0) return 'Nothing planned this week';
-    if (s.left == 0) return 'All ${s.total} done this week';
-    return '${s.left} of ${s.total} left this week';
+    final tasks = s.total == 1 ? '1 task' : '${s.total} tasks';
+    final done = s.total - s.left;
+    if (s.left == 0) return s.total == 1 ? '1 task this week · done' : 'All $tasks done this week';
+    return done == 0 ? '$tasks this week' : '$tasks this week · $done done';
   }
 }

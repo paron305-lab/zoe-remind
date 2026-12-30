@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:zoe_remind/features/home/widgets/zoe_avatar.dart';
+import 'package:zoe_remind/core/widgets/zoe_empty_state.dart';
 import 'package:zoe_remind/features/tasks/controllers/task_list_logic.dart';
-import 'package:zoe_remind/features/tasks/widgets/task_styles.dart';
 
-/// Friendly message instead of a blank list.
+/// Mabait na mensahe kapag walang laman ang listahan.
 class TasksEmptyState extends StatelessWidget {
   final TaskFilter filter;
   final bool searching;
@@ -11,43 +10,18 @@ class TasksEmptyState extends StatelessWidget {
   const TasksEmptyState({super.key, required this.filter, this.searching = false});
 
   (String, String) get _copy {
-    if (searching) {
-      return ('Walang nahanap', 'Try a different word or clear the search.');
-    }
+    if (searching) return ('No results', 'Try a different word or clear the search.');
     return switch (filter) {
-      TaskFilter.all => (
-          'Wala ka pang tasks!',
-          'Tap the + button para gumawa ng una mong task.'
-        ),
-      TaskFilter.today => (
-          'Wala kang task today',
-          'Enjoy your free time — or tap + to plan something.'
-        ),
-      TaskFilter.upcoming => (
-          'Nothing coming up',
-          'Tasks you plan for later will show here.'
-        ),
-      TaskFilter.done => (
-          'Wala pang natatapos',
-          'Check off a task and it will show up here. Kaya mo yan!'
-        ),
+      TaskFilter.all => ('No tasks yet', 'Tap + to create your first task.'),
+      TaskFilter.today => ('Nothing due today', 'Enjoy your free time, or tap + to plan something.'),
+      TaskFilter.upcoming => ('Nothing coming up', 'Tasks you plan for later will show here.'),
+      TaskFilter.done => ('Nothing finished yet', 'Check off a task and it will show up here.'),
     };
   }
 
   @override
   Widget build(BuildContext context) {
     final (title, body) = _copy;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(40, 56, 40, 40),
-      child: Column(
-        children: [
-          const ZoeAvatar(size: 72),
-          const SizedBox(height: 18),
-          Text(title, textAlign: TextAlign.center, style: TaskText.emptyTitle),
-          const SizedBox(height: 6),
-          Text(body, textAlign: TextAlign.center, style: TaskText.emptyBody),
-        ],
-      ),
-    );
+    return ZoeEmptyState(title: title, body: body);
   }
 }

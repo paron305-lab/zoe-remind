@@ -28,17 +28,17 @@ class TaskCategoryRepository {
   /// [exceptKey] = sariling key kapag nag-e-edit (pwedeng parehong pangalan).
   Future<String> _validLabel(String raw, {String? exceptKey}) async {
     final label = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
-    if (label.isEmpty) throw const CategoryNameException('Lagyan mo ng pangalan.');
+    if (label.isEmpty) throw const CategoryNameException('Please add a name.');
     if (label.length > TaskCategory.maxLabel) {
-      throw const CategoryNameException('Hanggang ${TaskCategory.maxLabel} letters lang.');
+      throw const CategoryNameException('Use ${TaskCategory.maxLabel} letters or fewer.');
     }
     if (label.toLowerCase() == TaskCategories.noneLabel.toLowerCase()) {
-      throw const CategoryNameException('Bawal ang pangalang iyan.');
+      throw const CategoryNameException('That name is reserved. Try another one.');
     }
     final all = await getAll();
     final taken = all.any((c) =>
         c.key != exceptKey && c.label.toLowerCase() == label.toLowerCase());
-    if (taken) throw const CategoryNameException('Meron ka nang category na ganyan.');
+    if (taken) throw const CategoryNameException('You already have a category with that name.');
     return label;
   }
 

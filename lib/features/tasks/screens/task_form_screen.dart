@@ -2,18 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:zoe_remind/core/theme/zoe_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zoe_remind/core/theme/dimensions.dart';
+import 'package:zoe_remind/core/theme/typography.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
+import 'package:zoe_remind/core/widgets/zoe_button.dart';
+import 'package:zoe_remind/core/widgets/zoe_chip.dart';
+import 'package:zoe_remind/core/widgets/zoe_field.dart';
+import 'package:zoe_remind/core/widgets/zoe_segmented.dart';
+import 'package:zoe_remind/core/widgets/zoe_sheet.dart';
+import 'package:zoe_remind/core/widgets/zoe_snackbar.dart';
 import 'package:zoe_remind/database/models/task.dart';
 import 'package:zoe_remind/database/models/task_category.dart';
 import 'package:zoe_remind/database/repositories/task_category_repository.dart';
 import 'package:zoe_remind/database/repositories/task_repository.dart';
 import 'package:zoe_remind/features/chat/models/chat_drafts.dart';
 import 'package:zoe_remind/features/home/widgets/home_styles.dart';
-import 'package:zoe_remind/features/reminders/widgets/new_reminder_widgets.dart';
+import 'package:zoe_remind/features/reminders/widgets/form_widgets.dart';
 import 'package:zoe_remind/features/tasks/widgets/category_sheet.dart';
 import 'package:zoe_remind/features/tasks/widgets/delete_task_dialog.dart';
-
-enum _QuickPick { today, tomorrow, weekend, noDate, custom }
 
 /// New Task / Edit Task. Opened from the + button (new) or by tapping a
 /// task (edit). Pops `true` when something was saved or deleted so the
@@ -49,7 +55,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   Task? _original; // set when editing
   DateTime? _date;
   TimeOfDay? _time;
-  _QuickPick? _pick;
   TaskCategories _categories = TaskCategories.empty;
   String _category = Task.defaultCategory;
   TaskPriority _priority = TaskPriority.medium;
@@ -80,10 +85,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       _date = d.date;
       _time = d.date == null ? null : d.time; // walang araw → walang oras
       _priority = d.priority;
-      _pick = _pickFor(_date);
       _loadCategories(pickDefault: true);
     } else {
-      _pick = _QuickPick.today;
       _date = _today;
       _loadCategories(pickDefault: true);
     }
@@ -120,8 +123,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     final cats = await _categoryRepo.getLookup();
     if (!mounted) return;
     if (task == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('That task no longer exists.')));
+      ZoeSnack.show(context, 'That task no longer exists.', error: true);
       context.pop(true);
       return;
     }
@@ -134,7 +136,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       _categories = cats;
       _category = cats.has(task.category) ? task.category : Task.noCategory;
       _priority = task.priority;
-      _pick = _pickFor(_date);
       _loading = false;
     });
   }
@@ -143,86 +144,16 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
   DateTime get _today => ZoeDate.dayOnly(DateTime.now());
 
-  DateTime get _thisWeekend {
-    final t = _today;
-    return t.weekday >= DateTime.saturday
-        ? t
-        : t.add(Duration(days: DateTime.saturday - t.weekday));
-  }
+  void _setDate(DateTime? d) => setState(() {
+        _date = d;
+        if (d == null) _time = null; // walang silbi ang oras kapag walang araw
+      });
 
-  _QuickPick _pickFor(DateTime? d) {
-    if (d == null) return _QuickPick.noDate;
-    if (ZoeDate.sameDay(d, _today)) return _QuickPick.today;
-    if (ZoeDate.sameDay(d, _today.add(const Duration(days: 1)))) return _QuickPick.tomorrow;
-    return _QuickPick.custom;
-  }
-
-  void _applyQuickPick(_QuickPick pick) {
-    setState(() {
-      _pick = pick;
-      switch (pick) {
-        case _QuickPick.today:
-          _date = _today;
-        case _QuickPick.tomorrow:
-          _date = _today.add(const Duration(days: 1));
-        case _QuickPick.weekend:
-          _date = _thisWeekend;
-        case _QuickPick.noDate:
-          _date = null;
-          _time = null; // a time without a day doesn't mean anything
-        case _QuickPick.custom:
-          break;
-      }
-    });
-  }
-
-  ThemeData _pickerTheme(BuildContext ctx) => Theme.of(ctx).copyWith(
-        colorScheme: Theme.of(ctx).colorScheme.copyWith(
-              primary: HomeColors.lavender,
-              onPrimary: Colors.white,
-              surface: HomeColors.card,
-              onSurface: HomeColors.ink,
-            ),
-      );
-
-  Future<void> _pickDate() async {
-    // When editing an overdue task, still allow its old date.
-    final originalDay = _original?.day;
-    final first =
-        (originalDay != null && originalDay.isBefore(_today)) ? originalDay : _today;
-    final initial = (_date != null && !_date!.isBefore(first)) ? _date! : _today;
-
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: first,
-      lastDate: _today.add(const Duration(days: 365 * 5)),
-      builder: (ctx, child) => Theme(data: _pickerTheme(ctx), child: child!),
-    );
-    if (picked == null) return;
-    setState(() {
-      _date = picked;
-      _pick = _QuickPick.custom;
-    });
-  }
-
-  Future<void> _pickTime() async {
-    final next = DateTime.now().add(const Duration(hours: 1));
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _time ?? TimeOfDay(hour: next.hour, minute: 0),
-      builder: (ctx, child) => Theme(data: _pickerTheme(ctx), child: child!),
-    );
-    if (picked == null) return;
-    setState(() {
-      _time = picked;
-      // picking a time with "No date" → assume today
-      if (_date == null) {
-        _date = _today;
-        _pick = _QuickPick.today;
-      }
-    });
-  }
+  /// Pumili ng oras nang walang petsa → ngayon.
+  void _setTime(TimeOfDay? t) => setState(() {
+        _time = t;
+        if (t != null) _date ??= _today;
+      });
 
   // ---------- validation (app code decides, never the AI) ----------
 
@@ -238,43 +169,24 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   bool get _canSave =>
       !_locked && _cleanTitle.isNotEmpty && !_isPastDate && !_saving && !_loading;
 
-  ZoeHintBanner _banner() {
+  /// Ang kulang lang ang itinatanong.
+  ZoeHint _hint() {
     if (_locked) {
-      return const ZoeHintBanner(
-        tone: BannerTone.ok,
-        text: 'Tapos na ito, ',
-        boldText: 'kasama na sa history mo.',
-      );
+      return const ZoeHint(tone: HintTone.ok, text: 'This is done and saved in your history. ', bold: "It can't be changed.");
     }
     if (_cleanTitle.isEmpty) {
-      return const ZoeHintBanner(
-        tone: BannerTone.ask,
-        text: "Ano'ng gagawin mo? ",
-        boldText: 'Type a title first.',
-      );
+      return const ZoeHint(tone: HintTone.ask, text: 'What do you need to do? ', bold: 'Add a title first.');
     }
     if (_isPastDate) {
-      return const ZoeHintBanner(
-        tone: BannerTone.warn,
-        text: 'That day already passed — ',
-        boldText: 'pili ka ng ibang date.',
-      );
+      return const ZoeHint(tone: HintTone.warn, text: 'That day has already passed. ', bold: 'Pick another date.');
     }
     if (_date == null) {
-      return const ZoeHintBanner(
-        tone: BannerTone.ok,
-        text: "Got it! I'll keep this under ",
-        boldText: 'Someday.',
-      );
+      return const ZoeHint(tone: HintTone.ok, text: "Got it! I'll keep this under ", bold: 'Someday.');
     }
     final when = _time == null
         ? ZoeDate.relative(_date!)
         : '${ZoeDate.relative(_date!)} at ${ZoeDate.prettyTime(_time!)}';
-    return ZoeHintBanner(
-      tone: BannerTone.ok,
-      text: 'Got it! Task for ',
-      boldText: '$when · ${_categories.label(_category)}.',
-    );
+    return ZoeHint(tone: HintTone.ok, text: 'Got it! Task for ', bold: '$when · ${_categories.label(_category)}.');
   }
 
   // ---------- save / delete ----------
@@ -316,14 +228,12 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     } on TaskLockedException catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      ZoeSnack.show(context, e.toString(), error: true);
     } catch (e) {
       debugPrint('Saving task failed: $e');
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Couldn't save the task. Please try again.")),
-      );
+      ZoeSnack.show(context, "Couldn't save the task. Please try again.", error: true);
     }
   }
 
@@ -338,13 +248,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       context.pop(true);
     } on TaskLockedException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      ZoeSnack.show(context, e.toString(), error: true);
     } catch (e) {
       debugPrint('Deleting task failed: $e');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Couldn't delete the task.")),
-      );
+      ZoeSnack.show(context, "Couldn't delete the task.", error: true);
     }
   }
 
@@ -388,350 +296,128 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     } catch (e) {
       debugPrint('Deleting category failed: $e');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Couldn't delete the category.")),
-      );
+      ZoeSnack.show(context, "Couldn't delete the category.", error: true);
     }
   }
 
   // ---------- UI ----------
 
   @override
-  Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: (ZoeTheme.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
-          .copyWith(statusBarColor: Colors.transparent),
-      child: Scaffold(
-        backgroundColor: HomeColors.cream,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: Row(
-                  children: [
-                    ReminderBackButton(
-                        onTap: () => context.pop(_fromChat ? null : false)),
-                    const SizedBox(width: 22),
-                    Expanded(
-                      child: Text(
-                          _locked
-                              ? 'Task'
-                              : _isEdit || _fromChat
-                                  ? 'Edit Task'
-                                  : 'New Task',
-                          style: ReminderText.screenTitle),
-                    ),
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: (ZoeTheme.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+            .copyWith(statusBarColor: Colors.transparent),
+        child: Scaffold(
+          backgroundColor: HomeColors.cream,
+          body: SafeArea(
+            child: Column(
+              children: [
+                ZoeAppBar(
+                  title: _locked ? 'Task' : (_isEdit || _fromChat ? 'Edit Task' : 'New Task'),
+                  onBack: () => context.pop(_fromChat ? null : false),
+                  actions: [
                     if (_isEdit && _original != null && !_locked)
-                      _DeleteButton(onTap: _delete),
+                      ZoeIconButton(
+                        icon: Icons.delete_outline_rounded,
+                        label: 'Delete task',
+                        color: HomeColors.coral,
+                        onTap: _delete,
+                      ),
                   ],
                 ),
-              ),
-              Expanded(
-                child: _loading
-                    ? Center(
-                        child: CircularProgressIndicator(color: HomeColors.lavender))
-                    : _form(),
-              ),
-              if (!_locked)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: GradientButton(
-                    label: _isEdit
-                        ? 'Save changes'
-                        : (_fromChat ? 'Save task' : 'Create task'),
-                    loading: _saving,
-                    onTap: _canSave ? _save : null,
-                  ),
+                Expanded(
+                  child: _loading
+                      ? Center(child: CircularProgressIndicator(color: HomeColors.lavender))
+                      : _form(),
                 ),
-            ],
+                if (!_locked)
+                  FormFooter(
+                    child: ZoeButton(
+                      label: _isEdit ? 'Save changes' : (_fromChat ? 'Save task' : 'Create task'),
+                      loading: _saving,
+                      onTap: _canSave ? _save : null,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-  }
+      );
 
   Widget _form() {
     final editable = !_locked;
-    void noop() {}
-
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      padding: const EdgeInsets.fromLTRB(ZoeSpace.screen, 6, ZoeSpace.screen, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _banner(),
-          const FieldLabel('Title'),
-          _InputBox(
+          _hint(),
+          const ZoeFieldLabel('Title', top: 16),
+          ZoeField(
             controller: _title,
             hint: 'e.g. Review Chapter 3',
             maxLength: _maxTitle,
-            big: true,
             enabled: editable,
+            textInputAction: TextInputAction.done,
           ),
-          const FieldLabel('Notes (optional)'),
-          _InputBox(
+          const ZoeFieldLabel('Notes (optional)', top: 16),
+          ZoeField(
             controller: _notes,
-            hint: 'Details, links, reminders to self…',
+            hint: 'Details, links, anything to remember…',
             maxLength: _maxNotes,
-            minLines: 3,
+            minLines: 2,
             maxLines: 6,
             enabled: editable,
           ),
-          const FieldLabel('When'),
-          Row(
-            children: [
-              Expanded(
-                child: PickerField(
-                  icon: Icons.calendar_today_outlined,
-                  value: _date == null ? null : ZoeDate.pretty(_date!),
-                  placeholder: 'No date',
-                  onTap: editable ? _pickDate : noop,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: PickerField(
-                  icon: Icons.access_time_rounded,
-                  value: _time == null ? null : ZoeDate.prettyTime(_time!),
-                  placeholder: 'Any time',
-                  onTap: editable ? _pickTime : noop,
-                ),
-              ),
-            ],
-          ),
-          if (_time != null && editable)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => setState(() => _time = null),
-                child: Text('Clear time',
-                    style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontWeight: FontWeight.w700,
-                        color: HomeColors.lavender)),
-              ),
-            ),
-          const FieldLabel('Quick picks'),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final (pick, label) in const [
-                (_QuickPick.today, 'Today'),
-                (_QuickPick.tomorrow, 'Tomorrow'),
-                (_QuickPick.weekend, 'This weekend'),
-                (_QuickPick.noDate, 'No date'),
-              ])
-                QuickChip(
-                  label: label,
-                  selected: _pick == pick,
-                  onTap: editable ? () => _applyQuickPick(pick) : noop,
-                ),
-            ],
-          ),
-          const FieldLabel('Category'),
-          if (_category == Task.noCategory)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(
-                editable
-                    ? 'No category · pumili sa baba o pindutin ang + Add'
-                    : TaskCategories.noneLabel,
-                style: ReminderText.fieldHint.copyWith(fontSize: 14),
-              ),
-            ),
-          _CategoryRow(
-            categories: _categories.list,
-            selected: _category,
+          const ZoeFieldLabel('When', top: 16),
+          WhenPicker(
+            date: _date,
+            time: _time,
+            onDate: _setDate,
+            onTime: _setTime,
+            timePlaceholder: 'Any time',
+            // Ang lampas nang task ay puwedeng manatili sa dating petsa.
+            firstDate: _original?.day,
+            allowNoDate: true,
             enabled: editable,
-            onSelect: _selectCategory,
-            onLongPress: _categoryMenu,
-            onAdd: _addCategory,
+          ),
+          const ZoeFieldLabel('Category', top: 8),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final c in _categories.list)
+                if (editable || c.key == _category)
+                  ZoeChip(
+                    label: c.label,
+                    dot: c.colorValue,
+                    compact: true,
+                    dense: true,
+                    selected: c.key == _category,
+                    onTap: editable ? () => _selectCategory(c.key) : null,
+                    onLongPress: editable ? () => _categoryMenu(c) : null,
+                  ),
+              if (editable)
+                ZoeChip(label: '', hint: 'Add a category', icon: Icons.add_rounded, dense: true, onTap: _addCategory)
+              else if (_category == Task.noCategory)
+                Text(TaskCategories.noneLabel, style: ZoeText.bodySoft),
+            ],
           ),
           if (editable && _categories.list.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text('Long-press a category to edit or delete it.',
-                  style: ReminderText.fieldHint.copyWith(fontSize: 12)),
+              padding: const EdgeInsets.only(top: 2),
+              child: Text('Press and hold a category to edit or delete it.', style: ZoeText.caption),
             ),
-          const FieldLabel('Priority'),
-          Row(
-            children: [
-              for (final p in TaskPriority.values) ...[
-                Expanded(
-                  child: _PriorityButton(
-                    priority: p,
-                    selected: p == _priority,
-                    onTap: editable ? () => setState(() => _priority = p) : null,
-                  ),
-                ),
-                if (p != TaskPriority.values.last) const SizedBox(width: 10),
-              ],
-            ],
+          const ZoeFieldLabel('Priority', top: 16),
+          ZoeSegmented<TaskPriority>(
+            values: TaskPriority.values,
+            selected: _priority,
+            label: (p) => switch (p) {
+              TaskPriority.low => 'Low',
+              TaskPriority.medium => 'Medium',
+              TaskPriority.high => 'High',
+            },
+            onChanged: editable ? (p) => setState(() => _priority = p) : null,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _InputBox extends StatelessWidget {
-  final TextEditingController controller;
-  final String hint;
-  final int maxLength;
-  final bool big;
-  final int minLines;
-  final int maxLines;
-  final bool enabled;
-
-  const _InputBox({
-    required this.controller,
-    required this.hint,
-    required this.maxLength,
-    this.big = false,
-    this.minLines = 1,
-    this.maxLines = 1,
-    this.enabled = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    OutlineInputBorder border(Color c, double w) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(22),
-          borderSide: BorderSide(color: c, width: w),
-        );
-
-    return TextField(
-      controller: controller,
-      readOnly: !enabled,
-      maxLength: maxLength,
-      minLines: minLines,
-      maxLines: maxLines,
-      textCapitalization: TextCapitalization.sentences,
-      textInputAction: maxLines == 1 ? TextInputAction.done : TextInputAction.newline,
-      style: big
-          ? ReminderText.field.copyWith(fontSize: 19)
-          : ReminderText.field.copyWith(fontWeight: FontWeight.w500, fontSize: 16),
-      cursorColor: HomeColors.lavender,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: big
-            ? ReminderText.fieldHint
-            : ReminderText.fieldHint.copyWith(fontSize: 15, fontWeight: FontWeight.w500),
-        counterText: '',
-        filled: true,
-        fillColor: big ? HomeColors.fieldFill : HomeColors.card,
-        contentPadding: EdgeInsets.symmetric(horizontal: 24, vertical: big ? 24 : 18),
-        enabledBorder: border(big ? const Color(0xFFB7ACEB) : HomeColors.divider, 1.5),
-        focusedBorder: border(HomeColors.lavender, 2),
-      ),
-    );
-  }
-}
-
-/// Horizontal scroll ng categories + "+ Add" sa dulo.
-class _CategoryRow extends StatelessWidget {
-  final List<TaskCategory> categories;
-  final String selected;
-  final bool enabled;
-  final ValueChanged<String> onSelect;
-  final ValueChanged<TaskCategory> onLongPress;
-  final VoidCallback onAdd;
-
-  const _CategoryRow({
-    required this.categories,
-    required this.selected,
-    required this.enabled,
-    required this.onSelect,
-    required this.onLongPress,
-    required this.onAdd,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 50,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        children: [
-          for (final c in categories) ...[
-            CategoryChipView(
-              label: c.label,
-              color: c.colorValue,
-              selected: c.key == selected,
-              enabled: enabled,
-              onTap: () => onSelect(c.key),
-              onLongPress: () => onLongPress(c),
-            ),
-            const SizedBox(width: 10),
-          ],
-          if (enabled) AddCategoryChip(onTap: onAdd),
-        ],
-      ),
-    );
-  }
-}
-
-class _PriorityButton extends StatelessWidget {
-  final TaskPriority priority;
-  final bool selected;
-  final VoidCallback? onTap; // null = read-only
-  const _PriorityButton({required this.priority, required this.selected, this.onTap});
-
-  String get _label => switch (priority) {
-        TaskPriority.low => 'Low',
-        TaskPriority.medium => 'Medium',
-        TaskPriority.high => 'High',
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? HomeColors.lavender : HomeColors.lavenderLight,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (priority == TaskPriority.high) ...[
-                Icon(Icons.flag_rounded,
-                    size: 18, color: selected ? Colors.white : HomeColors.coral),
-                const SizedBox(width: 6),
-              ],
-              Text(_label,
-                  style: ReminderText.chip.copyWith(
-                      color: selected ? Colors.white : HomeColors.lavender)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DeleteButton extends StatelessWidget {
-  final VoidCallback onTap;
-  const _DeleteButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: HomeColors.coralLight,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: const SizedBox(
-          width: 56,
-          height: 56,
-          child: Icon(Icons.delete_outline_rounded, color: HomeColors.coral, size: 26),
-        ),
       ),
     );
   }

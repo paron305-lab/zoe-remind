@@ -11,7 +11,7 @@ typedef CompletedTask = ({int taskId, String title, DateTime completedAt});
 class TaskLockedException implements Exception {
   const TaskLockedException();
   @override
-  String toString() => 'Tapos na ito, kasama na sa history mo.';
+  String toString() => "This is done and saved in your history. It can't be changed.";
 }
 
 /// The only place that reads/writes the tasks table
