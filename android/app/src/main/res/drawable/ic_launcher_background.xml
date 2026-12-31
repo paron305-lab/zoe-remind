@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kapareho ng gradient ng header sa Home. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:centerColor="#6C9BE8"
+        android:endColor="#52C2B4"
+        android:startColor="#9D8AE6"
+        android:type="linear" />
+</shape>

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zoe_remind/ai/model_manager/brain_auto_download.dart';
 import 'package:zoe_remind/core/widgets/zoe_bottom_nav.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
+import 'package:zoe_remind/app/app_config.dart';
 import 'package:zoe_remind/features/chat/models/chat_drafts.dart';
 import 'package:zoe_remind/features/chat/screens/zoe_chat_screen.dart';
 import 'package:zoe_remind/features/home/screens/home_screen.dart';
@@ -131,10 +132,11 @@ final appRouter = GoRouter(
         conversationId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
       ),
     ),
-    GoRoute(
-      path: '/settings/developer',
-      builder: (context, state) => const DeveloperScreen(),
-    ),
+    if (AppConfig.devTools)
+      GoRoute(
+        path: '/settings/developer',
+        builder: (context, state) => const DeveloperScreen(),
+      ),
 
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => ZoeShell(

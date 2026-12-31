@@ -776,7 +776,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                             icon: Icons.info_outline_rounded,
                             title: 'App version',
                             caption: '${AppConfig.version} (build ${AppConfig.build})',
-                            onTap: _tapVersion,
+                            onTap: AppConfig.devTools ? _tapVersion : null,
                           ),
                           SettingsRow(
                             icon: Icons.favorite_outline_rounded,
@@ -789,7 +789,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                             caption: 'How Zoe keeps your data safe',
                             onTap: () => showPolicySheet(context),
                           ),
-                          if (_developer)
+                          if (AppConfig.devTools && _developer)
                             SettingsRow.nav(
                               icon: Icons.build_outlined,
                               iconColor: HomeColors.amber,

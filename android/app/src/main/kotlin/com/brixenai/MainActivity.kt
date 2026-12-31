@@ -1,4 +1,4 @@
-package com.example.zoe_app
+package com.brixenai.zoe
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager

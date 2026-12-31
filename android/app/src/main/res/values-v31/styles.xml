@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash sa Android 12 pataas: solid na kulay + si Zoe sa gitna.
+         Pareho sa light at dark, pero kailangan ang dalawang file dahil mas
+         mataas ang bilang ng "night" kaysa sa "v31". -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/zoe_splash</item>
+        <item name="android:windowSplashScreenBackground">@color/zoe_splash</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>
