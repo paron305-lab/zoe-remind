@@ -78,6 +78,7 @@ class ZoeSpeaker {
     Future<List<BankExample>> Function(String message, ZoeLanguage language)? examples,
     Future<String?> Function()? style,
     Future<void> Function()? warmBank,
+    Future<void> Function()? prepare,
     QwenAsk? generateMax,
   })  : _canSpeak = canSpeak ?? _plusReady,
         _generate = generate ?? _qwen,
@@ -93,7 +94,9 @@ class ZoeSpeaker {
         // halimbawa (static na halimbawa ng Z2), walang database / e5.
         _examples = examples ?? (generate == null ? _bankExamples : _noExamples),
         _style = style ?? (generate == null ? ExampleBank.instance.styleLine : _noStyle),
-        _warmBank = warmBank ?? (load == null ? ExampleBank.instance.warmUp : _noWarm);
+        _warmBank = warmBank ?? (load == null ? ExampleBank.instance.warmUp : _noWarm),
+        // chat-0: pekeng Qwen / load (test) → walang ihahanda.
+        _prepare = prepare ?? (generate == null && load == null ? _prepareQwen : _noWarm);
 
   /// Ang ginagamit ng app.
   static final instance = ZoeSpeaker();
@@ -124,6 +127,7 @@ class ZoeSpeaker {
   final Future<List<BankExample>> Function(String message, ZoeLanguage language) _examples;
   final Future<String?> Function() _style;
   final Future<void> Function() _warmBank;
+  final Future<void> Function() _prepare;
   final QwenAsk _generateMax;
 
   /// H3c: haba ng remix (tokens) — 1–2 maikling pangungusap (≤ 220 letra).
@@ -143,11 +147,23 @@ class ZoeSpeaker {
     try {
       if (await canSpeak()) {
         await _load();
-        // Z3: vector ng seeds (para may halimbawa agad sa unang mensahe).
-        unawaited(_warmBank());
+        // Z3: vector ng seeds (para may halimbawa agad sa unang mensahe), saka
+        // chat-0: ipabasa na kay Qwen ang system prompt (isang beses lang).
+        // Sunod-sunod para hindi mag-agawan sa CPU.
+        unawaited(_warmRest());
       }
     } catch (e) {
       debugPrint('ZoeSpeaker warm-up failed: $e');
+    }
+  }
+
+  Future<void> _warmRest() async {
+    for (final step in [_warmBank, _prepare]) {
+      try {
+        await step();
+      } catch (e) {
+        debugPrint('ZoeSpeaker warm-up failed: $e');
+      }
     }
   }
 
@@ -713,8 +729,31 @@ class ZoeSpeaker {
   /// Z5d: `voice: true` → boses ni Zoe (LoRA, scale 0.5) kapag Zoe Plus.
   static Stream<String> _qwen(List<BrainMessage> messages) async* {
     final engine = QwenEngine.instance;
-    await engine.stopAndWait();
-    yield* engine.generate(messages, maxTokens: InferenceConfig.speakMaxTokens, voice: true);
+    await engine.makeWay();
+    yield* engine.generate(messages,
+        maxTokens: InferenceConfig.speakMaxTokens, voice: true, stable: stableOf(messages));
+  }
+
+  /// chat-0: ilang mensahe sa simula ang laging pareho? System + static na
+  /// halimbawa (Z2 / remix) → 3; system lang (iba-iba ang halimbawa ng Z3) → 1.
+  static int stableOf(List<BrainMessage> messages) {
+    if (messages.length < 2 || messages.first.role != BrainRole.system) return 0;
+    if (messages.length >= 4) {
+      for (final lang in ZoeLanguage.values) {
+        for (final (user, zoe) in [_example(lang), _remixExample(lang)]) {
+          if (messages[1].text == user && messages[2].text == zoe) return 3;
+        }
+      }
+    }
+    return 1;
+  }
+
+  /// chat-0: ang system prompt sa huling wika ng user, sa boses ni Zoe.
+  static Future<void> _prepareQwen() async {
+    final language = await SettingsRepository().getLanguage();
+    final style = await ExampleBank.instance.styleLine();
+    final message = messagesFor('A', ContextPack.empty, language, style: style).first;
+    await QwenEngine.instance.prepare([message], voice: true);
   }
 
   /// H3c: pekeng Qwen (test) na walang maxTokens / voice.
@@ -728,8 +767,9 @@ class ZoeSpeaker {
     required bool voice,
   }) async* {
     final engine = QwenEngine.instance;
-    await engine.stopAndWait();
-    yield* engine.generate(messages, maxTokens: maxTokens, voice: voice);
+    await engine.makeWay();
+    yield* engine.generate(messages,
+        maxTokens: maxTokens, voice: voice, stable: stableOf(messages));
   }
 }
 

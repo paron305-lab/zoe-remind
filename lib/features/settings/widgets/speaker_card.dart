@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
 import 'package:zoe_remind/ai/inference/qwen_engine.dart';
+import 'package:zoe_remind/ai/parser/intent_classifier.dart';
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
@@ -30,12 +31,16 @@ import 'package:zoe_remind/supabase/report_service.dart';
 ///
 /// Sukat (Dec 5): bawat row ay may sukat ni llama.cpp — ilang token ang
 /// prompt, ilan ang galing sa cache, oras bago ang unang salita (pagbasa ng
-/// prompt), at bilis ng pagsagot. Switch na "Sukat (timeout 30 s)" →
+/// prompt), at bilis ng pagsagot. Switch na "Sukat (timeout 60 s)" →
 /// hinahayaang matapos si Qwen para makita ang TOTOONG oras.
 ///
 /// Dec 5: pagpili ng threads (4 / 6 / 8) at chunk (128 / 256 / 512) → nilo-load
 /// ulit si Qwen. Sa RAM lang (bumabalik sa default pagsara ng app) — para
 /// mahanap ang pinakamabilis na setting sa phone, saka gagawing default.
+///
+/// chat-0: switch na "Naaalala ang simula ng prompt" (PromptCache) para
+/// maikumpara ang bilis ng may cache at wala, at "Sukatin ang hula" = gaano
+/// katagal hulaan ni Qwen kung ano ang gusto ng user (Lite at Plus).
 class SpeakerCard extends StatefulWidget {
   const SpeakerCard({super.key});
 
@@ -68,9 +73,13 @@ class _SpeakerCardState extends State<SpeakerCard> {
   bool _reloading = false;
   static const _threadOptions = [4, 6, 8];
   static const _chunkOptions = [128, 256, 512];
-  static const _measureTimeout = Duration(seconds: 30);
+  static const _measureTimeout = Duration(seconds: 60);
+
+  /// chat-0: mga mensaheng hindi nakikilala ng code (kay Qwen napupunta).
+  static const _guesses = ['what do you mean', 'ang ganda ng panahon', 'bibili pa ako ng gatas sa Sabado'];
   int _queued = 0;
   final _rows = <_Row>[];
+  final _guessRows = <String>[];
   String _loadNote = '';
 
   @override
@@ -123,7 +132,7 @@ class _SpeakerCardState extends State<SpeakerCard> {
     );
     // Hintaying matapos / tumigil si Qwen para kumpleto ang sukat.
     await QwenEngine.instance.stopAndWait();
-    final usage = QwenEngine.instance.lastUsageLine;
+    final usage = '${QwenEngine.instance.lastUsageLine}\nsimula: ${QwenEngine.instance.lastPrefix}';
     return _Row(message, r, pack.toPrompt(), usage);
   }
 
@@ -152,6 +161,33 @@ class _SpeakerCardState extends State<SpeakerCard> {
     if (mounted) setState(() => _busy = false);
   }
 
+  /// chat-0: oras ng hula ng intent (gumagana sa Lite at Plus).
+  Future<void> _runGuesses() async {
+    setState(() {
+      _busy = true;
+      _guessRows.clear();
+    });
+    final engine = QwenEngine.instance;
+    final classifier = IntentClassifier();
+    for (final m in _guesses) {
+      await engine.stopAndWait();
+      await classifier.label(m);
+      await engine.stopAndWait();
+      if (!mounted) return;
+      setState(() => _guessRows.add('> $m\n${IntentClassifier.lastResult}\n'
+          '${engine.lastUsageLine}\nsimula: ${engine.lastPrefix}'));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  String get _runtime {
+    final engine = QwenEngine.instance;
+    final build = engine.runtimeBuild ?? 'hindi pa naka-load';
+    return 'llama.cpp: ${build.length > 60 ? '${build.substring(0, 60)}…' : build}'
+        ' · threads ${engine.runtimeThreads ?? '?'}'
+        ' · cache ng simula ${InferenceConfig.promptCache ? 'ON' : 'OFF'}';
+  }
+
   Future<void> _flush() async {
     final sent = await ReportService.instance.flush();
     final queued = await ReportService.instance.queued();
@@ -168,7 +204,8 @@ class _SpeakerCardState extends State<SpeakerCard> {
           ' · Z3 halimbawa ${_examples ? 'ON (max ${ExampleBank.maxExamples})' : 'OFF'}'
           '${_measure ? ' · SUKAT (timeout ${_measureTimeout.inSeconds}s)' : ''}')
       ..writeln('threads ${InferenceConfig.qwenThreads} · chunk ${InferenceConfig.qwenChunk}'
-          ' · cpu ${Platform.numberOfProcessors} · $_loadNote');
+          ' · cpu ${Platform.numberOfProcessors} · $_loadNote')
+      ..writeln(_runtime);
     final passed = _rows.where((r) => r.reply.fromQwen).length;
     b.writeln('pasa $passed/${_rows.length}');
     for (final r in _rows) {
@@ -183,6 +220,10 @@ class _SpeakerCardState extends State<SpeakerCard> {
       for (final i in r.reply.issues) {
         b.writeln('  • $i');
       }
+    }
+    if (_guessRows.isNotEmpty) b.writeln('--- HULA');
+    for (final g in _guessRows) {
+      b.writeln(g);
     }
     return b.toString();
   }
@@ -259,7 +300,7 @@ class _SpeakerCardState extends State<SpeakerCard> {
             SwitchListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              title: const Text('Sukat (timeout 30 s)', style: TextStyle(fontSize: 13)),
+              title: Text('Sukat (timeout ${_measureTimeout.inSeconds} s)', style: const TextStyle(fontSize: 13)),
               subtitle: Text(
                 _measure ? 'hinahayaang matapos si Qwen — totoong oras' : 'timeout ${InferenceConfig.speakTimeout.inSeconds}s gaya ng chat',
                 style: const TextStyle(fontSize: 12),
@@ -267,12 +308,24 @@ class _SpeakerCardState extends State<SpeakerCard> {
               value: _measure,
               onChanged: _busy ? null : (v) => setState(() => _measure = v),
             ),
+            SwitchListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Naaalala ang simula ng prompt (chat-0)', style: TextStyle(fontSize: 13)),
+              subtitle: Text(
+                InferenceConfig.promptCache ? 'bagong mensahe lang ang binabasa' : 'buong prompt bawat mensahe (dati)',
+                style: const TextStyle(fontSize: 12),
+              ),
+              value: InferenceConfig.promptCache,
+              onChanged: _busy ? null : (v) => setState(() => InferenceConfig.promptCache = v),
+            ),
             _picker('Threads', _threadOptions, InferenceConfig.qwenThreads, (v) => _apply(threads: v)),
             _picker('Chunk', _chunkOptions, InferenceConfig.qwenChunk, (v) => _apply(chunk: v)),
             Text(
               'CPU: ${Platform.numberOfProcessors} cores · nilo-load ulit si Qwen kapag binago (sa RAM lang)',
               style: const TextStyle(fontSize: 11, color: Colors.black45),
             ),
+            Text(_runtime, style: const TextStyle(fontSize: 11, color: Colors.black45)),
             if (_reloading) const LinearProgressIndicator(color: _lavender),
             TextField(
               controller: _message,
@@ -308,7 +361,12 @@ class _SpeakerCardState extends State<SpeakerCard> {
                   label: const Text('Subukan lahat'),
                 ),
                 OutlinedButton.icon(
-                  onPressed: _rows.isEmpty
+                  onPressed: _busy || _reloading ? null : _runGuesses,
+                  icon: const Icon(Icons.help_outline_rounded),
+                  label: const Text('Sukatin ang hula'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _rows.isEmpty && _guessRows.isEmpty
                       ? null
                       : () => Clipboard.setData(ClipboardData(text: _copyText())),
                   icon: const Icon(Icons.copy_rounded),
@@ -319,6 +377,10 @@ class _SpeakerCardState extends State<SpeakerCard> {
             if (_busy) ...[
               const SizedBox(height: 8),
               const LinearProgressIndicator(color: _lavender),
+            ],
+            for (final g in _guessRows) ...[
+              const Divider(height: 20),
+              SelectableText(g, style: const TextStyle(fontSize: 12)),
             ],
             for (final r in _rows) ...[
               const Divider(height: 20),

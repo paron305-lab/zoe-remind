@@ -66,27 +66,29 @@ class IntentClassifier {
 
   Future<void> _doWarmUp() async {
     try {
-      await _ask('hello');
+      await _engine.prepare(_head);
     } catch (e) {
-      if (e is TimeoutException) _engine.stop();
       debugPrint('Intent warm-up failed: $e');
       _warm = null; // pwedeng subukan ulit mamaya
     }
   }
 
+  /// Rules + mga halimbawa: laging pareho (chat-0: isang beses lang binabasa).
+  static final _head = [
+    const BrainMessage.system(_system),
+    for (final (user, answer) in _examples) ...[
+      BrainMessage.user(user),
+      BrainMessage.assistant(answer),
+    ],
+  ];
+
   /// Ipadala ang prompt + [input] kay Qwen; ibinabalik ang hilaw na sagot.
   Future<String> _ask(String input) async {
-    final messages = [
-      const BrainMessage.system(_system),
-      for (final (user, answer) in _examples) ...[
-        BrainMessage.user(user),
-        BrainMessage.assistant(answer),
-      ],
-      BrainMessage.user(input),
-    ];
+    final messages = [..._head, BrainMessage.user(input)];
     final out = StringBuffer();
-    await for (final piece
-        in _engine.generate(messages, maxTokens: maxTokens, json: true).timeout(timeout)) {
+    await for (final piece in _engine
+        .generate(messages, maxTokens: maxTokens, json: true, stable: _head.length)
+        .timeout(timeout)) {
       out.write(piece);
     }
     return out.toString();

@@ -61,6 +61,16 @@ class InferenceConfig {
   /// ~1 s; halos pareho ang bilis sa CPU.
   static const promptChunk = 128;
 
+  // ───────────── chat-0: naaalalang simula ng prompt ─────────────
+
+  /// ON = hindi na binabasa ulit ang system prompt bawat mensahe
+  /// (`QwenEngine.generate(stable:)`). Developer › 14 lang ang nagpapatay nito
+  /// (sa RAM), para maikumpara ang bilis.
+  static bool promptCache = true;
+
+  /// Mas maikli rito (token) → hindi sulit i-save.
+  static const promptCacheMin = 24;
+
   /// Gaano katagal hihintayin na tumigil si Qwen pagkatapos ng Stop.
   static const stopWait = Duration(seconds: 3);
 

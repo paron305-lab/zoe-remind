@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:llamadart/llamadart.dart';
+import 'package:path/path.dart' as p;
 import 'package:zoe_remind/ai/inference/inference_config.dart';
+import 'package:zoe_remind/ai/inference/prompt_cache.dart';
 import 'package:zoe_remind/ai/lora/zoe_voice.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/database/models/model_info.dart';
@@ -53,6 +56,9 @@ class BrainException implements Exception {
 ///   await QwenEngine.instance.unload();          // para ma-free ang RAM
 ///   await QwenEngine.instance.switchTo(tier);    // lumipat ng Lite / Plus
 ///   QwenEngine.instance.generate([...], voice: true);   // Z5d: boses ni Zoe (Plus)
+///   QwenEngine.instance.generate([...], stable: 1);      // chat-0: ang unang 1 mensahe
+///                                                        // ay laging pareho → hindi na babasahin ulit
+///   await QwenEngine.instance.prepare([...]);            // chat-0: ihanda iyon sa background
 ///   await QwenEngine.instance.setLora(path, scale: 0.5, fits: spec.fitsModel); // Developer › 18
 ///   await QwenEngine.instance.clearLora();               // Developer › 18: base
 ///   QwenEngine.instance.releaseLora();                   // Developer › 18 tapos → auto ulit
@@ -131,6 +137,39 @@ class QwenEngine {
   double _loraScale = 0;
   bool _loraManual = false;
 
+  // ───────────── chat-0: naaalalang simula ng prompt ─────────────
+  //
+  // `generate(stable: n)`: ang unang n mensahe (system + static na halimbawa)
+  // ay laging pareho. Unang gamit → babasahin, saka ise-save ang memory ni Qwen
+  // sa file ([PromptCache]). Susunod → ilo-load ang file, at ang bagong mensahe
+  // na lang ang babasahin. Pumalya → gaya ng dati (buong prompt), walang error
+  // sa user; dalawang palya → patay hanggang i-load ulit ang model.
+
+  /// Ano ang nangyari sa huling sagot (Developer › 14), hal.
+  /// "na-load 131 tok · 24 ms", "ginawa 131 tok · 6.9 s · 20.1 MB", "wala".
+  String lastPrefix = 'wala';
+
+  /// Bersyon ng llama.cpp na nasa app (Developer › 14).
+  String? runtimeBuild;
+
+  /// Threads na talagang ginagamit ng runtime (Developer › 14).
+  int? runtimeThreads;
+
+  final _cache = PromptCache.instance;
+  String? _identity;
+  int _prefixTokens = 0;
+  int _prefixFails = 0;
+  bool _stopped = false;
+  ({String id, Future<void> done})? _preparing;
+
+  /// Simulang naputol bago na-save (inabot ng limit ang sagot). Itutuloy sa
+  /// background, para mabilis na ang susunod kahit mabagal ang phone.
+  ({List<BrainMessage> head, bool voice})? _unfinished;
+  static const _resumeDelay = Duration(seconds: 1);
+
+  /// Inihahanda ba ngayon ang simula ng prompt ([prepare])?
+  bool get isPreparing => _preparing != null;
+
   final _settings = SettingsRepository();
   LlamaEngine? _engine;
   Future<void>? _loading;
@@ -140,7 +179,8 @@ class QwenEngine {
   bool _stale = false;
 
   bool get isLoaded => _engine != null;
-  bool get isGenerating => state.value == BrainState.generating;
+  /// May ginagawa si Qwen: sumasagot, o inihahanda ang simula ng prompt.
+  bool get isGenerating => state.value == BrainState.generating || _preparing != null;
 
   /// I-load ang model na gamit ni Zoe (ang pinili sa Settings).
   /// Ligtas tawagin nang paulit-ulit: isang load lang ang tatakbo.
@@ -182,6 +222,7 @@ class QwenEngine {
       loadedTier = info.tier;
       loadedModelName = info.modelName;
       backendName = await engine.getBackendName();
+      await _readRuntime(engine);
       lastLoadTime = watch.elapsed;
       state.value = BrainState.ready;
     } catch (e) {
@@ -192,6 +233,27 @@ class QwenEngine {
       loadedModelName = null;
       state.value = BrainState.error;
       rethrow;
+    }
+  }
+
+  /// chat-0: bersyon ng runtime + mga setting na nakakaapekto sa naka-save na
+  /// memory. Hindi suportado → walang prefix (gaya ng dati). Hindi nagta-throw.
+  Future<void> _readRuntime(LlamaEngine engine) async {
+    _identity = null;
+    _prefixFails = 0;
+    runtimeBuild = null;
+    runtimeThreads = null;
+    try {
+      runtimeThreads = (await engine.getLoadReport())?.threads;
+    } catch (e) {
+      debugPrint('Brain load report failed: $e');
+    }
+    try {
+      final id = await engine.stateIdentity();
+      runtimeBuild = id.runtimeBuild;
+      _identity = '${id.runtimeBuild}|${id.sessionFormatVersion}|${id.contextSize}|${id.contextConfigDigest}';
+    } catch (e) {
+      debugPrint('Brain state identity failed: $e — walang prefix');
     }
   }
 
@@ -348,18 +410,34 @@ class QwenEngine {
   /// [json] = true → mas mababang temperature (para sa intent extraction).
   /// [voice] = true → sagot ni Zoe sa chat: boses ni Zoe (LoRA) kapag Zoe Plus
   /// (Z5d). false (default) → base model (intent, buod, Developer tests).
+  /// [stable] (chat-0) = ilang mensahe sa SIMULA ang laging pareho (hal. 1 =
+  /// ang system prompt). Hindi na ito babasahin ulit bawat mensahe. 0 = wala.
   /// Isang generation lang sa isang pagkakataon.
   Stream<String> generate(
     List<BrainMessage> messages, {
     int? maxTokens,
     bool json = false,
     bool voice = false,
+    int stable = 0,
   }) async* {
     await load();
     final engine = _engine;
     if (engine == null) throw const BrainException('Zoe is Loading.');
+    // Inihahanda pa ang simula ng prompt? Iyon din ang kailangan → hintayin
+    // (babasahin din naman). Iba ang kailangan → ihinto, mas mahalaga ang sagot.
+    final preparing = _preparing;
+    if (preparing != null) {
+      if (stable > 0 && preparing.id == _headId(messages, stable, voice)) {
+        await preparing.done;
+      } else {
+        await stopAndWait();
+      }
+    }
     if (isGenerating) throw const BrainException('ZOE is Generating.');
 
+    _stopped = false;
+    _prefixTokens = 0;
+    lastPrefix = 'wala';
     state.value = BrainState.generating;
     lastUsage = null;
     lastFirstText = null;
@@ -371,6 +449,12 @@ class QwenEngine {
       // ibang sagot na makasingit habang pinapalitan ang adapter.
       await _syncVoice(voice: voice, json: json);
       if (_engine != engine) throw const BrainException('Zoe is Loading.');
+      _unfinished = null;
+      if (!await _useHead(engine, messages, stable)) {
+        _unfinished = (head: messages.sublist(0, stable), voice: voice);
+      }
+      if (_engine != engine) throw const BrainException('Zoe is Loading.');
+      if (_stopped) return; // na-Stop habang binabasa ang simula
       final stream = engine.create(
         messages.map((m) => m.toLlama()).toList(),
         params: json
@@ -388,6 +472,7 @@ class QwenEngine {
           yield text;
         }
       }
+      _checkHead();
     } finally {
       lastElapsed = watch.elapsed;
       if (_engine != null) state.value = BrainState.ready;
@@ -395,7 +480,155 @@ class QwenEngine {
         _stale = false;
         _onSettingsChanged();
       }
+      _resumeHead();
     }
+  }
+
+  // ───────────── chat-0: simula ng prompt ─────────────
+
+  void _resumeHead() {
+    final todo = _unfinished;
+    if (todo == null) return;
+    _unfinished = null;
+    Timer(_resumeDelay, () {
+      // Na-unload na, o may bagong mensahe → huwag na.
+      if (_engine != null && !isGenerating) unawaited(prepare(todo.head, voice: todo.voice));
+    });
+  }
+
+  static String _headId(List<BrainMessage> messages, int stable, bool voice) => PromptCache.keyOf([
+        voice,
+        for (final m in messages.take(stable)) ...[m.role.name, m.text],
+      ]);
+
+  bool get _headOn => InferenceConfig.promptCache && _identity != null && _prefixFails < 2;
+
+  /// File ng naka-save na memory para sa simula na ito. Kasama sa pangalan ang
+  /// model, runtime, at boses (LoRA): iba ang isa → ibang file.
+  Future<File> _headFile(List<BrainMessage> messages, int stable) {
+    final lora = _loraPath;
+    return _cache.fileFor(PromptCache.keyOf([
+      loadedModelName,
+      _identity,
+      lora == null ? 'base' : '${p.basename(lora)}@$_loraScale',
+      for (final m in messages.take(stable)) ...[m.role.name, m.text],
+    ]));
+  }
+
+  /// Ilagay sa memory ni Qwen ang unang [stable] mensahe: i-load kung naka-save
+  /// na; kung hindi, basahin at i-save. Hindi nagta-throw: pumalya → babasahin
+  /// na lang ang buong prompt, gaya ng dati.
+  /// false = naputol ng [stop] habang binabasa (hindi na-save).
+  Future<bool> _useHead(LlamaEngine engine, List<BrainMessage> messages, int stable) async {
+    if (!InferenceConfig.promptCache) {
+      lastPrefix = 'OFF';
+      return true;
+    }
+    if (!_headOn || stable <= 0 || stable >= messages.length) return true;
+    final watch = Stopwatch()..start();
+    try {
+      final file = await _headFile(messages, stable);
+      if (await file.exists()) {
+        try {
+          final saved = await engine.stateLoadFile(file.path, tokenCapacity: InferenceConfig.contextSize);
+          _prefixTokens = saved.tokens.length;
+          lastPrefix = 'na-load $_prefixTokens tok · ${watch.elapsedMilliseconds} ms';
+          unawaited(_cache.touch(file));
+          return true;
+        } catch (e) {
+          debugPrint('Brain prefix load failed: $e — gagawin ulit');
+          await file.delete();
+        }
+      }
+      final tokens = await _headTokens(engine, messages, stable);
+      if (tokens.length < InferenceConfig.promptCacheMin) return true;
+      // maxTokens 0 = basahin lang, walang sagot. Napipigil ng [stop].
+      await engine.generateFromTokens(tokens, params: const GenerationParams(maxTokens: 0)).drain<void>();
+      if (_stopped || _engine != engine) {
+        lastPrefix = 'naputol · ${(watch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s';
+        return false; // kulang ang nabasa → huwag i-save
+      }
+      final temp = File('${file.path}.tmp');
+      if (!await engine.stateSaveFile(temp.path, tokens: tokens)) {
+        throw const BrainException('hindi na-save');
+      }
+      await temp.rename(file.path);
+      _prefixTokens = tokens.length;
+      final mb = (await file.length() / (1024 * 1024)).toStringAsFixed(1);
+      lastPrefix = 'ginawa $_prefixTokens tok · ${(watch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s · $mb MB';
+      unawaited(_cache.prune(keep: file));
+      return true;
+    } catch (e) {
+      if (_stopped) return false;
+      _prefixFails++;
+      _prefixTokens = 0;
+      lastPrefix = 'pumalya: $e';
+      debugPrint('Brain prefix failed: $e');
+      return true;
+    }
+  }
+
+  /// Mga token ng unang [stable] mensahe, eksaktong gaya ng magiging simula ng
+  /// totoong prompt. Dalawang prompt na magkaiba lang ang huling mensahe ang
+  /// pinagkukumpara, dahil ayaw ng template ng Qwen3.5 ng walang mensahe ng user.
+  Future<List<int>> _headTokens(LlamaEngine engine, List<BrainMessage> messages, int stable) async {
+    Future<String> render(String last) async {
+      final t = await engine.chatTemplate(
+        [for (final m in messages.take(stable)) m.toLlama(), BrainMessage.user(last).toLlama()],
+        enableThinking: false,
+      );
+      return t.prompt;
+    }
+
+    final head = PromptCache.sharedHead(await render('A'), await render('0'));
+    return head.isEmpty ? const [] : engine.tokenize(head);
+  }
+
+  /// Nagamit ba talaga? Kapag hindi (cache 0 pa rin), sayang ang pag-load →
+  /// dalawang beses na ganito → patay.
+  void _checkHead() {
+    final cached = lastUsage?.cachedPromptTokens;
+    if (_prefixTokens == 0 || cached == null || cached >= _prefixTokens) return;
+    _prefixFails++;
+    lastPrefix = '$lastPrefix · hindi nagamit (cache $cached)';
+  }
+
+  /// chat-0: ihanda sa background ang [head] (hal. ang system prompt) para ang
+  /// unang mensahe ay mabilis na rin. Naka-save na → walang gagawin. May
+  /// ginagawa si Qwen → hindi na itutuloy. Hindi nagta-throw.
+  Future<void> prepare(List<BrainMessage> head, {bool voice = false}) async {
+    if (head.isEmpty) return;
+    try {
+      await load();
+    } catch (_) {
+      return; // walang model
+    }
+    final engine = _engine;
+    if (engine == null || isGenerating || !_headOn) return;
+    final done = Completer<void>();
+    _preparing = (id: _headId(head, head.length, voice), done: done.future);
+    _stopped = false;
+    try {
+      await _syncVoice(voice: voice, json: false);
+      if (_engine != engine || await (await _headFile(head, head.length)).exists()) return;
+      await _useHead(engine, [...head, const BrainMessage.user('A')], head.length);
+    } catch (e) {
+      debugPrint('Brain prepare failed: $e');
+    } finally {
+      _preparing = null;
+      done.complete();
+      if (_stale) {
+        _stale = false;
+        unawaited(_onSettingsChanged());
+      }
+    }
+  }
+
+  /// Bago sumagot sa user: ihinto ang lumang ginagawa (nag-timeout na sagot,
+  /// buod…). Hindi inihihinto ang [prepare]; ang [generate] ang magpapasya.
+  Future<void> makeWay() async {
+    if (isPreparing) return;
+    await stopAndWait();
   }
 
   /// Isang linya para sa Developer › 14, hal.
@@ -444,7 +677,10 @@ class QwenEngine {
   }
 
   /// Ihinto ang kasalukuyang sagot (Stop button).
-  void stop() => _engine?.cancelGeneration();
+  void stop() {
+    _stopped = true;
+    _engine?.cancelGeneration();
+  }
 
   /// Z4c-fix: ihinto ang kasalukuyang sagot AT hintaying tumigil talaga si
   /// Qwen (hanggang [max]). true = libre na. Walang tumatakbo → true agad.
@@ -500,7 +736,10 @@ class QwenEngine {
         return;
       }
       if (want == null || want.tier != loadedTier || want.filePath != _loadedPath) {
+        final gone = _loadedPath;
         await unload();
+        // Nabura ang model → wala nang silbi ang mga naka-save na simula.
+        if (gone != null && !await File(gone).exists()) await _cache.clear();
       }
     } catch (e) {
       debugPrint('Brain sync failed: $e');

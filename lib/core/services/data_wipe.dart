@@ -1,5 +1,6 @@
 import 'package:alarm/alarm.dart';
 import 'package:flutter/foundation.dart';
+import 'package:zoe_remind/ai/inference/prompt_cache.dart';
 import 'package:zoe_remind/database/repositories/chat_history_repository.dart';
 import 'package:zoe_remind/database/repositories/memory_repository.dart';
 import 'package:zoe_remind/database/repositories/note_repository.dart';
@@ -19,7 +20,8 @@ import 'package:zoe_remind/rag/search_misses.dart';
 ///      para sa reminder na wala na).
 ///   2. Burahin ang database (WipeRepository — isang transaction + VACUUM).
 ///   3. I-reset ang nasa memory ng app (mood ni Zoe, mood log, R6: ang
-///      naka-cache na natutunan ni Zoe + "Hindi nahanap" sa RAM).
+///      naka-cache na natutunan ni Zoe + "Hindi nahanap" sa RAM) at ang
+///      naka-save na simula ng prompt ni Qwen (chat-0).
 ///   4. Sabihan ang mga screen na mag-refresh.
 ///
 /// Hindi binubura: pangalan, language, settings ng app, na-download na model.
@@ -51,6 +53,7 @@ class DataWipe {
       await MoodLog.instance.clearAll();
       RagLearning.instance.reset();
       SearchMisses.clear();
+      await PromptCache.instance.clear(); // chat-0: kasama ang style line mula sa mga 👍
       _notifyScreens();
       return true;
     } catch (e) {
