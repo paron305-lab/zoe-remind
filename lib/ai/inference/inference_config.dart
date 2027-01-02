@@ -24,17 +24,18 @@ class InferenceConfig {
 
   /// Gaano katagal hihintayin si Qwen ("typing…") bago script line.
   /// Kasama ang paghihintay sa load at sa naunang generation.
-  /// Aayusin ayon sa sukat sa phone (Developer › 14).
-  static const speakTimeout = Duration(seconds: 8);
+  /// Jan 2, 2027 (AC): 8 → 30 s para sa damdamin. Mga 11 s ang buong sagot sa
+  /// phone niya, kaya hindi umaabot sa 8 s. Pinakamahaba lang ito: lalabas
+  /// agad ang sagot kapag tapos na si Qwen.
+  static const speakTimeout = Duration(seconds: 30);
 
   /// Polish 2 (Dec 28): ISANG sagot lang ang lumalabas sa chat — hindi na
   /// pinapalitan ang bubble (inalis ang "script muna, palitan pagkatapos" ng
   /// Dec 5). Hinihintay si Qwen hanggang [speakTimeout]; kapag 2 beses na
   /// magkasunod siyang hindi umabot, script line agad (SpeakGate).
   ///
-  /// chat-2: ORDINARYONG USAPAN ("I just got home", "what do you mean") — mas
-  /// mahaba ang hintay kaysa sa damdamin ([speakTimeout]), dahil pangkalahatan
-  /// lang ang nakasulat na linya rito. (Dati: 20 s, pagkatapos pa ng hula.)
+  /// chat-2: ORDINARYONG USAPAN ("I just got home", "what do you mean"). Mga
+  /// 6 s ang sagot sa phone ni AC. (Dati: 20 s, pagkatapos pa ng hula.)
   static const talkTimeout = Duration(seconds: 15);
 
   /// chat-2: kapag nagsusulat na si Qwen pagdating ng limit, bigyan pa ng
@@ -60,7 +61,7 @@ class InferenceConfig {
   /// OFF → ang buod na gawa ng code (KnowledgeAnswerer.compose) ang sagot.
   static const knowledgeQwen = false;
   static const knowledgeMaxTokens = 140;
-  static const knowledgeTimeout = Duration(seconds: 20);
+  static const knowledgeTimeout = Duration(seconds: 120);
 
   /// Pinakamahabang mensahe ng user na ibibigay kay Qwen (letra).
   static const speakMaxInput = 300;
