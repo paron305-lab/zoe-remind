@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +9,7 @@ import 'package:zoe_remind/app/app_config.dart';
 import 'package:zoe_remind/core/constants/ai_constants.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/core/device/device_memory.dart';
+import 'package:zoe_remind/core/device/net_status.dart';
 import 'package:zoe_remind/core/theme/zoe_theme.dart';
 import 'package:zoe_remind/core/services/data_wipe.dart';
 import 'package:zoe_remind/core/theme/app_shadows.dart';
@@ -69,6 +72,14 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   /// Info ng bawat model galing sa Supabase. Walang laman kapag offline.
   Map<ModelTier, ModelConfig> _configs = const {};
 
+  /// Kusang pagtatanong ulit sa server hangga't wala pang sagot, para hindi na
+  /// kailangang i-reload ng user ang Settings.
+  StreamSubscription<NetKind>? _netSub;
+  Timer? _configRetry;
+  int _configTries = 0;
+  bool _askingServer = false;
+  static const _configWaits = [3, 8, 20]; // segundo
+
   /// Ang piniling model ng user (settings: active_model).
   ModelTier _activeTier = ModelTier.lite;
 
@@ -101,6 +112,12 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     _alarms.vibrate.addListener(_rebuild);
     _alarms.defaultSnooze.addListener(_rebuild);
     _downloader.progress.addListener(_onDownloadProgress);
+    _netSub = NetStatus.changes.listen(
+      (net) {
+        if (net != NetKind.none) _askServerAgain();
+      },
+      onError: (Object e) => debugPrint('[Settings] connectivity: $e'),
+    );
     _load();
   }
 
@@ -114,13 +131,17 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     _alarms.vibrate.removeListener(_rebuild);
     _alarms.defaultSnooze.removeListener(_rebuild);
     _downloader.progress.removeListener(_onDownloadProgress);
+    _netSub?.cancel();
+    _configRetry?.cancel();
     super.dispose();
   }
 
   // Pagbalik galing sa phone Settings → i-check ulit ang permissions.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _loadSetup();
+    if (state != AppLifecycleState.resumed) return;
+    _loadSetup();
+    _askServerAgain();
   }
 
   void _rebuild() {
@@ -139,6 +160,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         _settings.isLongTermMemoryOn(),
         _settings.isDeveloperUnlocked(),
         _settings.getActiveTier(),
+        DeviceMemory.totalRamMb(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -147,13 +169,14 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         _longTermMemory = results[2] as bool;
         _developer = results[3] as bool;
         _activeTier = results[4] as ModelTier;
+        _ramMb = results[5] as int?;
         _loading = false;
       });
     } catch (e) {
       debugPrint('Loading settings failed: $e');
       if (mounted) setState(() => _loading = false);
     }
-    await Future.wait([_loadCounts(), _loadSetup(), _loadBrainExtras(), _loadFiles()]);
+    await Future.wait([_loadCounts(), _loadSetup(), _loadConfigs(), _loadFiles()]);
   }
 
   Future<void> _loadCounts() async {
@@ -205,23 +228,34 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     });
   }
 
-  /// RAM ng phone + listahan ng models sa Supabase (pangalan, size, min RAM).
-  /// Kapag offline, hindi binubura ang dating nakuha.
-  Future<void> _loadBrainExtras() async {
+  /// Listahan ng models sa Supabase (pangalan, size, min RAM). Kita na ang
+  /// dalawang card bago pa ito sumagot. Kapag offline, hindi binubura ang dati.
+  Future<void> _loadConfigs() async {
+    if (_askingServer) return;
+    _askingServer = true;
+    _configRetry?.cancel();
+    var configs = const <ModelConfig>[];
     try {
-      final ram = await DeviceMemory.totalRamMb();
-      final configs = await ModelConfigService.fetchAll();
-      debugPrint('[Device] RAM: $ram MB · models sa server: ${configs.length}');
-      if (!mounted) return;
-      setState(() {
-        _ramMb = ram;
-        if (configs.isNotEmpty) {
-          _configs = {for (final c in configs) c.tier: c};
-        }
-      });
+      configs = await ModelConfigService.fetchAll();
+      debugPrint('[Settings] models sa server: ${configs.length}');
     } catch (e) {
       debugPrint('Loading brain info failed: $e');
+    } finally {
+      _askingServer = false;
     }
+    if (!mounted) return;
+    if (configs.isNotEmpty) {
+      setState(() => _configs = {for (final c in configs) c.tier: c});
+    } else if (_configs.isEmpty && _configTries < _configWaits.length) {
+      _configRetry = Timer(Duration(seconds: _configWaits[_configTries++]), _loadConfigs);
+    }
+  }
+
+  /// Nagka-internet, o bumalik sa app: magtanong ulit kung wala pang sagot.
+  void _askServerAgain() {
+    if (!mounted || _configs.isNotEmpty) return;
+    _configTries = 0;
+    _loadConfigs();
   }
 
   /// Patakbuhin ang [action]; kapag pumalya, error snackbar.
@@ -264,26 +298,16 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     return _info(other).isReady ? other : null;
   }
 
-  /// Laging kita ang Zoe Lite. Ang Zoe Plus ay kita lang kapag
-  /// nasa phone na ito, o inaalok ng server sa build na ito.
-  bool _visible(ModelTier tier) {
-    if (tier == ModelTier.lite) return true;
-    final status = _info(tier).status;
-    if (status != null && status != ModelStatus.skipped) return true;
-    final config = _configs[tier];
-    return config != null && config.minAppBuild <= AppConfig.build;
-  }
-
-  /// Hindi null kapag kulang ang RAM ng phone para sa model na ito.
-  /// Hindi nila-lock ang model na ready na sa phone.
-  String? _lockedNote(ModelTier tier) {
-    final config = _configs[tier];
-    final ram = _ramMb;
-    if (config == null || ram == null || config.minRamMb <= 0) return null;
-    if (_info(tier).isReady || ram >= config.minRamMb) return null;
-    final gb = (config.minRamMb / 1024).ceil();
-    return 'Needs $gb GB of RAM or more';
-  }
+  /// Hindi null = naka-lock ang card (kulang ang RAM, lumang app, o pinatay sa
+  /// server). Kita pa rin ng user ang brain at ang dahilan.
+  String? _lockedNote(ModelTier tier) => BrainBundle.lockedNote(
+        tier,
+        config: _configs[tier],
+        answered: _configs.isNotEmpty,
+        ramMb: _ramMb,
+        appBuild: AppConfig.build,
+        ready: _info(tier).isReady,
+      );
 
   /// Bawat update ng ModelDownloader: i-refresh ang card; snackbar sa dulo.
   void _onDownloadProgress() {
@@ -621,15 +645,14 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                         onEdit: _editName,
                       ),
 
-                      // 2. Zoe's Brain — isang card kada model
+                      // 2. Zoe's Brain — laging kita ang dalawang card
                       const ZoeSection("Zoe's brain"),
-                      for (final tier in ModelTier.values)
-                        if (_visible(tier)) ...[
+                      for (final tier in ModelTier.values) ...[
                           if (tier != ModelTier.lite) const SizedBox(height: ZoeSpace.gap),
                           BrainCard(
                             tier: tier,
                             title: _name(tier),
-                            description: _configs[tier]?.description,
+                            description: _configs[tier]?.description ?? AiConstants.fallbackDescription(tier),
                             info: _info(tier),
                             progress: _downloader.progress.value,
                             busy: _busy,

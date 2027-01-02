@@ -17,4 +17,13 @@ class AiConstants {
   /// Pangalang ipapakita kapag walang display_name galing sa server.
   static String fallbackName(ModelTier tier) =>
       tier == ModelTier.lite ? 'Zoe Lite' : 'Zoe Plus';
+
+  /// Paliwanag sa card habang wala pang sagot ang server.
+  static String fallbackDescription(ModelTier tier) => tier == ModelTier.lite
+      ? 'Fast and light. Works on most phones.'
+      : 'Smarter and more natural. Needs 6 GB RAM or more.';
+
+  /// Pinakamababang RAM (MB) habang wala pang sagot ang server. 5500 at hindi
+  /// 6000: ang phone na "6 GB" ay mga 5400–5800 MB lang ang sinasabi.
+  static int fallbackMinRamMb(ModelTier tier) => tier == ModelTier.lite ? 0 : 5500;
 }

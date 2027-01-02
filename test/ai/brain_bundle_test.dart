@@ -7,6 +7,7 @@ import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/core/device/net_status.dart';
 import 'package:zoe_remind/database/models/model_info.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
+import 'package:zoe_remind/supabase/model_config_service.dart';
 
 /// Takbuhin:  flutter test test/ai/brain_bundle_test.dart
 void main() {
@@ -53,6 +54,61 @@ void main() {
       for (final s in [null, ModelStatus.skipped, ModelStatus.failed]) {
         expect(BrainAutoDownload.decide(info(s), missing: 2), AutoStep.none, reason: '$s');
       }
+    });
+  });
+
+  // Laging kita ng user ang dalawang brain; ito ang dahilan sa naka-lock na card.
+  group('lockedNote', () {
+    ModelConfig plus({int ram = 5500, int build = 2}) => ModelConfig(
+          modelName: 'Qwen3.5-2B-Q4_K_M',
+          version: '1.0.0',
+          url: 'https://huggingface.co/x',
+          sha256: 'a' * 64,
+          sizeBytes: 1280835840,
+          minAppBuild: build,
+          tier: ModelTier.plus,
+          minRamMb: ram,
+        );
+
+    String? note(
+      ModelTier tier, {
+      ModelConfig? config,
+      bool answered = false,
+      int? ram = 7600,
+      bool ready = false,
+    }) =>
+        BrainBundle.lockedNote(tier,
+            config: config, answered: answered, ramMb: ram, appBuild: 2, ready: ready);
+
+    test('bagong user, wala pang sagot ang server → bukas na ang dalawa', () {
+      expect(note(ModelTier.lite), isNull);
+      expect(note(ModelTier.plus), isNull);
+    });
+
+    test('kulang ang RAM → naka-lock ang Plus kahit wala pang sagot ang server', () {
+      expect(note(ModelTier.plus, ram: 3700), 'Needs 6 GB of RAM or more');
+      expect(note(ModelTier.plus, ram: 3700, config: plus(), answered: true), 'Needs 6 GB of RAM or more');
+      expect(note(ModelTier.lite, ram: 1900), isNull);
+    });
+
+    test('ang "6 GB" na phone (mga 5.5 GB) ay hindi naka-lock', () {
+      expect(note(ModelTier.plus, ram: 5600), isNull);
+      expect(note(ModelTier.plus, ram: 5600, config: plus(), answered: true), isNull);
+    });
+
+    test('server ang masusunod sa limit ng RAM', () {
+      expect(note(ModelTier.plus, config: plus(ram: 7800), answered: true), 'Needs 8 GB of RAM or more');
+      expect(note(ModelTier.plus, ram: 3700, config: plus(ram: 0), answered: true), isNull);
+    });
+
+    test('lumang app, o pinatay sa server → kita pa rin, may dahilan', () {
+      expect(note(ModelTier.plus, config: plus(build: 9), answered: true), 'Update the app to get this');
+      expect(note(ModelTier.plus, answered: true), 'Not available right now');
+    });
+
+    test('nasa phone na, o hindi malaman ang RAM → hindi nila-lock', () {
+      expect(note(ModelTier.plus, ram: 3700, ready: true), isNull);
+      expect(note(ModelTier.plus, ram: null), isNull);
     });
   });
 

@@ -4,7 +4,9 @@ import 'package:zoe_remind/ai/embed/embed_models.dart';
 import 'package:zoe_remind/ai/embed/embed_service.dart';
 import 'package:zoe_remind/ai/lora/lora_store.dart';
 import 'package:zoe_remind/ai/lora/zoe_voice.dart';
+import 'package:zoe_remind/core/constants/ai_constants.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
+import 'package:zoe_remind/supabase/model_config_service.dart';
 
 /// Isang file sa loob ng isang brain.
 enum BrainPart {
@@ -76,6 +78,31 @@ class BrainBundle {
       return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
     }
     return '${(bytes / (1024 * 1024)).round()} MB';
+  }
+
+  /// Bakit hindi puwedeng i-download ang brain na ito sa phone na ito?
+  /// null = puwede. LAGING nakikita ng user ang dalawang brain; kapag hindi
+  /// kaya ng phone, naka-lock lang ang card at nakasulat ang dahilan.
+  ///
+  /// [config] = sagot ng server (null = wala pa / offline → fallback).
+  /// [answered] = sumagot na ang server, kaya kung null ang [config] ay
+  /// pinatay muna ang brain na ito roon.
+  static String? lockedNote(
+    ModelTier tier, {
+    required ModelConfig? config,
+    required bool answered,
+    required int? ramMb,
+    required int appBuild,
+    required bool ready,
+  }) {
+    if (ready) return null;
+    final minRam = config?.minRamMb ?? AiConstants.fallbackMinRamMb(tier);
+    if (ramMb != null && minRam > 0 && ramMb < minRam) {
+      return 'Needs ${(minRam / 1024).ceil()} GB of RAM or more';
+    }
+    if (config != null && config.minAppBuild > appBuild) return 'Update the app to get this';
+    if (config == null && answered) return 'Not available right now';
+    return null;
   }
 
   // ───────────────────────── Nasa phone ─────────────────────────
