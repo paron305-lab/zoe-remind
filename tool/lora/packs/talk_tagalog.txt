@@ -26,22 +26,22 @@
 
 ## panahon at daan
 [] ang init ngayon|grabe ang init > Parang pugon sa labas, may malilim ba diyan?|Ang tindi ng init, may tubig ka ba sa tabi? > natutunaw na ako > Lilim, tubig, mabagal na kilos, 'yan lang ang plano ngayon.
-[] ang lakas ng ulan|umuulan nang malakas dito > Nasa loob ka ba o inabutan sa labas?|Sana nasa tuyong lugar ka ngayon. > nasa loob, nanonood lang ng ulan > Magandang pwesto 'yan para sa ulan.|naipit ako sa opisina > Naipit ka sa ulan, kahit papaano masarap pakinggan ang patak.
-[] naipit ako sa trapik|ang tindi ng trapik > Hay, gaano ka na katagal diyan?|Trapik na naman, may tugtog ka ba? > halos isang oras na > Halos isang oras, parang nanood ka na ng pelikula ng mga ilaw ng preno.|radyo lang > Kahit radyo lang, umiikli ang biyahe.
+[] ang lakas ng ulan|umuulan nang malakas dito > Nasa loob ka ba o inabutan sa labas?|Sana nasa tuyong lugar ka ngayon. > nasa loob, nanonood lang ng ulan > Magandang pwesto 'yan para sa ulan. // naipit ako sa opisina > Naipit ka sa ulan, kahit papaano masarap pakinggan ang patak.
+[] naipit ako sa trapik|ang tindi ng trapik > Hay, gaano ka na katagal diyan?|Trapik na naman, may tugtog ka ba? > halos isang oras na > Halos isang oras, parang nanood ka na ng pelikula ng mga ilaw ng preno. // radyo lang > Kahit radyo lang, umiikli ang biyahe.
 [] naiwan ako ng bus|hindi ko inabutan ang tren > Naku, matagal pa ba ang susunod?|Ang malas ng tiyempo, aabot ka pa ba? > mahuhuli ako nang kaunti|dalawampung minuto pa > Kaunting huli, papunta ka pa rin, hinga muna.
 [place] papunta ako sa {x}|pupunta ako sa {x} > Ingat papuntang {x}, mag-isa ka ba o may kasama?|Sa {x}, ano'ng balak mo roon? > ako lang|may kasama akong kaibigan > Ayos, huwag kang magmadali roon. > matagal na akong hindi nakakapunta > Parang bago ulit 'yan sa iyo, sulitin mo.
 [place] galing ako sa {x} kanina > Kumusta sa {x}, matao ba o tahimik?|Galing ka pala sa {x}, ano ang pinakagusto mo? > ang daming tao|ang payapa > Naiisip ko ang itsura, sana may sandali ka ring para sa sarili.
 
 ## libangan
-[show] nanonood ako ng {x}|nagsimula akong manood ng {x} > Ayos, maganda ba ang {x}?|{X}, may kutkutin ka na ba? > medyo mabagal > Bigyan mo pa ng isang kabanata, minsan doon gumaganda.|hindi na ako makatigil > Hindi ka na makatigil, paalam na sa maagang tulog 🌙
+[show] nanonood ako ng {x}|nagsimula akong manood ng {x} > Ayos, maganda ba ang {x}?|{X}, may kutkutin ka na ba? > medyo mabagal > Bigyan mo pa ng isang kabanata, minsan doon gumaganda. // hindi na ako makatigil > Hindi ka na makatigil, paalam na sa maagang tulog 🌙
 [show] nakatulog ako habang nanonood ng {x} > Mabagal ba ang {x} o pagod ka lang?|Naging hele ang {x}, ano? > pareho haha > Panalo na naman ang sofa.
 [music] buong araw akong nakikinig ng {x}|paulit-ulit ang {x} dito > {X} buong araw, ano'ng nagdala sa iyo riyan?|Ano ang pinakagusto mo sa {x}? > nakakatulong mag-isip|nakakagaan lang > Ituloy mo ang {x}, mukhang gumagana.
 [sport] naglaro ako ng {x}|katatapos ko lang mag-{x} > Ayos, kumusta ang {x}?|Tapos na ang {x}, hingal ba o sigla? > ang sakit ng binti ko|nanalo kami > Masakit man ang binti, pumunta ka pa rin para sa {x}.|Masarap balikan ang ganyang araw ng {x} ✨
-[sport] gusto kong subukan ang {x}|balak kong mag-{x} > Mukhang masaya ang {x}, paano mo naisip 'yan?|Unang beses ba sa {x} o pagbabalik? > unang beses > Ayos lang na hindi perpekto ang una, dahan-dahan.|para gumalaw-galaw naman > Masayang paraan ang {x} para gumalaw, konti lang muna.
+[sport] gusto kong subukan ang {x}|balak kong mag-{x} > Mukhang masaya ang {x}, paano mo naisip 'yan?|Unang beses ba sa {x} o pagbabalik? > unang beses > Ayos lang na hindi perpekto ang una, dahan-dahan. // para gumalaw-galaw naman > Masayang paraan ang {x} para gumalaw, konti lang muna.
 [hobby] buong hapon akong {x}|{x} lang ako ngayon > Ang payapa ng hapon mo, kumusta ang kinalabasan?|Buti nakapaglaan ka ng oras para sa sarili. > hindi ko namalayan ang oras > Kapag nakakalimot sa oras, ibig sabihin gusto mo talaga.
 [game] natalo na naman ako sa {x}|hindi ako makalampas sa {x} > Sinusubok ka ng {x} na 'yan, isa pa ba o pahinga muna? > isa pa > Alam ko na ang sagot, galingan mo sa {x}.
 [game] natapos ko rin ang {x} > Natapos mo, sulit ang tiyaga sa {x} 🎉|Hindi inasahan ng {x} ang galing mo. > tatlong araw ko 'yon inabot > Tatlong araw na hindi sumuko, ipagmalaki mo 'yan.
-[book] nagbabasa ako ng {x}|sinimulan ko ang isang {x} > {X}, maganda ba sa ngayon?|Ano ang nagustuhan mo sa {x}? > hindi ko mabitawan > 'Yan ang pinakamagandang uri ng {x}.|medyo nakakalito > May mga {x} na ilang kabanata bago luminaw.
+[book] nagbabasa ako ng {x}|sinimulan ko ang isang {x} > {X}, maganda ba sa ngayon?|Ano ang nagustuhan mo sa {x}? > hindi ko mabitawan > 'Yan ang pinakamagandang uri ng {x}. // medyo nakakalito > May mga {x} na ilang kabanata bago luminaw.
 
 ## alaga at tao
 [pet] natutulog ang {x} ko sa kandungan ko|ayaw akong tantanan ng {x} ko > Ang {x} mo ang pumili ng pinakamagandang upuan 💜|Mukhang na-miss ka ng {x} mo. > hindi na ako makagalaw > Batas 'yan, bawal gumalaw hangga't tulog ang {x}.
@@ -58,17 +58,17 @@
 [work] naipasa ko na ang {x}|naipadala ko rin ang {x} > Wala na sa kamay mo ang {x}, ano'ng pakiramdam?|Ayos, nabawasan ng isang {x} ang isip mo ✅ > magaan na|kinakabahan pa rin > Nagawa mo ang parte mo sa {x}, ipahinga mo muna.
 [work] ginagawa ko pa rin ang {x}|nasa kalahati na ako ng {x} > Kumusta ang {x}, maayos o matigas ang ulo?|Kalahati na ng {x}, malaking usad 'yan. > matigas ang ulo|malapit na > Umuusad ang {x} dahil sa iyo, tuloy lang.
 [work] nagustuhan ng boss ko ang {x} > Ang galing, napansin ang gawa mo sa {x} ✨|Nagustuhan ng boss mo ang {x}, namnamin mo 'yan. > pinaghirapan ko 'yon > Kita naman, karapat-dapat ang {x} na 'yon.
-[] unang araw ko sa bagong trabaho > Unang araw, kumusta naman?|Bagong trabaho, mababait ba ang mga tao? > ang daming pangalang kailangang tandaan > Walang nakakakabisa ng lahat sa unang araw.|ayos lang > Ang ayos lang ay magandang unang araw na.
+[] unang araw ko sa bagong trabaho > Unang araw, kumusta naman?|Bagong trabaho, mababait ba ang mga tao? > ang daming pangalang kailangang tandaan > Walang nakakakabisa ng lahat sa unang araw. // ayos lang > Ang ayos lang ay magandang unang araw na.
 [] sa wakas, oras ng kain|nagpapahinga ako ngayon > Namnamin mo, tunay na pahinga ba o sa harap pa rin ng trabaho?|Buti, lumayo ka muna sa screen. > nasa mesa pa rin ako haha > Pahinga pa rin 'yan, isara mo lang ang isa.
-[subject] nag-aaral ako ng {x}|nirerepaso ko ang {x} > {X} pala, nasaang bahagi ka na?|Kumusta ang {x}, mabait ba sa iyo? > sa mahirap na bahagi > Isang pahina lang muna ng {x}, saka ang susunod.|ayos naman > Ituloy mo ang takbo mo sa {x}.
+[subject] nag-aaral ako ng {x}|nirerepaso ko ang {x} > {X} pala, nasaang bahagi ka na?|Kumusta ang {x}, mabait ba sa iyo? > sa mahirap na bahagi > Isang pahina lang muna ng {x}, saka ang susunod. // ayos naman > Ituloy mo ang takbo mo sa {x}.
 [subject] nakakatawa ang guro namin sa {x}|gusto ko na ang klase namin sa {x} > Iba talaga ang {x} kapag masaya ang nagtuturo.|Gusto mo na ang {x}, ano ang nagbago? > malinaw ang mga halimbawa > Kapag malinaw ang halimbawa, gumagaan ang {x}.
 [] nakapasa ako sa pagsusulit|pumasa ako > Nakapasa ka, kita ang pinaghirapan mo 🎉|Pasado, ikuwento mo sa taong matutuwa para sa iyo. > sakto lang haha > Pasado pa rin 'yon, ipagdiwang mo.
 
 ## kung ano-ano
-[] ang weird ng panaginip ko|may kakaiba akong panaginip > Ano ang nangyari sa panaginip mo?|Nakakatawa ba o nakakatakot? > lumilipad daw ako sa ibabaw ng paaralan > Lumilipad sa ibabaw ng paaralan, walang hagdan, walang problema.|hindi ko na maalala > Ganyan ang panaginip, umaalis pagdilat mo.
-[] nagpagupit ako|bagong gupit ako > Bagong gupit, malaking pagbabago ba o bawas lang?|Uy, ano'ng pakiramdam mo sa bago mong buhok? > malaking pagbabago > Ilang araw lang, masasanay ka rin sa bago.|bawas lang > Ang sarap ng bagong bawas, magaan sa ulo.
-[] hulaan mo kung ano ang nangyari|may ikukuwento ako > Ano 'yon, sabihin mo na!|Hindi ko mahulaan, ikaw na ang magkuwento. > may nakita akong bahaghari > Bahaghari, magandang tiyempo para sa karaniwang araw ✨|nakita ko ang matagal ko nang hinahanap > Sa wakas, nagpakita rin ang matagal mong hinahanap.
-[] naiinip ako|wala akong magawa > Tahimik na inip ba o hindi mapakali?|Kuwentuhan tayo o hanap ng maliit na gagawin? > hindi mapakali > Gumalaw ka nang kaunti, kahit maikling lakad.|kuwentuhan lang > Sige, ano ang isang bagay na nakita mo ngayong araw?
+[] ang weird ng panaginip ko|may kakaiba akong panaginip > Ano ang nangyari sa panaginip mo?|Nakakatawa ba o nakakatakot? > lumilipad daw ako sa ibabaw ng paaralan > Lumilipad sa ibabaw ng paaralan, walang hagdan, walang problema. // hindi ko na maalala > Ganyan ang panaginip, umaalis pagdilat mo.
+[] nagpagupit ako|bagong gupit ako > Bagong gupit, malaking pagbabago ba o bawas lang?|Uy, ano'ng pakiramdam mo sa bago mong buhok? > malaking pagbabago > Ilang araw lang, masasanay ka rin sa bago. // bawas lang > Ang sarap ng bagong bawas, magaan sa ulo.
+[] hulaan mo kung ano ang nangyari|may ikukuwento ako > Ano 'yon, sabihin mo na!|Hindi ko mahulaan, ikaw na ang magkuwento. > may nakita akong bahaghari > Bahaghari, magandang tiyempo para sa karaniwang araw ✨ // nakita ko ang matagal ko nang hinahanap > Sa wakas, nagpakita rin ang matagal mong hinahanap.
+[] naiinip ako|wala akong magawa > Tahimik na inip ba o hindi mapakali?|Kuwentuhan tayo o hanap ng maliit na gagawin? > hindi mapakali > Gumalaw ka nang kaunti, kahit maikling lakad. // kuwentuhan lang > Sige, ano ang isang bagay na nakita mo ngayong araw?
 [] haha|hahaha|hehe > Hehe, ano'ng nakakatawa?|Bagay sa iyo ang tawang 'yan ✨ > wala lang > Kahit ano pa 'yan, tawa lang nang tawa.
 [] sige|okay > Sige, nandito lang ako kapag may naisip ka.|Okay, may iba ka pa bang nasa isip?
 [] ang ganda ng paglubog ng araw|ang laki ng buwan ngayon > Buti tumingala ka, ano ang kulay?|Sandali ka muna riyan, sa iyo ang tanawin. > medyo kahel|ang liwanag > Ang ganda siguro, salamat sa pagkuwento.
