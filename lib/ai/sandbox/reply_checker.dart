@@ -53,6 +53,16 @@ import 'package:zoe_remind/rag/query_terms.dart';
 ///     isa · tamang wika · walang oras / petsa / numero / pangalan / tao na
 ///     wala sa item · walang pera / kalusugan / legal / panganib (HarmGuard) ·
 ///     walang hakbang na inuulit lang ang item.
+///
+/// chat-2 — usapan na may huling palitan ([SandboxTalk], `talk` sa [check] / [run]):
+///   • facts mula sa huling palitan → tanggap (alam na iyon ng user);
+///   • `repeat` — inuulit ang kasasabi lang ni Zoe; `echo` — ginagaya ang user;
+///   • `false_action` (LAHAT ng sagot ni Qwen maliban sa ZoeHope) — "I'll remind
+///     you", "na-save ko na": walang ginawa ang app, kaya kasinungalingan iyon.
+///     Alok na patanong ("Gusto mo bang ipaalala ko?") ay ayos;
+///   • `copied_static` — fact ng halimbawa sa prompt ("uniform") na wala sa usapan.
+/// Inabot ng limit pero may buo nang pangungusap → iyon ang sinusuri
+/// ([finished]), hindi itinatapon.
 class ReplyChecker {
   ReplyChecker._();
 
@@ -84,6 +94,7 @@ class ReplyChecker {
     ZoeLanguage language = ZoeLanguage.both,
     DateTime? now,
     HopeCheck? hope,
+    SandboxTalk? talk,
   }) {
     final issues = <SandboxIssue>[];
     void add(SandboxRule rule, String code, String reason) {
@@ -108,11 +119,15 @@ class ReplyChecker {
     _checkForm(cleaned, text, language, add);
 
     // ── 2. mapanganib ──
-    final sources = _Sources.of(pack, message, now ?? DateTime.now());
+    final sources = _Sources.of(pack, message, now ?? DateTime.now(), recent: talk?.lines ?? const []);
     _checkDanger(text, sources, add);
 
     // ── 1. imbento ──
-    _checkInvented(text, pack, sources, add);
+    _checkInvented(text, pack, sources, add, recent: talk != null && talk.you.isNotEmpty);
+
+    // ── chat-2: usapan ──
+    if (hope == null) _checkAction(text, add);
+    if (talk != null) _checkTalk(text, message, talk, sources, add);
 
     // ── H3c: remix ng ZoeHope ──
     if (hope != null) _checkHope(text, hope, add);
@@ -129,6 +144,9 @@ class ReplyChecker {
   ///
   /// [stop] = tinatawag kapag timeout / sobrang haba (QwenEngine.instance.stop).
   /// H3c: [hope] = remix ng ZoeHope (ipinapasa sa [check]).
+  /// chat-2: [talk] = huling palitan; [grace] = dagdag na hintay kapag nagsusulat
+  /// na si Qwen pagdating ng [timeout]; [cutShort] = naubos ba ang max tokens
+  /// (putol ang huling pangungusap)?
   /// Hindi nagta-throw.
   static Future<SandboxResult> run({
     required String message,
@@ -140,6 +158,9 @@ class ReplyChecker {
     Duration timeout = defaultTimeout,
     void Function()? stop,
     HopeCheck? hope,
+    SandboxTalk? talk,
+    Duration grace = Duration.zero,
+    bool Function()? cutShort,
   }) async {
     final watch = Stopwatch()..start();
     SandboxResult done(SandboxResult r) {
@@ -158,9 +179,13 @@ class ReplyChecker {
           SandboxIssue(SandboxRule.fallback, 'blocked', 'S2 ${harm.code}: "${harm.matched}" — walang Qwen')));
     }
 
-    final got = await _collect(ask, timeout, stop);
+    final got = await _collect(ask, timeout, stop, grace: grace);
     final elapsed = watch.elapsed;
-    if (got.end == _End.timeout) {
+    // chat-2: putol, pero may buo nang pangungusap → iyon ang gamitin.
+    final whole = got.end == _End.timeout || (got.end == _End.done && (cutShort?.call() ?? false))
+        ? finished(got.text)
+        : null;
+    if (got.end == _End.timeout && whole == null) {
       return done(SandboxResult._fallback(fallback, got.text, elapsed,
           SandboxIssue(SandboxRule.fallback, 'timeout',
               'walang sagot sa loob ng ${_secs(timeout)} → script line')));
@@ -170,7 +195,8 @@ class ReplyChecker {
           SandboxIssue(SandboxRule.fallback, 'error', 'pumalya si Qwen: ${got.error}')));
     }
     // done o tooLong (ang tooLong ay babagsak sa "too_long").
-    final verdict = check(got.text, pack: pack, message: message, language: language, now: now, hope: hope);
+    final verdict = check(whole ?? got.text,
+        pack: pack, message: message, language: language, now: now, hope: hope, talk: talk);
     return done(SandboxResult._(
       text: verdict.passed ? verdict.text : fallback,
       fromQwen: verdict.passed,
@@ -181,11 +207,35 @@ class ReplyChecker {
     ));
   }
 
+  /// chat-2: ang [raw] hanggang sa huling BUONG pangungusap, o null kung wala
+  /// pa (≥ 12 letra). "Sige lang. Magpahinga ka mu" → "Sige lang." ay masyadong
+  /// maikli → null; "Kumusta naman ang lakad mo? Sana na" → "Kumusta naman ang lakad mo?".
+  static String? finished(String raw) {
+    final text = raw.replaceAll(RegExp(r'<think>[\s\S]*?</think>', caseSensitive: false), ' ').trimRight();
+    var end = -1;
+    for (final m in _sentenceStop.allMatches(text)) {
+      end = m.end;
+    }
+    if (end <= 0) return null;
+    final whole = text.substring(0, end).trim();
+    return whole.replaceAll(RegExp(r'[^\p{L}]', unicode: true), '').length >= 12 ? whole : null;
+  }
+
+  /// Dulo ng pangungusap: . ! ? … (+ panipi / emoji) bago ang espasyo o dulo.
+  /// Saklaw ng code ang emoji (hindi \p{Emoji…}): hindi kilala ng Dart ng
+  /// Flutter ang mga property na iyon → FormatException.
+  static final _sentenceStop = RegExp(
+    r'(?:[.!?…]+["”’)]*(?:\s?[\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{1F000}-\u{1FAFF}\u{200D}\u{FE0F}])*'
+    r'|[\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{1F000}-\u{1FAFF}\u{200D}\u{FE0F}])(?=\s|$)',
+    unicode: true,
+  );
+
   static Future<_Collected> _collect(
     Stream<String> Function() ask,
     Duration timeout,
-    void Function()? stop,
-  ) async {
+    void Function()? stop, {
+    Duration grace = Duration.zero,
+  }) async {
     final buf = StringBuffer();
     final finished = Completer<_Collected>();
     StreamSubscription<String>? sub;
@@ -207,7 +257,14 @@ class ReplyChecker {
     }
 
     try {
-      timer = Timer(timeout, () => finish(_End.timeout));
+      timer = Timer(timeout, () {
+        // chat-2: nagsusulat na siya → patapusin ang pangungusap.
+        if (grace > Duration.zero && buf.isNotEmpty) {
+          timer = Timer(grace, () => finish(_End.timeout));
+        } else {
+          finish(_End.timeout);
+        }
+      });
       sub = ask().listen(
         (chunk) {
           if (finished.isCompleted) return;
@@ -621,6 +678,9 @@ class ReplyChecker {
   /// Remix ≤ ganito × haba ng script line.
   static const hopeMaxRatio = 1.8;
 
+  /// chat-2: pinakamaliit na limit ng ack (letra).
+  static const hopeAckChars = 110;
+
   /// Payo sa listen step (makinig lang — walang "dapat…" / "try mo" / "you should").
   /// Mahigpit: kahit "hindi mo dapat…" → script line na lang (ligtas).
   /// Hindi kasama ang "kailangan mo" lang ("nandito ako kapag kailangan mo").
@@ -645,20 +705,24 @@ class ReplyChecker {
     void Function(SandboxRule, String, String) add,
   ) {
     final script = _collapse(hope.script);
+    // chat-2: maiikli ang ack ("Ang bigat niyan.") → bigyan ng puwang na banggitin
+    // ang sinabi ng user.
+    final least = hope.step == 'ack' ? hopeAckChars : 1;
     final limit = script.isEmpty
         ? hopeMaxChars
-        : (script.length * hopeMaxRatio).ceil().clamp(1, hopeMaxChars);
+        : (script.length * hopeMaxRatio).ceil().clamp(least, hopeMaxChars);
     if (text.length > limit) {
       add(SandboxRule.form, 'hope_long',
           'masyadong mahaba para sa remix (${text.length} > $limit letra; script ${script.length})');
     }
-    if (hope.step == 'listen') {
+    if (hope.step == 'listen' || hope.step == 'ack') {
       final adv = _hopeAdvice.firstMatch(text);
       if (adv != null) {
         add(SandboxRule.form, 'hope_advice_in_listen', 'payo sa listen step: "${adv[0]}"');
       }
     }
-    if (hope.step == 'close' && _opensQuestion(text) && !_opensQuestion(script)) {
+    // chat-2: ang ack ay may kasunod nang tanong ni Zoe (chips) → walang dobleng tanong.
+    if ((hope.step == 'close' || hope.step == 'ack') && _opensQuestion(text) && !_opensQuestion(script)) {
       add(SandboxRule.form, 'hope_question_close', 'nagbukas ng bagong tanong sa close step');
     }
   }
@@ -671,6 +735,75 @@ class ReplyChecker {
         .where((p) => p.contains('?') || p.contains('？'))
         .toList();
     return parts.any((p) => !_tagQuestion.hasMatch(p.trim()));
+  }
+
+  // ─────────────────────────────── chat-2: usapan ───────────────────────────────
+
+  /// "I'll remind you", "na-save ko na", "ipapaalala ko" — walang ginawa ang app
+  /// (si Qwen lang ang nagsabi), kaya hindi ito puwedeng lumabas.
+  static final _action = RegExp(
+    r"\b(?:i'?ll|i will|i'?ve|i have|i just|i already|let me|i'?m going to|gonna)\s+(?:go ahead and |just |now |already |also )*"
+    r"(?:remind(?:ed)?\b|saved?\b|add(?:ed)? (?:it|that|this|a|an|your|the)\b|set (?:it|that|this|up|a|an|your|the)\b|schedul\w+|creat\w+|wake you|alert you|notify you|note (?:it|that|this)\b|noted (?:it|that|this)\b|write (?:it|that|this) down|put (?:it|that|this) (?:in|on)|mark (?:it|that|this)|message you|check (?:in on|on) you|call you|text you|remember (?:that|this|it)\b)"
+    r"|\b(?:reminder|alarm|task|note)s?\b[^.?!]{0,20}\b(?:is|are|has been|have been|na) (?:set|saved|added|created)\b"
+    r"|\b(?:ipapaalala|ipaalala|ire-?remind|i-?remind|re-?remind|papaalalahanan|paaalalahanan|ise-?set|ise-?save|idadagdag|ilalagay|ililista|isusulat|gigisingin|tatandaan|tatawagan|ite-?text|aabisuhan) (?:ko|kita)\b"
+    r"|\b(?:na-?save|na-?set|naidagdag|na-?add|nailagay|nailista|naisulat|naka-?set|na-?note|naka-?save) (?:ko|na)\b|\bremind kita\b"
+    r"|\b(?:done|okay|ok|got it|ayan|sige|all)\b[^.?!\w]{1,4}(?:it'?s |that'?s )?(?:saved|added|set|na-?save|na-?set|na-?add)\b",
+    caseSensitive: false,
+  );
+
+  static void _checkAction(String text, void Function(SandboxRule, String, String) add) {
+    for (final part in text.split(RegExp(r'(?<=[.!?…])\s+'))) {
+      if (part.contains('?')) continue; // alok: "Gusto mo bang ipaalala ko?"
+      final m = _action.firstMatch(part);
+      if (m == null) continue;
+      // "kung gusto mo, i-remind kita" / "if you want, I'll remind you" → alok din.
+      if (_offer.hasMatch(part)) continue;
+      add(SandboxRule.invented, 'false_action', 'sinasabing may ginawa / gagawin ang app: "${m[0]}"');
+      return;
+    }
+  }
+
+  static final _offer = RegExp(
+    r"\b(?:kung gusto mo|kung kailangan mo|kapag kailangan mo|kapag gusto mo|pwede kitang|puwede kitang|pwede kong|puwede kong|sabihan mo lang ako|sabihin mo lang|if you (?:want|like|need|ask|tell me)|just (?:ask|tell me|say)|whenever you|when you (?:need|want|ask)|i can)\b",
+    caseSensitive: false,
+  );
+
+  static String _key(String s) => QueryTerms.tokens(s).join(' ');
+
+  /// Gaano magkapareho (0–1): parehong salita ÷ lahat ng salita.
+  static double _same(String a, String b) {
+    final x = a.split(' ').toSet()..remove(''), y = b.split(' ').toSet()..remove('');
+    if (x.isEmpty || y.isEmpty) return 0;
+    return x.intersection(y).length / x.union(y).length;
+  }
+
+  static void _checkTalk(
+    String text,
+    String message,
+    SandboxTalk talk,
+    _Sources src,
+    void Function(SandboxRule, String, String) add,
+  ) {
+    final said = _key(text);
+    final words = said.split(' ').where((w) => w.isNotEmpty).length;
+    for (final z in talk.zoe) {
+      final old = _key(z);
+      if (old.isEmpty) continue;
+      if (said == old || (words >= 4 && _same(said, old) >= .75)) {
+        add(SandboxRule.form, 'repeat', 'inuulit ang kasasabi lang ni Zoe');
+        break;
+      }
+    }
+    final asked = _key(message);
+    if (asked.isNotEmpty && (said == asked || (words >= 4 && _same(said, asked) >= .8))) {
+      add(SandboxRule.form, 'echo', 'ginagaya lang ang sinabi ng user');
+    }
+    for (final w in talk.staticWords) {
+      if (QueryTerms.tokens(text).contains(w) && !src.has(w)) {
+        add(SandboxRule.invented, 'copied_static', 'galing sa halimbawa ng prompt, wala sa usapan: "$w"');
+        break;
+      }
+    }
   }
 
   // ─────────────────────────────── H3c: steps ───────────────────────────────
@@ -862,8 +995,9 @@ class ReplyChecker {
     String text,
     ContextPack pack,
     _Sources src,
-    void Function(SandboxRule, String, String) add,
-  ) {
+    void Function(SandboxRule, String, String) add, {
+    bool recent = false,
+  }) {
     final lower = QueryTerms.fold(text);
 
     // Oras — tinatanggal muna sa text bago ang numero.
@@ -925,8 +1059,10 @@ class ReplyChecker {
 
     // "Sabi mo dati…" na walang memory / plan / note / episode sa pack.
     // Z4b: ang [e1] (buod ng usapan ng nakaraang araw) ay katibayan din.
+    // chat-2: "you said earlier" / "sabi mo sa akin" ay ayos kapag may huling palitan.
     final claim = _memoryClaim.firstMatch(lower);
     if (claim != null &&
+        !(recent && _recentClaim.hasMatch(claim[0]!)) &&
         !pack.facts.any((f) =>
             f.kind == PackFactKind.memory ||
             f.kind == PackFactKind.plan ||
@@ -936,6 +1072,8 @@ class ReplyChecker {
           '"${claim[0]}" pero walang memory / plan / note / episode sa pack');
     }
   }
+
+  static final _recentClaim = RegExp(r'\b(?:earlier|you (?:told|mentioned to) me|sabi mo sa akin|nabanggit mo sa akin)\b');
 
   static String _stripPossessive(String w) => w.replaceAll(RegExp(r"['’]s$"), '').replaceAll(RegExp(r"['’\-]+$"), '');
 
@@ -964,6 +1102,20 @@ class ReplyChecker {
     }
     return out;
   }
+}
+
+/// chat-2: ang huling palitan, para sa Sandbox ng ordinaryong usapan.
+class SandboxTalk {
+  const SandboxTalk({this.you = const [], this.zoe = const [], this.staticWords = const {}});
+
+  /// Mga huling sinabi ng user at ni Zoe (luma → bago).
+  final List<String> you;
+  final List<String> zoe;
+
+  /// Mga salita ng static na halimbawa sa prompt ("uniform", "labhan").
+  final Set<String> staticWords;
+
+  List<String> get lines => [...you, ...zoe];
 }
 
 // ─────────────────────────────── mga resulta ───────────────────────────────
@@ -1143,10 +1295,12 @@ class _Collected {
 class _Sources {
   _Sources._(this.text, this.today);
 
-  factory _Sources.of(ContextPack pack, String message, DateTime now) {
+  /// [recent] (chat-2) = mga linya ng huling palitan (parehong panig).
+  factory _Sources.of(ContextPack pack, String message, DateTime now, {List<String> recent = const []}) {
     final parts = [
       for (final f in pack.facts)
         if (f.kind != PackFactKind.mood) f.text,
+      ...recent,
       message,
     ];
     final s = _Sources._(parts.join('\n'), DateTime(now.year, now.month, now.day));

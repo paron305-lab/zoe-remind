@@ -240,6 +240,19 @@ void main() {
       expect(t.move, HopeMove.askTopic);
     });
 
+    // chat-1: "I just got home" → hindi na "big day tomorrow" kahit mataas ang e5.
+    test('e5 LANG ang nagpasya → kailangan ng damdamin sa mensahe', () {
+      TopicResult e5(String t) => TopicResult(topic: t, layer: TopicLayer.e5, e5: {t: .89});
+      expect(flow.onMessage('i just got home', unknown, topic: e5('big_day_tomorrow')).passes, isTrue);
+      expect(flow.onMessage('Tell me what is that', unknown, topic: e5('decision')).passes, isTrue);
+      flow.reset();
+      final t = flow.onMessage("i can't make myself start", unknown, topic: e5('procrastination'));
+      expect(t.move, HopeMove.start);
+      expect(t.session!.topic, 'procrastination');
+      // Keyword / FTS ang nagpasya → walang pagbabago.
+      expect(HopeFlow.trust('x', const TopicResult(topic: 'lonely', layer: TopicLayer.fts))!.topic, 'lonely');
+    });
+
     test('tanong na walang nararamdaman → pass', () {
       final t = flow.onMessage('kailan ang deadline ng BIR?', unknown, topic: unsure(['overwhelmed']));
       expect(t.passes, isTrue);

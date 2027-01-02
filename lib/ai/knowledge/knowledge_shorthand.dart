@@ -46,6 +46,22 @@ class KnowledgeShorthand {
   // "50 30 20 rule" → "50/30/20 rule".
   static final _split = RegExp(r'\b(\d{2}) (\d{2}) (\d{2})(?= (?:rule|budget|na)\b)', caseSensitive: false);
 
+  static final _ww = RegExp(
+      r'\b(?:(?:world war|ww|w\.w\.)\s*-?\s*(2|ii|two|1|i|one)|(second|2nd|first|1st) world war|(ikalawang|pangalawang|unang) digmaang pandaigdig)\b',
+      caseSensitive: false);
+
+  /// chat-1: "ww2", "world war 2", "ikalawang digmaang pandaigdig" → 'world war ii';
+  /// "ww1", "first world war" → 'world war i'; wala → null.
+  static String? war(String text) {
+    final m = _ww.firstMatch(text);
+    if (m == null) return null;
+    final n = (m[1] ?? m[2] ?? m[3])!.toLowerCase();
+    return const {'2', 'ii', 'two', 'second', '2nd', 'ikalawang', 'pangalawang'}.contains(n) ? 'world war ii' : 'world war i';
+  }
+
+  /// [text] na pinalitan ng [name] ang pangalan ng digmaan.
+  static String nameWar(String text, String name) => text.replaceFirst(_ww, name);
+
   /// [text] na buo na ang mga tanong na salita.
   static String expand(String text) => TextNormalizer.normalize(
         text.trim().replaceFirst(_whyIs, 'why').replaceFirst(_saanStart, 'saan').replaceAllMapped(

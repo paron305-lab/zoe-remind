@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
 import 'package:zoe_remind/ai/inference/qwen_engine.dart';
+import 'package:zoe_remind/ai/parser/intent_classifier.dart';
 import 'package:zoe_remind/ai/safety/harm_guard.dart';
 import 'package:zoe_remind/ai/sandbox/knowledge_checker.dart';
 import 'package:zoe_remind/ai/sandbox/reply_checker.dart';
+import 'package:zoe_remind/ai/speak/talk_turns.dart';
 import 'package:zoe_remind/core/constants/model_tier.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/database/models/bank_example.dart';
@@ -66,6 +68,16 @@ import 'package:zoe_remind/rag/query_terms.dart';
 ///     null (template ang naiiwan sa card).
 ///   Sa test: [generate] (pekeng Qwen) ang ginagamit din ng remix / steps,
 ///   o ipasa ang [generateMax] para makita ang maxTokens / voice.
+///
+/// chat-2 — ORDINARYONG USAPAN na may huling palitan ([speak] na may `turns`):
+///     system
+///     USER: i just got home        → Zoe: Welcome back! How was your day?
+///     FACTS + USER: it was long    → Qwen
+///   • Ang mga palitan ang pumapalit sa mga halimbawa ng Z3 (parehong anyo sa
+///     prompt), kaya halos hindi humahaba ang binabasa at iisa ang naaalalang
+///     simula (system prompt).
+///   • [TalkTask] = dagdag na utos para sa "what do you mean?" / "hindi yan".
+///   • Sandbox: + ulit / gaya / "I'll remind you" ([SandboxTalk]).
 class ZoeSpeaker {
   ZoeSpeaker({
     Future<bool> Function()? canSpeak,
@@ -80,7 +92,11 @@ class ZoeSpeaker {
     Future<void> Function()? warmBank,
     Future<void> Function()? prepare,
     QwenAsk? generateMax,
-  })  : _canSpeak = canSpeak ?? _plusReady,
+    bool Function({required bool after})? cold,
+    bool Function(int maxTokens)? cutShort,
+  })  : _cold = cold ?? (generate == null ? _qwenCold : _notCold),
+        _cutShort = cutShort ?? (generate == null ? _qwenCut : _notCut),
+        _canSpeak = canSpeak ?? _plusReady,
         _generate = generate ?? _qwen,
         // H3c: remix / steps (iba ang maxTokens / voice). Pekeng [generate]
         // (test) → iyon din ang ginagamit.
@@ -129,6 +145,12 @@ class ZoeSpeaker {
   final Future<void> Function() _warmBank;
   final Future<void> Function() _prepare;
   final QwenAsk _generateMax;
+  final bool Function({required bool after}) _cold;
+  final bool Function(int maxTokens) _cutShort;
+
+  /// chat-2: nilo-load pa ba ang model, o unang beses binasa ang system prompt,
+  /// sa huling sagot? Hindi iyon sukatan ng bilis ng phone (SpeakGate).
+  bool wasCold = false;
 
   /// H3c: haba ng remix (tokens) — 1–2 maikling pangungusap (≤ 220 letra).
   static const remixMaxTokens = 64;
@@ -181,8 +203,9 @@ class ZoeSpeaker {
   /// Kapag hindi pwede / pumalya / bagsak → [fallback] (fromQwen = false).
   /// [useExamples] = false → static na halimbawa lang (Developer › 14: para
   /// makita ang oras na may / walang halimbawa).
-  /// [timeout] = pang-sukat lang (Developer › 14 "Sukat"); sa chat, ang
-  /// [InferenceConfig.speakTimeout] pa rin.
+  /// [timeout] = gaano katagal hihintayin (default [InferenceConfig.speakTimeout]).
+  /// chat-2: [turns] = huling palitan (luma → bago; [TalkTurns.fit]); [task] =
+  /// dagdag na utos; [grace] = dagdag na hintay kapag nagsusulat na.
   Future<SpokenReply> speak(
     String message, {
     required ContextPack pack,
@@ -190,15 +213,23 @@ class ZoeSpeaker {
     ZoeLanguage language = ZoeLanguage.both,
     bool useExamples = true,
     Duration? timeout,
+    List<TalkTurn> turns = const [],
+    TalkTask? task,
+    Duration grace = Duration.zero,
   }) async {
+    wasCold = false;
     if (!await canSpeak()) {
       lastResult = 'hindi Plus — script';
       return SpokenReply.script(fallback, 'hindi Plus');
     }
     try {
-      final examples = useExamples && !pack.blocked ? await _safeExamples(message, language) : const <BankExample>[];
+      final before = _cold(after: false);
+      final examples = useExamples && turns.isEmpty && !pack.blocked
+          ? await _safeExamples(message, language)
+          : const <BankExample>[];
       final style = useExamples && !pack.blocked ? await _safeStyle() : null;
-      final messages = messagesFor(message, pack, language, examples: examples, style: style);
+      final messages =
+          messagesFor(message, pack, language, examples: examples, style: style, turns: turns, task: task);
       final result = await ReplyChecker.run(
         message: message,
         pack: pack,
@@ -208,7 +239,15 @@ class ZoeSpeaker {
         now: _clock(),
         timeout: timeout ?? _timeout,
         stop: _stop,
+        grace: grace,
+        cutShort: () => _cutShort(InferenceConfig.speakMaxTokens),
+        talk: SandboxTalk(
+          you: [for (final t in turns) t.you],
+          zoe: [for (final t in turns) t.zoe],
+          staticWords: turns.isEmpty && examples.isEmpty ? _staticWords : const {},
+        ),
       );
+      wasCold = before || _cold(after: true);
       var reply = SpokenReply(
         text: result.text,
         fromQwen: result.fromQwen,
@@ -279,6 +318,8 @@ class ZoeSpeaker {
     ZoeLanguage language, {
     List<BankExample> examples = const [],
     String? style,
+    List<TalkTurn> turns = const [],
+    TalkTask? task,
   }) {
     var input = message.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (input.length > InferenceConfig.speakMaxInput) {
@@ -288,7 +329,14 @@ class ZoeSpeaker {
         ? systemFor(language)
         : '${systemFor(language)}\n${style.trim()}';
     final shots = <BrainMessage>[];
-    if (examples.isEmpty) {
+    if (turns.isNotEmpty) {
+      // chat-2: ang totoong usapan ang pinakamagandang halimbawa.
+      for (final t in turns) {
+        shots
+          ..add(BrainMessage.user('FACTS:\n(none)\n\nUSER: ${t.you}'))
+          ..add(BrainMessage.assistant(t.zoe));
+      }
+    } else if (examples.isEmpty) {
       final (exUser, exZoe) = _example(language);
       shots
         ..add(BrainMessage.user(exUser))
@@ -303,11 +351,14 @@ class ZoeSpeaker {
     return [
       BrainMessage.system(system),
       ...shots,
-      BrainMessage.user(turn(input, pack)),
+      BrainMessage.user(task == null ? turn(input, pack) : '${turn(input, pack)}\nTASK: ${task.prompt}'),
     ];
   }
 
- 
+  /// chat-2: mga salita ng static na halimbawa ([_example]) — hindi dapat
+  /// lumabas sa sagot kung wala sa usapan.
+  static const _staticWords = {'uniform', 'labhan', 'labada', 'paglalaba', 'maglaba', 'washing', 'laundry'};
+
   static String exampleTurn(BankExample e) {
     final facts = e.facts.trim();
     var user = e.userText.trim().replaceAll(RegExp(r'\s+'), ' ');
@@ -378,12 +429,15 @@ class ZoeSpeaker {
     required String fallback,
     ZoeLanguage language = ZoeLanguage.both,
     Duration? timeout,
+    Duration grace = Duration.zero,
   }) async {
+    wasCold = false;
     if (!await canSpeak()) {
       lastRemix = 'hindi Plus — script';
       return SpokenReply.script(fallback, 'hindi Plus');
     }
     try {
+      final before = _cold(after: false);
       final messages = remixMessagesFor(message, pack, language, hope.step);
       final result = await ReplyChecker.run(
         message: message,
@@ -395,7 +449,10 @@ class ZoeSpeaker {
         timeout: timeout ?? _timeout,
         stop: _stop,
         hope: hope,
+        grace: grace,
+        cutShort: () => _cutShort(remixMaxTokens),
       );
+      wasCold = before || _cold(after: true);
       final reply = SpokenReply(
         text: result.text,
         fromQwen: result.fromQwen,
@@ -447,6 +504,8 @@ class ZoeSpeaker {
         'Same meaning, 1-2 short sentences (max 25 words), same language. No new advice or facts.';
     final extra = switch (step) {
       'listen' => ' Only listen and comfort. No advice, no tips.',
+      // chat-2: unang sagot sa damdamin; may kasunod nang tanong ni Zoe.
+      'ack' => ' Only comfort. No advice, no tips, no question.',
       'close' => ' Close warmly. Do not ask a new question.',
       'lighten' => ' Keep it light and kind.',
       'advice' => ' Keep the same one small tip, nothing more.',
@@ -497,6 +556,7 @@ class ZoeSpeaker {
     required ZoeLanguage language,
     Duration? timeout,
   }) async {
+    wasCold = false;
     if (!await canSpeak()) {
       lastExplain = 'hindi Plus';
       return null;
@@ -547,6 +607,7 @@ class ZoeSpeaker {
     ZoeLanguage language = ZoeLanguage.both,
     Duration? timeout,
   }) async {
+    wasCold = false;
     if (!await canSpeak()) {
       lastSteps = 'hindi Plus — template';
       return const SpokenSteps(null, 'hindi Plus');
@@ -715,6 +776,20 @@ class ZoeSpeaker {
     return info.isReady && path != null && await File(path).exists();
   }
 
+  static bool _notCold({required bool after}) => false;
+  static bool _notCut(int _) => false;
+
+  /// Bago sumagot: wala pa ba sa RAM ang model, o inihahanda pa? Pagkatapos:
+  /// ngayon lang ba ginawa (o naputol ang paggawa ng) simula ng prompt?
+  static bool _qwenCold({required bool after}) {
+    final e = QwenEngine.instance;
+    if (!after) return !e.isLoaded || e.isPreparing;
+    return e.lastPrefix.startsWith('ginawa') || e.lastPrefix.startsWith('naputol');
+  }
+
+  /// Naubos ang max tokens → malamang putol ang huling pangungusap.
+  static bool _qwenCut(int maxTokens) => (QwenEngine.instance.lastUsage?.completionTokens ?? 0) >= maxTokens;
+
   static Future<List<BankExample>> _noExamples(String _, ZoeLanguage __) async => const [];
   static Future<String?> _noStyle() async => null;
   static Future<void> _noWarm() async {}
@@ -754,6 +829,14 @@ class ZoeSpeaker {
     final style = await ExampleBank.instance.styleLine();
     final message = messagesFor('A', ContextPack.empty, language, style: style).first;
     await QwenEngine.instance.prepare([message], voice: true);
+    // chat-2: pati ang simula ng remix (damdamin), para mabilis na rin ang una.
+    // Isang beses lang binabasa; naka-save sa file kahit isara ang app.
+    final remix = remixMessagesFor('A', ContextPack.empty, language, 'listen');
+    await QwenEngine.instance.prepare(remix.sublist(0, stableOf(remix)), voice: true);
+    // Huli: ang hula ng intent (bihira na itong kailangan).
+    await IntentClassifier().warmUp();
+    // Ibalik ang boses (LoRA) para hindi kasama ang pag-load nito sa unang sagot.
+    await QwenEngine.instance.prepare([message], voice: true);
   }
 
   /// H3c: pekeng Qwen (test) na walang maxTokens / voice.
@@ -771,6 +854,18 @@ class ZoeSpeaker {
     yield* engine.generate(messages,
         maxTokens: maxTokens, voice: voice, stable: stableOf(messages));
   }
+}
+
+/// chat-2: dagdag na utos kay Qwen kapag tungkol sa huling sagot ang mensahe.
+enum TalkTask {
+  /// "what do you mean?", "di ko gets"
+  explain('USER did not understand your last message. Say what you meant again in simpler words. Add nothing new.'),
+
+  /// "not that", "mali ang sagot mo"
+  wrong('USER says your last answer missed the point. Say sorry in a few words, then ask what they meant.');
+
+  const TalkTask(this.prompt);
+  final String prompt;
 }
 
 /// H3c: Qwen na may maxTokens at boses (LoRA) — para sa remix / steps.

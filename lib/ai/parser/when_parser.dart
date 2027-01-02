@@ -23,6 +23,10 @@ import 'package:flutter/material.dart' show TimeOfDay;
 ///   "susunod na linggo, Biyernes"        → Biyernes ng susunod na linggo
 ///   "ngayong linggo", "this week"        → ngayon
 ///   "isang linggo", "kada linggo"        → walang araw (linggo = week, hindi Sunday)
+///
+/// chat-1, mula ngayon ([fromNow]):
+///   "in 10 minutes", "after 2 hours", "5 minutes from now", "in 3 days"
+///   "pagkatapos ng 10 minuto", "makalipas ang isang oras", "mamayang 20 minutes"
 class WhenParser {
   WhenParser._();
 
@@ -162,6 +166,61 @@ class WhenParser {
     return _plusDays(today, -back);
   }
 
+  // ───────────────────────── chat-1: mula ngayon ─────────────────────────
+
+  static const _numbers = {
+    'a': 1.0, 'an': 1.0, 'one': 1.0, 'two': 2.0, 'three': 3.0, 'four': 4.0, 'five': 5.0, 'six': 6.0, 'seven': 7.0,
+    'eight': 8.0, 'nine': 9.0, 'ten': 10.0, 'fifteen': 15.0, 'twenty': 20.0, 'thirty': 30.0, 'half an': .5,
+    'half a': .5, 'half': .5, 'a couple of': 2.0,
+    'isang': 1.0, 'dalawang': 2.0, 'tatlong': 3.0, 'apat na': 4.0, 'limang': 5.0, 'anim na': 6.0, 'pitong': 7.0,
+    'walong': 8.0, 'siyam na': 9.0, 'sampung': 10.0, 'kinseng': 15.0, 'kalahating': .5,
+  };
+
+  /// Yunit → minuto. Araw at linggo = buong araw (walang oras).
+  static int? _unitMinutes(String unit) => switch (unit) {
+        'minute' || 'minutes' || 'min' || 'mins' || 'minuto' => 1,
+        'hour' || 'hours' || 'hr' || 'hrs' || 'oras' => 60,
+        'day' || 'days' || 'araw' => 60 * 24,
+        'week' || 'weeks' || 'linggo' => 60 * 24 * 7,
+        _ => null,
+      };
+
+  static final _n = '(\\d{1,3}(?:\\.\\d)?|${(_numbers.keys.toList()..sort((a, b) => b.length - a.length)).join('|')})';
+  static const _unit = r'(minutes?|mins?|minuto|hours?|hrs?|oras|days?|araw|weeks?|linggo)';
+
+  /// "in 10 minutes", "after an hour and 30 mins", "pagkatapos ng 2 oras",
+  /// "5 minutes from now". Ginagamit din para tanggalin sa pamagat.
+  static final fromNowPattern = '\\b(?:in|after|within|pagkatapos ng|pagkalipas ng|pagkaraan ng|makalipas ang|makalipas ng'
+      '|matapos ang|sa loob ng|mamayang)\\s+$_n\\s*(?:na |ng )?$_unit\\b(?!-)(?:\\s+(?:and|at)\\s+(?:$_n\\s*$_unit|(a half|kalahati))\\b)?'
+      '(?:\\s+(?:from now|mula ngayon))?'
+      '|\\b$_n\\s*$_unit\\s+(?:from now|mula ngayon)\\b';
+  static final _fromNow = RegExp(fromNowPattern);
+
+  static double? _number(String? s) => s == null ? null : _numbers[s] ?? double.tryParse(s);
+
+  /// Oras na binibilang mula ngayon, o null. [hasTime] = false kapag araw /
+  /// linggo ang yunit ("in 3 days") → araw lang ang alam.
+  static ({DateTime at, bool hasTime})? fromNow(String lower, {required DateTime now}) {
+    final m = _fromNow.firstMatch(lower);
+    if (m == null) return null;
+    final tail = m.group(6) != null;
+    final n = _number(tail ? m.group(6) : m.group(1));
+    final unitWord = tail ? m.group(7) : m.group(2);
+    final unit = unitWord == null ? null : _unitMinutes(unitWord);
+    if (n == null || n <= 0 || unit == null) return null;
+    var minutes = n * unit;
+    final extra = _number(m.group(3));
+    final extraUnit = m.group(4) == null ? null : _unitMinutes(m.group(4)!);
+    if (extra != null && extraUnit != null) minutes += extra * extraUnit;
+    if (m.group(5) != null) minutes += unit / 2;
+    if (minutes > 60 * 24 * 366) return null;
+    if (unit >= 60 * 24) {
+      return (at: DateTime(now.year, now.month, now.day + (minutes / (60 * 24)).round()), hasTime: false);
+    }
+    final at = now.add(Duration(seconds: (minutes * 60).round() + 30)); // pinakamalapit na minuto
+    return (at: DateTime(at.year, at.month, at.day, at.hour, at.minute), hasTime: true);
+  }
+
   // ───────────────────────── Oras ─────────────────────────
 
   /// "7pm", "7:30 p.m." — may word boundary, kaya ang "5 ampalaya" ay hindi 5 AM.
@@ -181,6 +240,13 @@ class WhenParser {
 
   static final _h24 = RegExp(r'\b([01]?\d|2[0-3]):([0-5]\d)\b');
 
+  /// chat-1: "every morning at 6", "tonight at 9", "tuwing umaga ng 7",
+  /// "at 7 in the morning" — numerong walang am / pm pero may bahagi ng araw.
+  static final _atWithPeriod = RegExp(
+      r'\b(morning|afternoon|evening|tonight|night|umaga|tanghali|hapon|gabi|madaling[\s-]?araw)\s+(?:at|ng|sa|mga|bandang|around|by)\s+(?:mga )?(\d{1,2})(?::(\d{2}))?\b'
+      r'(?!\s*(?:minut|min\b|mins\b|hour|hr|oras|araw|day|linggo|week|na (?:piraso|kilo|tao)|%))'
+      r'|\bat\s+(\d{1,2})(?::(\d{2}))?\s+(?:in the |sa |ng )?(morning|afternoon|evening|night|umaga|hapon|gabi)\b');
+
   /// Oras sa mensahe, o null kung wala.
   static TimeOfDay? time(String lower) {
     final ampm = _ampm.firstMatch(lower);
@@ -195,6 +261,12 @@ class WhenParser {
     final numberPeriod = _numberPeriod.firstMatch(lower);
     if (numberPeriod != null) {
       final t = _withPeriod(numberPeriod.group(1)!, numberPeriod.group(2), numberPeriod.group(3));
+      if (t != null) return t;
+    }
+
+    final at = _atWithPeriod.firstMatch(lower);
+    if (at != null) {
+      final t = _withPeriod(at.group(2) ?? at.group(4)!, at.group(3) ?? at.group(5), at.group(1) ?? at.group(6));
       if (t != null) return t;
     }
 

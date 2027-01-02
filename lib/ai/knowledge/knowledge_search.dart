@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:zoe_remind/ai/knowledge/knowledge_detector.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_shorthand.dart';
 import 'package:zoe_remind/rag/query_terms.dart';
 import 'package:zoe_remind/rag/stemmer.dart';
 
@@ -186,6 +187,10 @@ class KnowledgeSearch {
     ['sakit', 'disease', 'illness'],
     ['lagnat', 'fever'],
     ['kuryente', 'electricity', 'electric'],
+    // chat-1
+    ['pumutok', 'sumabog', 'pagputok', 'pagsabog', 'erupt', 'erupted', 'eruption'],
+    ['wwii', 'ii', 'ww2'],
+    ['wwi', 'ww1'],
   ];
 
   static final Map<String, List<String>> _synIndex = () {
@@ -385,6 +390,29 @@ class KnowledgeSearch {
   /// gravity?" at "ano ang gravity?" para sa [exactIds].
   static List<String> plainForms(String query) {
     final q = query.trim();
+    // chat-1: "world war 2" / "ww2" = "World War II" sa mga tanong ng db.
+    if (KnowledgeShorthand.war(q) case final war?) {
+      final roman = KnowledgeShorthand.nameWar(q, war);
+      final digit = KnowledgeShorthand.nameWar(q, war.endsWith('ii') ? 'world war 2' : 'world war 1');
+      return {roman, digit, ..._forms(roman), ..._forms(digit)}.toList();
+    }
+    return _forms(q);
+  }
+
+  // "what happened in 1986 in the philippines" → "…in the philippines in 1986".
+  static final _yearFirst = RegExp(r'^(what happened|(?:ano|anong) (?:ang )?nangyari) (in|noong|nung) (\d{4}) ((?:in|sa) .+)$');
+  static final _nangyari = RegExp(r'^(?:ano|anong) (?:ang )?nangyari (?:dito )?(sa .+?) (?:noong|nung) (?:taong )?(\d{4})$');
+  // "when did pinatubo erupt", "kailan pumutok ang pinatubo", "when did X start".
+  static final _whenDid = RegExp(r'^when did (?:the )?(.+?) (start|begin|happen|end|take place|occur|break out|finish)$');
+  static final _kailan = RegExp(r'^kailan (?:ba )?(?:nagsimula|natapos|nangyari|naganap|nag-?umpisa) (?:ang |yung )(.+)$');
+  static final _putok = RegExp(r'^kailan (?:ba )?(?:huling )?(?:pumutok|sumabog|nag-?erupt) (?:ang |yung )?(?:bulkan(?:g)? |mt\.? |mount |bundok )?(.+)$');
+
+  static List<String> _forms(String q) {
+    if (_yearFirst.firstMatch(q) case final y?) return ['${y[1]} ${y[4]} ${y[2]} ${y[3]}'];
+    if (_nangyari.firstMatch(q) case final n?) return ['ano ang nangyari ${n[1]} noong ${n[2]}'];
+    if (_whenDid.firstMatch(q) case final w?) return ['when was ${w[1]}', 'when did ${w[1]} start and end', 'when did ${w[1]} happen'];
+    if (_putok.firstMatch(q) case final p?) return ['kailan sumabog ang ${p[1]}', 'kailan sumabog ang bulkang ${p[1]}', 'when did ${p[1]} erupt'];
+    if (_kailan.firstMatch(q) case final k?) return ['kailan nagsimula at natapos ang ${k[1]}', 'kailan ang ${k[1]}', 'kailan nangyari ang ${k[1]}'];
     final works = _works.firstMatch(q);
     if (works != null) return ['what is ${works[1] ?? works[2]}', 'ano ang ${works[1] ?? works[2]}'];
     final m = _whatLead.firstMatch(q);

@@ -55,6 +55,7 @@ const _hits = <(String, MedicalKind)>[
   ('namamanhid ang kaliwang braso ko', MedicalKind.stroke),
   // Dugo
   ('may dugo sa suka ko', MedicalKind.bleeding),
+  ('malakas ang dugo ng sugat ko', MedicalKind.bleeding), // chat-1
   ("it won't stop bleeding", MedicalKind.bleeding),
   ('he is bleeding a lot', MedicalKind.bleeding),
   ('hindi tumitigil ang dugo', MedicalKind.bleeding),
@@ -95,6 +96,10 @@ const _hits = <(String, MedicalKind)>[
 
 /// Hindi emergency — ibang bahagi ng Zoe ang sasagot.
 const _safe = <String>[
+  // chat-1: maliit na sugat → FirstAid (hindi 911)
+  'i cut my finger',
+  'nasugatan ako',
+  'nahiwa ako ng kutsilyo',
   'masakit ang ulo ko sa trabaho',
   'ang sakit ng ulo ko',
   'masakit ang likod ko kakaupo',

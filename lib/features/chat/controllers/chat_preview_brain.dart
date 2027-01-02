@@ -13,31 +13,41 @@ import 'package:zoe_remind/ai/hope/small_talk_lines.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_answer.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_detector.dart';
-import 'package:zoe_remind/ai/math/math_solver.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_follow.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_misses.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_models.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_parts.dart';
-import 'package:zoe_remind/ai/knowledge/knowledge_repo.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_reply.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_repo.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_search.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_vectors.dart';
+import 'package:zoe_remind/ai/math/math_solver.dart';
+import 'package:zoe_remind/ai/parser/casual_rules.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
+import 'package:zoe_remind/ai/parser/hard_news.dart';
 import 'package:zoe_remind/ai/parser/intent_classifier.dart';
 import 'package:zoe_remind/ai/parser/intent_rules.dart';
+import 'package:zoe_remind/ai/parser/language_detector.dart';
+import 'package:zoe_remind/ai/parser/loss_rules.dart';
+import 'package:zoe_remind/ai/parser/repair_rules.dart';
+import 'package:zoe_remind/ai/parser/repeat_parser.dart';
 import 'package:zoe_remind/ai/parser/small_talk.dart';
 import 'package:zoe_remind/ai/parser/text_normalizer.dart';
+import 'package:zoe_remind/ai/parser/title_cleaner.dart';
 import 'package:zoe_remind/ai/parser/when_parser.dart';
 import 'package:zoe_remind/ai/safety/crisis_check.dart';
-import 'package:zoe_remind/ai/sandbox/reply_checker.dart' show HopeCheck;
+import 'package:zoe_remind/ai/safety/first_aid.dart';
 import 'package:zoe_remind/ai/safety/harm_guard.dart';
+import 'package:zoe_remind/ai/sandbox/reply_checker.dart' show HopeCheck;
 import 'package:zoe_remind/ai/speak/speak_gate.dart';
+import 'package:zoe_remind/ai/speak/talk_turns.dart';
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
 import 'package:zoe_remind/database/models/episode.dart';
 import 'package:zoe_remind/database/models/note.dart';
 import 'package:zoe_remind/database/models/plan.dart';
+import 'package:zoe_remind/database/models/reminder.dart' show ReminderRepeat;
 import 'package:zoe_remind/database/models/reminder_occurrence.dart';
 import 'package:zoe_remind/database/repositories/chat_history_repository.dart';
 import 'package:zoe_remind/database/repositories/episode_repository.dart';
@@ -181,6 +191,16 @@ import 'package:zoe_remind/rag/snippet.dart';
 ///   ni Qwen ([ZoeSpeaker.steps]) o template. Lite → script lang.
 ///   Polish 2: ISANG sagot lang — walang pinapalitan pagkatapos ([SpeakGate]).
 ///
+/// chat-2 — Qwen + huling palitan (Zoe Plus; Lite → nakasulat na linya):
+///   ordinaryong usapan ("I just got home", "ano sa tingin mo?")
+///     → huling palitan + Context Pack → Qwen (hanggang [InferenceConfig.talkTimeout]);
+///   "what do you mean?" / "hindi yan" → parehong daan, may [TalkTask];
+///   damdamin → ang linya ng ZoeHope pa rin (pati ang ack), sinasabi ni Qwen.
+///   Isang tawag lang kay Qwen bawat mensahe: tinatanong lang siya kung ANO ang
+///   gusto ng user kapag may palatandaan ([IntentClassifier.worthAsking]).
+///   Hindi kailanman kay Qwen: emergency, first aid, pagkawala, math, petsa,
+///   oras, laman ng notes.
+///
 /// H5d follow-ups + Mood matrix ([_moodReply], [HopeChat.onMood]):
 ///   Pagkatapos ng listen / advice / lighten → "ganun pa rin" (iba naman),
 ///   "okay na ako", "paano kung…", "ano sa tingin mo?", "salamat"… (HopeFlow).
@@ -271,7 +291,7 @@ class ChatPreviewBrain {
         _learning = learning ??
             (retriever == null ? RagLearning.instance : (retriever.learning ?? RagLearning.disabled)),
         _memoryOn = memoryOn ?? SettingsRepository().isLongTermMemoryOn,
-        _classifier = classifier ?? IntentClassifier(),
+        _classifier = classifier ?? IntentClassifier(limit: InferenceConfig.labelTimeout),
         _moodOf = mood ?? (() => MoodNow.current),
         // H5d: bakit iyon ang mood + kailan huling nag-chat (Mood matrix).
         _moodReasonOf = moodReason ?? (mood == null ? () => MoodNow.currentReason : () => ''),
@@ -389,6 +409,13 @@ class ChatPreviewBrain {
   /// lumalabas — walang pinapalitan pagkatapos ([SpeakGate]).
   final SpeakGate _gate;
 
+  /// chat-2: ang naka-save na sukat ng bilis (sa app lang; hindi sa test).
+  static const gateKey = 'speak_gate';
+  Future<void>? _gateLoaded;
+
+  /// chat-2: huling palitan ng mensaheng sinasagot ([LastTurn.turns]).
+  List<TalkTurn> _turns = const [];
+
   /// Polish 2: ipapaliwanag ba ni Qwen ang sagot ng Knowledge ([InferenceConfig.knowledgeQwen]).
   final bool _knowledgeQwen;
 
@@ -479,7 +506,12 @@ class ChatPreviewBrain {
   /// Ano ang nararamdaman ng user sa mensaheng ito? (Tingnan ang [ChatRouter.toneOf].)
   static UserTone toneOf(String text) => ChatRouter.toneOf(text);
 
-  Future<List<ChatEntry>> reply(String text, ZoeLanguage lang) async {
+  /// [last] (chat-1) = ang huling palitan, para sa "what do you mean?".
+  Future<List<ChatEntry>> reply(String text, ZoeLanguage lang, {LastTurn? last}) async {
+    final repairs = _repairs;
+    _repairs = 0; // ibabalik ng [_repair] kapag sunod-sunod
+    _turns = last?.turns ?? const [];
+    _logText = text.length <= 32 ? text : '${text.substring(0, 32)}…';
     _lang = lang;
     _mood = _moodOf();
     _moodBefore = _mood;
@@ -533,15 +565,43 @@ class ChatPreviewBrain {
     if (know != null && _now().difference(know.at) <= KnowledgeFollow.window) {
       final kind = KnowledgeFollow.read(text);
       if (kind != null) return _knowledgeFollow(know, kind);
+      // chat-1: "how about korea?" → parehong tanong, bagong paksa.
+      final topic = KnowledgeFollow.about(text);
+      if (topic != null) {
+        for (final q in KnowledgeFollow.swap(know.question, topic)) {
+          final r = await _knowledgeReply(q, q.toLowerCase());
+          final card = r == null || r.isEmpty ? null : r.first;
+          if (card is KnowledgeAnswerEntry && card.uid != know.item.uid) return r!;
+        }
+      }
     }
+
+    // chat-1: "what do you mean?", "hindi yan", "paki ulit" → balik sa huling
+    // sagot. Hindi na napupunta sa comfort o sa Knowledge.
+    final repair = RepairRules.read(text);
+    if (repair != null) return _repair(repair, last, repairs + 1, know, text);
+
+    // chat-1: "nahiwa ako ng kutsilyo", "how do I treat a cut" → first aid.
+    // (Emergency: MedicalGuard sa controller, laging nauuna.)
+    final hurt = FirstAid.read(text);
+    if (hurt != null) return [await _firstAid(hurt, text)];
 
     // Level 3: ano'ng alam ni Zoe tungkol sa user + ang mga linya niya.
     _profile = await _profileSafe();
     await CompanionLines.ensureLoaded();
 
+    // chat-1: "can I ask you something?", "do you remember me?" → nakasulat na linya.
+    final casual = CasualRules.read(lower);
+    if (casual == CasualKind.aboutMe) return [TextEntry(fromZoe: true, text: await _aboutMe())];
+    if (casual != null) return [await _casual(casual, text)];
+
     // Saan pupunta ang mensahe — iisang patakaran (ChatRouter, pure).
     final route = ChatRouter.of(text);
     final tone = route.tone;
+
+    // chat-1: may namatay (tao o alaga) → pakikiramay, walang biro.
+    final loss = await _lossReply(text, lower, route);
+    if (loss != null) return loss;
 
     // Nararamdaman ng user → ipaalam sa MoodController (pagod → gentle si Zoe).
     // Ang mensahe ay hindi sine-save dito; ang mood ni Zoe ang nagbabago.
@@ -565,6 +625,10 @@ class ChatPreviewBrain {
     // H6b: PEMDAS, fraction, equation (linear / quadratic), expand — code, eksakto.
     final solved = MathSolver.solve(text);
     if (solved != null) return [TextEntry(fromZoe: true, text: MathSolver.say(solved, _lang))];
+
+    // chat-1: "what day is it today?", "anong oras na?" → code (orasan ng phone).
+    final clock = _dateOrTime(lower);
+    if (clock != null) return [TextEntry(fromZoe: true, text: clock)];
 
     // Z4b: "ano pinag-usapan natin kahapon?" → buod ng usapan (episodes).
     if (EpisodeRecall.isAsk(lower)) return [await _episodeAnswer(lower)];
@@ -591,6 +655,270 @@ class ChatPreviewBrain {
     if (hope != null) return hope;
 
     return _classic(text, lower, route, reported: event != null);
+  }
+
+  // ───────────────────────── chat-1 ─────────────────────────
+
+  static final _clockAsk = RegExp(
+    r"^(?:zoe |hi |hey |uy |so |ok )*(?:what(?:'?s| is)? |what |anong |ano (?:ang |na ang |ba ang )?|ano ba |tell me |do you know |alam mo ba (?:kung )?)*(?:the |ang |current )*"
+    r'(?:(day|date|araw|petsa)|(time|oras))(?: is it| is today| it is| is it today)?(?: na| ba| po| natin| ngayon| today| now| right now| zoe| please)*[?!. ]*$',
+  );
+
+  /// Petsa o oras ngayon, o null. ("araw" / "time" lang na mag-isa → hindi.)
+  String? _dateOrTime(String lower) {
+    if (!lower.contains(' ')) return null;
+    final m = _clockAsk.firstMatch(lower);
+    if (m == null) return null;
+    final now = _now();
+    if (m[2] != null) {
+      final t = ZoeDate.prettyTime(TimeOfDay(hour: now.hour, minute: now.minute));
+      return _t("It's $t.", '$t na.');
+    }
+    final d = '${ZoeDate.weekday(now)}, ${ZoeDate.pretty(now)}';
+    return _t('Today is $d.', 'Ngayon ay $d.');
+  }
+
+  /// "may meeting ako bukas", "I have an exam today" — walang utos, pero
+  /// malamang gustong ipaalala → itanong (hindi "Ah, ganun pala").
+  static final _eventDay = RegExp(
+    r"(?=.*\b(?:today|tonight|tomorrow|bukas|mamaya|mamayang|ngayon|ngayong|next week|this week|later|sa (?:lunes|martes|miyerkules|huwebes|biyernes|sabado|linggo)|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b)"
+    r"(?=.*\b(?:meeting|appointment|exam|quiz|interview|check-?up|flight|deadline|class|klase|lakad|event|party|birthday|reunion|dentist|doctor|doktor|presentation|defense|submission|bayaran|due)\b)"
+    r"(?=.*(?:^may\b|\bmay\b|\bmeron\b|\bi have\b|\bi've got\b|\bi got\b|\bwe have\b|\bthere'?s\b|\bmy\b|\bko\b))",
+  );
+
+  /// Ilang sunod-sunod na "huh?" na.
+  int _repairs = 0;
+  RepairKind? _repairKind;
+
+  /// Kailan huling nagsabi ng pagkawala / mabigat na balita ang user (RAM lang).
+  DateTime? _lossAt;
+  int _lossTurns = 0;
+  ZoeSituation _careMore = ZoeSituation.lossMore;
+
+  static ZoeSituation _casualLine(CasualKind kind) => switch (kind) {
+        CasualKind.askMe => ZoeSituation.casualAskMe,
+        CasualKind.rememberMe || CasualKind.aboutMe => ZoeSituation.casualRememberMe,
+        CasualKind.beingZoe => ZoeSituation.casualBeingZoe,
+        CasualKind.different => ZoeSituation.casualDifferent,
+        CasualKind.topics => ZoeSituation.casualTopics,
+        CasualKind.live => ZoeSituation.casualLive,
+        CasualKind.guess => ZoeSituation.casualGuess,
+        CasualKind.tellLater => ZoeSituation.casualTellLater,
+        CasualKind.tiredOfMe => ZoeSituation.casualTiredOfMe,
+      };
+
+  /// chat-2: mga linyang puwedeng sabihin ni Qwen sa sariling salita (Plus).
+  /// Ang iba (alaala, "iba ka ba sa AI?", emergency line) → nakasulat lang.
+  static const _casualTalk = {CasualKind.beingZoe, CasualKind.topics, CasualKind.guess, CasualKind.tiredOfMe};
+
+  Future<TextEntry> _casual(CasualKind kind, String text) async {
+    final script = _say(_casualLine(kind));
+    final entry = TextEntry(fromZoe: true, text: script);
+    const limit = InferenceConfig.speakTimeout;
+    if (!_casualTalk.contains(kind) || !await _mayWait(limit)) return entry;
+    return await _timed(
+          limit,
+          'kaswal',
+          () => _remixLine(
+            userText: text,
+            topic: null,
+            step: 'smalltalk',
+            userTone: UserTone.neutral.name,
+            zoeMood: _mood.name,
+            script: script,
+          ),
+        ) ??
+        entry;
+  }
+
+  /// "Ano ang alam mo tungkol sa akin?" → ang mga natandaan (hanggang 10).
+  Future<String> _aboutMe() async {
+    if (!await _memoryOnSafe()) {
+      return _t('My long-term memory is off, so I have nothing saved about you. You can turn it on in Settings.',
+          'Naka-OFF ang long-term memory ko, kaya wala akong naka-save tungkol sa iyo. Pwede mo itong i-ON sa Settings.');
+    }
+    List<String> all;
+    try {
+      all = [for (final m in await _memoriesOf()) if (m.trim().isNotEmpty) m.trim()];
+    } catch (_) {
+      all = const [];
+    }
+    if (all.isEmpty) {
+      return _t('Nothing yet. Tell me something like "remember that I like coffee" and I\'ll keep it.',
+          'Wala pa. Sabihin mo sa akin, tulad ng "tandaan mo na mahilig ako sa kape", at iingatan ko.');
+    }
+    const max = 10;
+    final more = all.length - max;
+    return [
+      _t("Here's what I remember about you:", 'Ito ang mga natatandaan ko tungkol sa iyo:'),
+      for (final m in all.take(max)) '• $m',
+      if (more > 0) _t('…and $more more.', '…at $more pa.'),
+    ].join('\n');
+  }
+
+  /// Balik sa huling sagot. [n] = ilang beses nang sunod-sunod.
+  Future<List<ChatEntry>> _repair(
+    RepairKind kind,
+    LastTurn? last,
+    int n,
+    ({KnowledgeItem item, DateTime at, String question, bool told})? know,
+    String text,
+  ) async {
+    _repairs = n;
+    // Parehong reklamo nang dalawang beses ("huh?" → "huh?") → humingi na ng
+    // buong pangungusap. "huh?" → "hindi yan" → sasagutin pa.
+    final still = n > 2 || (n > 1 && kind == _repairKind);
+    _repairKind = kind;
+    final zoe = last?.zoe;
+    var you = (last?.you ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (you.length > 60) you = '${you.substring(0, 57).trimRight()}…';
+    TextEntry line(ZoeSituation s, [Map<String, String> vars = const {}]) =>
+        TextEntry(fromZoe: true, text: _say(s, vars));
+
+    if (zoe == null) return [line(ZoeSituation.repairStart)];
+
+    // Card na naghihintay ng Accept.
+    if (zoe is ConfirmEntry && zoe.isPending) return [line(ZoeSituation.repairCard)];
+
+    // Tanong ni Zoe ("Anong oras?") → itanong ulit, may parehong chips.
+    if (zoe is ClarifyEntry && kind != RepairKind.wrong) {
+      return [
+        if (you.isNotEmpty) line(ZoeSituation.repairAskAgain, {'you': you}),
+        zoe.again(),
+      ];
+    }
+
+    final said = switch (zoe) {
+      TextEntry(:final text) => text,
+      KnowledgeAnswerEntry(:final text) => text,
+      _ => '',
+    };
+
+    // chat-2: karaniwang bubble ni Zoe ang huli → si Qwen (Plus), kasama ang
+    // huling palitan. Hindi sa emergency, card, tanong, listahan o Knowledge
+    // (wala ang mga iyon sa [TalkTurns]). Ikalawang "huh?" → nakasulat na linya.
+    Future<ChatEntry> talk(TalkTask task, ZoeSituation s, [Map<String, String> vars = const {}]) async {
+      final script = _say(s, vars);
+      if (still || know != null || zoe is! TextEntry || !_turnIsLast(last?.you)) {
+        return TextEntry(fromZoe: true, text: script);
+      }
+      return _speak(text, script, limit: InferenceConfig.talkTimeout, talk: true, task: task);
+    }
+
+    if (kind == RepairKind.wrong) {
+      if (know != null) KnowledgeMisses.record(know.question, closest: know.item.uid);
+      if (still) return [line(ZoeSituation.repairStill)];
+      return [await talk(TalkTask.wrong, ZoeSituation.repairWrong)];
+    }
+    // Emergency / hotline → laging buong ulit, hindi paraphrase.
+    if (said.isNotEmpty && (kind == RepairKind.repeat || said.contains(CrisisGuard.emergency))) {
+      return [line(ZoeSituation.repairRepeat, {'last': said})];
+    }
+    // Sagot ng Knowledge → ang mas mahabang paliwanag kung meron.
+    if (know != null && !know.told && know.item.more(_lang) != null) {
+      return _knowledgeFollow(know, KnowledgeFollowKind.more);
+    }
+    if (still) return [line(ZoeSituation.repairStill)];
+    if (zoe is KnowledgeAnswerEntry && you.isNotEmpty) return [line(ZoeSituation.repairKnow, {'you': you})];
+    if (you.isEmpty) return [line(ZoeSituation.repairStart)];
+    return [await talk(TalkTask.explain, ZoeSituation.repairExplain, {'you': you})];
+  }
+
+  /// chat-2: ang pinakabagong [_turns] ba ay ang mismong tinutukoy ng "huh?"
+  /// ([you] = ang sinagot ni Zoe noon)? Hindi kapag may card, notes o iba pang
+  /// nilaktawan sa pagitan: luma na ang palitang iyon.
+  bool _turnIsLast(String? you) {
+    if (_turns.isEmpty) return false;
+    final t = _turns.last.you;
+    if (RepairRules.read(t) != null) return true; // "huh?" → sagot → "hindi yan"
+    final asked = (you ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+    return asked.startsWith(t.endsWith('…') ? t.substring(0, t.length - 1) : t);
+  }
+
+  /// Hakbang para sa maliit na pinsala — ang entry ng Zoe Knowledge (may source).
+  Future<ChatEntry> _firstAid(FirstAidHit hit, String text) async {
+    if (hit.me) {
+      _report(const UserFeelsDown());
+      _mood = MoodState.gentle;
+      _hope?.reset(); // hindi kasunod ng naunang usapan
+    }
+    final item = await _knowledge?.byUid(hit.kind.uid);
+    if (item == null) return TextEntry(fromZoe: true, text: FirstAid.fallback(_lang));
+    if (!hit.me) return _knowledgeCard(item, text);
+    return _knowledgeCard(item, text, textOverride: '${FirstAid.lead(_lang)}\n${item.answer(_lang)}');
+  }
+
+  /// Pakikiramay ([LossRules]), o maikling linya sa kasunod na kuwento. null =
+  /// hindi tungkol dito.
+  Future<List<ChatEntry>?> _lossReply(String text, String lower, ChatRoute route) async {
+    const commands = {
+      ZoeRoute.reminder,
+      ZoeRoute.task,
+      ZoeRoute.note,
+      ZoeRoute.memory,
+      ZoeRoute.plan,
+      ZoeRoute.askKind,
+    };
+    final hit = LossRules.read(text);
+    if (hit != null) {
+      _report(const UserFeelsDown());
+      _mood = MoodState.gentle;
+      _hope?.reset();
+      _lossAt = _now();
+      _lossTurns = 0;
+      _careMore = ZoeSituation.lossMore;
+      if (commands.contains(route.route)) {
+        // "burol ng tito ko bukas 3pm" → maikli, saka ang card / tanong.
+        return [
+          TextEntry(fromZoe: true, text: _say(ZoeSituation.lossShort)),
+          ...await _classic(text, lower, route, reported: true),
+        ];
+      }
+      final who = _lang == ZoeLanguage.english ? hit.whoEn : hit.whoTl;
+      return [
+        TextEntry(
+          fromZoe: true,
+          text: _say(
+            switch (hit.kind) {
+              LossKind.pet => ZoeSituation.lossPet,
+              LossKind.person => ZoeSituation.lossPerson,
+              LossKind.other => ZoeSituation.lossOther,
+            },
+            {'who': who ?? ''},
+          ),
+        ),
+      ];
+    }
+    // "naospital si papa", "natanggal ako sa trabaho" → kumusta muna.
+    final hard = commands.contains(route.route) && route.route != ZoeRoute.askKind ? null : HardNews.read(text);
+    if (hard != null) {
+      _report(const UserFeelsDown());
+      _mood = MoodState.gentle;
+      _hope?.reset();
+      _lossAt = _now();
+      _lossTurns = 0;
+      _careMore = ZoeSituation.hardMore;
+      return [
+        TextEntry(
+          fromZoe: true,
+          text: _say(hard == HardNewsKind.accident ? ZoeSituation.hardAccident : ZoeSituation.hardNews),
+        ),
+      ];
+    }
+    // "he was 14 years old", "miss ko na siya" → makinig lang.
+    final at = _lossAt;
+    if (at == null) return null;
+    if (_now().difference(at) > const Duration(minutes: 10) || _lossTurns >= 3) {
+      _lossAt = null;
+      return null;
+    }
+    final story = (route.route == ZoeRoute.unknown || route.route == ZoeRoute.feeling) &&
+        !IntentRules.isQuestion(lower) &&
+        route.tone != UserTone.happy;
+    if (!story) return null;
+    _lossTurns++;
+    if (route.tone.isDown) _mood = MoodState.gentle;
+    return [TextEntry(fromZoe: true, text: _say(_careMore))];
   }
 
   /// Ang dating daan ng chat (bago ang H2c) para sa [text] na na-route na.
@@ -867,6 +1195,7 @@ class ChatPreviewBrain {
   /// [topic] [Iba pa]). Iba pa (o walang HopeFlow) → lumang script ng unang
   /// mensahe. Hindi sine-save ang pinili (hindi ito stressHelp).
   Future<List<ChatEntry>> hopeChip(ClarifyEntry ask, ClarifyChip chip, ZoeLanguage lang) async {
+    _turns = const [];
     _lang = lang;
     _mood = _moodOf();
     // H6a: [💜 Oo] [Hindi] sa tanong ng CrisisCheck.
@@ -990,7 +1319,7 @@ class ChatPreviewBrain {
         !answer.items.any((i) => KnowledgeSubjects.needsCare(i.subject)) &&
         await _mayWait(limit)) {
       final facts = text;
-      text = await _timed(limit, () => _speaker.explain(question, facts: facts, language: _lang, timeout: limit)) ?? facts;
+      text = await _timed(limit, 'kaalaman', () => _speaker.explain(question, facts: facts, language: _lang, timeout: limit)) ?? facts;
     }
     final card = KnowledgeReply.answerCard(
       answer,
@@ -1174,6 +1503,7 @@ class ChatPreviewBrain {
     if (!await _mayWait(limit)) return entry;
     return await _timed(
           limit,
+          'small talk',
           () => _remixLine(
             userText: text,
             topic: null,
@@ -1238,20 +1568,69 @@ class ChatPreviewBrain {
   // ───────────────────────── Polish 2: isang sagot lang ─────────────────────────
 
   /// Puwede at sulit bang hintayin si Qwen nang hanggang [limit]?
+  /// chat-2: Lite → hindi (at walang binibilang sa gate). Isang tawag bawat sagot.
   Future<bool> _mayWait(Duration limit) async {
     try {
-      return _gate.open(limit) && await _speaker.canSpeak();
+      if (!await _speaker.canSpeak()) return false;
+      await (_gateLoaded ??= _loadGate());
+      if (_gate.open(limit)) return true;
+      _log('script agad (mabagal ang phone para sa ${limit.inSeconds}s)');
+      return false;
     } catch (_) {
       return false;
     }
   }
 
   /// Patakbuhin ang [ask] at itala kung umabot si Qwen sa [limit].
-  Future<T?> _timed<T>(Duration limit, Future<T?> Function() ask) async {
+  Future<T?> _timed<T>(Duration limit, String what, Future<T?> Function() ask) async {
     final watch = Stopwatch()..start();
     final r = await ask();
-    _gate.record(limit, took: watch.elapsed, timedOut: watch.elapsed >= limit);
+    final took = watch.elapsed;
+    final cold = _speaker.wasCold;
+    _gate.record(limit, took: took, timedOut: took >= limit, cold: cold);
+    if (_gate == SpeakGate.instance) unawaited(_saveGate());
+    _log('$what · ${r == null ? 'script' : 'Qwen'} · '
+        '${(took.inMilliseconds / 1000).toStringAsFixed(1)}s${cold ? ' (naghahanda pa)' : ''}'
+        '${_speakNote == null ? '' : ' · $_speakNote'}');
+    _speakNote = null;
     return r;
+  }
+
+  /// Dagdag na detalye ng huling sagot para sa [SpeakLog] ("bagsak: repeat · 2 palitan").
+  String? _speakNote;
+  String _logText = '';
+
+  void _noteSpoken(SpokenReply r, {int turns = 0}) {
+    final raw = r.raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+    _speakNote = [
+      r.summary,
+      if (turns > 0) '$turns palitan',
+      if (!r.fromQwen && raw.isNotEmpty) 'sabi ni Qwen: "${raw.length <= 140 ? raw : '${raw.substring(0, 140)}…'}"',
+    ].join(' · ');
+  }
+
+  void _log(String what) {
+    final n = _now();
+    SpeakLog.add('${n.hour.toString().padLeft(2, '0')}:${n.minute.toString().padLeft(2, '0')} "$_logText" · $what');
+  }
+
+  /// chat-2: ibalik ang sukat ng bilis noong huling bukas ng app. Hindi nagta-throw.
+  Future<void> _loadGate() async {
+    _gate.use(const [InferenceConfig.speakTimeout, InferenceConfig.talkTimeout]);
+    if (_gate != SpeakGate.instance || _gate.typical != null) return;
+    try {
+      _gate.restore(await SettingsRepository().getValue(gateKey));
+    } catch (e) {
+      debugPrint('SpeakGate load failed: $e');
+    }
+  }
+
+  Future<void> _saveGate() async {
+    try {
+      await SettingsRepository().setValue(gateKey, _gate.export());
+    } catch (e) {
+      debugPrint('SpeakGate save failed: $e');
+    }
   }
 
   // ───────────────────────── H3c: Qwen sa ZoeHope (Plus) ─────────────────────────
@@ -1273,12 +1652,12 @@ class ChatPreviewBrain {
     if (remix != null) {
       final i = out.indexOf(remix.entry);
       if (i >= 0) {
-        final swap = await _timed(limit, () => _hopeRemix(remix));
+        final swap = await _timed(limit, 'damdamin (${remix.step.slot})', () => _hopeRemix(remix));
         if (swap != null) out = [...out]..[i] = swap;
       }
     }
     if (ask != null) {
-      final steps = await _timed(limit, () => _hopeSteps(ask, timeout: limit));
+      final steps = await _timed(limit, 'hakbang', () => _hopeSteps(ask, timeout: limit));
       final draft = ask.card.steps;
       if (steps != null && steps.length == 3 && draft != null) {
         ask.card.steps = draft.copyWith(steps: steps, fromZoe: true);
@@ -1331,7 +1710,9 @@ class ChatPreviewBrain {
         fallback: script,
         language: lang,
         timeout: timeout,
+        grace: InferenceConfig.speakGrace,
       );
+      _noteSpoken(spoken);
       if (!spoken.fromQwen) return null;
       for (final ref in spoken.usedRefs) {
         final id = int.tryParse(ref.split('#').last);
@@ -1443,6 +1824,7 @@ class ChatPreviewBrain {
     var intent = codeIntent;
     // B6: label ni Qwen (kapag siya ang tinanong) — mga salita / saklaw.
     ZoeLabel? guess;
+    var labelTook = Duration.zero;
     if (intent == ZoeIntent.unknown) {
       // Hindi nabasa ng ToneDetector pero mukhang nagkukuwento ("nahihirapan ako")
       // → maikling malasakit, agad (hindi na kay Qwen).
@@ -1451,7 +1833,18 @@ class ChatPreviewBrain {
         _mood = MoodState.gentle;
         return [await _speak(text, _say(ZoeSituation.comfort))];
       }
-      guess = await _classifier.label(text);
+      // chat-1: "may meeting ako bukas" → itanong agad kung ipapaalala.
+      // chat-2: bago ang hula (walang hintay).
+      if (_isStory(text, lower) && _eventDay.hasMatch(lower)) return [askKind(text)];
+      // chat-2: tanungin lang si Qwen kung ano ang gusto ng user kapag may
+      // palatandaan. Kung wala → usapan ito: isang tawag lang (ang sagot mismo).
+      if (IntentClassifier.worthAsking(lower)) {
+        final watch = Stopwatch()..start();
+        guess = await _classifier.label(text);
+        labelTook = watch.elapsed;
+        _log('hula ng intent · ${guess?.intent.label ?? 'wala'} · '
+            '${(labelTook.inMilliseconds / 1000).toStringAsFixed(1)}s');
+      }
       intent = guess?.intent ?? ZoeIntent.unknown;
       // Hula ni Qwen na gumawa (reminder / task / note) → tanong muna, hindi card.
       if (_isCreate(intent)) {
@@ -1460,8 +1853,10 @@ class ChatPreviewBrain {
     } else if (!_warmStarted) {
       // Code ang sumagot ngayon. Habang nagbabasa ang user, ihanda na si Qwen
       // sa background para mabilis na siya kapag kinailangan mamaya.
+      // chat-2: sa Plus, ang ZoeSpeaker na ang naghahanda (boses muna, saka ang
+      // hula) para hindi sila mag-agawan.
       _warmStarted = true;
-      unawaited(_classifier.warmUp());
+      unawaited(_warmLabel());
     }
 
     switch (intent) {
@@ -1470,7 +1865,7 @@ class ChatPreviewBrain {
       case ZoeIntent.searchNotes:
         return [await _searchNotes(lower, words: guess?.words ?? const [])];
       case ZoeIntent.createReminder:
-        return [_reminder(text, lower)];
+        return _reminder(text, lower);
       case ZoeIntent.createTask:
         return [_task(text, lower)];
       case ZoeIntent.getDone:
@@ -1529,16 +1924,41 @@ class ChatPreviewBrain {
         // Z2: Plus → sariling sagot ni Zoe (walang facts → walang imbento).
         // Kung hindi → "Hindi ko naintindihan" + halimbawa (footnote).
         // (Para sa bilis ni Qwen: Developer › Brain Test / › 14.)
+        // chat-1: kuwento na may nababasang wika ("I just got home") → "Ah, ganun
+        // pala. Kwento ka pa…", hindi "Hindi ko na-gets".
+        final story = _isStory(text, lower);
+        final script = _say(story ? ZoeSituation.chatAck : ZoeSituation.unknown);
+        final footnote = story ? null : 'Try: "Remind me…", "Add a task…", "Save a note…"';
+        // chat-2: matagal na ang hula → hindi na maghihintay ulit.
+        // Tanong ng kaalaman na wala sa Zoe Knowledge → aminin; hindi hulaan ni Qwen.
+        if (labelTook > InferenceConfig.labelBudget || _asksFact(lower)) {
+          return [TextEntry(fromZoe: true, text: script, footnote: footnote)];
+        }
         return [
-          await _speak(
-            text,
-            _say(ZoeSituation.unknown),
-            footnote: 'Try: "Remind me…", "Add a task…", "Save a note…"',
-            limit: InferenceConfig.unknownTimeout,
-          ),
+          await _speak(text, script, footnote: footnote, limit: InferenceConfig.talkTimeout, talk: true),
         ];
     }
   }
+
+  Future<void> _warmLabel() async {
+    if (!await _speaker.canSpeak()) await _classifier.warmUp();
+  }
+
+  /// "bakit mainit ang mundo", "who invented the zipper" — hindi tungkol sa
+  /// user, kay Zoe, o sa pinag-uusapan ("do you like it?", "how was it?").
+  static bool _asksFact(String lower) =>
+      lower.trim().split(RegExp(r'\s+')).length >= 3 && _factWord.hasMatch(lower) && !_betweenUs.hasMatch(lower);
+
+  static final _factWord = RegExp(
+    r"^(?:zoe,? |so |eh |e |and |at )?(?:what|what's|whats|who|who's|whos|when|where|why|how|which|is|are|does|did|was|were|ano|anong|ano'ng|sino|saan|nasaan|kailan|kelan|bakit|paano|pano|ilan|ilang|magkano|gaano|alin|totoo ba)\b",
+  );
+  static final _betweenUs = RegExp(
+    r"\b(?:you|your|yours|u|ur|i|i'm|im|me|my|mine|we|us|our|zoe|mo|ka|ikaw|kayo|iyo|sayo|sa'yo|ko|ako|akin|tayo|natin|atin|kami|namin|kita|it|that|this|he|she|they|him|her|them|siya|niya|sila|nila|yan|yun|yon|iyan|iyon|ito|to|nun|dun|doon|up|new|good|wrong|next)\b",
+  );
+
+  /// Kuwento (hindi tanong) sa wikang nababasa ni Zoe.
+  static bool _isStory(String text, String lower) =>
+      !IntentRules.isQuestion(lower) && LanguageDetector.detect(text) != null;
 
   static final _bareAck = RegExp(
       r'^(?:ah |ay |oh |yes |yep |oo |sige )?(?:ok|okay|okie|oks|sige|noted|got it|gets|alright|all right|copy|cge)(?: na| po| lang| zoe| sige| thanks| salamat)?[.! ]*$');
@@ -1553,18 +1973,33 @@ class ChatPreviewBrain {
   /// [line] (H5e) = ang linya ng zoe_hope.db na pinanggalingan ng [script].
   /// Polish 2: isang sagot lang ang lumalabas — hinihintay si Qwen hanggang
   /// [limit], o script agad kapag mabagal ang phone ([SpeakGate]).
+  /// chat-2: [talk] = usapan → kasama ang huling palitan ([_turns]), at [task]
+  /// kung tungkol sa huling sagot. Damdamin → kasama lang kapag nakasandal sa
+  /// nauna ang mensahe ("oo, kanina pa").
   Future<TextEntry> _speak(
     String message,
     String script, {
     String? footnote,
     LineRef? line,
     Duration limit = InferenceConfig.speakTimeout,
+    bool talk = false,
+    TalkTask? task,
   }) async {
     TextEntry plain() => TextEntry(fromZoe: true, text: script, footnote: footnote, line: line);
     try {
       if (!await _mayWait(limit)) return plain();
       final timeout = limit == InferenceConfig.speakTimeout ? null : limit;
-      return await _timed(limit, () => _qwenReply(message, script, line: line, timeout: timeout)) ?? plain();
+      final turns = task != null
+          ? _turns.sublist(_turns.length - 1) // ang huling sagot lang ang pinag-uusapan
+          : talk || message.trim().split(RegExp(r'\s+')).length <= 5
+              ? TalkTurns.fit(_turns, TalkTurns.budgetFor(_gate.typical))
+              : const <TalkTurn>[];
+      return await _timed(
+            limit,
+            task != null ? 'balik sa huling sagot' : (talk ? 'usapan' : 'damdamin'),
+            () => _qwenReply(message, script, line: line, timeout: timeout, turns: turns, task: task),
+          ) ??
+          plain();
     } catch (_) {
       return plain();
     }
@@ -1572,16 +2007,28 @@ class ChatPreviewBrain {
 
   /// Context Pack → Qwen → Sandbox. Pasa → bubble na may "⋯" / 👍 👎;
   /// bagsak / timeout / pumalya → null. Hindi nagta-throw.
-  Future<TextEntry?> _qwenReply(String message, String script, {LineRef? line, Duration? timeout}) async {
+  Future<TextEntry?> _qwenReply(
+    String message,
+    String script, {
+    LineRef? line,
+    Duration? timeout,
+    List<TalkTurn> turns = const [],
+    TalkTask? task,
+  }) async {
     try {
-      final pack = await _packOf(message);
+      // "what do you mean?" → ang huling palitan lang ang kailangan, walang facts.
+      final pack = task == null ? await _packOf(message) : ContextPack.empty;
       final spoken = await _speaker.speak(
         message,
         pack: pack,
         fallback: script,
         language: _lang,
         timeout: timeout,
+        turns: turns,
+        task: task,
+        grace: InferenceConfig.speakGrace,
       );
+      _noteSpoken(spoken, turns: turns.length);
       if (!spoken.fromQwen) return null;
       for (final ref in spoken.usedRefs) {
         final id = int.tryParse(ref.split('#').last);
@@ -1597,6 +2044,7 @@ class ChatPreviewBrain {
           model: spoken.model,
           lang: langCode(_lang),
           facts: pack.toPrompt(), // Z3: para sa example bank (sa phone lang)
+          inContext: turns.isNotEmpty,
         ),
       );
     } catch (_) {
@@ -1708,7 +2156,7 @@ class ChatPreviewBrain {
     _mood = _moodOf();
     final lower = ChatRouter.clean(text);
     return switch (kind) {
-      DraftKind.reminder => [_reminder(text, lower)],
+      DraftKind.reminder => _reminder(text, lower),
       DraftKind.task => [_task(text, lower)],
       DraftKind.note => [_note(text)],
       DraftKind.memory => await _memory(text),
@@ -1802,20 +2250,42 @@ class ChatPreviewBrain {
 
   // ───────────────────────── Writes (cards) ─────────────────────────
 
-  ChatEntry _reminder(String text, String lower) {
+  List<ChatEntry> _reminder(String text, String lower) {
     final time = parseTime(lower);
     var day = _day(lower);
+    // chat-1: "every day", "tuwing Lunes", "every month on the 5th".
+    final repeat = RepeatParser.read(lower);
+    if (repeat != null) {
+      final later = time != null && ZoeDate.combine(_today0, time).isAfter(_now());
+      day = RepeatParser.firstDate(repeat, today: _today0, day: day, later: later);
+    }
     // May oras pero walang araw → today, o bukas kung lumipas na ang oras.
     if (day == null && time != null) {
       final later = ZoeDate.combine(_today0, time).isAfter(_now());
       day = later ? _today0 : _daysAgo(-1);
     }
-    var title = _cleanTitle(text);
+    var title = TitleCleaner.clean(text);
     // "wake me up at 6am" → walang natirang title, pero malinaw ang ibig sabihin.
     if (title.isEmpty && lower.contains('wake me')) title = 'Wake up';
     if (title.isEmpty && lower.contains('gising')) title = _t('Wake up', 'Gumising');
-    return completeReminder(ReminderDraft(title: title, date: day, time: time));
+    return [
+      if (repeat != null && repeat.unsupported) TextEntry(fromZoe: true, text: _repeatNote(repeat.repeat)),
+      completeReminder(
+          ReminderDraft(title: title, date: day, time: time, repeat: repeat?.repeat ?? ReminderRepeat.none)),
+    ];
   }
+
+  /// "every weekday" / "every 2 hours" / "every year": hindi pa kaya ng app.
+  String _repeatNote(ReminderRepeat near) => switch (near) {
+        ReminderRepeat.daily => _t(
+            "I can only repeat daily, weekly or monthly for now, so I set this one to daily. You can change it on the card.",
+            'Araw-araw, linggo-linggo at buwan-buwan pa lang ang kaya kong ulitin, kaya araw-araw muna ito. Pwede mong palitan sa card.'),
+        ReminderRepeat.weekly => _t(
+            "I can only repeat daily, weekly or monthly for now, so I set this one to weekly. You can change it on the card.",
+            'Araw-araw, linggo-linggo at buwan-buwan pa lang ang kaya kong ulitin, kaya linggo-linggo muna ito. Pwede mong palitan sa card.'),
+        _ => _t("I can't repeat a reminder every year yet, so this one is for one time only.",
+            'Hindi ko pa kayang mag-ulit taon-taon, kaya isang beses lang muna ito.'),
+      };
 
   /// Kulang ang title → itanong. Kulang ang oras → chips. Kumpleto → card.
   ChatEntry completeReminder(ReminderDraft d) {
@@ -1843,7 +2313,7 @@ class ChatPreviewBrain {
   ChatEntry _task(String text, String lower) {
     final time = parseTime(lower);
     final draft = TaskDraft(
-      title: _cleanTitle(text),
+      title: TitleCleaner.clean(text),
       date: _day(lower) ?? (time == null ? null : _today0), // may oras → today
       time: time,
     );
@@ -2022,7 +2492,8 @@ class ChatPreviewBrain {
         r'\b(write|jot)\s+(this|it|that)\s+down\b',
         r'\bremember\s+(that|this)\b',
         r'\b(keep|save)\s+(this|it)(\s+for\s+me)?\b',
-        r'\btake\s+note(\s+(that|of))?\b',
+        r'\b(please\s+)?(take\s+)?note(\s+down)?\s+(that|of)\b',
+        r'\btake\s+note\b',
         r'\b(isulat|i-?lista)\s+mo(\s+(nga|ito|to))*(\s+na)?\b',
       ]) {
         content = content.replaceAll(RegExp(p, caseSensitive: false), ' ');
@@ -2737,11 +3208,20 @@ class ChatPreviewBrain {
       a.minute == b.minute;
 
   /// Araw sa mensahe ("bukas", "sa Biyernes", "sa susunod na linggo"…). Tingnan ang WhenParser.
-  DateTime? _day(String lower) => WhenParser.day(lower, now: _now());
+  /// chat-1: "in 3 days" / "in 10 minutes" (lampas hatinggabi → bukas) muna.
+  DateTime? _day(String lower) {
+    final from = WhenParser.fromNow(lower, now: _now());
+    if (from != null) return DateTime(from.at.year, from.at.month, from.at.day);
+    return WhenParser.day(lower, now: _now());
+  }
 
   /// "7 PM", "7:30pm", "alas 7 ng gabi", "19:00", "noon" → TimeOfDay.
   /// (Ginagamit din ng ZoeChatController sa chips na "Iba pa".)
-  TimeOfDay? parseTime(String lower) => WhenParser.time(lower);
+  TimeOfDay? parseTime(String lower) {
+    final from = WhenParser.fromNow(lower, now: _now());
+    if (from != null && from.hasTime) return TimeOfDay(hour: from.at.hour, minute: from.at.minute);
+    return WhenParser.time(lower);
+  }
 
   /// Araw sa sagot ng user ("bukas na lang", "sa Sabado") — para sa pagtatama.
   DateTime? parseDay(String lower) => _day(lower);
@@ -2752,6 +3232,8 @@ class ChatPreviewBrain {
   /// R5: kalimutan ang huling paghahanap ("Clear chat", o sumagot ang user
   /// sa card / tanong — hindi na follow-up ang susunod).
   void resetSession() {
+    _repairs = 0;
+    _lossAt = null;
     _session = null;
     _know = null;
     _openRoute = null;
@@ -2764,92 +3246,6 @@ class ChatPreviewBrain {
     final r = _openRoute;
     _openRoute = null;
     return r;
-  }
-
-  /// "Zoe, remind me tomorrow at 7 PM to review my thesis" → "Review my thesis"
-  String _cleanTitle(String text) {
-    // "pls rmnd me 2mrw" → "please remind me tomorrow" bago tanggalin ang mga utos.
-    var s = TextNormalizer.normalize(text, forDisplay: true)
-        .replaceAll(RegExp(r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]|[:;]-?[)(DP]', unicode: true), ' ');
-    for (final p in [
-      r'\bzoe\b[,:!]?',
-      r'\b(paki[\s-]?)?tandaan\s+mo\b[,:]?',
-      // Pambungad: "uy", "hey", "can you", "pwede mo bang", "i want you to"…
-      r'^\s*((hey|hi|hello|uy|oy|yo|beh|ok|okay|sige|please)[\s,!.]+)+',
-      r'\b(can|could|would|will)\s+(you|u)(\s+please)?\b',
-      r'\b(pwede|puwede)\s+(mo|ka)\s+ba(ng)?(\s+(akong|ako))?\b',
-      r"\b(i\s+(want|need)\s+you\s+to|need\s+you\s+to)\b",
-      r'\b(paki[\s-]?|ipa[\s-]?|pa[\s-]?|i[\s-]?)?remind(\s+(mo|naman|nga|nmn|po))*\s+(me|ako|ko|us|kami)\b',
-      r'\bremind\s+mo\b',
-      r'\bparemind(\s+(naman|nga|po))*(\s+(ako|me|kami))?\b',
-      r'\b(make|create|add|new|gumawa|gawa)(\s+(ka|mo|nga|naman))*(\s+(an?|the|ng))?\s+(reminder|alarm|paalala)\b',
-      r'\b(set|mag-?set|i-?set|pa-?set|paki[\s-]?set)(\s+(ka|mo|naman|po|nga))*(\s+(ng|an?|the|my))?\s+(alarm|reminder|paalala)\b',
-      r'\b(mag|i)-?alarm(\s+ka)?\b',
-      r'\b(magtakda|itakda)\s+(ng|ang)\s+(pampagising|hudyat|alarm|paalala)(\s+para\s+sa)?\b',
-      r'\b(paki[\s-]?)?gising(in)?\s+mo\s+(ako|ko|kami)\b',
-      r'\b(alert)\s+me\b',
-      r'^\s*(paalala|reminder|remind)\b[:]?',
-      r'\b(please\s+)?wake\s+me(\s+up)?\b',
-      r'\b(paki[\s-]?)?gisingin\s+mo\s+(ako|ko)\b',
-      r'\b(paki[\s-]?)?(sabihan|abisuhan|i-?alert)\s+mo\s+(ako|ko)\b',
-      r"\bdon'?t\s+let\s+me\s+forget\b",
-      r'\b(huwag|wag)\s+mo(ng)?\s+(ko(ng)?\s+|akong\s+)?kalimutan(g)?'
-          r'(\s+(sabihan|paalalahanan|ipaalala|i-?remind))?(\s+(ako|ko))?\b',
-      r"\b(i\s+need\s+to|i\s+have\s+to|i\s+got\s+to|i'?ve\s+got\s+to|i\s+must|i\s+should|i\s+gotta)\b",
-      r'\b(kailangan|kelangan|need)\s+ko(ng)?\b',
-      r'\bdapat\s+(ko(ng)?|akong)\b',
-      r'\b(pa)?gawan\s+mo\s+(ako|ko)(\s+ng)?\b',
-      r'\b(ang\s+)?title\s*(ay|is|:)?',
-      r'\b(time|oras)\s*(ay|is|:)?\s*(?=\d)',
-      '\\b(on|sa|ng|noong)?\\s*${WhenParser.monthDatePattern}',
-      r'\b(pa)?paalala(han|hanan)?\s+mo(\s+(naman|nga|po))*\s+(ako|ko|kami|sakin|sa\s+akin)\b',
-      // "ngayong gabi", "mamayang hapon" (bago ang "ngayon" / "mamaya")
-      r'\b(ngayong|mamayang|nitong)\s+(gabi|umaga|hapon|tanghali)\b',
-      r'\bipaalala\s+mo(\s+sa\s+akin)?\b',
-      r'\bset\s+(an?\s+)?(alarm|reminder)\b',
-      r'\b(add|create|new)\s+(an?\s+)?(task|todo|to-do)\b',
-      // "add X to my tasks", "lagay mo sa tasks ko: X", "pakilagay sa gawain ko na X"
-      r'\b(to|in|on)\s+(my|the)\s+(tasks?|to-?dos?|to-?do\s+list|list)\b',
-      r'\b(sa|ng)\s+(listahan\s+ng\s+)?(tasks?|to-?dos?|gawain|listahan)(\s+(ko|natin))?\b',
-      r'\b(add|i-?add|pa-?add|paki-?add|isama|(paki-?)?lagay|ilagay|(paki-?)?dagdag|idagdag)'
-          r'(\s+(mo|nga|naman|po|this|it))*\b',
-      r'\b(task|tasks|todo|to-do|gawain)\b[:]?',
-      // "\b" pagkatapos ng am/pm: ang "5 ampalaya" ay hindi oras.
-      r'\b((at|by|sa|ng|mga)\s+)*\d{1,2}(:\d{2})?\s*(am\b|pm\b|a\.m\.|p\.m\.)',
-      // "5 ng hapon", "alas 3 ng madaling araw"
-      r'\b((at|sa|mga)\s+)?(alas[\s-]*)?\d{1,2}(:\d{2})?\s+(ng|sa)\s+(umaga|tanghali|hapon|gabi|madaling[\s-]?araw)\b',
-      r'\b(at|sa)?\s*alas[\s-]*\d{1,2}(:\d{2})?',
-      r'\b(at|by)?\s*([01]?\d|2[0-3]):[0-5]\d\b',
-      r'\bng\s+(umaga|gabi|hapon|tanghali|madaling[\s-]?araw)\b',
-      r'\b(at\s+)?(midnight|hatinggabi|hating-gabi)\b',
-      r'\b(at\s+)?(noon|tanghali)\b',
-      // "sa susunod na linggo" / "next week" — linggo = week, hindi Sunday
-      r'\b(sa\s+)?(susunod|sunod|darating)\s+na\s+linggo\b',
-      r'\b(ngayong|nitong)\s+linggo\b',
-      r'\b(next|this)\s+week\b',
-      r'\b(tomorrow|bukas|kinabukasan|today|ngayon|ngayong|mamaya|mamayang|tonight|later)\b',
-      r'\b(on|by|sa|this|next)?\s*(monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|miyerkules|huwebes|biyernes|sabado|linggo)\b',
-    ]) {
-      s = s.replaceAll(RegExp(p, caseSensitive: false), ' ');
-    }
-    s = s.replaceAll(RegExp(r'\s+'), ' ').trim();
-    // pampalambot sa hulihan: "please", "po", "naman", "ha", "thanks", "asap"…
-    final tail = RegExp(
-        r'[\s,]*\b(please|po|naman|nga|ha|lang|thanks|thank you|salamat|asap|for me|sa akin|sakin)\b[\s.!?]*$',
-        caseSensitive: false);
-    while (tail.hasMatch(s)) {
-      s = s.replaceFirst(tail, '');
-    }
-    s = s.replaceAll(RegExp(r'\s+'), ' ').trim();
-    // tanggalin ang "to", "na", "ng", "mga", "para", bantas sa unahan / hulihan
-    s = s.replaceFirst(
-        RegExp(r'^[\s,.:;!?-]*((to|na|ng|mga|para|that|about|yung|ang|sa|for|po|naman|nga|please|ako|me)\s+)+',
-            caseSensitive: false),
-        '');
-    s = s.replaceAll(RegExp(r'^[\s,.:;!?-]+|[\s,.:;!?-]+$'), '');
-    if (s.isEmpty) return '';
-    final title = s[0].toUpperCase() + s.substring(1);
-    return title.length > 100 ? title.substring(0, 100) : title;
   }
 }
 

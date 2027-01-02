@@ -56,7 +56,9 @@ class ToneDetector {
           r'|overthink|overthinking|nago-?overthink|paano kung)\b'),
     ],
     UserTone.happy: [
-      RegExp(r'\b(yay|yey|woohoo|happy|masaya|saya|excited|na-?eexcite|ang galing'
+      RegExp(r'\b(yay|yey|woohoo|happy|masaya|saya|excited|na-?eexcite'
+          // chat-1: "ang galing nila, ako wala pa" ay pagkukumpara, hindi saya.
+          r'|ang galing(?! (?:nila|niya|nya|ng iba|ng (?:mga )?(?:kaklase|kaibigan|friends|kasama|classmates|batchmates)))'
           r'|great|awesome|amazing|nice|sarap|solid|finally|sa wakas|natapos ko'
           r'|nagawa ko|i did it|proud|blessed|lol)\b'),
       RegExp(r'\b(ha){2,}h?\b'), // haha, hahaha, hahah

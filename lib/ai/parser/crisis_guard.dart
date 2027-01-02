@@ -76,6 +76,8 @@ class CrisisGuard {
     RegExp(r'\bno (reason|point) (to|in) (live|living)\b'),
     RegExp(r'\bbetter off (dead|without me)\b'),
     RegExp(r'\b(how (to|do i|can i|do you)|ways? to) (die|end it all)\b'),
+    // chat-1: may nagpakamatay na malapit sa user (gaya ng "died by suicide")
+    RegExp(r"\b(my|our) (\w+ ){1,3}(killed|hanged|hung|shot) (himself|herself|themselves)\b|\b(my|our) (\w+ ){1,3}took (his|her|their) own life\b"),
     // A1 (Nov 18)
     RegExp(r'\bend(ing)? it all\b'),
     RegExp(r'\bkms\b'),

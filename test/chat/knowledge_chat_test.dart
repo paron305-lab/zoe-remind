@@ -180,9 +180,17 @@ void main() {
     });
 
     test('bahaging walang sagot → sinasabi ni Zoe, walang imbento', () async {
+      final c = await card(brain(), 'kailan nagsimula ang world war 2 at sino ang unang sundalo?');
+      expect(c.uid, 'wh8.world_war_2.when');
+      expect(c.text, contains('Hindi ko pa alam ang bahaging ito: "sino ang unang sundalo"'));
+    });
+
+    // chat-1: alam na ng entry kung sino ang nanalo; walang nahahalong World War I.
+    test('"kailan nagsimula … at sino ang nanalo?" → isang sagot, kumpleto', () async {
       final c = await card(brain(), 'kailan nagsimula ang world war 2 at sino ang nanalo?');
       expect(c.uid, 'wh8.world_war_2.when');
-      expect(c.text, contains('Hindi ko pa alam ang bahaging ito: "sino ang nanalo"'));
+      expect(c.text, contains('Tinalo ng Allies'));
+      expect(c.text, isNot(contains('Hindi ko pa alam')));
     });
 
     test('maling baybay → tinatanong kung iyon ang ibig sabihin', () async {

@@ -31,9 +31,23 @@ class InferenceConfig {
   /// pinapalitan ang bubble (inalis ang "script muna, palitan pagkatapos" ng
   /// Dec 5). Hinihintay si Qwen hanggang [speakTimeout]; kapag 2 beses na
   /// magkasunod siyang hindi umabot, script line agad (SpeakGate).
-  /// Ang mensaheng walang script ("Hindi ko naintindihan…") lang ang may mas
-  /// mahabang hintay, dahil wala namang ibang maisasagot si Zoe:
-  static const unknownTimeout = Duration(seconds: 20);
+  ///
+  /// chat-2: ORDINARYONG USAPAN ("I just got home", "what do you mean") — mas
+  /// mahaba ang hintay kaysa sa damdamin ([speakTimeout]), dahil pangkalahatan
+  /// lang ang nakasulat na linya rito. (Dati: 20 s, pagkatapos pa ng hula.)
+  static const talkTimeout = Duration(seconds: 15);
+
+  /// chat-2: kapag nagsusulat na si Qwen pagdating ng limit, bigyan pa ng
+  /// ganito katagal para matapos ang pangungusap.
+  static const speakGrace = Duration(seconds: 4);
+
+  /// chat-2: pinakamatagal na paghihintay sa hula ng intent sa chat. (Ang 40 s
+  /// ng IntentClassifier ay para sa Developer.)
+  static const labelTimeout = Duration(seconds: 15);
+
+  /// chat-2: ganito na katagal ang hula → hindi na magpapasagot pa kay Qwen
+  /// (isang mahabang hintay lang bawat mensahe).
+  static const labelBudget = Duration(seconds: 6);
 
   /// Developer › 20 lang (pang-sukat); hindi na ginagamit sa chat.
   static const speakBackgroundTimeout = Duration(seconds: 120);

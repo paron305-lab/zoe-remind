@@ -150,11 +150,21 @@ void main() {
       expect(askedMessages, isEmpty);
     });
 
-    test('hindi alam ng code → "Hindi ko naintindihan" + footnote', () async {
-      final reply = await brain('Oo nga, ang ganda!', plus: false).reply('ang ganda ng panahon', ZoeLanguage.tagalog);
+    test('hindi alam ng code (tanong) → "Hindi ko naintindihan" + footnote', () async {
+      final reply = await brain('Oo nga, ang ganda!', plus: false).reply('ano kaya kung ganun nga?', ZoeLanguage.tagalog);
       final first = zoeTexts(reply).single;
       expect(first.ai, isNull);
       expect(first.footnote, isNotNull);
+      expect(askedMessages, isEmpty);
+    });
+
+    // chat-1: kuwento → "Kwento ka pa", hindi "Hindi ko naintindihan".
+    test('kuwento na hindi tanong → chatAck, walang footnote', () async {
+      final reply = await brain('Oo nga, ang ganda!', plus: false).reply('ang ganda ng panahon', ZoeLanguage.tagalog);
+      final first = zoeTexts(reply).single;
+      expect(first.ai, isNull);
+      expect(first.footnote, isNull);
+      expect(scripts(ZoeLanguage.tagalog, ZoeSituation.chatAck), contains(first.text));
       expect(askedMessages, isEmpty);
     });
   });

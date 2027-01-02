@@ -5,9 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:zoe_remind/ai/inference/inference_config.dart';
 import 'package:zoe_remind/ai/inference/qwen_engine.dart';
 import 'package:zoe_remind/ai/parser/intent_classifier.dart';
+import 'package:zoe_remind/ai/speak/speak_gate.dart';
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/database/repositories/settings_repository.dart';
+import 'package:zoe_remind/features/chat/controllers/chat_preview_brain.dart';
 import 'package:zoe_remind/features/companion/controllers/tone_detector.dart';
 import 'package:zoe_remind/features/companion/controllers/zoe_lines.dart';
 import 'package:zoe_remind/memory/example_bank.dart';
@@ -41,6 +43,11 @@ import 'package:zoe_remind/supabase/report_service.dart';
 /// chat-0: switch na "Naaalala ang simula ng prompt" (PromptCache) para
 /// maikumpara ang bilis ng may cache at wala, at "Sukatin ang hula" = gaano
 /// katagal hulaan ni Qwen kung ano ang gusto ng user (Lite at Plus).
+///
+/// chat-2: "Mga sagot sa totoong chat" ([SpeakLog]) — makipag-usap muna sa Zoe
+/// Chat, saka bumalik dito: bawat sagot, sino ang nagsalita (Qwen / script),
+/// ilang segundo, at bakit bagsak. "I-reset ang bilis" = kalimutan ang sukat ng
+/// [SpeakGate] (hihintayin ulit si Qwen).
 class SpeakerCard extends StatefulWidget {
   const SpeakerCard({super.key});
 
@@ -197,6 +204,69 @@ class _SpeakerCardState extends State<SpeakerCard> {
         ?.showSnackBar(SnackBar(content: Text('Naipadala: $sent · natira: $queued')));
   }
 
+  // ───────────── chat-2: mga sagot sa totoong chat ─────────────
+
+  String get _gateLine => SpeakGate.instance.describe(
+        feeling: InferenceConfig.speakTimeout,
+        talk: InferenceConfig.talkTimeout,
+      );
+
+  String _logTextAll() => [
+        'Zoe Chat log · ${QwenEngine.instance.loadedModelName ?? 'walang model'} · ${_language.label}',
+        'threads ${InferenceConfig.qwenThreads} · chunk ${InferenceConfig.qwenChunk} · cpu ${Platform.numberOfProcessors}',
+        _runtime,
+        _gateLine,
+        'huling sagot: ${QwenEngine.instance.lastUsageLine}',
+        'simula: ${QwenEngine.instance.lastPrefix}',
+        '---',
+        if (SpeakLog.rows.isEmpty) 'wala pa' else ...SpeakLog.rows,
+      ].join('\n');
+
+  Future<void> _resetGate() async {
+    SpeakGate.instance.reset();
+    try {
+      await SettingsRepository().setValue(ChatPreviewBrain.gateKey, SpeakGate.instance.export());
+    } catch (e) {
+      debugPrint('SpeakGate reset failed: $e');
+    }
+    if (mounted) setState(() {});
+  }
+
+  Widget _chatLog() => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(color: const Color(0xFFF4F2FD), borderRadius: BorderRadius.circular(8)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Mga sagot sa totoong chat (chat-2)',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            Text(_gateLine, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+            const SizedBox(height: 4),
+            if (SpeakLog.rows.isEmpty)
+              const Text('Wala pa. Makipag-usap muna sa Zoe Chat, saka bumalik dito.', style: TextStyle(fontSize: 12))
+            else
+              for (final r in SpeakLog.rows.reversed.take(6)) Text('• $r', style: const TextStyle(fontSize: 11)),
+            Wrap(
+              spacing: 8,
+              children: [
+                TextButton.icon(
+                  onPressed: () => Clipboard.setData(ClipboardData(text: _logTextAll())),
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: const Text('Kopyahin ang log'),
+                ),
+                TextButton.icon(
+                  onPressed: _resetGate,
+                  icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                  label: const Text('I-reset ang bilis'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+
   String _copyText() {
     final b = StringBuffer()
       ..writeln('Z2 speaker test · ${QwenEngine.instance.loadedModelName ?? 'walang model'}'
@@ -286,6 +356,7 @@ class _SpeakerCardState extends State<SpeakerCard> {
                       : '⚪ Hindi Plus — script line lang sa chat',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
+            _chatLog(),
             SwitchListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,

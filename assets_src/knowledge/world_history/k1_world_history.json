@@ -917,17 +917,19 @@
     "en": [
      "When was World War I?",
      "What started World War I?",
-     "Who fought in World War I?"
+     "Who fought in World War I?",
+     "Who won World War I?"
     ],
     "tl": [
      "Kailan ang Unang Digmaang Pandaigdig?",
      "Ano ang nagsimula ng World War I?",
-     "Sino ang naglaban sa World War I?"
+     "Sino ang naglaban sa World War I?",
+     "Sino ang nanalo sa World War I?"
     ]
    },
    "a": {
-    "en": "World War I lasted from 1914 to 1918. It was triggered by the assassination of Archduke Franz Ferdinand of Austria-Hungary on June 28, 1914. The Allies (France, Britain, Russia, later the US) fought the Central Powers (Germany, Austria-Hungary, the Ottoman Empire). About 15–20 million died.",
-    "tl": "Tumagal ang Unang Digmaang Pandaigdig mula 1914 hanggang 1918. Pinasimulan ito ng pagpaslang kay Archduke Franz Ferdinand ng Austria-Hungary noong Hunyo 28, 1914. Naglaban ang Allies (France, Britain, Russia, saka US) at Central Powers (Germany, Austria-Hungary, Ottoman). 15–20 milyon ang nasawi."
+    "en": "World War I lasted from 1914 to 1918. It was triggered by the assassination of Archduke Franz Ferdinand of Austria-Hungary on June 28, 1914. The Allies (France, Britain, the US and others) defeated the Central Powers (Germany, Austria-Hungary, the Ottoman Empire). About 15–20 million died.",
+    "tl": "Tumagal ang Unang Digmaang Pandaigdig mula 1914 hanggang 1918. Pinasimulan ito ng pagpaslang kay Archduke Franz Ferdinand ng Austria-Hungary noong Hunyo 28, 1914. Tinalo ng Allies (France, Britain, US at iba pa) ang Central Powers (Germany, Austria-Hungary, Ottoman). 15–20 milyon ang nasawi."
    },
    "keywords": [
     "World War I",
@@ -937,7 +939,10 @@
     "1918",
     "Franz Ferdinand",
     "Allies",
-    "Central Powers"
+    "Central Powers",
+    "WW1",
+    "winner",
+    "nanalo"
    ],
    "years": [
     1914,
@@ -1064,17 +1069,23 @@
     "en": [
      "When was World War II?",
      "When did World War II start and end?",
-     "Who were the Axis and the Allies?"
+     "Who were the Axis and the Allies?",
+     "Who won World War II?"
     ],
     "tl": [
      "Kailan ang Ikalawang Digmaang Pandaigdig?",
      "Kailan nagsimula at natapos ang World War II?",
-     "Sino ang Axis at Allies?"
+     "Sino ang Axis at Allies?",
+     "Sino ang nanalo sa World War II?"
     ]
    },
    "a": {
-    "en": "World War II lasted from 1939 to 1945. It began when Germany invaded Poland on September 1, 1939. The Axis (Germany, Italy, Japan) fought the Allies (including Britain, the Soviet Union, the US and China). It ended in Europe in May 1945 and in Asia in September 1945.",
-    "tl": "Tumagal ang World War II mula 1939 hanggang 1945. Nagsimula ito nang lusubin ng Germany ang Poland noong Setyembre 1, 1939. Naglaban ang Axis (Germany, Italy, Japan) at Allies (Britain, Soviet Union, US, China at iba pa). Natapos ito sa Europa noong Mayo 1945 at sa Asya noong Setyembre."
+    "en": "World War II lasted from 1939 to 1945. It began when Germany invaded Poland on September 1, 1939. The Allies (including Britain, the Soviet Union, the US and China) defeated the Axis (Germany, Italy, Japan). It ended in Europe in May 1945 and in Asia in September 1945.",
+    "tl": "Tumagal ang World War II mula 1939 hanggang 1945. Nagsimula ito nang lusubin ng Germany ang Poland noong Setyembre 1, 1939. Tinalo ng Allies (Britain, Soviet Union, US, China at iba pa) ang Axis (Germany, Italy, Japan). Natapos ito sa Europa noong Mayo 1945 at sa Asya noong Setyembre."
+   },
+   "more": {
+    "en": "About 70–85 million people died, most of them civilians, including about six million Jews killed in the Holocaust. It was the deadliest war in history.",
+    "tl": "Mga 70–85 milyon ang nasawi, karamihan ay sibilyan, kasama ang mga anim na milyong Hudyo na pinatay sa Holocaust. Ito ang pinakamadugong digmaan sa kasaysayan."
    },
    "keywords": [
     "World War II",
@@ -1084,7 +1095,10 @@
     "1945",
     "Axis",
     "Allies",
-    "Poland"
+    "Poland",
+    "WW2",
+    "winner",
+    "nanalo"
    ],
    "years": [
     1939,

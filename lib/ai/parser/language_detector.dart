@@ -110,6 +110,8 @@ class LanguageDetector {
     'haha', 'hahaha', 'hehe', 'hihi', 'huhu', 'hmm', 'hm', 'ah', 'oh', 'ay', 'at', 'ate', 'kuya', 'mama', 'papa', 'mommy',
     'daddy', 'lolo', 'lola', 'tita', 'tito', 'may', 'pala', 'halo', 'am', 'pm', 'wifi', 'wi-fi', 'app', 'facebook',
     'messenger', 'tiktok', 'youtube', 'google', 'jollibee', 'manila', 'makati', 'pasay', 'cebu', 'davao', 'philippines',
+    // chat-1: pangalan na mukhang pandiwa ("pina-", "mag-", "nag-").
+    'pinatubo', 'magellan', 'magallanes', 'magsaysay', 'maguindanao', 'mandaluyong', 'mangyan', 'manobo', 'nagasaki', 'nagoya', 'nakamura', 'pangasinan',
     'pinoy', 'tagalog', 'taglish', 'english', 'adobo', 'sinigang', 'lumpia', 'pancit', 'barangay', 'gcash', 'e',
   };
 

@@ -161,6 +161,9 @@ RULES = {
   (r"\b(\d+|four|five|apat|limang?) (hours?|oras) (of sleep|lang( ang)? tulog|lang lagi ang tulog)|(hours?|oras) of sleep|full night of sleep|tulog ko\b", "fp2"),
   (r"\b(baligtad|baliktad) na (ang )?tulog\b", 4),
   (r"\bfix my (bedtime|sleep\w*)\b|\bayusin (ang |yung )?(tulog|sleep)\b", 3),
+  # chat-1: "i can't sleep", "hindi ako makatulog"
+  (r"\b(can'?t|cannot|couldn'?t|can never|trouble|hard to|hard time|struggl\w*) (get to |fall(ing)? (back )?(a)?|go to )?sleep(ing)?\b(?! (well )?(with|without|in) (the light|you|him|her))", 3),
+  (r"\b(hindi|di|diko|hirap)( na| pa| rin| talaga)*( ako| akong| ko)?( na| pa| rin| talaga)* (makatulog|makakatulog|makatulug|matulog|nakakatulog|nakatulog)\b|\b(insomnia|gising pa rin ako)\b", 3),
  ],
  "decision": [
   (r"\bwhich (course|school|one|job|path|option|offer|university)\b|\b(di|hindi) ko alam (kung )?(alin|which)\b", 3),
@@ -196,6 +199,8 @@ RULES = {
   (r"\b(interview|exam|presentation|defense)\b.{0,30}\b(in the morning|bukas ng umaga|sa umaga)\b", 3),
  ],
  "comparison": [
+  # chat-1: "ang galing nila, ako wala pa"
+  (r"\b(galing|successful|yaman|ganda ng buhay|asenso|swerte|narating)\b.{0,12}\b(nila|niya|ng iba|nilang lahat|ng mga \w+)\b.{0,30}\bako\b.{0,12}\b(wala|hindi|di|heto|eto|nandito|ganito|pa rin)\b|\b(they|they'?re|everyone'?s?|everybody'?s?)\b.{0,30}\b(successful|rich|ahead|married|winning|doing great)\b.{0,20}\b(i'?m|im|me|i am)\b.{0,12}\b(still|not|stuck|here|nothing|nowhere)\b", 3),
 
   (r"\b(compar\w*|kumpara|ikumpara|i-?compare|ikinukumpara|kinukumpara)\b.{0,30}\b(myself|my life|sarili|buhay ko|life ko)\b|\b(myself|my life|sarili ko|buhay ko|life ko)\b.{0,30}\b(compar\w*|kumpara|ikumpara|i-?compare)\b", 4),
   (r"\b" + OTHERS + r"\b.{0,55}\b" + BEHIND + r"\b", 3),
@@ -227,8 +232,8 @@ RULES = {
   (r"\b(said|sabi ng \w+ ko|sabi ng)\b.{0,30}\b(excellent|great job|napakahusay|ang galing|well done)\b|\b(praised|pinuri|na-?praise)\b", "fp3"),
   (r"\bnakuha ko (ang |yung )?(una|first|highest|scholarship|trabaho|job|kliyente|client)", 3),
   (r"\bang ganda ng (presentation|performance|grade|score|resulta) ko\b", 2),
-  (r"\b(passed(?! by)|pumasa|nakapasa|pasado|board passer|aced|na-?ace|na-?hire|hired|promoted|na-?promote|scholarship|dean'?s list(er)?|approved|naaprubahan|published|naipasa ko|nakapasok|pasok ako|accepted|tinanggap|natanggap (ako|ang application)|offered me|na-?offer-?an|inalok (nila )?ako)\b", "fp3"),
-  (r"\b(got (the job|my (first )?(license|paycheck|job)|full marks|the highest|my driver'?s license)|license na|lisensya|lisensyado|perfect (score|ako)|full marks|highest grade|first paycheck|unang sweldo|first salary|unang sahod|dream (school|univ\w*)|pangarap kong (paaralan|unibersidad)|paid off|bayad na|nakaipon|naka-?ipon|saved enough|closed my first|na-?close ko)\b", "fp3"),
+  (r"\b(passed(?! by| away| on| out| last \w+)|pumasa|nakapasa|pasado|board passer|aced|na-?ace|na-?hire|hired|promoted|na-?promote|scholarship|dean'?s list(er)?|approved|naaprubahan|published|naipasa ko|nakapasok|pasok ako|accepted|tinanggap|natanggap (ako|ang application)|offered me|na-?offer-?an|inalok (nila )?ako)\b", "fp3"),
+  (r"\b(got (the job|a (new |better )?job|my (first )?(license|paycheck|job)|full marks|the highest|my driver'?s license)|license na|lisensya|lisensyado|perfect (score|ako)|full marks|highest grade|first paycheck|unang sweldo|first salary|unang sahod|dream (school|univ\w*)|pangarap kong (paaralan|unibersidad)|paid off|bayad na|nakaipon|naka-?ipon|saved enough|closed my first|na-?close ko)\b", "fp3"),
   (r"\b(i won|we won|won the|nanalo (ako|kami)|ako ang nanalo)\b", 3),
   (r"\b(finally|sa wakas)\b.{0,30}\b(finished|got|paid|submitted|cleaned|natapos|nalinis|may|bayad|na-?submit)\b", 3),
   (r"\b(finished|natapos|nalinis|na-?submit|naipasa)\b.{0,25}\b(finally|sa wakas)\b", "fp3"),
@@ -240,7 +245,7 @@ NEG = re.compile(r"(^|\s)(hindi naman|di naman|not really|i'?m not|hindi ako|di 
 
 # H4b: "kapatid ko" / "boss ko" ay kasama na sa OTHER (ang "ko" ay sa kapatid);
 # FIRST ay may "me / akin / sakin / myself" ("my boss yelled at me" = tungkol sa user).
-OTHER = re.compile(r"\b(my|ang|si|yung|'yung) (sister|brother|kapatid|ate|kuya|friend|kaibigan|anak|mom|dad|nanay|tatay|mama|papa|classmate)( ko| mo)?\b")
+OTHER = re.compile(r"\b(my|ang|si|yung|'yung) (sister|brother|kapatid|ate|kuya|friend|kaibigan|anak|mom|dad|nanay|tatay|mama|papa|classmate|cousin|pinsan|uncle|aunt|tito|tita|lola|lolo|grandma|grandpa|officemate|roommate|neighbor|kapitbahay)( ko| mo)?\b")
 FIRST = re.compile(r"\b(i|i'?m|i'll|my|me|myself|ako|ko|akong|kong|akin|sakin)\b")
 
 # H4b — tie-break ng magkalapit na topic (Wave 2). Bawat isa: (panalo, talo, kailangan, bawal).

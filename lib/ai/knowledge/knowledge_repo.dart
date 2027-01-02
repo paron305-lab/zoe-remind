@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:zoe_remind/ai/knowledge/knowledge_alias.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_detector.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_memory_index.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_models.dart';
@@ -125,6 +126,16 @@ class KnowledgeRepo {
   /// Mga nahanap para sa [ask], pinakamataas muna (hanggang [limit]).
   /// Pumalya ang db → walang laman (hindi nagta-throw; tingnan ang [openError]).
   Future<List<KnowledgeHit>> search(KnowledgeAsk ask, {int limit = 5}) async {
+    // chat-1: "ng o nang?" → diretso sa entry (stopword ang paksa).
+    final alias = KnowledgeAlias.uidOf(ask.text);
+    if (alias != null) {
+      final item = await byUid(alias);
+      if (item != null) {
+        return [
+          KnowledgeHit(item: item, score: 100, coverage: 1, strong: 1, matched: 1, groups: 1, typeMatch: true, sure: true, exact: true),
+        ];
+      }
+    }
     final q = KnowledgeSearch.build(ask);
     if (q.isEmpty) return const [];
     try {

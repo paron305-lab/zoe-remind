@@ -1,3 +1,4 @@
+import 'package:zoe_remind/ai/knowledge/knowledge_alias.dart';
 import 'package:zoe_remind/ai/knowledge/knowledge_shorthand.dart';
 import 'package:zoe_remind/ai/parser/text_normalizer.dart';
 import 'package:zoe_remind/ai/safety/harm_guard.dart';
@@ -204,7 +205,7 @@ class KnowledgeDetector {
     r"|birthday|purpose|job|feelings?|family|friends?|mom|dad|gender)|do you (?:like|love|hate|feel|have|eat|sleep"
     r"|dream|think|believe|remember|know me)|who (?:made|created|built|owns) you|sino ka|ano ka|tao ka|robot ka"
     r"|ilang taon ka|saan ka|kumusta ka|kamusta ka|musta ka|pangalan mo|gusto mo ba|mahal mo ba|ikaw ba|ikaw ay"
-    r"|sa'?yo|sayo|paborito mo|mong|(?:crush|jowa|kanta|pagkain|kulay|hilig|idol|bias) mo|ginagawa mo|nararamdaman mo|kaya mo ba|marunong ka|matalino ka|gumawa sa'?yo"
+    r"|sa'?yo|sayo|paborito mo|mong|(?:masasabi|tingin|opinyon|palagay|sa tingin) mo|(?:crush|jowa|kanta|pagkain|kulay|hilig|idol|bias) mo|ginagawa mo|nararamdaman mo|kaya mo ba|marunong ka|matalino ka|gumawa sa'?yo"
     r"|may (?:jowa|crush|pamilya|kaibigan) ka)\b",
   );
 
@@ -220,7 +221,18 @@ class KnowledgeDetector {
   // Live / ngayon na datos (panahon, presyo, score, balita) → wala sa db.
   static final _live = RegExp(
     r"\b(?:today|tonight|right now|this week|ngayong (?:araw|gabi|linggo)|ngayon|kagabi|kahapon|yesterday"
-    r"|kanina|latest|score|scores|live (?:score|scores|update|updates|news|stream|now)|open(?:s)? (?:ba|today|now)|bukas ba)\b",
+    r"|kanina|latest|(?<!credit |fico |test |exam |iq |sat |apgar |z |z-|high |lucky |raw )scores?(?! (?:of|in) (?:music|a))|live (?:score|scores|update|updates|news|stream|now)|open(?:s)? (?:ba|today|now)|bukas ba)\b",
+  );
+
+  // chat-1: "sino ang presidente ng Pilipinas NGAYON?", "what is climate change
+  // today" — ang oras ay pampalinaw lang; ang tanong ay kaalaman pa rin. Hindi
+  // ito para sa datos na nagbabago araw-araw ([_changing]).
+  static final _nowTail = RegExp(
+      r"[\s,]*\b(?:ngayon|ngayong (?:taon|panahon|araw)|today|right now|nowadays|these days|at the moment|currently|sa ngayon|sa kasalukuyan)\b(?=[\s?!.,]*$)");
+  static final _changing = RegExp(
+    r"\b(?:weather|panahon|temperature|temperatura|init|ulan|uulan|rain|bagyo|typhoon|score|scores|laro|game|balita|news|headline|presyo|price|prices|magkano|how much|rate|rates|palitan|exchange"
+    r"|traffic|trapik|time|oras|date|petsa|day|araw|open|bukas|sarado|closed|holiday|gas|gasolina|stock|stocks|bitcoin|crypto|lotto|results?|resulta|trending|trend|ulam|kain|plano|schedule|sched|gagawin|mangyayari|happening|nangyayari|nanalo|won|winning"
+    r"|ko|ako|akong|natin|namin|my|i|we|mo|ka|you|your)\b",
   );
 
   // "teka lang zoe, ano nga…" — pambungad na walang laman.
@@ -231,6 +243,8 @@ class KnowledgeDetector {
   static final _chatty = RegExp(
     r"^(?:i|i['’]?m|i['’]ve|i['’]ll|im|ive)\b|^(?:what|paano|pano) (?:if|kung)\b|\bi['’]?m (?:so|not|just|really|too)\b"
     r"|^(?:how['’]?s|how is|hows) (?:life|it going|the vibe|everything|things|ur|your|you|u|we)\b"
+    // chat-1: "guess what happened", "can I ask you something", "what can we talk about"
+    r"|^(?:guess|hulaan mo)\b|^what an? (?!.*\b(?:is|are|does|do|means?)\b)|\bask you\b|\b(?:we|us|natin) (?:talk|chat)\b|\b(?:pag-?usapan|pag-?uusapan) natin\b"
     r"|^(?:what['’]?s|whats) (?:up|poppin\w*|crackin\w*|good|new|cooking|the vibe|happening)\b",
   );
   static final _this = RegExp(r"\b(?:ito|'to|toh|yan|iyan|yun|iyon)\b");
@@ -335,8 +349,16 @@ class KnowledgeDetector {
     if (_command.hasMatch(lower)) return null;
     // Safety muna: krisis / mapanganib na tanong → hindi Knowledge ang sasagot.
     if (HarmGuard.unsafeFact(raw)) return null;
+    // chat-1: "ng o nang?", "din vs rin" — stopword ang paksa (KnowledgeAlias).
+    if (KnowledgeAlias.uidOf(lower) != null) {
+      return KnowledgeAsk(text: raw, query: lower, terms: const ['nang', 'rin'], type: 'compare', clear: true);
+    }
     // "what an atom is" / "what photosynthesis means" → "what is atom".
-    final query = lower.replaceFirst(_frames, '').replaceFirst(_leadIn, '').trim().replaceFirstMapped(_embedded, (m) => '${m[1]} ${m[3] == 'means' ? 'is' : m[3]} ${m[2]}');
+    var query = lower.replaceFirst(_frames, '').replaceFirst(_leadIn, '').trim().replaceFirstMapped(_embedded, (m) => '${m[1]} ${m[3] == 'means' ? 'is' : m[3]} ${m[2]}');
+    // chat-1: "…ngayon?" / "…today" sa dulo ng tanong ng kaalaman → alisin.
+    if (_nowTail.hasMatch(query) && _questionWord.hasMatch(query) && !_changing.hasMatch(query.replaceAll(_nowTail, ''))) {
+      query = query.replaceAll(_nowTail, '').trim();
+    }
     // May tanong na salita, o pambungad na humihingi ng paliwanag
     // ("turuan mo ako ng…", "can you explain…").
     final asked = _questionWord.hasMatch(lower) || query != lower || _advice.hasMatch(lower);
@@ -387,9 +409,13 @@ class KnowledgeDetector {
       if (t.length < 2 && !RegExp(r'\d').hasMatch(t) && t != 'x' && t != 'y') continue;
       // Maliit na numero ("7", "25") ay hindi paksa; taon / RA (3+ digit) at "13th" ay paksa.
       if (RegExp(r'^\d{1,2}$').hasMatch(t)) continue;
+      if (t == 'ww2' || t == 'ww1') continue; // idinadagdag sa baba
       if (_stop.contains(t) || terms.contains(t) || (t.length == 1 && terms.any(_acronyms.contains))) continue;
       terms.add(t);
     }
+    // chat-1: "world war 2" — ang "2" ay hindi paksa, kaya nahahalo dati ang WW I.
+    final war = KnowledgeShorthand.war(body);
+    if (war != null) terms.add(war == 'world war ii' ? 'wwii' : 'wwi');
     if (terms.isEmpty) return null;
     // "bakit may gabi at araw?" — tanong ng kaalaman kahit karaniwang salita.
     final whyGeneric = terms.length >= 2 && RegExp(r'^(?:bakit|why)\b').hasMatch(body);

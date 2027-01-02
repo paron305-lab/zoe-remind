@@ -246,7 +246,9 @@ class KnowledgeParts {
       if (_person.hasMatch(a)) return const [];
       out.add(KnowledgePart(a, a));
       final main = [for (final t in own.terms) if (!_attribute.contains(t)) t];
-      subject = (main.isEmpty ? own.terms : main).take(4).toList();
+      // chat-1: "when did ww2 start and who won" → "who won world war ii".
+      final war = KnowledgeShorthand.war(a);
+      subject = war != null ? [war] : (main.isEmpty ? own.terms : main).take(4).toList();
     }
     return out;
   }

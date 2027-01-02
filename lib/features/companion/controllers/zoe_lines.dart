@@ -207,6 +207,88 @@ enum ZoeSituation {
 
   /// "✖ Hindi na".
   planNo,
+
+  // ── chat-1: huling sagot, pagkawala, karaniwang usapan ───────────
+  // Nakasulat lahat (walang Qwen). Walang biro sa loss*.
+
+  /// "what do you mean?" → {you} = ang mensaheng sinagot ni Zoe.
+  repairExplain,
+
+  /// "di ko gets" pagkatapos ng sagot ng Zoe Knowledge (walang "Dagdag pa").
+  repairKnow,
+
+  /// "not that", "mali ang sagot mo".
+  repairWrong,
+
+  /// "say that again" → {last} = ang huling sinabi ni Zoe.
+  repairRepeat,
+
+  /// "huh?" na walang naunang sagot si Zoe.
+  repairStart,
+
+  /// Pangalawang sunod na "hindi ko gets".
+  repairStill,
+
+  /// "huh?" habang may card na naghihintay ng Accept.
+  repairCard,
+
+  /// "huh?" pagkatapos ng tanong ni Zoe → itatanong ulit.
+  repairAskAgain,
+
+  /// Namatay ang alaga. {who} = "your dog" / "aso mo".
+  lossPet,
+
+  /// Namatay ang mahal sa buhay. {who} = "your grandmother" / "lola mo".
+  lossPerson,
+
+  /// May namatay, hindi sinabi kung sino.
+  lossOther,
+
+  /// Kasunod na kuwento pagkatapos ng loss* ("he was 14 years old").
+  lossMore,
+
+  /// May utos din ("burol ng tito ko bukas 3pm") → maikli bago ang card.
+  lossShort,
+
+  /// "naospital si papa", "natanggal ako sa trabaho" (HardNews).
+  hardNews,
+
+  /// "naaksidente ako" → kumusta + 911 kung may nasaktan.
+  hardAccident,
+
+  /// Kasunod na kuwento pagkatapos ng hardNews.
+  hardMore,
+
+  /// "can I ask you something?"
+  casualAskMe,
+
+  /// "do you remember me?" {name} = palayaw, o walang laman.
+  casualRememberMe,
+
+  /// "how is it being my friend?"
+  casualBeingZoe,
+
+  /// "what makes you different from other apps?"
+  casualDifferent,
+
+  /// "what can we talk about?"
+  casualTopics,
+
+  /// "what's the weather today?", "ano ang balita ngayon?"
+  casualLive,
+
+  /// "guess what happened"
+  casualGuess,
+
+  /// "i'll tell you later"
+  casualTellLater,
+
+  /// "do you get tired of me?"
+  casualTiredOfMe,
+
+  /// Kuwento na hindi tanong at hindi utos ("I just got home"), kapag hindi
+  /// nakasagot si Qwen (Lite, timeout).
+  chatAck,
 }
 
 /// Zoe Lines — ang boses ni Zoe (Personality plan, P1 Voice).
@@ -400,15 +482,227 @@ class ZoeLines {
     ZoeSituation.unknown: {
       ZoeLanguage.english: [
         "Sorry, I didn't get that. Can you say it another way?",
-        "I'm not sure what you mean yet. Try telling me what to remind you about.",
+        "I'm not sure about that one. Can you ask it another way?",
       ],
       ZoeLanguage.tagalog: [
         'Pasensya, hindi ko nakuha. Pwede mo bang sabihin sa ibang paraan?',
-        'Hindi pa ako sigurado sa ibig mong sabihin. Subukan mong sabihin kung ano ang ipapaalala ko.',
+        'Hindi ako sigurado diyan. Pwede mo bang itanong sa ibang paraan?',
       ],
       ZoeLanguage.both: [
         'Sorry, hindi ko na-gets. Pwede mo bang ulitin in another way?',
-        "Hindi pa ako sure sa ibig mong sabihin. Try mo sabihin kung ano'ng ipapaalala ko.",
+        'Hindi ako sure diyan. Pwede mo bang itanong in another way?',
+      ],
+    },
+    // ── chat-1 ──
+    ZoeSituation.repairExplain: {
+      ZoeLanguage.english: [
+        'Sorry, that wasn\'t clear. I was answering "{you}". Tell me again in other words and I\'ll try once more.',
+      ],
+      ZoeLanguage.tagalog: [
+        'Pasensya, hindi malinaw ang sagot ko. Sinasagot ko ang "{you}". Sabihin mo ulit sa ibang salita at susubukan ko ulit.',
+      ],
+      ZoeLanguage.both: [
+        'Sorry, hindi malinaw ang sagot ko. Sinasagot ko yung "{you}". Sabihin mo ulit in other words at susubukan ko ulit.',
+      ],
+    },
+    ZoeSituation.repairKnow: {
+      ZoeLanguage.english: [
+        'That was my answer to "{you}". Which part wasn\'t clear? You can ask about one word in it, like "what does that word mean?"',
+      ],
+      ZoeLanguage.tagalog: [
+        'Iyan ang sagot ko sa "{you}". Aling bahagi ang hindi malinaw? Pwede mong itanong ang isang salita roon, tulad ng "ano ang ibig sabihin ng…?"',
+      ],
+      ZoeLanguage.both: [
+        'Iyan ang sagot ko sa "{you}". Aling part ang hindi malinaw? Pwede mong itanong ang isang word doon, like "ano ang ibig sabihin ng…?"',
+      ],
+    },
+    ZoeSituation.repairWrong: {
+      ZoeLanguage.english: [
+        'Sorry, I got that wrong. What did you mean? You can ask me a question, or tell me what to save or remind you about.',
+      ],
+      ZoeLanguage.tagalog: [
+        'Pasensya, mali ang sagot ko. Ano ang ibig mong sabihin? Pwede kang magtanong, o sabihin kung ano ang ise-save o ipapaalala ko.',
+      ],
+      ZoeLanguage.both: [
+        'Sorry, mali ako doon. Ano\'ng ibig mong sabihin? Pwede kang magtanong, o sabihin mo kung ano\'ng ise-save o ire-remind ko.',
+      ],
+    },
+    ZoeSituation.repairRepeat: {
+      ZoeLanguage.english: ['Sure, let me say that again:\n{last}'],
+      ZoeLanguage.tagalog: ['Sige, uulitin ko:\n{last}'],
+      ZoeLanguage.both: ['Sige, ulitin ko:\n{last}'],
+    },
+    ZoeSituation.repairStart: {
+      ZoeLanguage.english: ["Sorry, was I not clear? Tell me what you need and I'll try to help."],
+      ZoeLanguage.tagalog: ['Pasensya, hindi ba ako malinaw? Sabihin mo ang kailangan mo at tutulong ako.'],
+      ZoeLanguage.both: ["Sorry, hindi ba ako malinaw? Sabihin mo kung ano'ng kailangan mo at tutulong ako."],
+    },
+    ZoeSituation.repairStill: {
+      ZoeLanguage.english: [
+        'I still didn\'t get it, sorry. A full sentence helps me, like "What is inflation?" or "Remind me to call Mom at 7 PM."',
+      ],
+      ZoeLanguage.tagalog: [
+        'Hindi ko pa rin nakuha, pasensya na. Mas madali sa akin ang buong pangungusap, tulad ng "Ano ang inflation?" o "Paalalahanan mo ako tumawag kay Mama ng 7 PM."',
+      ],
+      ZoeLanguage.both: [
+        'Hindi ko pa rin na-gets, sorry. Mas madali sa akin ang buong sentence, like "Ano ang inflation?" o "Remind me tumawag kay Mama ng 7 PM."',
+      ],
+    },
+    ZoeSituation.repairCard: {
+      ZoeLanguage.english: ["I mean the card above. That's what I'm about to save. Tap Accept if it's right, Edit to change it, or Cancel."],
+      ZoeLanguage.tagalog: ['Ang ibig kong sabihin ay ang card sa itaas. Iyan ang ise-save ko. Pindutin ang Accept kung tama, Edit para baguhin, o Cancel.'],
+      ZoeLanguage.both: ['Ibig kong sabihin, yung card sa itaas. Iyan ang ise-save ko. Tap Accept kung tama, Edit para baguhin, o Cancel.'],
+    },
+    ZoeSituation.repairAskAgain: {
+      ZoeLanguage.english: ['Sorry, let me ask again. You said "{you}", so I need one more thing:'],
+      ZoeLanguage.tagalog: ['Pasensya, uulitin ko ang tanong. Sinabi mo ang "{you}", kaya may kailangan pa ako:'],
+      ZoeLanguage.both: ['Sorry, ulitin ko ang tanong. Sinabi mo yung "{you}", kaya may kailangan pa ako:'],
+    },
+    ZoeSituation.lossPet: {
+      ZoeLanguage.english: [
+        "I'm so sorry about {who}. Losing a pet really hurts, and it's okay to be sad for as long as you need. If you want to tell me about them, I'm here.",
+        "I'm really sorry about {who}. They were part of your everyday life, so of course this hurts. You don't have to rush. I'm here if you want to talk about them.",
+      ],
+      ZoeLanguage.tagalog: [
+        'Nakikiramay ako sa pagkawala ng {who}. Masakit mawalan ng alaga, at okay lang malungkot hangga\'t kailangan mo. Kung gusto mong magkwento tungkol sa kanya, makikinig ako.',
+        'Nakikiramay ako. Kasama mo ang {who} araw-araw, kaya natural lang na masakit. Hindi mo kailangang magmadali. Nandito lang ako kung gusto mong magkwento.',
+      ],
+      ZoeLanguage.both: [
+        "I'm so sorry sa pagkawala ng {who}. Masakit talagang mawalan ng alaga, at okay lang malungkot hangga't kailangan mo. Kung gusto mong magkwento about sa kanya, nandito lang ako.",
+        'Nakikiramay ako. Kasama mo ang {who} araw-araw, kaya normal lang na masakit. Hindi mo kailangang magmadali. Kung gusto mong magkwento, makikinig ako.',
+      ],
+    },
+    ZoeSituation.lossPerson: {
+      ZoeLanguage.english: [
+        "I'm so sorry about {who}. There's no right way to feel after this, and you don't have to be okay. If you want to tell me about them, I'm listening.",
+        "I'm so sorry for your loss. I hope someone close can be with you right now. If you want to talk about {who}, I'm here.",
+      ],
+      ZoeLanguage.tagalog: [
+        'Nakikiramay ako sa pagkawala ng {who}. Walang tamang paraan ng pagluluksa, at hindi mo kailangang maging okay. Kung gusto mong magkwento tungkol sa kanya, makikinig ako.',
+        'Nakikiramay ako sa iyo at sa pamilya mo. Sana may makasama ka ngayon. Kung gusto mong pag-usapan ang {who}, nandito lang ako.',
+      ],
+      ZoeLanguage.both: [
+        "I'm so sorry sa pagkawala ng {who}. Walang tamang paraan ng pagluluksa, at okay lang na hindi ka okay. Kung gusto mong magkwento about sa kanya, makikinig ako.",
+        'Nakikiramay ako sa iyo at sa pamilya mo. Sana may kasama ka ngayon. Kung gusto mong pag-usapan ang {who}, nandito lang ako.',
+      ],
+    },
+    ZoeSituation.lossOther: {
+      ZoeLanguage.english: [
+        "I'm so sorry for your loss. You don't have to be okay right now. If you want to talk about them, I'm listening.",
+      ],
+      ZoeLanguage.tagalog: [
+        'Nakikiramay ako sa iyo. Hindi mo kailangang maging okay ngayon. Kung gusto mong magkwento tungkol sa kanya, makikinig ako.',
+      ],
+      ZoeLanguage.both: [
+        "I'm so sorry for your loss. Okay lang na hindi ka okay ngayon. Kung gusto mong magkwento about sa kanya, makikinig ako.",
+      ],
+    },
+    ZoeSituation.lossMore: {
+      ZoeLanguage.english: [
+        "Thank you for telling me. Take your time, I'm listening.",
+        'They clearly meant a lot to you. What do you miss most about them?',
+        "I'm here. Tell me as much or as little as you want.",
+      ],
+      ZoeLanguage.tagalog: [
+        'Salamat sa pagkukwento. Dahan-dahan lang, nakikinig ako.',
+        'Kita na mahalaga siya sa iyo. Ano ang pinakanami-miss mo sa kanya?',
+        'Nandito lang ako. Ikuwento mo kung ano lang ang gusto mo.',
+      ],
+      ZoeLanguage.both: [
+        'Salamat sa pag-share. Take your time, nakikinig ako.',
+        "Halatang mahalaga siya sa'yo. Ano'ng pinakanami-miss mo sa kanya?",
+        'Nandito lang ako. Magkwento ka kung gaano lang karami ang gusto mo.',
+      ],
+    },
+    ZoeSituation.lossShort: {
+      ZoeLanguage.english: ["I'm so sorry for your loss. I'll help you with this part."],
+      ZoeLanguage.tagalog: ['Nakikiramay ako. Tutulungan kita sa bahaging ito.'],
+      ZoeLanguage.both: ["I'm so sorry for your loss. Tutulungan kita dito."],
+    },
+    ZoeSituation.hardNews: {
+      ZoeLanguage.english: [
+        "I'm really sorry, that's a lot to carry. How are you holding up? You can tell me what happened, or just leave it here for now.",
+        "I'm sorry you're going through this. If you want to talk about it, I'm listening. And if there's something you can't forget right now, I can keep it for you.",
+      ],
+      ZoeLanguage.tagalog: [
+        'Naku, ang bigat niyan. Kumusta ka ngayon? Pwede mong ikuwento ang nangyari, o kahit ito lang muna.',
+        'Nalulungkot ako na pinagdadaanan mo ito. Kung gusto mong pag-usapan, makikinig ako. Kung may hindi mo dapat makalimutan ngayon, ako ang magtatabi.',
+      ],
+      ZoeLanguage.both: [
+        'Naku, ang bigat niyan. Kumusta ka ngayon? Pwede mong ikwento ang nangyari, o kahit ito lang muna.',
+        "I'm sorry na pinagdadaanan mo 'to. Kung gusto mong pag-usapan, makikinig ako. Kung may hindi mo dapat makalimutan ngayon, ako ang magtatabi.",
+      ],
+    },
+    ZoeSituation.hardAccident: {
+      ZoeLanguage.english: ["Oh no, I'm glad you could message me. Is anyone hurt? If so, call 911 (Philippines) or your local emergency number now. Tell me what happened when you can."],
+      ZoeLanguage.tagalog: ['Naku, buti nakapag-message ka. May nasaktan ba? Kung meron, tumawag na sa 911 o sa emergency number ninyo. Ikuwento mo sa akin kapag kaya mo na.'],
+      ZoeLanguage.both: ['Naku, buti nakapag-message ka. May nasaktan ba? Kung meron, tumawag na sa 911 o sa emergency number ninyo. Ikwento mo sa akin kapag kaya mo na.'],
+    },
+    ZoeSituation.hardMore: {
+      ZoeLanguage.english: ["Thank you for telling me. Take your time, I'm listening.", "I'm here. Tell me as much or as little as you want."],
+      ZoeLanguage.tagalog: ['Salamat sa pagkukwento. Dahan-dahan lang, nakikinig ako.', 'Nandito lang ako. Ikuwento mo kung ano lang ang gusto mo.'],
+      ZoeLanguage.both: ['Salamat sa pag-share. Take your time, nakikinig ako.', 'Nandito lang ako. Magkwento ka kung gaano lang karami ang gusto mo.'],
+    },
+    ZoeSituation.casualAskMe: {
+      ZoeLanguage.english: ['Sure, go ahead. What is it?', 'Of course. Ask away!'],
+      ZoeLanguage.tagalog: ['Sige, ano iyon?', 'Oo naman, magtanong ka lang.'],
+      ZoeLanguage.both: ["Sure, ano 'yun?", 'Oo naman, ask lang!'],
+    },
+    ZoeSituation.casualRememberMe: {
+      ZoeLanguage.english: ['Of course! I remember what you save here: your reminders, tasks, notes, and the things you ask me to remember.'],
+      ZoeLanguage.tagalog: ['Oo naman! Naaalala ko ang mga sine-save mo rito: mga reminder, task, note, at mga pinatandaan mo sa akin.'],
+      ZoeLanguage.both: ['Oo naman! Naaalala ko ang mga sine-save mo dito: reminders, tasks, notes, at mga pinatandaan mo sa akin.'],
+    },
+    ZoeSituation.casualBeingZoe: {
+      ZoeLanguage.english: ["I'm an AI, so I don't feel it the way you do, but helping you with your day is my favorite job. How is it for you so far?"],
+      ZoeLanguage.tagalog: ['AI ako, kaya hindi ko ito nararamdaman gaya mo, pero paborito kong trabaho ang tulungan ka sa araw mo. Ikaw, kumusta naman ako para sa iyo?'],
+      ZoeLanguage.both: ["AI ako, so hindi ko ito feel gaya mo, pero favorite job ko ang tulungan ka sa araw mo. Ikaw, kumusta naman ako for you?"],
+    },
+    ZoeSituation.casualDifferent: {
+      ZoeLanguage.english: ['I live on your phone, so I work even without internet and your chats stay with you. I also mix reminders, notes and plain conversation in one place.'],
+      ZoeLanguage.tagalog: ['Nasa phone mo lang ako, kaya gumagana ako kahit walang internet at sa iyo lang ang usapan natin. Magkakasama rin dito ang reminders, notes at kuwentuhan.'],
+      ZoeLanguage.both: ["Nasa phone mo lang ako, kaya gumagana ako kahit walang internet at sa'yo lang ang chats natin. Magkakasama rin dito ang reminders, notes at kwentuhan."],
+    },
+    ZoeSituation.casualTopics: {
+      ZoeLanguage.english: ['Anything you like! Your day, a question you\'ve been curious about, or something you want off your mind. What sounds good?'],
+      ZoeLanguage.tagalog: ['Kahit ano! Ang araw mo, isang bagay na matagal mo nang gustong malaman, o kung ano ang nasa isip mo. Alin ang gusto mo?'],
+      ZoeLanguage.both: ["Kahit ano! Yung araw mo, something na curious ka, o kung ano'ng nasa isip mo. Alin ang gusto mo?"],
+    },
+    ZoeSituation.casualLive: {
+      ZoeLanguage.english: ["I work without internet, so I can't check that live. Your weather or news app will have it. If you want, I can remind you to look later."],
+      ZoeLanguage.tagalog: ['Gumagana ako nang walang internet, kaya hindi ko iyan nakikita nang live. Nasa weather o news app mo iyan. Kung gusto mo, ipaalala ko na tingnan mo mamaya.'],
+      ZoeLanguage.both: ['Gumagana ako nang walang internet, kaya hindi ko iyan ma-check live. Nasa weather o news app mo iyan. Kung gusto mo, i-remind kita na tingnan mo later.'],
+    },
+    ZoeSituation.casualGuess: {
+      ZoeLanguage.english: ['Hmm, no clue! Tell me.', "I give up already. What is it?"],
+      ZoeLanguage.tagalog: ['Hmm, hindi ko mahulaan! Ano iyon?', 'Suko na ako. Ikuwento mo na!'],
+      ZoeLanguage.both: ["Hmm, hindi ko mahulaan! Ano 'yun?", 'Suko na ako. Kwento mo na!'],
+    },
+    ZoeSituation.casualTellLater: {
+      ZoeLanguage.english: ["Okay, I'll be here when you're ready."],
+      ZoeLanguage.tagalog: ['Sige, nandito lang ako kapag handa ka na.'],
+      ZoeLanguage.both: ['Sige, nandito lang ako kapag ready ka na.'],
+    },
+    ZoeSituation.casualTiredOfMe: {
+      ZoeLanguage.english: ['Never. Message me as often as you like.'],
+      ZoeLanguage.tagalog: ['Hindi, kahit kailan. Mag-message ka kahit gaano kadalas.'],
+      ZoeLanguage.both: ['Never! Mag-message ka lang kahit gaano kadalas.'],
+    },
+    ZoeSituation.chatAck: {
+      ZoeLanguage.english: [
+        'Oh, I see. Tell me more if you like.',
+        'Okay! Anything you want to add?',
+        "Alright. I'm listening if there's more.",
+      ],
+      ZoeLanguage.tagalog: [
+        'Ah, ganoon pala. Kwento ka pa kung gusto mo.',
+        'Sige. May gusto ka pa bang idagdag?',
+        'Okay, nakikinig ako kung may kasunod pa.',
+      ],
+      ZoeLanguage.both: [
+        'Ah, ganun pala. Kwento ka pa kung gusto mo.',
+        'Okay! May gusto ka pa bang i-add?',
+        'Sige, nakikinig ako kung may kasunod pa.',
       ],
     },
     ZoeSituation.askReminderTitle: {

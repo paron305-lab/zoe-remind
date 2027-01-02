@@ -407,6 +407,37 @@
    ]
   },
   {
+   "id": "te1.ram.define",
+   "topic": "ram",
+   "type": "define",
+   "q": {
+    "en": [
+     "What is RAM?",
+     "What does RAM stand for?",
+     "What does RAM do?",
+     "What does RAM mean?"
+    ],
+    "tl": [
+     "Ano ang RAM?",
+     "Ano ang RAM ng computer?",
+     "Ano ang RAM ng phone?",
+     "Para saan ang RAM?"
+    ]
+   },
+   "a": {
+    "en": "RAM (random access memory) is a device's short-term memory. It holds the apps and data you are using right now and is cleared when the power goes off. More RAM lets more apps stay open without slowing down. Files are kept in storage instead.",
+    "tl": "Ang RAM (random access memory) ay panandaliang memory ng device. Hawak nito ang mga app at datos na ginagamit mo at nabubura kapag namatay ang device. Mas malaking RAM, mas maraming app ang bukas nang hindi bumabagal. Sa storage naman nakatago ang files."
+   },
+   "keywords": [
+    "RAM",
+    "random access memory",
+    "memory"
+   ],
+   "src": [
+    "openstax_cs"
+   ]
+  },
+  {
    "id": "te1.computer_memory.define",
    "topic": "computer_memory",
    "type": "define",
@@ -9592,37 +9623,6 @@
    "keywords": [
     "GPU",
     "Graphics Processing Unit",
-    "acronym",
-    "daglat"
-   ],
-   "src": [
-    "openstax_cs"
-   ]
-  },
-  {
-   "id": "te1.abbr_ram.define",
-   "topic": "abbr_ram",
-   "type": "define",
-   "q": {
-    "en": [
-     "What does RAM stand for?",
-     "What is the meaning of RAM?",
-     "What is the full form of RAM?",
-     "RAM meaning in computers"
-    ],
-    "tl": [
-     "Ano ang buong pangalan ng RAM?",
-     "Ano ang ibig sabihin ng RAM sa computer?",
-     "Ano ang kahulugan ng RAM?"
-    ]
-   },
-   "a": {
-    "en": "RAM stands for Random Access Memory: fast memory for programs in use.",
-    "tl": "Ang RAM ay Random Access Memory: mabilis na memory para sa ginagamit na programa."
-   },
-   "keywords": [
-    "RAM",
-    "Random Access Memory",
     "acronym",
     "daglat"
    ],

@@ -1,5 +1,6 @@
 import 'package:zoe_remind/ai/hope/action_bridge.dart';
 import 'package:zoe_remind/ai/hope/emotion_fusion.dart';
+import 'package:zoe_remind/ai/hope/feeling_words.dart';
 import 'package:zoe_remind/ai/hope/follow_up_rules.dart';
 import 'package:zoe_remind/ai/hope/hope_action.dart';
 import 'package:zoe_remind/ai/hope/item_guess.dart';
@@ -90,6 +91,7 @@ enum HopeStep {
   String get remixSlot => switch (this) {
         more1 || more2 || whatIf => 'listen',
         better || thanks => 'close',
+        ack => 'ack', // chat-2: aliw lang, walang payo at walang tanong
         _ => slot,
       };
 
@@ -590,6 +592,7 @@ class HopeFlow {
     LearnView learn = LearnView.none,
   }) {
     final now = _clock();
+    topic = trust(text, topic); // chat-1: e5 lang → hindi sapat
     var s = session;
     // H5d: itinanong ang topic pero hindi sinagot ("pinagalitan kasi ako").
     HopeSession? asked;
@@ -1032,15 +1035,29 @@ class HopeFlow {
   /// H5d: tapusin ang usapan (hindi binubura kung kailan huling tumanggi sa alok).
   void end() => _session = null;
 
-  /// May sapat bang pahiwatig para itanong ang "Tungkol ba 'to sa…?": keyword /
-  /// FTS na tumama, may nararamdaman (ToneDetector), o mukhang nagkukuwento
-  /// ("nahihirapan ako"). e5 lang → hindi (mataas ang cosine ng e5 kahit sa
-  /// walang kinalaman).
-  static bool hasHint(String text, TopicResult t, ToneResult tone) =>
-      t.keyword.values.any((v) => v > 0) ||
-      t.fts.values.any((v) => v > 0) ||
-      tone.tone != UserTone.neutral ||
-      IntentRules.isFeeling(ChatRouter.clean(text));
+  /// May sapat bang pahiwatig para itanong ang "Tungkol ba 'to sa…?"
+  ///
+  /// chat-1: may damdamin o hirap dapat sa mismong mensahe ([speaksFeeling]).
+  /// Hindi na sapat ang mahinang keyword, FTS o e5: "I work at a hospital" →
+  /// "Tungkol ba 'to sa pagod sa trabaho?" at "I just got home" → "…malaking
+  /// araw bukas?" ang nangyayari dati.
+  static bool hasHint(String text, TopicResult t, ToneResult tone) => speaksFeeling(text, tone);
+
+  /// chat-1: may damdamin o hirap bang sinabi ang user mismo?
+  static bool speaksFeeling(String text, ToneResult tone) {
+    if (tone.tone != UserTone.neutral) return true;
+    final lower = ChatRouter.clean(text);
+    return IntentRules.isFeeling(lower) || FeelingWords.any(lower);
+  }
+
+  /// chat-1: ang topic na e5 LANG ang nagpasya ay pinaniniwalaan lang kapag may
+  /// damdamin sa mensahe ([speaksFeeling]) o may keyword din ang topic na iyon.
+  /// Kung wala → parang walang nahanap (karaniwang usapan).
+  static TopicResult? trust(String text, TopicResult? t) {
+    if (t == null || t.layer != TopicLayer.e5) return t;
+    if ((t.keyword[t.topic] ?? 0) > 0 || speaksFeeling(text, EmotionFusion.toneOf(text))) return t;
+    return TopicResult(topic: null, layer: TopicLayer.unsure, keyword: t.keyword, fts: t.fts, e5: t.e5, hits: t.hits);
+  }
 
   /// Pagkatapos ng listen / advice / lighten: tanong na walang nararamdaman at
   /// walang kahit anong pahiwatig ng topic → hindi na bahagi ng usapan.

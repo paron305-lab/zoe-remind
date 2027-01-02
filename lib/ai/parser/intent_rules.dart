@@ -90,6 +90,26 @@ class IntentRules {
       r'|thursday|friday|saturday|sunday|umaga|tanghali|hapon|gabi|morning|evening'
       r'|next|susunod|every|everyday|daily|araw-araw|kada|bawat)\b';
 
+  /// chat-1: malinaw na tungkol sa schedule ng user, tanong man o hindi.
+  ///   "my schedule tomorrow", "schedule ko bukas", "show my schedule"
+  ///   "ano gagawin ko bukas" (pero hindi "ano gagawin ko sa sugat / kapag…")
+  ///   "today", "ngayon?", "how about today?"
+  static const _myDay =
+      r'\b(my|our|the|today\W?s|tomorrow\W?s) (schedule|sched|agenda)\b(?! (is|was|has been|feels|sucks))'
+      r'|\b(schedule|sched) (ko|namin|natin|today|tomorrow|tonight|ngayon|bukas|mamaya|for|sa|this|next)\b(?!.*\b(puno|full|packed|hectic|nakakapagod)\b)'
+      r'|\b(show|check|view|see|tingnan|patingin|pakita|ipakita)\b.*\b(schedule|sched|agenda|calendar)\b'
+      r'|\b(ano|anong|anu|may|meron|mga|yung)\b.*\bgagawin (ko|natin|namin|pa|ba|akong|ako|today|ngayon|bukas|mamaya|sa (lunes|martes|miyerkules|huwebes|biyernes|sabado|linggo))\b(?!.*\b(kapag|kpag|pag|kung|para|sugat|sakit|about|dito|diyan|dyan|kanya|siya|buhay|life)\b)'
+      r'|^(?:(?:zoe|hey|hi|hello|uy|oy|ok|okay|so|and|eh|e|how about|what about|yung|ang|ano|anong|ano yung|anu|for)[,!.]*\s+)*(today|ngayon|ngayong araw|bukas|tomorrow|mamaya|tonight|this week|ngayong linggo|schedule|sched)( (zoe|naman|po|ba))*[?!. ]*$';
+
+  /// chat-1: tanong lang. May araw + ako / ko / I, at tungkol sa gagawin.
+  static const _myDayAsk =
+      r'(?=.*\b(today|tonight|ngayon|ngayong|tomorrow|bukas|mamaya|mamayang|later|this (week|weekend|morning|afternoon|evening|month)|next week|sa (lunes|martes|miyerkules|huwebes|biyernes|sabado|linggo))\b)'
+      r"(?=.*(\b(do i have|have i got|what (do|will|should|must) i (have|do|need to do)|do i need to do|should i do|am i (free|busy|available|doing)|for me|my (day|plans?|tasks?|reminders?|list)|planned|happening|going on|lined up)\b"
+      r"|\bwhat('?s| is) (up |there |on |due )?(for )?(today|tonight|tomorrow)|\b(ano|anong|anu)( ba)? (ang )?(meron|mayroon|ganap)\b|\b(meron|may|mayroon|merong|mayroong)\b.*\b(ako|akong|ko|tayo|kami|ba)\b"
+      r"|\b(gagawin|gagawen|gawin|aasikasuhin|tatapusin)\b.*\b(ko|kong|akong|ako|natin|namin|tayo|ba)\b|\b(kong|akong|kailangan ko|dapat ko|natin|namin)( \w+)? (gawin|gagawin|asikasuhin|tapusin)\b"
+      r"|\b(schedule|sched|appointments?|meetings?|lakad|pasok|plano|plan|plans)\b))"
+      r'(?!.*\b(weather|panahon|ulan|uulan|rain|init|temperature|score|balita|news|presyo|price|rate|palitan|holiday)\b)';
+
   /// Na-miss / hindi nagawa.
   static const _missedWords = r'\b(na-?)?miss(ed)?\b|nakalimutan|nalimutan|nakaligtaan'
       r'|nalampasan|nalagpasan|overdue|\bskipped\b|\b(hindi|di) ko (pa )?(na)?gawa\b';
@@ -120,7 +140,9 @@ class IntentRules {
     // 1) Malinaw na utos na mag-note.
     _Rule(ZoeIntent.createNote,
         r'i-?note|i-?save|\bas (a )?note\b|\bnote:|\b(add|new) (a )?note\b|\bpa-?note\b'
-        r'|\bsave (mo|ko|this|it)\b|\bnote (mo|this|it)\b'),
+        r'|\bsave (mo|ko|this|it)\b|\bnote (mo|this|it)\b'
+        // chat-1: "note that the rent is due on the 5th", "please note: …"
+        '|$_lead(?:can you |could you )?(?:take )?note(?: down)? (?:that|of the fact)\\b'),
 
     // 2) Malinaw na utos na magpaalala (sigurado).
     _Rule(ZoeIntent.createReminder,
@@ -154,8 +176,10 @@ class IntentRules {
         r'|\b(tasks?|to-?dos?|gawain)\s*:'),
 
     // 3) Tanong tungkol sa sinabi / na-save dati.
-    _Rule(ZoeIntent.searchNotes, r'\b(na)?aalala mo\b|\bnatatandaan mo\b|\btanda mo pa\b'),
-    _Rule(ZoeIntent.searchNotes, r'\bdo you (still )?remember\b|\bi told you\b|\bsinabi ko sa\b'),
+    // chat-1: "do you remember me?" / "naaalala mo ba ako?" ay kuwentuhan (CasualRules).
+    _Rule(ZoeIntent.searchNotes,
+        r'\b(na)?aalala mo\b(?! (pa )?(ba )?(ako|ko)\W*$)|\bnatatandaan mo\b(?! (pa )?(ba )?(ako|ko)\W*$)|\btanda mo pa\b(?! (ba )?(ako|ko)\W*$)'),
+    _Rule(ZoeIntent.searchNotes, r'\bdo you (still )?remember\b(?! me\W*$)|\bi told you\b|\bsinabi ko sa\b'),
     _Rule(ZoeIntent.searchNotes, r'\bwhat was (my|the)\b|\b(ano|saan|nasaan) (na )?nga\b'),
 
     // 4) "Tandaan mo…" at mga kahawig → note.
@@ -203,21 +227,39 @@ class IntentRules {
     _Rule(ZoeIntent.getMissed, r'\bdid i (forget|miss|skip)\b|\banything i (forgot|missed|skipped)\b'),
 
     // 9) Ano ang natapos.
-    _Rule(ZoeIntent.getDone, r'kahapon|yesterday|ginawa|what did i do|natapos'),
-    _Rule(ZoeIntent.getDone, r'\btapos (ko |na )|\bnagawa ko\b|\bna-?accomplish'),
+    // chat-1: dating `kahapon|yesterday|ginawa|natapos` kahit saan, kaya ang
+    // "namatay ang aso ko kahapon" ay listahan ang sagot. Ngayon: tanong tungkol
+    // sa nagawa ng USER, o ang araw lang ("yesterday?", "kahapon").
+    _Rule(ZoeIntent.getDone, r'\bwhat (did|have) (i|we) (do|done|did|get done|accomplish\w*|finish\w*|complete\w*)\b'),
     _Rule(ZoeIntent.getDone,
-        r'\b(finished|completed|accomplish(ed)?|wrapped up)\b|\bdone so far\b'),
+        r'(?!.*\b(hindi|di|naiwan|naiwang)\b)(?=.*\b(ko|akong|ako|natin|namin|i|my|we)\b)(?=.*(\b(nagawa|ginawa|tinapos|naaccomplish)\b|natapos))',
+        questionOnly: true),
+    // "mga natapos ko this week" (buong mensahe; ang "natapos ko na yung cake" ay kuwento)
+    _Rule(ZoeIntent.getDone,
+        '$_lead(?:yung |ang )?(?:mga )?(natapos|nagawa|ginawa)(ng)? (ko|natin|namin)( na)?( (kahapon|today|ngayon|kanina|yesterday|this week|last week|this month|ngayong linggo))?[?!. ]*\$'),
+    _Rule(ZoeIntent.getDone,
+        r'(?=.*\b(kahapon|yesterday|kagabi|last night)\b)(?=.*\b(ano|anong|anu|what|kumusta|kamusta|how|summary|buod|recap|show|ipakita|list)\b)(?=.*(\b(ko|akong|ako|i|my|nangyari|ganap|schedule|sched|did|day|araw|tasks?|natapos|ginawa|nagawa)\b))'),
+    _Rule(ZoeIntent.getDone, '$_lead(?:how about |what about |eh |e |yung |ang |ano |anong |ano yung )?(kahapon|yesterday)[?!. ]*\$'),
+    _Rule(ZoeIntent.getDone, r'\bnatapos\b(?!.*\b(ang|yung|si|na ang) (gyera|giyera|digmaan|world war|ww|martial|panahon)\b)(?=.*\b(kahapon|yesterday|kanina|today|ngayon|this|last|noong|nung)\b)',
+        questionOnly: true),
+    _Rule(ZoeIntent.getDone, r'\btapos (ko |na )|\bnagawa ko\b|\bna-?accomplish', questionOnly: true),
+    _Rule(ZoeIntent.getDone,
+        r'\b(finished|completed|accomplish(ed)?|wrapped up)\b|\bdone so far\b', questionOnly: true),
     _Rule(ZoeIntent.getDone, r'\b(have|did) i (done|do|finish|complete)\b'),
 
     // 10) Ano ang naka-schedule.
-    _Rule(ZoeIntent.getToday, r'today|ngayon|gagawin|schedule'),
+    // chat-1: dating `today|ngayon|gagawin|schedule` kahit saan, kaya ang "nasa
+    // jeep ako ngayon" at "sino ang presidente ngayon" ay schedule ang sagot.
+    // Ngayon: tungkol dapat sa araw ng USER.
+    _Rule(ZoeIntent.getToday, _myDay),
+    _Rule(ZoeIntent.getToday, _myDayAsk, questionOnly: true),
     _Rule(ZoeIntent.getToday, r'\b(busy|free|libre|bakante) ba\b|\bam i (busy|free)\b'),
     _Rule(
         ZoeIntent.getToday,
         r'\b(may|meron|merong|mayroon|mayroong) (ba )?(ako |akong )?'
         r'(lakad|pasok|meeting|appointment|plano|sched|event)',
         questionOnly: true),
-    _Rule(ZoeIntent.getToday, r"\bwhat'?s (on|planned|next)\b|\bdo i have (anything|something|plans)\b"),
+    _Rule(ZoeIntent.getToday, r"\bwhat'?s (on|planned|next)\b|\bdo i have (anything|something|plans)\b|^anything (for|on) (today|tonight|tomorrow|this week)\b"),
     _Rule(ZoeIntent.getToday, r'\banything (planned|scheduled|lined up|coming up)\b|\bagenda\b'),
     // "ano plano ko bukas?", "what do i have tomorrow?", "what's my day like?"
     _Rule(ZoeIntent.getToday,
@@ -236,7 +278,11 @@ class IntentRules {
     _Rule(
         ZoeIntent.searchNotes,
         '$_lead' r"(ano|anong|ano'ng|what|what's|whats|saan|san|nasaan|where|kailan|when"
-        r'|sino|who|magkano|ilan|alin|which)\b(?=.*\b(ko|my|akin|ako)\b|.*\b(did|have|had) i\b)'),
+        r'|sino|who|magkano|ilan|alin|which)\b(?=.*\b(ko|my|akin|ako)\b|.*\b(did|have|had) i\b)'
+        // chat-1: tungkol kay Zoe o humihingi ng payo → hindi sariling data.
+        r"(?!.*\b(being|to be|be|are you|you are|you're|like being) (my|a|an)\b)(?!.*\b(ka|mo|you|kita|sa'?yo|sayo) (ba )?(sa akin|sakin|about me|of me)\b)"
+        r'(?!.*\b(should i|dapat (ko|akong|kong)|gagawin ko|gawin ko) .*\b(kapag|pag|kung|if|when|with|about|sa sugat)\b)'
+        r'(?!(what|ano|anong|ano ang)( is| ang)? (wrong with|mali|problema|problem)\b)'),
     // F1: "ano gamot ni mama?", "saan susi ni papa?", "kailan bday ni Niño?",
     // "ano sabi kay boss?", "what's mom's medicine?" — tungkol sa ibang tao, walang "ko".
     _Rule(

@@ -25,7 +25,8 @@ import 'package:zoe_remind/rag/retriever.dart';
 ///
 /// ZoeHope H3c — si Qwen sa ZoeHope (Plus), sa ChatPreviewBrain + HopeChat,
 /// gamit ang PEKENG Qwen (walang model, walang database):
-///   • ack / ask / alok → script lang (walang tawag kay Qwen)
+///   • ask / alok → script lang; chat-2: ang ack ay sinasabi na rin ni Qwen
+///     (aliw lang; payo o tanong → script)
 ///   • choice line (advice / listen) → remix ni Qwen kapag pumasa; bagsak → script
 ///   • close line → remix (USER = ang mensahe ngayon)
 ///   • Lite → script lang · pera sa usapan → script lang
@@ -151,10 +152,23 @@ void main() {
             e.question,
       ];
 
-  test('ack + ask → script lang, walang tawag kay Qwen', () async {
-    final r = await brain().reply('stressed na ako', ZoeLanguage.tagalog);
-    expect(texts(r), ['[overwhelmed.ack]', '[overwhelmed.ask]']);
-    expect(qwen.prompts, isEmpty);
+  test('chat-2: ack → remix ni Qwen (aliw lang); ask → script lang', () async {
+    final b = brain();
+    qwen.remix = 'Ang bigat nga niyan. Nandito lang ako 💜';
+    final r = await b.reply('stressed na ako', ZoeLanguage.tagalog);
+    expect(texts(r), [qwen.remix, '[overwhelmed.ask]']);
+    expect((r.first as TextEntry).ai!.fallback, '[overwhelmed.ack]');
+    expect(qwen.prompts.single, contains('step: ack'));
+    expect(qwen.prompts.single, contains('no question'));
+  });
+
+  test('chat-2: ack na may payo o tanong → bagsak → script', () async {
+    for (final bad in ['Dapat magpahinga ka muna.', 'Ang bigat niyan. Ano ang nangyari sa iyo?']) {
+      final b = brain();
+      qwen.remix = bad;
+      final r = await b.reply('stressed na ako', ZoeLanguage.tagalog);
+      expect(texts(r), ['[overwhelmed.ack]', '[overwhelmed.ask]'], reason: bad);
+    }
   });
 
   test('💡 advice → remix ni Qwen (USER = unang mensahe); alok → script', () async {
@@ -166,7 +180,7 @@ void main() {
     expect(ai.fallback, advice);
     expect(ai.userMessage, 'stressed na ako');
     expect(ai.facts, isNot(contains('[hope]')));
-    final p = qwen.prompts.single;
+    final p = qwen.prompts.last;
     expect(p, contains('[hope] topic: overwhelmed · step: advice'));
     expect(p, contains('line: "$advice"'));
     expect(p, contains('USER: stressed na ako\nTASK:'));
@@ -179,7 +193,7 @@ void main() {
     final r = await b.reply('ewan ko basta mabigat', ZoeLanguage.tagalog);
     expect(texts(r), [listen]);
     expect((r.single as TextEntry).ai, isNull);
-    expect(qwen.prompts, hasLength(1));
+    expect(qwen.prompts, hasLength(2)); // ack + listen
   });
 
   test('close ("wag na") → remix, walang bagong tanong', () async {

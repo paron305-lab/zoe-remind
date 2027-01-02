@@ -221,6 +221,8 @@ class MedicalGuard {
       RegExp(r'\b(?:coughing|coughed|vomiting|vomited|throwing|threw) (?:up )?blood\b'),
       RegExp(r'\b(?:hindi|di|ayaw)\s+(?:na\s+)?(?:tumitigil|humihinto|tumigil|huminto|maampat|mapigil)\s+(?:sa\s+)?(?:ang |yung |ung |ng |sa )?(?:pag-?durugo|dugo|pag-?dudugo)\b'),
       RegExp(r'\b(?:malakas|grabe|matindi|sobrang lakas|tuloy-?\s?tuloy)\s+(?:na\s+)?(?:ang |yung |ung |ng )?(?:pag-?durugo|pag-?dudugo|labas ng dugo)\b'),
+      // chat-1: "malakas ang dugo ng sugat ko"
+      RegExp(r'\b(?:malakas|ang lakas|sobrang lakas|grabe)\s+(?:na\s+)?(?:ng |ang |yung |ung )?dugo\b(?=.*\b(?:sugat|hiwa|ulo|kamay|daliri|paa|braso|binti|niya|nya)\b)'),
       RegExp(r'\b(?:ang daming|napakaraming|sobrang daming|madaming|maraming)\s+dugo\b(?=.*\b(?:sugat|ulo|niya|nya|ko|si|lumalabas|nawala|nawawala|kamay|paa|braso|binti)\b)'),
       RegExp(r'\b(?:sumusuka|nagsusuka|sumuka|umuubo|inuubo|umubo|nasuka)\s+(?:na\s+|ako\s+|siya\s+|sya\s+|si\s+\w+\s+)*ng dugo\b'),
       RegExp(r'\b(?:may )?dugo (?:sa|ang) (?:suka|plema|ubo)\b'),

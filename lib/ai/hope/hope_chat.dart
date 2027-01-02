@@ -529,6 +529,10 @@ class HopeChat {
       final now = text.trim();
       final first = s.source.trim();
       if (step == HopeStep.close || step.isFollow) return now.isNotEmpty ? now : first;
+      // chat-2: nagkuwento na siya imbes na pumindot ("its my boss again") → pareho.
+      if (step == HopeStep.listen && first.isNotEmpty && now != first && now.split(RegExp(r'\s+')).length >= 3) {
+        return '${first.replaceAll(RegExp(r'[.!?\s]+$'), '')}. $now';
+      }
       return first.isNotEmpty ? first : now;
     }
     HopeRemix? remix;
@@ -595,9 +599,10 @@ class HopeChat {
           line: line == null || q == null || !rates(step) ? null : lineRef(line, q, session: s),
         );
         out.add(bubble);
-        // H3c: isang remix lang bawat turn (choice o close), linya ng DB lang.
+        // H3c: isang remix lang bawat turn, linya ng DB lang. chat-2: ang ack
+        // kung wala nang iba; mas mahalaga ang listen / advice kapag kasama.
         final userText = userFor(step);
-        if (remixOk && remix == null && line != null && HopeRemix.remixes(step) && userText.isNotEmpty) {
+        if (remixOk && (remix == null || remix.step == HopeStep.ack) && line != null && HopeRemix.remixes(step) && userText.isNotEmpty) {
           remix = HopeRemix(
             entry: bubble,
             step: step,

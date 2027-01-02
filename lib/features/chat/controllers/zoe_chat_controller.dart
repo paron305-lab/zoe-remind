@@ -6,9 +6,11 @@ import 'package:zoe_remind/ai/inference/qwen_engine.dart';
 import 'package:zoe_remind/ai/model_manager/model_downloader.dart';
 import 'package:zoe_remind/ai/parser/crisis_guard.dart';
 import 'package:zoe_remind/ai/parser/language_detector.dart';
+import 'package:zoe_remind/ai/parser/repair_rules.dart';
 import 'package:zoe_remind/ai/safety/crisis_check.dart';
 import 'package:zoe_remind/ai/safety/harm_guard.dart';
 import 'package:zoe_remind/ai/safety/medical_guard.dart';
+import 'package:zoe_remind/ai/speak/talk_turns.dart';
 import 'package:zoe_remind/ai/speak/zoe_speaker.dart';
 import 'package:zoe_remind/core/constants/zoe_language.dart';
 import 'package:zoe_remind/core/utils/zoe_date.dart';
@@ -390,6 +392,28 @@ class ZoeChatController extends ChangeNotifier {
     return null;
   }
 
+  /// chat-1: ang huling sagot ni Zoe at ang mensaheng sinagot nito (hindi kasama
+  /// ang mensaheng kakapadala lang, at ang mga naunang "huh?").
+  LastTurn? _lastTurn() {
+    // chat-2: + mga huling palitan para kay Qwen.
+    final turns = TalkTurns.of(entries, now: DateTime.now());
+    ChatEntry? zoe;
+    var skippedNew = false;
+    for (final e in entries.reversed) {
+      if (e is InfoEntry || e is TypingEntry || e is ErrorEntry) continue;
+      if (e is TextEntry && !e.fromZoe) {
+        if (!skippedNew) {
+          skippedNew = true; // ang mensaheng ito mismo
+          continue;
+        }
+        if (zoe == null || RepairRules.read(e.text) != null) continue;
+        return LastTurn(you: e.text, zoe: zoe, turns: turns);
+      }
+      if (skippedNew) zoe ??= e;
+    }
+    return zoe == null ? null : LastTurn(zoe: zoe, turns: turns);
+  }
+
   /// R5: ang route na dapat buksan ng screen ("buksan mo"), o null.
   /// Isang beses lang — nabubura pagkakuha.
   String? takeOpenRoute() {
@@ -487,6 +511,7 @@ class ZoeChatController extends ChangeNotifier {
     if (value == -1) {
       return _bank.dislike(e.text);
     }
+    if (ai.inContext) return RateResult.skipped; // chat-2: 👍 lang, walang itinatabi
     final r = await _bank.like(
       userText: ai.userMessage,
       reply: e.text,
@@ -573,6 +598,7 @@ class ZoeChatController extends ChangeNotifier {
     try {
       switch (ExampleBank.ackOf(text)) {
         case 1:
+          if (ai.inContext) return; // chat-2
           await _bank.implicit(
             userText: ai.userMessage,
             reply: e.text,
@@ -608,7 +634,7 @@ class ZoeChatController extends ChangeNotifier {
     try {
       // Maliit na delay para makita ang "Thinking…" state (UI preview).
       final results = await Future.wait([
-        _brain.reply(text, language),
+        _brain.reply(text, language, last: _lastTurn()),
         Future<void>.delayed(const Duration(milliseconds: 700)),
       ]);
       reply = results.first as List<ChatEntry>;
@@ -919,6 +945,10 @@ class ZoeChatController extends ChangeNotifier {
     // note ang mensaheng tungkol sa pananakit sa sarili → crisis reply.
     // H6a: pati ang hindi malinaw ("I can't live without him") → tanong ni Zoe.
     if (CrisisGuard.matches(text) || CrisisCheck.matches(text)) return null;
+
+    // chat-1: "what do you mean?" sa tanong ni Zoe ay hindi title / note →
+    // ang brain ang magpapaliwanag at magtatanong ulit.
+    if (RepairRules.read(text) != null) return null;
 
     // H2c: tanong ng HopeFlow → ang brain ang sasagot (HopeFlow session):
     // "plano na lang" → advice, "kwento" → listen, utos → card (pause).

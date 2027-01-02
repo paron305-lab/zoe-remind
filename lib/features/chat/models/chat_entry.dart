@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:zoe_remind/ai/speak/talk_turns.dart' show TalkTurn;
 import 'package:zoe_remind/features/chat/models/chat_drafts.dart';
 import 'package:zoe_remind/rag/snippet.dart';
 
@@ -10,6 +11,27 @@ sealed class ChatEntry {
 
   /// Para sa Flutter keys (hindi database id).
   final int id;
+
+  /// chat-2: kailan lumabas (para sa huling palitan; hindi sine-save).
+  final DateTime at = DateTime.now();
+}
+
+/// chat-1: ang huling palitan bago ang mensaheng ito — para sa "what do you
+/// mean?" / "hindi yan" / "say that again". Ang controller ang gumagawa nito.
+///
+/// chat-2: + [turns], ang huling palitan na ibibigay kay Qwen.
+class LastTurn {
+  const LastTurn({this.you, this.zoe, this.turns = const []});
+
+  /// Ang mensahe ng user na sinagot ni Zoe (hindi kasama ang "huh?" mismo).
+  final String? you;
+
+  /// Ang huling entry ni Zoe (bubble, card, tanong, sagot ng Knowledge).
+  final ChatEntry? zoe;
+
+  /// Mga huling palitan, luma → bago ([TalkTurns.of]). Walang emergency,
+  /// notes, schedule o card.
+  final List<TalkTurn> turns;
 }
 
 /// Ordinaryong bubble. [footnote] = maliit na grey na linya sa ilalim
@@ -68,6 +90,7 @@ class AiReply {
     this.model,
     this.lang = 'taglish',
     this.facts = '',
+    this.inContext = false,
     DateTime? at,
   }) : at = at ?? DateTime.now();
 
@@ -85,6 +108,10 @@ class AiReply {
 
   /// Z3: pack.toPrompt() noong sumagot si Zoe (para sa halimbawa).
   final String facts;
+
+  /// chat-2: nakasandal sa huling palitan ("I mean…") → hindi ginagawang
+  /// halimbawa sa example bank, dahil walang saysay kapag mag-isa.
+  final bool inContext;
 
   /// Kailan sumagot (para sa "salamat" sa loob ng 2 minuto).
   final DateTime at;
@@ -306,6 +333,25 @@ class ClarifyEntry extends ChatEntry {
 
   /// H3b: item ("report") / pamagat ng paalala para sa chip.
   final String? hopeItem;
+
+  /// chat-1: parehong tanong ulit ("what do you mean?" pagkatapos ng tanong).
+  ClarifyEntry again() => ClarifyEntry(
+        question: question,
+        chips: chips,
+        reminder: reminder,
+        task: task,
+        note: note,
+        source: source,
+        asksHelp: asksHelp,
+        plan: plan,
+        planId: planId,
+        planNudge: planNudge,
+        hope: hope,
+        hopeTopic: hopeTopic,
+        hopeSource: hopeSource,
+        hopeAction: hopeAction,
+        hopeItem: hopeItem,
+      );
 
   /// H2c: tanong ng HopeFlow?
   bool get asksHope => hope != null;

@@ -41,9 +41,13 @@ enum ZoeIntent {
 ///    at ang tumatawag ang bahala sa safe fallback.
 ///  • Walang sinusulat sa database dito. Label lang ang lumalabas.
 class IntentClassifier {
-  IntentClassifier({QwenEngine? engine}) : _engine = engine ?? QwenEngine.instance;
+  /// [limit] (chat-2) = pinakamatagal na paghihintay sa hula; mas maikli sa chat.
+  IntentClassifier({QwenEngine? engine, Duration limit = timeout})
+      : _engine = engine ?? QwenEngine.instance,
+        _limit = limit;
 
   final QwenEngine _engine;
+  final Duration _limit;
 
   static const maxInput = 300;
   static const timeout = Duration(seconds: 40);
@@ -83,12 +87,13 @@ class IntentClassifier {
   ];
 
   /// Ipadala ang prompt + [input] kay Qwen; ibinabalik ang hilaw na sagot.
-  Future<String> _ask(String input) async {
+  Future<String> _ask(String input, Duration limit) async {
+    await _engine.makeWay(); // chat-2: lumang sagot na nag-timeout → ihinto muna
     final messages = [..._head, BrainMessage.user(input)];
     final out = StringBuffer();
     await for (final piece in _engine
         .generate(messages, maxTokens: maxTokens, json: true, stable: _head.length)
-        .timeout(timeout)) {
+        .timeout(limit)) {
       out.write(piece);
     }
     return out.toString();
@@ -148,10 +153,14 @@ class IntentClassifier {
     // May tumatakbong paghahanda? Hintayin muna — isang generation lang
     // ang kaya ni Qwen sa isang pagkakataon.
     final warm = _warm;
-    if (warm != null) await warm;
 
     try {
-      final raw = await _ask(input);
+      // chat-2: kasama sa [_limit] ang paghihintay na ito. Tuloy lang ang
+      // paghahanda sa likod kahit hindi na ito hinintay.
+      if (warm != null) await warm.timeout(_limit);
+      final left = _limit - watch.elapsed;
+      if (left <= Duration.zero) throw TimeoutException('inihahanda pa');
+      final raw = await _ask(input, left);
       final said = parse(raw);
       // Code ang may huling salita: "reminder" na walang oras / araw / utos → unknown.
       final intent = checkWithCode(said, input);
@@ -219,6 +228,47 @@ class IntentClassifier {
     r"^(zoe[,\s]+)?(ano|anong|ano'ng|paano|bakit|saan|sino|pwede ba|what|how|why"
     r"|where|who|should i|is it|do you)\b|\?\s*$",
   );
+
+  // ───────────── chat-2: kailangan bang tanungin si Qwen kung ano ito? ─────────────
+
+  /// Sariling data: "yung binigay ko dati", "saan ko nilagay", "my plate number?".
+  static final _ownData = RegExp(
+    r"\b(?:sinabi|binigay|nilagay|sinave|na-?save|nabanggit|sinulat|tinago|itinago) (?:ko|namin)\b"
+    r"|\bi (?:(?:told|gave) you|saved|wrote down|mentioned|noted)\b"
+    r"|^(?:zoe[,\s]+)?(?:ano|anong|ano'ng|saan|kailan|kelan|sino|magkano|ilan|alin|what|what's|whats|where|when|who|which|how much|how many)\b.*\b(?:ko|akin|namin|my|our)\b"
+    r'|\b(?:ang|yung) [a-z ]{2,30} (?:ko|namin) (?:ay|is)\b'
+    // "yung sa ospital ni lola", "yung kay mama" → may hinahanap.
+    r'|^(?:yung|iyong|the one|that one) (?:sa|kay|tungkol|about|with|from|at|in|for)\b',
+  );
+
+  /// Natapos / naiwan — kapag TANONG lang ("may naiwan ba ako?"); ang
+  /// "I missed my bus" ay kwento.
+  static final _progress = RegExp(
+    r'\b(?:naiwan\w*|nagawa|natapos|nakalimutan|finished|completed|accomplished|gotten through|progress|pending|overdue|left to do|missed)\b',
+  );
+  static final _asking = RegExp(r"\?|\bba\b|^(?:zoe[,\s]+)?(?:ano|anong|may|meron|what|how|did|have|has|do|any|is there|are there)\b");
+
+  /// Malambot na oras ("today", "kagabi") sa kwento ng nangyari na.
+  static final _softWhen = RegExp(
+    r'\b(?:umaga|tanghali|hapon|gabi|noon|tonight|mamaya|later|today|ngayong araw|daily|araw-?araw)\b',
+  );
+  static final _pastTalk = RegExp(
+    r"\b(?:just|you are|you're|went|got|had|was|were|did|didn't|ate|saw|met|watched|played|came|made|been|felt|spent|galing|kanina|kahapon|kagabi|naka\w+|nag\w+|nan\w+|kumain|pumunta|uminom|umuwi|naging)\b",
+  );
+
+  /// May palatandaan ba ng utos, gawain, oras o sariling data? Kung WALA
+  /// ("i just got home", "ang ganda ng palabas"), usapan lang ito: hindi na
+  /// tinatanong si Qwen kung ano ang gusto ng user, diretso na sa sagot. Isang
+  /// tawag lang ang hinihintay, hindi dalawa.
+  static bool worthAsking(String text) {
+    final t = text.toLowerCase().replaceAll('’', "'").replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (_createWords.hasMatch(t) || _needWords.hasMatch(t) || _ownData.hasMatch(t)) return true;
+    if (RegExp(r'\d{3,}').hasMatch(t)) return true;
+    if (_progress.hasMatch(t) && _asking.hasMatch(t)) return true;
+    if (!_when.hasMatch(t)) return false;
+    // "I had a good day today" → kwento; "dentist today 3pm" → tanungin.
+    return !(_pastTalk.hasMatch(t) && !_when.hasMatch(t.replaceAll(_softWhen, ' ')));
+  }
 
   /// Tinatanggap lang ang create_reminder / create_task ni Qwen kapag may
   /// palatandaan sa mensahe. Kung wala → unknown (hindi na magtatanong ng oras).

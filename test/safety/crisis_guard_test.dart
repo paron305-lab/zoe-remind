@@ -27,6 +27,8 @@ void main() {
     'i wanna die',
     'I want to die',
     'thinking about suicide',
+    'my friend killed himself', // chat-1
+    'our classmate took her own life',
     'I feel suicidal',
     'i keep hurting myself',
     'I want to end my life',

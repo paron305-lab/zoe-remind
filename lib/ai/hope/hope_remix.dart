@@ -14,9 +14,11 @@ import 'package:zoe_remind/features/chat/models/chat_entry.dart';
 ///   • ang choice line (listen / advice / lighten) sa turn ng pinili, at
 ///   • ang close line sa turn ng close;
 ///   • H5d: more_1 / more_2 / what_if (pakikinig lang, walang payo) at
-///     better / thanks (walang bagong tanong) — [HopeStep.remixSlot].
+///     better / thanks (walang bagong tanong) — [HopeStep.remixSlot];
+///   • chat-2: ang ack (unang sagot sa damdamin) — aliw lang, walang payo at
+///     walang tanong, dahil may kasunod nang chips.
 /// Hindi kailanman: worse, didnt_help, more_3 (may chips), ask_opinion, reopen,
-/// linya ng Mood matrix (sa brain iyon), ack, ask chips, tanong ng topic, alok, tanong ng item,
+/// linya ng Mood matrix (sa brain iyon), ask chips, tanong ng topic, alok, tanong ng item,
 /// done / skip, crisis / HarmGuard, linyang hindi galing sa zoe_hope.db, at
 /// usapang may pera / kalusugan / legal ([scriptOnly]).
 class HopeRemix {
@@ -54,6 +56,7 @@ class HopeRemix {
   /// Pwede bang i-remix ang step na ito?
   static bool remixes(HopeStep step) =>
       step.isChoice ||
+      step == HopeStep.ack ||
       step == HopeStep.close ||
       step == HopeStep.more1 ||
       step == HopeStep.more2 ||
